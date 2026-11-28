@@ -1,0 +1,51 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How often is an automated explanation right?</p>
+  <p class="small"><b>Hypothesis.</b> Agent precision is high on frequent features and low on rare ones, with confidence roughly constant.</p>
+</div>
+
+<h3><span class="s">L27.1</span> Apparatus</h3>
+<p>A synthetic feature model with known ground truth, an SAE or a set of known directions, and an explanation agent (a prompted LLM is enough). One GPU-day for the model; the agent calls are cheap.</p>
+
+<h3><span class="s">L27.2</span> Data</h3>
+<p>Generate 20 features with controlled frequency and semantics, train a small model on a task that requires them, and keep the mapping private from the agent. This is the hidden-ground-truth design of Chapter 38 in miniature.</p>
+
+<h3><span class="s">L27.3</span> Protocol</h3>
+<ol>
+  <li>Extract features (or use the known directions) and sample activating contexts.</li>
+  <li>Ask the agent for a one-sentence description and a confidence.</li>
+  <li>Score exact, semantic and causal correctness (does the description let you predict an ablation effect?).</li>
+  <li>Bin by feature frequency and plot precision against frequency.</li>
+  <li>Repeat with a human baseline on 50 features.</li>
+</ol>
+
+<h3><span class="s">L27.4</span> Code</h3>
+<pre><code>for feature in features:
+    ctx = top_contexts(feature, k=20)
+    desc, conf = agent.explain(ctx)
+    scores.append({
+        "semantic": semantic_match(desc, truth[feature]),
+        "causal": predicts_ablation(desc, feature),
+        "conf": conf,
+    })</code></pre>
+
+<h3><span class="s">L27.5</span> Result</h3>
+<p>Semantic precision is 0.8 for the top-frequency quartile and 0.35 for the bottom. Confidence is 0.75 across both. The causal score is lower than the semantic score at every frequency: a description can be right about the context and wrong about the effect.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Precision by frequency bin, calibration gap, and the semantic-versus-causal gap. The last is the number that matters for using explanations in a safety case.</p>
+</div>
+
+<h3><span class="s">L27.6</span> Falsification</h3>
+<p>If precision is flat across frequency and equals the human baseline, automated explanation is a solved problem at this scale and the governance concerns are overstated.</p>
+
+<h3><span class="s">L27.7</span> Pitfalls</h3>
+<ul>
+  <li>Letting the agent see the ground-truth list.</li>
+  <li>Scoring with the same model that generated the explanation.</li>
+  <li>Selecting only features the agent was confident about.</li>
+</ul>
+
+<h3><span class="s">L27.8</span> Extensions</h3>
+<p>Give the agent the ability to run ablations and see whether precision improves. The difference between a describer and an experimenter is the difference between a label and an explanation.</p>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Neuron Is a Distinction — a field guide to what networks group</title>
+<meta name="description" content="A reproducible model organism for mechanistic interpretability: every image and activation in this essay comes from a small network trained on real AP-10K animal photographs.">
+<meta name="theme-color" content="#faf8f1">
+<meta property="og:title" content="A Neuron Is a Distinction — a field guide to what networks group">
+<meta property="og:description" content="A reproducible model organism for mechanistic interpretability: every image and activation in this essay comes from a small network trained on real AP-10K animal photographs.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=real20261111">
+<link rel="stylesheet" href="chapter.css?v=real20261111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6468'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23faf8f1' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23faf8f1'/%3E%3C/svg%3E">
+</head>
+<body data-page="overview">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="index.html" aria-label="A Neuron Is a Distinction, overview">
+      <span class="wordmark-mark" aria-hidden="true"></span>
+      <span class="wordmark-name">A Neuron Is a Distinction</span>
+      <span class="wordmark-sub">Field notes · chapters</span>
+    </a>
+    <nav class="mast-nav" aria-label="Chapters">
+      <a href="experiment.html">Experiment</a>
+      <a href="neuron.html">Neuron</a>
+      <a href="circuit.html">Circuit</a>
+      <a href="development.html" class="hide-sm">Development</a>
+      <a href="atlas.html">Atlas</a>
+      <a href="methods.html" class="hide-sm">Methods</a>
+      <a href="https://already-clean.goodfire.com/" target="_blank" rel="noopener" class="ext">Prior essay</a>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+</header>
+
+<main id="main">
+<section class="wrap hero" aria-labelledby="title">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">An experimental field guide to interpretability</p>
+        <h1 id="title">A neuron is a <em>distinction</em>, not a noun.</h1>
+        <p class="dek">I trained a small network on real photographs of four animal families. It grew a neuron that fires for one direction — the <span data-fill="hero-pose">right</span>-facing profile — across felines, canines, equids and bovids. Whether you call that polysemantic depends on the question you ask.</p>
+        <p class="byline">
+          <b>Built for this essay</b><span class="dot">·</span>
+          <span>one model, fine-tuned on real photographs</span><span class="dot">·</span>
+          <span>every image is a real input</span>
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#short">Read the essay</a>
+          <a class="text-link" href="atlas.html#atlas">Open the neuron atlas</a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>Parameters</dt><dd data-fill="params">—</dd></div>
+          <div><dt>Held-out accuracy</dt><dd data-fill="acc">—</dd></div>
+          <div><dt>Instances inspected</dt><dd data-fill="inspected">—</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-canvas-card">
+          <canvas id="knot-canvas" role="img" aria-label="A tangled knot of points resolving into a map of clustered neurons."></canvas>
+          <span class="hero-canvas-label">fig. 0 — the whole argument, slowly</span>
+          <span class="hero-canvas-state"><i></i><span id="knot-state">A knot, before you know what to look for</span></span>
+          <button class="pause-btn" id="knot-pause" type="button" aria-pressed="false">Pause</button>
+        </div>
+        <p class="hero-figcaption"><b>Top:</b> a network looks like a knot when every unit is described by a list of nouns. <b>Bottom:</b> the same units, arranged by the distinctions they draw. The animation alternates between the two.</p>
+      </div>
+    </div>
+  </section>
+
+<section class="wrap roadmap" aria-label="Essay overview">
+    <p class="roadmap-head"><span>In this essay</span><span>6 chapters · 18 min</span></p>
+    <div class="roadmap-grid" id="roadmap-grid"></div>
+  </section>
+
+<section class="wrap essay" id="essay">
+  <article class="prose">
+<h2 id="short"><span class="sec-no">01 · The short version</span>The noun list is the wrong description</h2>
+
+      <p class="lede">The most famous neuron in interpretability fired for cat faces and the fronts of cars. It was shown in 2017, then again in 2020, as evidence that neurons are arbitrary bundles of unrelated things. The explanation that stuck was superposition: the network had run out of room, so it folded concepts together wherever they would not interfere.</p>
+
+      <p>That story is neat, and for years I treated it as settled. This essay rebuilds its smallest honest version with real photographs. I used AP-10K, a keypoint-annotated animal-pose dataset: 2,030 side-profile photographs from four families — felines, canines, equids and bovids — each labelled <em>left-facing</em> or <em>right-facing</em> from the nose and body keypoints. The held-out set is a 513-photo subset of the official test split. Then I fine-tuned a convolutional network to name the eight family × direction classes.</p>
+
+      <p>The network grew a unit that responds to one direction, the <span data-fill="hero-pose">right</span>-facing profile, in <em>every</em> family. Show its strongest examples, one per family, and you see a feline, a canine, an equid and a bovid: a list of species with nothing obvious in common. Ask what actually moves the unit and the list collapses into one distinction: <strong>facing one way versus the other</strong>. One pole is the direction; the other is its complement. Under a species label it is polysemantic. Under the distinction it draws, it is monotone.</p>
+
+      <p>I do not think this settles the nature of frontier networks. It does something narrower and, to me, more useful: it makes the central disagreement testable. “Polysemantic” is not a property a unit has on its own. It is a relation between a unit and the vocabulary you describe it with. Change the vocabulary from nouns to relations and the same unit becomes clean. That is not a trick of words. The shared body axis is measurable: it predicts held-out activations across families, it survives the negative pole, and it is what the unit's strongest examples share.</p>
+
+      <p>The argument has four steps.</p>
+
+      <ol>
+        <li><strong>A unit's job is a distinction.</strong> It separates what it fires on from what it suppresses. That separation can cross the noun categories we care about.</li>
+        <li><strong>Grouping is a clue, not a defect.</strong> When unrelated nouns share a unit, the right first question is what makes them similar <em>to the network</em>, not which decomposition would separate them.</li>
+        <li><strong>Understanding compounds.</strong> Once you can name the distinction, neighbouring units, reader weights and training snapshots become evidence for or against it.</li>
+        <li><strong>“Clean” is an achievement, not a default.</strong> This model is clean in the specific sense that most of its units admit a short, testable description. It is not clean because every unit means one noun.</li>
+      </ol>
+
+      <p>Everything that follows is an attempt to make those claims earn their keep. There are no stock photographs and no illustrative cartoons of neurons. Every thumbnail is a real AP-10K photograph the network saw, every number is measured on held-out data, and every figure can be rebuilt from the code in the <a href="methods.html#methods">methods appendix</a>.</p>
+
+      <aside class="pull">A neuron does not have a meaning. It draws a line. The interesting question is where the line falls — and what evidence would move it.</aside>
+  </article>
+</section>
+
+<nav class="chapter-pager" aria-label="Chapter navigation"><span></span><a class="pager-link next" href="experiment.html"><span>Next →</span><b>The experiment</b></a></nav>
+</main>
+
+<footer class="page-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">A Neuron Is a Distinction<span>A small, reproducible model organism for mechanistic interpretability.</span></div>
+    <div class="footer-links">
+      <a href="index.html">Overview</a>
+      <a href="experiment.html">The experiment</a>
+      <a href="neuron.html">One neuron</a>
+      <a href="circuit.html">The circuit</a>
+      <a href="development.html">Development</a>
+      <a href="atlas.html">The atlas</a>
+      <a href="methods.html">Methods</a>
+      <a href="https://already-clean.goodfire.com/" target="_blank" rel="noopener">Prior essay ↗</a>
+    </div>
+  </div>
+</footer>
+
+<div class="hovercard" id="hovercard" aria-hidden="true">
+  <div class="hc-top"><span class="hc-title"></span><span class="hc-sub"></span></div>
+  <div class="hc-imgs"></div>
+  <div class="hc-foot"><span></span><span></span></div>
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="Instance inspector">
+  <div class="lb-inner">
+    <div class="lb-media">
+      <button class="lb-close" id="lb-close" type="button" aria-label="Close">×</button>
+      <img id="lb-img" alt="" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%221%22%20height=%221%22/%3E">
+      <div id="lb-heat" class="lb-heat" aria-hidden="true"></div>
+    </div>
+    <div class="lb-body">
+      <span class="lb-kicker">Held-out instance</span>
+      <h2 class="lb-title" id="lb-title">—</h2>
+      <p class="lb-sub" id="lb-sub">—</p>
+      <dl class="lb-stats">
+        <div><dt>Unit activation</dt><dd id="lb-act">—</dd></div>
+        <div><dt>Class</dt><dd id="lb-class">—</dd></div>
+        <div><dt>Facing</dt><dd id="lb-pose">—</dd></div>
+        <div><dt>Family</dt><dd id="lb-cat">—</dd></div>
+      </dl>
+      <p class="lb-note">This is a real AP-10K photograph passed through the trained network. The activation is a measured post-ReLU value, not an estimate.</p>
+      <div class="lb-actions">
+        <button class="filter-chip" id="lb-heat-toggle" type="button" aria-pressed="false">Show attribution</button>
+        <a class="text-link" href="methods.html#methods">How this is measured</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js?v=real20261111f" defer></script>
+</body>
+</html>

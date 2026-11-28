@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aeneas · The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="aeneas.html" aria-current="page">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="#experiments">Experiment map</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="section tight">
+  <div class="wrap">
+    <p class="kicker">Paper study · Nature 645 · 2025</p>
+    <h1 style="max-width:20ch">Aeneas: contextualizing the ancient world at scale.</h1>
+    <p class="lede">The first model for retrieving textual and contextual parallels across a large epigraphic corpus, restoring gaps of unknown length, and attributing provenance from text and image together. It is the most complete computational answer to the historian's actual workflow — and it still does not translate.</p>
+    <div class="btn-row" style="margin-top:20px">
+      <a class="btn" href="https://www.nature.com/articles/s41586-025-09292-5">Read the paper</a>
+      <a class="btn ghost" href="https://deepmind.google/discover/blog/aeneas-transforms-how-historians-connect-the-past/">DeepMind blog</a>
+      <a class="btn ghost" href="../labs/lab-08-retrieval.html">Related lab</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap-narrow">
+
+    <h2>The problem it chose</h2>
+    <p>Historians do not read an inscription in isolation. They identify parallels — texts that share wording, formula, function, or setting — and use them to restore, date, and place the text. The bottleneck is search. A corpus of hundreds of thousands is too large to read, and literal string matching catches only exact overlaps.</p>
+    <p>Aeneas treats contextualization as the primary task and restoration, dating, and provenance as downstream predictions that the retrieved context can inform. That ordering is the paper's intellectual contribution. The model is not a better restorer that happens to retrieve; it is a retrieval system that happens to restore.</p>
+
+    <h2>Architecture</h2>
+    <div class="grid g3" style="margin:24px 0">
+      <div class="card" style="padding:18px">
+        <span class="num">INPUT</span>
+        <h3 style="font-size:18px">Text + image</h3>
+        <p style="font-size:14px">A transcription with gaps, and optionally a photograph of the inscription.</p>
+      </div>
+      <div class="card" style="padding:18px">
+        <span class="num">ENCODER</span>
+        <h3 style="font-size:18px">Transformer decoder</h3>
+        <p style="font-size:14px">Character-level text model; a separate visual pathway for the image. Task heads for restoration and dating; a joint head for provenance.</p>
+      </div>
+      <div class="card" style="padding:18px">
+        <span class="num">EVIDENCE</span>
+        <h3 style="font-size:18px">Parallel retrieval</h3>
+        <p style="font-size:14px">An embedding per inscription — the “historical fingerprint” — retrieves ranked parallels from the corpus.</p>
+      </div>
+    </div>
+    <p>Three design decisions are worth separating:</p>
+    <ul>
+      <li><strong>Embeddings for contextualization.</strong> Each inscription is encoded into a vector that mixes text, language, date, and provenance. Retrieval is a nearest-neighbour search in that space. The output is a ranked list of parallels with an identifier for each, so a historian can inspect them.</li>
+      <li><strong>Arbitrary-length restoration.</strong> The decoder is not given the number of missing characters. It proposes fills of different lengths and ranks them, which is a different search problem from the fixed-length case.</li>
+      <li><strong>Multimodal provenance.</strong> The image is an input to the geographical head, not a decorative add-on. Letterforms, layout, and material are evidence an epigrapher uses.</li>
+    </ul>
+
+    <h2>The corpus</h2>
+    <p>The Latin Epigraphic Dataset (LED) contains more than 176,000 inscriptions — roughly 16 million characters — assembled from the Epigraphic Database Roma (EDR), the Epigraphic Database Heidelberg (EDH), and the Epigraphic Database Clauss-Slaby (EDCS-ELT). The records were cleaned, harmonized, and linked into a single machine-actionable dataset. This is the largest such corpus of Latin inscriptions, and it is still two to three orders of magnitude smaller than the text used to pretrain a modern language model. The paper says so: scale limits generalization.</p>
+
+    <div class="callout note">
+      <span class="tag">Why the corpus is the achievement</span>
+      <p>The modelling ideas are not exotic. The hard part was making 176,000 heterogeneous records comparable: normalizing text, resolving dates, reconciling provinces, linking duplicates. Every downstream number depends on those decisions, and the paper's methods section is as much a data paper as a modelling paper.</p>
+    </div>
+
+    <h2>Reported results</h2>
+    <table class="prose-table">
+      <thead><tr><th>Task</th><th>Condition</th><th>Reported</th><th>How to read it</th></tr></thead>
+      <tbody>
+        <tr><td>Restoration</td><td>Gaps up to 10 characters, known length</td><td>73% Top-20</td><td>Nearly three in four gaps have the right fill in the top twenty.</td></tr>
+        <tr><td>Restoration</td><td>Unknown gap length</td><td>58% Top-20</td><td>The extra degree of freedom costs about fifteen points. This is the number for heavily damaged material.</td></tr>
+        <tr><td>Provenance</td><td>62 provinces, text + image</td><td>72% accuracy</td><td>Province-level attribution, not findspot. The base rate matters and should be reported alongside.</td></tr>
+        <tr><td>Dating</td><td>Ground-truth ranges</td><td>13 years average distance</td><td>An average, so the tail matters. The <em>Res Gestae</em> case shows a two-peaked distribution rather than a point estimate.</td></tr>
+      </tbody>
+    </table>
+    <p>These are the authors' numbers. They are not directly comparable to Ithaca's: different language, corpus, task definition, and split. The honest comparison is qualitative: Aeneas adds retrieval, unknown-length restoration, and images, and it improves the state of the art on its own benchmark.</p>
+
+    <h2>The <em>Res Gestae</em> case</h2>
+    <p>The <em>Res Gestae Divi Augusti</em> is a first-person account of Augustus's achievements, preserved in a monument at Ancyra and in other copies. Its date is debated. Aeneas produces a distribution with two peaks — a smaller one around 10–1 BCE and a larger one around 10–20 CE — which corresponds to the two live scholarly hypotheses. It also retrieves parallels from imperial legal texts, which is the kind of connection a historian would otherwise have to find by reading.</p>
+    <p>This is a good example of what a model can contribute without settling a debate: it quantifies the evidence for each hypothesis and surfaces the parallels that support them. It does not choose. The choice remains a historical argument.</p>
+
+    <h2>The historian study</h2>
+    <p>Twenty-three historians worked on 60 held-out inscriptions. Each item was done in one of three conditions: alone, with Aeneas's retrieved parallels, or with parallels plus predictions. The design separates the value of evidence (parallels) from the value of an answer (predictions), which is the right decomposition if you want to know what the tool contributes.</p>
+    <p>Reported outcomes: parallels were judged useful starting points in 90% of cases; confidence improved by 44%; and the combination beat both the historians alone and the model alone on restoration and geographical attribution. Dating was within 13 years on average.</p>
+
+    <div class="callout fix">
+      <span class="tag">What Aeneas established</span>
+      <p>Contextualization can be operationalized as retrieval at a scale no scholar can match; unknown-length restoration is possible; images add provenance information; and human–AI complementarity can be measured with a controlled design.</p>
+    </div>
+    <div class="callout resid">
+      <span class="tag">What it did not establish</span>
+      <p>That the retrieval is historically relevant rather than lexically similar; that the model generalizes beyond Latin and the LED's metadata; that the restoration is semantically or historically true; or that a historian's long-run judgement improves. The study measures task accuracy and confidence, not the quality of the resulting argument.</p>
+    </div>
+
+    <h2>Five criticisms worth taking seriously</h2>
+    <p><strong>1. Similarity is not relevance.</strong> An embedding can retrieve an inscription that shares a formula and has nothing to do with the query's historical situation. The paper shows that historians find the parallels useful, which is evidence against the strongest version of this criticism, but it does not show that the ranking is calibrated to relevance.</p>
+    <p><strong>2. The metadata is doing some of the work.</strong> Date and provenance are inputs to the embedding. A model can retrieve neighbours because they are from the same province and period, not because the text is parallel. That is useful for search, but it makes the "contextual" claim harder to interpret. An ablation that removes metadata from the embedding is essential.</p>
+    <p><strong>3. The corpus is small and Latin-specific.</strong> Sixteen million characters is a lot for epigraphy and very little for a language model. The paper's own limitations section says this. Portability to Greek, cuneiform, or an isolate is an open question, not a demonstrated property.</p>
+    <p><strong>4. Unknown-length restoration is still hard.</strong> 58% Top-20 sounds high until you remember that it means two in five gaps have no correct fill in the top twenty. The length distribution is a likely source of error, which is exactly what E2 tests.</p>
+    <p><strong>5. The human study is small.</strong> Twenty-three experts and 60 items is large for the field and small for a claim about expertise. The confidence gain is not the same as an accuracy gain, and the long-run effects are unmeasured.</p>
+
+    <h2 id="experiments">Experiment map</h2>
+    <p>This project designs six experiments around the two papers. Aeneas is the reference system for all of them, and the direct target of E1–E4.</p>
+
+    <table class="prose-table">
+      <thead><tr><th>Protocol</th><th>Hypothesis</th><th>Aeneas's role</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../experiments/PROTOCOL.html#e1">E1</a></td><td>Context gains are concentrated in formulaic text.</td><td>Reference model; stratify by formulaicness; ablate retrieval.</td></tr>
+        <tr><td><a href="../experiments/PROTOCOL.html#e2">E2</a></td><td>Length prediction is the bottleneck for unknown-length gaps.</td><td>Compare oracle, predicted, and marginalized length.</td></tr>
+        <tr><td><a href="../experiments/PROTOCOL.html#e3">E3</a></td><td>Some multimodal provenance gain is photographic artifact.</td><td>Text-only vs image-only vs joint; style control.</td></tr>
+        <tr><td><a href="../experiments/PROTOCOL.html#e4">E4</a></td><td>Date distributions are informative but miscalibrated OOD.</td><td>Reliability diagrams; RGDA case; held-out periods.</td></tr>
+        <tr><td><a href="../experiments/PROTOCOL.html#e5">E5</a></td><td>Human + model beats both, with caveats.</td><td>Replication with a pre-registered, blinded design.</td></tr>
+        <tr><td><a href="../experiments/PROTOCOL.html#e6">E6</a></td><td>LLM success is partly contamination.</td><td>Task-specific baseline in a contamination-controlled benchmark.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What to take from the paper</h2>
+    <p>Three things, in order of importance.</p>
+    <p><strong>The task decomposition is the contribution.</strong> Retrieval, restoration, provenance, and dating are separate questions with separate evidence. A model that collapses them into one prompt loses the ability to say which evidence supports which answer.</p>
+    <p><strong>Evidence must be external and inspectable.</strong> A ranked list of real inscriptions is a scholarly object. An attention map is not. This is the difference between an instrument and an oracle.</p>
+    <p><strong>The human is part of the method.</strong> The study is not a usability check. It is how the paper knows whether the outputs are useful, and it shapes the interface: parallels, uncertainty, and saliency are presented because a historian needs to evaluate them.</p>
+
+    <p>What the paper does not do is decipher an unknown language. It reads a well-attested one with a large corpus. That is a different achievement, and this project is careful not to conflate them.</p>
+
+    <nav class="chapter-nav">
+      <a href="ithaca.html">← Ithaca</a>
+      <a href="../experiments/PROTOCOL.html">Experiment program →</a>
+    </nav>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Paper study</div>
+    <div><a href="../index.html">Home</a> · <a href="ithaca.html">Ithaca</a> · <a href="../experiments/PROTOCOL.html">Experiments</a></div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

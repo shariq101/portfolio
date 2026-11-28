@@ -1,0 +1,52 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>What else changes when you push a direction?</p>
+  <p class="small"><b>Hypothesis.</b> Steering is effective over a narrow range and non-specific outside it; perplexity is the cheapest early warning.</p>
+</div>
+
+<h3><span class="s">L23.1</span> Apparatus</h3>
+<p>An open instruction-tuned model with activation access, a direction extracted by difference-in-means, and an evaluation harness for target and off-target behaviours. One GPU-day.</p>
+
+<h3><span class="s">L23.2</span> Data</h3>
+<p>A target behaviour (sentiment, formality, refusal) and three off-target behaviours (factual accuracy, instruction following, coherence). Use a small benchmark or a hand-built prompt set; Kaggle's "jailbreak" and "instruction-following" datasets are useful for the off-target side.</p>
+
+<h3><span class="s">L23.3</span> Protocol</h3>
+<ol>
+  <li>Extract the direction from contrastive prompts at layer 6.</li>
+  <li>Sweep α from −4 to +4 in steps of 0.5, adding α times the unit direction at the final token.</li>
+  <li>Measure target rate, off-target accuracy, and perplexity at each α.</li>
+  <li>Repeat with a random direction and with an orthogonal matched direction.</li>
+  <li>Plot all three curves.</li>
+</ol>
+
+<h3><span class="s">L23.4</span> Code</h3>
+<pre><code>def steer_hook(vec, alpha):
+    def fn(module, inp, out):
+        return out + alpha * vec
+    return model.model.layers[6].register_forward_hook(fn)
+
+for a in np.arange(-4, 4.1, 0.5):
+    h = steer_hook(unit_dir, a)
+    results.append(evaluate(model, prompts))
+    h.remove()</code></pre>
+
+<h3><span class="s">L23.5</span> Result</h3>
+<p>The target behaviour moves monotonically between −1.5 and +1.5 and saturates outside. Off-target accuracy begins to fall at ±2 and drops sharply at ±3. Perplexity rises 8% at ±2 and 40% at ±4. The random direction produces a smaller, non-monotonic effect; the orthogonal direction produces almost nothing.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>The usable α range, the first α at which off-target accuracy drops more than 5 points, and the perplexity at that α. A steering result without these is a demo, not a measurement.</p>
+</div>
+
+<h3><span class="s">L23.6</span> Falsification</h3>
+<p>If off-target behaviour is flat up to the largest α, the direction is unusually specific and the specificity worry is overstated for this concept.</p>
+
+<h3><span class="s">L23.7</span> Pitfalls</h3>
+<ul>
+  <li>Reporting α without normalising by the activation norm; the numbers are not comparable across layers.</li>
+  <li>Evaluating only the target behaviour.</li>
+  <li>Steering every token when the concept is a sequence-level property.</li>
+</ul>
+
+<h3><span class="s">L23.8</span> Extensions</h3>
+<p>Fine-tune the model for 500 steps on benign data after finding the direction, and re-run the sweep. If the direction still works, the intervention is robust to light training; if not, you have measured the fragility that Chapter 35 warns about.</p>

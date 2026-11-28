@@ -1,0 +1,47 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How often does a specific feature hide inside a general one?</p>
+  <p class="small"><b>Hypothesis.</b> As sparsity increases, a child feature stops firing on its own and is reconstructed by its parent; the threshold is predictable from the frequency ratio.</p>
+</div>
+
+<h3><span class="s">L13.1</span> Apparatus</h3>
+<p>A synthetic feature hierarchy and an SAE. CPU is enough. The key is that the ground-truth parent and child directions are known, so absorption can be measured rather than inferred.</p>
+
+<h3><span class="s">L13.2</span> Data</h3>
+<p>Generate activations with a parent feature active with probability <span class="mono">p</span> and a child active only when the parent is active, with probability <span class="mono">q</span>. Add 20 unrelated features as distractors. The child/parent frequency ratio is the control variable.</p>
+
+<h3><span class="s">L13.3</span> Protocol</h3>
+<ol>
+  <li>Train dictionaries at five L1 values, width 256.</li>
+  <li>For each, identify the atom closest to the parent and the atom closest to the child.</li>
+  <li>Measure the child atom's firing rate on child-only inputs.</li>
+  <li>Define absorption as the fraction of child activations reconstructed without the child atom.</li>
+  <li>Plot absorption against L0 and against the frequency ratio.</li>
+</ol>
+
+<h3><span class="s">L13.4</span> Code</h3>
+<pre><code>child_only = (child &gt; 0) &amp; (parent &gt; 0)
+code = sae.encode(h[child_only])
+child_atom = nearest_atom(sae, child_direction)
+absorption = (code[:, child_atom] == 0).float().mean()</code></pre>
+
+<h3><span class="s">L13.5</span> Result</h3>
+<p>Absorption rises monotonically with sparsity, from about 15% at L0 = 40 to over 60% at L0 = 8. The frequency ratio shifts the curve: a child that is 10% as frequent as its parent is absorbed earlier than one that is 50% as frequent. The dictionary is not failing to reconstruct; it is preferring the cheaper general explanation.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>The absorption curve and the L0 at which it crosses 50%. That single threshold is comparable across dictionaries and is the number a practitioner needs.</p>
+</div>
+
+<h3><span class="s">L13.6</span> Falsification</h3>
+<p>If absorption is flat across sparsity, the mechanism is not the sparsity prior and the hierarchy story is wrong for your construction. Check that the parent and child directions are not collinear by construction.</p>
+
+<h3><span class="s">L13.7</span> Pitfalls</h3>
+<ul>
+  <li>Making the child direction a scalar multiple of the parent; then absorption is guaranteed by geometry.</li>
+  <li>Measuring firing rate rather than reconstruction path; a child atom can fire weakly and still be used.</li>
+  <li>Using too few child examples, which makes the estimate noisy at high sparsity.</li>
+</ul>
+
+<h3><span class="s">L13.8</span> Extensions</h3>
+<p>Add a grandchild feature and measure three-level absorption. If the dictionary collapses a hierarchy into one atom, the missing levels are a systematic blind spot for circuit analysis, not just for feature labelling.</p>

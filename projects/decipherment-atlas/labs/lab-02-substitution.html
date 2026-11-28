@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2 · Break a substitution — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="lab-03-polyalphabetic.html">Next lab →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 02 · Cryptanalysis</p>
+    <h1>Break a substitution</h1>
+    <p class="sub">A 26-letter key has 88 bits of entropy. Hill-climbing against a character n-gram model recovers it from a few hundred characters — sometimes. This lab lets you find the boundary.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">26! key space</span><span class="pill">hill climbing</span><span class="pill">random restarts</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>Frequency analysis is a ranking heuristic: it tells you which cipher sign probably maps to <em>e</em>, then to <em>t</em>, and so on. Hill-climbing replaces the ranking with a search. Start with a random key, decode the ciphertext, score the result with a language model, swap two letters, and keep the swap if the score improves. Repeat.</p>
+    <p>How much ciphertext does that need? And what does failure look like?</p>
+
+    <h2>The setup</h2>
+    <p>The plaintext is a slice of the English teaching corpus. A random one-to-one substitution produces the ciphertext (spaces and punctuation are preserved, which is generous — real ciphers often are not). The scorer is a character 5-gram model with backoff trained on English. The search uses random restarts because the objective has many local maxima.</p>
+    <p>This is a deliberately favourable setting: the language is known, the alphabet is known, the cipher is monoalphabetic, and the training corpus is the right language. Every one of those assumptions is a lever in the experiment.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Start at 300 characters and break it. Then try 80. At what length does the search stop recovering the key?</li>
+      <li>Increase the restarts. A single run can get stuck; the scoring curve shows the plateau.</li>
+      <li>Look at the recovered key grid. Errors are rarely random: letters that are rare, or that occupy similar contexts, trade places.</li>
+      <li>Run the <strong>length sweep</strong>. It repeats the break at four lengths with a fixed budget, so you can see the cliff rather than infer it.</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>Success depends on the ratio of signal to search space. Each character contributes roughly one bit of constraint; the key needs about 88 bits. Short texts do not contain enough constraints, so many keys score almost equally well and the search lands on a plausible-looking wrong answer. This is the central failure mode of statistical decipherment, and it never fully disappears: it only moves.</p>
+    <p>The score curve is also instructive. It rises quickly, then flattens. The flat region is where the model can no longer distinguish the true key from its neighbours. A better language model makes the true key stand out more; it does not make the search global.</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>With a known language and a monoalphabetic cipher, decipherment is a solved optimization problem given enough text — no crib, no expert, no bilingual.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>Short ciphertexts, polyalphabetic keys, unknown alphabets, and — most importantly — the wrong language model. Change the plaintext to Latin while keeping the English model, and the search confidently converges on nonsense.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>The method cannot tell you that it failed. It returns a key and a decoded string with the same confidence whether or not the key is right. Lab 3 breaks the monoalphabetic assumption; Chapter 9 returns to the evaluation problem.</p></div>
+
+    <h2>Challenge</h2>
+    <p>Fix the ciphertext at 200 characters and run the break ten times. Record the letter accuracy. Then raise the restarts and run ten more. Does more search fix short-text failure, or does it merely produce different wrong answers? What does that imply about the value of compute in decipherment?</p>
+    <p class="footnote">Reads with <a href="../book/02-information-and-redundancy.html">Chapter 2</a> and <a href="../book/03-classical-toolkit.html">Chapter 3</a>. The Kaggle pack scales this to a neural language model and reports the same cliff.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Instrument · substitution breaker</span><span id="l2-status">ready</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l2-len">Plaintext length · <span id="l2-lenv">420</span> chars</label><input id="l2-len" type="range" min="80" max="1200" step="20" value="420"></div>
+          <div><label for="l2-restarts">Restarts · <span id="l2-restartsv">4</span></label><input id="l2-restarts" type="range" min="1" max="8" step="1" value="4"></div>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <div class="fix"><button class="btn" id="l2-gen">Generate cipher</button></div>
+          <div class="fix"><button class="btn" id="l2-break">Break it</button></div>
+          <div class="fix"><button class="btn ghost" id="l2-sweep">Length sweep</button></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat"><span class="k">Letter accuracy</span><span class="v" id="l2-acc">—</span></div>
+          <div class="stat"><span class="k">Exact words</span><span class="v" id="l2-words">—</span></div>
+          <div class="stat"><span class="k">Score</span><span class="v" id="l2-score">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Ciphertext</span><span id="l2-ciphermeta">—</span></div>
+      <div class="pb tight"><div class="out" id="l2-cipher" style="max-height:150px"></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Search progress</span><span>log-probability</span></div>
+      <div class="pb tight"><canvas id="l2-chart" height="150"></canvas>
+        <div class="legend"><span><i style="background:#6fc7a6"></i> best restart</span><span><i style="background:#a3581c"></i> others</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Decoded text</span><span>green = correct letter</span></div>
+      <div class="pb tight"><div class="out" id="l2-out" style="max-height:260px"></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Recovered key</span><span>cipher → plain</span></div>
+      <div class="pb tight"><div class="ciphergrid" id="l2-key"></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Length sweep</span><span>fixed budget</span></div>
+      <div class="pb tight">
+        <table class="data" id="l2-sweep-table">
+          <thead><tr><th>length</th><th>mean acc.</th><th>runs</th><th>best</th></tr></thead>
+          <tbody><tr><td colspan="4" class="l">Run the sweep to measure the cliff.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 02</div>
+    <div><a href="index.html">All labs</a> · <a href="../book/03-classical-toolkit.html">Chapter 3</a> · <a href="lab-03-polyalphabetic.html">Next: periodicity →</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab02.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

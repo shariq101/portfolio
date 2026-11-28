@@ -1,0 +1,42 @@
+<div class="ch-body">
+
+<p class="epigraph">The attention pattern says where it looks. The OV matrix says what it does. They can point in opposite directions.</p>
+
+<p>Copy suppression is the case that taught the field to separate a head's attention from its function. A head attends to the token it appears to predict — and then writes the opposite, suppressing the repetition it seems to implement.</p>
+
+<h2><span class="s">65.1</span> The observation</h2>
+
+<p>In GPT-2 small, a set of heads attends strongly to repeated tokens, exactly like induction heads. But ablating them makes the model <i>more</i> likely to repeat, and their <span class="mono">W_OV</span> is approximately negative identity on the relevant subspace.</p>
+
+<p>The head is a copy suppressor: it detects that the model is about to repeat a token it has already produced, and pushes against it. The attention pattern is the detection; the negative OV is the correction.</p>
+
+<h2><span class="s">65.2</span> Why the mistake is easy</h2>
+
+<p>Attention visualisation is the most legible artefact in interpretability, and it invites the inference "attends to X, therefore copies X". The inference requires the OV circuit, which is invisible in the attention map.</p>
+
+<p>Copy suppression is the counterexample that makes the point undeniable: same pattern as induction, opposite function. Any method that reads function from attention alone will misclassify it.</p>
+
+<h2><span class="s">65.3</span> What it implements</h2>
+
+<p>A calibration mechanism. Repetition is a failure mode — degenerate loops — and copy suppression raises the cost of repeating a token that has already appeared. It is a form of self-correction implemented in the weights, and it is one of the few circuits whose function is best described in behavioural terms rather than linguistic ones.</p>
+
+<div class="box measure">
+  <span class="blabel">Literature value</span>
+  <span class="metric">negative identity, not copy</span>
+  <p>The OV matrix is approximately negative identity on the relevant subspace. The sign is the whole story, and it is not visible in the attention pattern.</p>
+</div>
+
+<h2><span class="s">65.4</span> The general lesson</h2>
+
+<p>Function is a property of the pair (pattern, OV), not of either alone. A circuit diagram that labels an edge "copies" without checking the sign is making an unverified claim. The check is cheap — read the matrix — and it is skipped constantly.</p>
+
+<p>This is also why dictionary-based circuit tracing is appealing: a feature carries its own sign and its own readout, so the ambiguity is smaller. It is not zero, because a feature can be polysemantic in its downstream effects, but it is smaller.</p>
+
+<h2><span class="s">65.5</span> Exercises</h2>
+<ol>
+  <li><b>Find.</b> Locate a copy-suppression head. Is its OV negative?</li>
+  <li><b>Ablate.</b> Does repetition increase?</li>
+  <li><b>Classify.</b> For ten heads, predict function from OV, not attention.</li>
+</ol>
+
+</div>

@@ -1,0 +1,78 @@
+<div class="ch-body">
+
+<p class="epigraph">The field's bottleneck is not methods but measurement.</p>
+
+<p>Every critique in Part X reduces, in practice, to a missing piece of infrastructure. Underdetermination is unmeasurable without shared intervention sets; proxy fidelity is unmeasurable without a target to compare against; ontology is unmeasurable without hidden ground truth. This chapter specifies what a serious evaluation infrastructure would contain.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 47.1 · Hidden ground truth</p>
+    <p class="quote">Evaluation requires tasks on which the correct mechanism is known and not published.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A benchmark with a public answer key measures whether a method can find what a human already named. A hidden key measures whether it can find what is there. The difference is the difference between an exam and a trial.</p>
+      <p>Construction is straightforward: generate synthetic tasks where a specific mechanism is planted (a fixed circuit, a known feature set, a specified algorithm), publish the task but not the mechanism, and score submissions by causal match rather than by description.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That synthetic mechanisms resemble real ones. It establishes measurement, not ecology — and measurement is the precondition for the ecological question.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 47.2 · Standard controls</p>
+    <p class="quote">Ablation without a matched control is not evidence.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Every intervention needs a control with the same distributional cost but no information: a random direction of equal norm, a random component of equal size, a shuffled-label probe. The control estimates the damage the intervention does by existing, not by meaning.</p>
+      <p>Journals in other fields require this. Interpretability papers often report the intervention and omit the control, which makes the effect size uninterpretable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The fix is cheap: a checklist. Does the paper report (1) the intervention semantics, (2) a matched control, (3) variance across prompts, (4) a held-out split, (5) the code? Five boxes, and most current work fails two.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 47.3 · Replication as a norm</p>
+    <p class="quote">Feature catalogues are published without replication rates, so a dictionary's headline count overstates its stable content.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A replication rate is a second training run with a different seed matched against the first. It costs one extra run and changes the meaning of every number in the paper.</p>
+      <p>The norm should be: report the fraction of features that replicate at cosine above a threshold, and report the frequency dependence. Without it, "we found 34 million features" is a statement about one run.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That replication implies correctness. A stable artefact is still an artefact — but instability guarantees the feature is not a property of the model.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 47.4 · Tooling</p>
+    <p class="quote">The field needs shared instruments, not shared anecdotes.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four tools would change the rate of progress. A <b>patching library</b> with correct semantics and controls built in. A <b>dictionary registry</b> with replication metadata. A <b>counterfactual dataset builder</b> for IIA. A <b>cost calculator</b> that reports GPU-hours per claim.</p>
+      <p>Each exists in fragments. None is standard, and the absence of standards is why results are hard to compare.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is unglamorous work with high leverage. A well-maintained patching library does more for the field's reliability than another method paper.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">47.5</span> Exercises</h2>
+<ol>
+  <li><b>Checklist.</b> Score five recent papers against the five boxes. What is the modal failure?</li>
+  <li><b>Replication.</b> Re-run your own dictionary with a new seed. What fraction replicates?</li>
+  <li><b>Hidden key.</b> Design a task whose mechanism you do not publish. Can a colleague recover it?</li>
+</ol>
+
+</div>

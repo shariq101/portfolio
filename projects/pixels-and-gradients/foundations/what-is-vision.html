@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a pixel promises · Pixels & Gradients</title>
+<meta name="description" content="Image formation, colour, digitisation, the inverse problem, the abstraction ladder, and why vision is hard.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="what-is-vision" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link active" href="../foundations/what-is-vision.html" aria-current="page"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Foundations · chapter one</div><h1>What a pixel promises</h1><p class="standfirst">Image formation, colour, digitisation, the inverse problem, the abstraction ladder, and why vision is hard.</p><div class="chips"><span class="chip part">Part I · Foundations</span><span class="chip">12 min read</span><span class="chip accent">2 interactives</span><span class="chip">Beginner</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>A camera does not record a scene. It records a <strong>measurement</strong> of the light arriving at a surface, integrated over time, wavelength, and area, then quantised and compressed. Everything that follows — classification, detection, depth, generation — is an inference from that measurement back to the world. The inference is ambiguous in principle and difficult in practice, and the entire architecture of modern vision is a set of bets about which ambiguities can be resolved from data.</p>
+<p>This chapter builds the object that all of Part II will optimise. By the end you should be able to look at an image and see, simultaneously, a picture and a tensor; a scene and a projection; a datum and a loss waiting to happen.</p>
+<h2 id="1-1-the-imaging-pipeline">1.1 The imaging pipeline</h2>
+<p>Light leaves a source, scatters off surfaces, passes through a lens, and lands on a sensor. Each stage loses information and adds assumptions.</p>
+<p><strong>Radiance.</strong> A scene is described by a radiance function $L(x, y, \lambda, t, \phi, \theta)$: power per unit area per unit solid angle per wavelength, at each surface point, in each direction, at each time. This is far too much to record. A camera integrates over a finite aperture, a finite exposure, and a spectral response.</p>
+<p><strong>Projection.</strong> The simplest model is the pinhole. A 3-D point $(X, Y, Z)$ in camera coordinates projects to</p>
+<div class="eq">$$
+u = f_x \frac{X}{Z} + c_x, \qquad v = f_y \frac{Y}{Z} + c_y .
+$$</div>
+<p>The division by $Z$ is the whole story of perspective: equal-sized objects shrink with distance, parallel lines meet at a vanishing point, and a single image cannot tell a small nearby object from a large distant one. In homogeneous coordinates this is a $3 \times 4$ matrix, and the full camera is</p>
+<div class="eq">$$
+\begin{bmatrix} u \\ v \\ 1 \end{bmatrix} \;\propto\; K\,[R \mid t] \begin{bmatrix} X \\ Y \\ Z \\ 1 \end{bmatrix},
+\qquad
+K = \begin{bmatrix} f_x &amp; 0 &amp; c_x \\ 0 &amp; f_y &amp; c_y \\ 0 &amp; 0 &amp; 1 \end{bmatrix}.
+$$</div>
+<p>$K$ holds the <strong>intrinsics</strong> — focal lengths in pixels and the principal point. $[R \mid t]$ holds the <strong>extrinsics</strong> — where the camera is and which way it looks. A 50 mm lens on a 36 mm-wide sensor has a horizontal field of view of $2\arctan(18/50) \approx 39.6^\circ$. A phone camera with a 4 mm lens and a 7 mm sensor has a much wider field of view and much less light per pixel; the physics of the lens is the first constraint on what any algorithm can see.</p>
+<p><strong>Lens and sensor.</strong> A real lens has finite aperture, aberrations, and a point spread function; a real sensor has noise, a colour filter array, and a nonlinear response. The camera pipeline — demosaicing, white balance, denoising, tone mapping — is itself a lossy, opinionated transformation. Two cameras photographing the same scene can produce tensors that differ by more than two different scenes do. This is why preprocessing must be part of the model contract, not an afterthought.</p>
+<p><strong>Digitisation.</strong> The continuous image is sampled on a grid and quantised to integers. A typical dataset image is $H \times W \times 3$ with 8 bits per channel: $224 \times 224 \times 3 = 150{,}528$ numbers, each in $\{0, \dots, 255\}$. A batch adds a dimension: $B \times C \times H \times W$ in PyTorch, $B \times H \times W \times C$ in TensorFlow. Getting this convention wrong is not a cosmetic bug; it silently transposes your image.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Sampling is not free</span></div><div class="box-body"><p>Nyquist's theorem says a signal must be sampled at more than twice its highest frequency to be reconstructed. A sensor that samples a fine checkerboard below that rate produces <strong>aliasing</strong>: a low-frequency pattern that was not in the scene. This is why cameras have optical low-pass filters, why resizing requires an anti-aliasing filter, and why data augmentation that resizes with nearest-neighbour can create textures the model will learn to exploit.</p></div></aside>
+<h2 id="1-2-colour-is-a-projection-too">1.2 Colour is a projection too</h2>
+<p>A colour image is not a spectrum. It is three integrals of the spectrum against three sensor response curves. Two physically different spectra can produce the same RGB triple — <strong>metamerism</strong> — which is why a photograph can match a paint sample under one light and fail under another. The sRGB standard defines the primaries, the white point, and a transfer function; 8-bit sRGB has $256^3 = 16.7$ million possible colours, a tiny subset of what the eye can discriminate.</p>
+<p>For a vision model, colour is both signal and nuisance. It is signal when the task depends on it (ripeness, traffic lights, medical stains). It is nuisance when the same object appears under tungsten, daylight, or shade. Augmentations such as colour jitter are attempts to teach invariance; they can also destroy the very cue a task needs. The right question is not "is colour augmentation good?" but "is colour part of the label-generating process?"</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">The preprocessing contract</span></div><div class="box-body"><p>A model trained on ImageNet-style normalisation — mean $[0.485, 0.456, 0.406]$, standard deviation $[0.229, 0.224, 0.225]$ — expects inputs in $[0,1]$ with that exact channel order. Feed it BGR, or 0–255, or unnormalised images, and accuracy collapses without an error. Industrial failures are frequently of this kind: not a broken model, a broken contract between the camera, the loader, and the weights.</p></div></aside>
+<h2 id="1-3-an-image-is-a-function-and-a-tensor">1.3 An image is a function, and a tensor</h2>
+<p>The tensor inspector below makes the abstraction concrete. Hover a pixel: you are reading $I(y, x) \in \mathbb{R}^3$. The $7 \times 7$ neighbourhood is what a $7 \times 7$ convolution sees at that position. The whole image is a function on a discrete grid, and every operation in a vision model is a local or global function of that grid.</p>
+<figure class="widget" data-widget="tensor" data-config="{&quot;title&quot;: &quot;From picture to tensor&quot;, &quot;hint&quot;: &quot;hover the image · click to cycle channels&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>Three consequences follow, and they recur throughout the course.</p>
+<ol><li><strong>Spatial structure is the only structure.</strong> Permuting the pixels destroys the image but not the tensor. Any model that treats the tensor as a bag of numbers throws away the thing that makes vision possible. This is the inductive bias of convolution and the reason a multilayer perceptron on raw pixels is a poor vision model.</li><li><strong>Resolution is a choice with a cost.</strong> Doubling height and width quadruples the number of pixels and, for a convolutional layer, quadruples the compute. Most detection and segmentation systems trade resolution for context, then recover detail with skips or pyramids.</li><li><strong>Normalisation is part of the model.</strong> A pixel value is a quantised, gamma-encoded, white-balanced measurement. The network learns a function of <em>that</em>, not of radiance.</li></ol>
+<h2 id="1-4-the-inverse-problem">1.4 The inverse problem</h2>
+<p>Given $I$, recover the scene $S$ that produced it. The mapping $S \mapsto I$ is many-to-one. A sphere and a disc can cast the same silhouette; a convex face and a concave mask can produce the same shading; a small object close to the camera and a large object far away can produce the same image. The ambiguity is not a bug in our algorithms; it is a property of projection.</p>
+<p>Classical vision handled this with <strong>priors</strong>: smoothness of surfaces, piecewise constancy of albedo, symmetry of faces, the assumption that light comes from above, the assumption that objects are rigid. Analysis-by-synthesis made the prior explicit: render a hypothesis, compare to the image, update the hypothesis. Modern discriminative models replace the explicit prior with a learned one, but they do not escape the ambiguity. They learn a distribution over plausible scenes conditioned on images, and they inherit the biases of their training distribution.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">The shortcut problem</span></div><div class="box-body"><p>A classifier trained to distinguish "wolf" from "husky" can learn to detect snow, because snow correlates with the label in the dataset. A model trained on hospital images can learn the scanner model. A detector trained on one city can learn the architecture of its buildings. This is not adversarial; it is the natural consequence of optimising a correlation. The model is answering the question you asked, not the question you meant.</p></div></aside>
+<p>The practical lesson is that <strong>a dataset is a set of interventions on the world</strong>, and the model learns whichever intervention is most predictive. If you want the model to use shape rather than texture, you must make texture uninformative — through augmentation, through a different dataset, or through an architectural prior. This is the deepest connection between Part I and Part II: the loss surface is shaped by the data, and the optimizer will find the cheapest descent, not the one you intended.</p>
+<h2 id="1-5-the-abstraction-ladder">1.5 The abstraction ladder</h2>
+<p>The source lecture asks, repeatedly, "what does an image tell you?" The answers form a ladder. Each rung is a different representation, and each has a different computational character.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Level</th><th style="text-align:left">What is represented</th><th style="text-align:left">Classical approach</th><th style="text-align:left">Learned approach</th><th style="text-align:left">Failure mode</th></tr></thead><tbody><tr><td style="text-align:left">Pixels</td><td style="text-align:left">measurements</td><td style="text-align:left">—</td><td style="text-align:left">—</td><td style="text-align:left">noise, quantisation</td></tr><tr><td style="text-align:left">Edges</td><td style="text-align:left">local discontinuities</td><td style="text-align:left">Canny, Sobel</td><td style="text-align:left">early conv filters</td><td style="text-align:left">texture, blur</td></tr><tr><td style="text-align:left">Regions</td><td style="text-align:left">coherent patches</td><td style="text-align:left">superpixels, graph cuts</td><td style="text-align:left">feature clustering</td><td style="text-align:left">occlusion, weak boundaries</td></tr><tr><td style="text-align:left">Objects</td><td style="text-align:left">named, localised things</td><td style="text-align:left">templates, parts</td><td style="text-align:left">detectors, ViTs</td><td style="text-align:left">long tail, small objects</td></tr><tr><td style="text-align:left">Relations</td><td style="text-align:left">who is next to what</td><td style="text-align:left">scene graphs, rules</td><td style="text-align:left">graph networks, VLMs</td><td style="text-align:left">combinatorial ambiguity</td></tr><tr><td style="text-align:left">Narrative</td><td style="text-align:left">intention, affect</td><td style="text-align:left">—</td><td style="text-align:left">captioning, multimodal LLMs</td><td style="text-align:left">hallucination, grounding</td></tr></tbody></table></div>
+<p>The ladder is not a pipeline that modern systems follow literally. A ViT can attend from a patch to a distant patch in the first layer; a detector can output boxes without ever materialising a segmentation. But the ladder is the right <strong>diagnostic</strong>: when a system fails, ask which rung the error belongs to. A box that is slightly off is a localisation error; a box on the wrong object is a recognition error; a caption that invents a relationship is a narrative error. The fixes are different.</p>
+<figure class="widget" data-widget="layers" data-config="{&quot;title&quot;: &quot;Six questions about the same image&quot;, &quot;hint&quot;: &quot;switch the question being asked&quot;, &quot;start&quot;: &quot;objects&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>Notice what changes as you move up the ladder. Geometry is objective and measurable; objects require a taxonomy; relations require a definition of "next to"; narrative requires a theory of mind. The evaluation problem gets harder at every step, which is why the next chapter spends so much time on metrics.</p>
+<h2 id="1-6-why-vision-is-hard">1.6 Why vision is hard</h2>
+<p>The source lecture credits Andrej Karpathy's 2012 essay with the canonical demonstration: a cat image, slightly perturbed, is classified as a "remote control" or an "airliner". The point is not that neural networks are fragile in a vacuum. The point is that the mapping from pixels to labels is <strong>not smooth in the way human perception is</strong>. A one-pixel change can flip a prediction because the model's decision boundary is close to the data manifold in a direction humans do not perceive.</p>
+<p>Five nuisance factors account for most of the difficulty:</p>
+<ul><li><strong>Pose and viewpoint.</strong> The same object projects differently from every camera position.</li><li><strong>Illumination.</strong> Shading, shadows, colour temperature, and specularities change appearance without changing identity.</li><li><strong>Occlusion.</strong> Objects are partially hidden, often by other objects of the same class.</li><li><strong>Deformation.</strong> Faces, bodies, cloth, and animals bend; rigid templates fail.</li><li><strong>Intra-class variation.</strong> "Chair" covers a stool, an office chair, and a throne; "cup" covers a mug, a glass, and a bowl with a handle.</li></ul>
+<p>An invariant representation is one that does not change when these factors change. An <strong>equivariant</strong> representation changes in a predictable way: a convolution is equivariant to translation, so a shifted object produces a shifted feature map. Modern architectures mix both: convolution for locality and translation equivariance, attention for global context and content-dependent routing, augmentation for the nuisance factors that the architecture does not encode.</p>
+<h2 id="1-7-what-convolution-actually-computes">1.7 What convolution actually computes</h2>
+<p>The convolutional layer is the smallest unit of inductive bias in vision, and it is worth deriving completely.</p>
+<p>For an input with $C_{in}$ channels, a kernel of size $k \times k$, and $C_{out}$ output channels, the output at position $(i,j)$ is</p>
+<div class="eq">$$
+y_{o}(i,j) = b_o + \sum_{c=1}^{C_{in}} \sum_{u=0}^{k-1} \sum_{v=0}^{k-1} W_o(c,u,v)\, x_c(i + u, j + v).
+$$</div>
+<p>The number of parameters is $C_{out}(C_{in}k^2 + 1)$ — independent of the image size. A $3 \to 64$ layer with $3 \times 3$ kernels has $64 \times (3 \cdot 9 + 1) = 1{,}792$ parameters. At $224 \times 224$ output resolution it performs about $2 \times 1{,}792 \times 50{,}176 \approx 180$ million multiply–accumulates per image. That is the trade: few parameters, many operations.</p>
+<p><strong>Worked example.</strong> Take a $3 \times 3$ patch with a vertical edge:</p>
+<div class="eq">$$
+\begin{bmatrix} 10 &amp; 10 &amp; 50 \\ 10 &amp; 10 &amp; 50 \\ 10 &amp; 10 &amp; 50 \end{bmatrix}
+\quad * \quad
+\begin{bmatrix} -1 &amp; 0 &amp; 1 \\ -2 &amp; 0 &amp; 2 \\ -1 &amp; 0 &amp; 1 \end{bmatrix}
+= -30 + 150 = 120.
+$$</div>
+<p>The Sobel-x response is 120; the Sobel-y response is 0. A horizontal edge produces the opposite pattern. Stack a few of these layers and the effective receptive field grows: three $3 \times 3$ convolutions see a $7 \times 7$ region, because each layer composes the previous one. This is why depth matters more than kernel size for context.</p>
+<p><strong>Output shape.</strong> With padding $p$, stride $s$, and kernel $k$:</p>
+<div class="eq">$$
+H_{out} = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1.
+$$</div>
+<p>A $224$ input with $k=7$, $p=3$, $s=2$ gives $112$; a $3 \times 3$, $p=1$, $s=1$ preserves the size. Most shape bugs in convolutional networks are this formula applied to the wrong variable.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Why weight sharing is a prior</span></div><div class="box-body"><p>A fully connected layer on a $224 \times 224 \times 3$ image to 1,000 outputs has 150 million parameters before any hidden layer. A convolutional layer has 1,792 and still detects the same edge everywhere. The reduction is not just computational: it encodes the assumption that the same feature is useful at different locations. That assumption is true for textures and edges, less true for faces at a fixed position in a passport photo, and false for tasks where absolute position is the label.</p></div></aside>
+<h2 id="1-8-the-pipeline-you-will-spend-the-rest-of-the-course-on">1.8 The pipeline you will spend the rest of the course on</h2>
+<p>Every supervised vision system is the same five-part machine:</p>
+<ol><li><strong>Data</strong>: a sampling distribution, a labelling process, a split protocol.</li><li><strong>Model</strong>: a parameterised function $f_\theta$, with an inductive bias.</li><li><strong>Loss</strong>: a scalar that encodes what "good" means, usually a negative log-likelihood plus regularisers.</li><li><strong>Optimizer</strong>: the algorithm that estimates and follows the gradient of that loss.</li><li><strong>Evaluation</strong>: a protocol that estimates performance on data the model has not seen.</li></ol>
+<p>Part I is about 1, 2, 3 and 5. Part II is about 4, in depth. The split is pedagogical, not real: the loss surface is determined by 1–3, and the optimizer's behaviour is a property of that surface. When a training run fails, the cause is at least as likely to be a data or loss problem as an optimizer problem.</p>
+<h2 id="1-9-code-images-and-convolution-from-scratch">1.9 Code: images and convolution from scratch</h2>
+<p>This is the entire tensor contract, in NumPy:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+# H x W x 3 uint8, as a camera or PIL gives it to you
+img = np.random.randint(0, 256, size=(224, 224, 3), dtype=np.uint8)
+
+# NCHW float32, as PyTorch wants it
+x = img.astype(np.float32) / 255.0          # [0, 1]
+x = np.transpose(x, (2, 0, 1))[None]        # [1, 3, 224, 224]
+mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)[None, :, None, None]
+std  = np.array([0.229, 0.224, 0.225], dtype=np.float32)[None, :, None, None]
+x = (x - mean) / std
+assert x.shape == (1, 3, 224, 224) and x.dtype == np.float32
+
+def conv2d(x, w, b, stride=1, pad=0):
+    &quot;&quot;&quot;x: [C_in, H, W], w: [C_out, C_in, k, k] -&gt; [C_out, H_out, W_out].&quot;&quot;&quot;
+    C_in, H, W = x.shape
+    C_out, C_in_w, k, _ = w.shape
+    assert C_in == C_in_w
+    xp = np.pad(x, ((0, 0), (pad, pad), (pad, pad)))
+    H_out = (H + 2 * pad - k) // stride + 1
+    W_out = (W + 2 * pad - k) // stride + 1
+    out = np.zeros((C_out, H_out, W_out), dtype=np.float32)
+    for o in range(C_out):
+        for i in range(H_out):
+            for j in range(W_out):
+                patch = xp[:, i*stride:i*stride+k, j*stride:j*stride+k]
+                out[o, i, j] = np.sum(patch * w[o]) + b[o]
+    return out
+
+sobel_x = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float32)
+patch = np.array([[10, 10, 50], [10, 10, 50], [10, 10, 50]], dtype=np.float32)
+print(conv2d(patch[None], sobel_x[None, None], np.zeros(1)))  # [[120.]]</code></pre></div>
+<p>The loops are deliberately explicit. In production you would call `torch.nn.functional.conv2d`, which dispatches to a fused kernel; the semantics are identical, and the shape formula is the thing you will debug.</p>
+<h2 id="1-10-the-frontier">1.10 The frontier</h2>
+<p><strong>Self-supervised pretraining.</strong> Masked autoencoders (MAE, 2021) reconstruct hidden patches; DINOv2 (2023) learns features by self-distillation without labels. The result is a backbone that transfers to depth, segmentation, and retrieval with a light head. The open question is not whether it works but what it learns: features that are excellent for classification can be poor for counting, fine-grained localisation, or 3-D.</p>
+<p><strong>Vision-language models.</strong> CLIP (2021) aligned images and text with a contrastive objective, enabling zero-shot classification by comparing an image embedding to text embeddings. Flamingo (2022) and its successors added cross-attention to a language model, enabling few-shot captioning and VQA. The frontier is <strong>grounding</strong>: a caption can be fluent and wrong; a box can be precise and semantically empty.</p>
+<p><strong>3-D and neural rendering.</strong> NeRF (2020) and 3-D Gaussian splatting (2023) represent a scene as a differentiable function or a set of anisotropic blobs, optimised from posed images. They make novel-view synthesis a gradient problem, and they connect vision back to the geometry of the 1990s. The limitations — dynamic scenes, sparse views, metric scale, transparent materials — are active research.</p>
+<p><strong>Efficiency and embodiment.</strong> Event cameras, quantised inference, and on-device models are changing what "an image" means. A robot does not need a 4K frame at 30 Hz; it needs a sparse stream of events and a policy that closes the loop. This is where the next generation of vision systems will be judged, and where the benchmarks of the 2010s are least useful.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> A point at $(X,Y,Z)=(1,1,5)$ is imaged by a camera with $f_x=f_y=500$, $c_x=320$, $c_y=240$. Compute $(u,v)$. If the point moves to $Z=10$, what happens to its image?</p>
+<p><strong>★ 2.</strong> A $3 \times 3$ convolution with 32 input channels and 64 output channels: how many parameters, including bias? How many multiply–accumulates for a $112 \times 112$ output?</p>
+<p><strong>★★ 3.</strong> Prove that a $k \times k$ convolution with stride 1 and no padding maps a $H \times W$ input to $(H-k+1) \times (W-k+1)$. Then derive the general formula with padding and stride.</p>
+<p><strong>★★ 4.</strong> Construct two different $3 \times 3$ grayscale patches that produce the same Sobel-x and Sobel-y responses. What does this imply about edge detection as an inverse problem?</p>
+<p><strong>★★★ 5.</strong> The tensor inspector shows a 7×7 neighbourhood. For a stack of three $3 \times 3$ convolutions, derive the receptive field. What happens with stride 2 in the first layer? Generalise to $n$ layers.</p>
+<p><strong>★★★ 6.</strong> A model achieves 95% accuracy on a benchmark where 90% of images come from one hospital and the label correlates with scanner type. Design an experiment that would reveal the shortcut, and a training intervention that would reduce it.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#1-1-the-imaging-pipeline">1.1 The imaging pipeline</a><a class="toc-h2" href="#1-2-colour-is-a-projection-too">1.2 Colour is a projection too</a><a class="toc-h2" href="#1-3-an-image-is-a-function-and-a-tensor">1.3 An image is a function, and a tensor</a><a class="toc-h2" href="#1-4-the-inverse-problem">1.4 The inverse problem</a><a class="toc-h2" href="#1-5-the-abstraction-ladder">1.5 The abstraction ladder</a><a class="toc-h2" href="#1-6-why-vision-is-hard">1.6 Why vision is hard</a><a class="toc-h2" href="#1-7-what-convolution-actually-computes">1.7 What convolution actually computes</a><a class="toc-h2" href="#1-8-the-pipeline-you-will-spend-the-rest-of-the-course-on">1.8 The pipeline you will spend the rest of the course on</a><a class="toc-h2" href="#1-9-code-images-and-convolution-from-scratch">1.9 Code: images and convolution from scratch</a><a class="toc-h2" href="#1-10-the-frontier">1.10 The frontier</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../history.html"><span class="pager-dir">← Previous</span><span class="pager-title">A short history of seeing machines</span></a>
+        <a class="pager next" href="../foundations/tasks-data-metrics.html"><span class="pager-dir">Next →</span><span class="pager-title">Tasks, data, measurement</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

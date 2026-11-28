@@ -1,0 +1,84 @@
+<div class="ch-body">
+
+<p class="epigraph">Induction heads appear in a bump, grokking happens after memorisation, and features consolidate before they specialise.</p>
+
+<p>Learning dynamics treats training as an object of explanation rather than a preprocessing step. This chapter covers what develops, when, and why watching it is both a tool for finding mechanisms and a route to predicting capabilities before deployment.</p>
+
+<div class="para" id="p28-1">
+  <div class="src">
+    <p class="pn">¶ 28.1 · Formation and consolidation</p>
+    <p class="quote">Feature-level analyses show that token-level and surface features form first, with abstract, cross-lingual and semantic features forming later.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>There is a curriculum imposed by the loss. Token identity and local statistics are learnable from short context and low-order co-occurrence; abstract features require longer context and more data. So the model learns the cheap structure first and composes it later.</p>
+      <p>This predicts a measurable ordering: surface features early, semantic features late, and a period where the representation is "noisy but structured" before it becomes coherent.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Checkpoint studies confirm the ordering across model sizes. It also explains why early checkpoints are useful for interpretability: the mechanisms are simpler and less entangled, even if the model is worse.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p28-2">
+  <div class="src">
+    <p class="pn">¶ 28.2 · Phase transitions</p>
+    <p class="quote">Induction heads emerge abruptly during training, coinciding with sharp improvements in in-context learning performance.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A phase transition is a sharp change in a macroscopic quantity — loss, accuracy — produced by a continuous change in parameters. The mechanism is usually a circuit becoming functional: heads that were present but misaligned suddenly compose.</p>
+      <p>This is why progress measures matter: loss can fall smoothly while an internal circuit crosses a threshold. Watching the circuit, not the loss, is what makes the transition visible.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In my reproduction, copy accuracy jumps from 0.52 at step 100 to 1.0 at step 150, and the induction scores of all four layer-1 heads rise together. The transition is fast and coordinated — a circuit switching on, not a gradual improvement.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p28-3">
+  <div class="src">
+    <p class="pn">¶ 28.3 · Grokking</p>
+    <p class="quote">Grokking: delayed generalisation long after memorisation, associated with the formation of a structured algorithm.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A network fits the training set quickly by memorising, then much later generalises. The delay is the time it takes for weight decay (or another regulariser) to prefer a simpler algorithm that also fits. The transition is visible in the weights: a Fourier basis for modular addition, a rotation for group operations.</p>
+      <p>Grokking is the clearest evidence that a model can contain two solutions — a memorising one and a generalising one — and switch between them.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>For safety, the lesson is that a checkpoint's behaviour can be a poor guide to its mechanism: the same accuracy can hide a memorising circuit or a generalising one, and training can move between them.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p28-4">
+  <div class="src">
+    <p class="pn">¶ 28.4 · Dynamics as an instrument</p>
+    <p class="quote">Learning dynamics can be studied as an object of explanation and as an interpretability tool to localise mechanisms and test causal hypotheses through training interventions.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three uses. <b>Temporal localisation</b>: a mechanism that appears at step <span class="term">k</span> can be isolated by differencing checkpoints. <b>Causal intervention</b>: ablate a component during training and see whether the capability ever forms. <b>Forecasting</b>: a progress measure that leads the loss predicts capability before it appears.</p>
+      <p>The second is the strongest: it turns "this component is correlated with the capability" into "this component is required for it to develop".</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Developmental interpretability is the research programme built on this (Chapter 31). Its promise is early warning; its problem is that the measures are model-specific and expensive to compute during training.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 24</span>
+  <p>Checkpointing every 50 steps and scoring induction: the score is flat until step 100, rises to 0.87 by step 150, and the loss follows with a lag. The circuit leads the loss, which is the practical content of "progress measure".</p>
+</div>
+
+<h2><span class="s">28.5</span> Exercises</h2>
+<ol>
+  <li><b>Checkpoint sweep.</b> Save every 100 steps and locate the induction transition. Does the loss lead or lag?</li>
+  <li><b>Grokking.</b> Train on modular addition with weight decay and find the generalisation transition. What changes in the weights?</li>
+  <li><b>Training intervention.</b> Ablate a head during training. Does induction ever form?</li>
+  <li><b>Forecast.</b> Use the induction score to predict the loss 200 steps ahead. How good is the forecast?</li>
+</ol>
+
+</div>

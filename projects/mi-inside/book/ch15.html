@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How dictionaries fail · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html" class="on"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch15">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p4.html">Part IV · Dictionaries</a></p>
+    <p class="ch-num" aria-hidden="true">15</p>
+    <h1>How dictionaries fail</h1>
+    <p class="lede">Dead features, duplicated features, absorption, splitting, seed instability, and a deeper identifiability problem: many dictionaries reconstruct equally well and mean different things. A dictionary without a stability report is a hypothesis, not a measurement.</p>
+    <p class="ch-meta">
+      <span>864 words</span><span>≈3 pages</span><span>5 annotated paragraphs</span>
+      <span><a href="../labs/lab13.html">Lab 13</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch15"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>How dictionaries fail</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 340" role="img" aria-label="Failure modes of sparse dictionaries" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch15" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch15" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch15" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch15" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridmx15)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">HOW DICTIONARIES FAIL</text><text x="856" y="26" class="d-mono" text-anchor="end">COVERAGE</text><text x="24" y="68" class="d-mono" text-anchor="start">ROW</text><text x="285.0" y="68" class="d-mono" text-anchor="middle">detect</text><text x="435.0" y="68" class="d-mono" text-anchor="middle">measure</text><text x="585.0" y="68" class="d-mono" text-anchor="middle">mitigate</text><text x="24" y="104" class="d-label" text-anchor="start">dead features</text><rect x="210" y="78" width="140" height="34" rx="3" class="d-cell-full"/><rect x="360" y="78" width="140" height="34" rx="3" class="d-cell-full"/><rect x="510" y="78" width="140" height="34" rx="3" class="d-cell-mid"/><text x="24" y="148" class="d-label" text-anchor="start">absorption</text><line x1="24" y1="114" x2="852" y2="114" class="d-rule-faint"/><rect x="210" y="122" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="360" y="122" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="510" y="122" width="140" height="34" rx="3" class="d-cell-mid"/><text x="24" y="192" class="d-label" text-anchor="start">instability</text><line x1="24" y1="158" x2="852" y2="158" class="d-rule-faint"/><rect x="210" y="166" width="140" height="34" rx="3" class="d-cell-full"/><rect x="360" y="166" width="140" height="34" rx="3" class="d-cell-full"/><rect x="510" y="166" width="140" height="34" rx="3" class="d-cell-full"/><text x="24" y="236" class="d-label" text-anchor="start">polysemantic atoms</text><line x1="24" y1="202" x2="852" y2="202" class="d-rule-faint"/><rect x="210" y="210" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="360" y="210" width="140" height="34" rx="3" class="d-cell-none"/><rect x="510" y="210" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="24" y="272" width="16" height="12" rx="2" class="d-cell-none"/><text x="48" y="283" class="d-caption-2" text-anchor="start">absent</text><rect x="192" y="272" width="16" height="12" rx="2" class="d-cell-mid"/><text x="216" y="283" class="d-caption-2" text-anchor="start">partial</text><rect x="360" y="272" width="16" height="12" rx="2" class="d-cell-full"/><text x="384" y="283" class="d-caption-2" text-anchor="start">established</text></svg></div><figcaption>Instability is the only failure with a standard test. The others are usually reported as anecdotes.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">A dictionary without a stability report is a hypothesis, not a measurement.</p>
+
+<p>The survey's Section 6.5 lists the failure modes that decide whether a dictionary is an instrument or a Rorschach test: dead features, duplication, absorption, splitting, seed instability, and a deeper identifiability problem. This chapter takes each in turn, gives the mechanism that produces it, and specifies the measurement that detects it.</p>
+
+<div class="para" id="p15-1">
+  <div class="src">
+    <p class="pn">¶ 15.1 · Dead features</p>
+    <p class="quote">Dead features are units that never activate on the training distribution, and therefore receive no gradient.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A ReLU unit with negative pre-activation on every input has zero gradient and zero output. It is dead in the strong sense: no amount of further training revives it. The fraction of dead units is a function of initialisation, learning rate and sparsity — higher sparsity kills more units.</p>
+      <p>The measurement is trivial (count units whose maximum activation over a large sample is zero) and the reporting is not: dead units are often excluded from the reported L0, which inflates the apparent efficiency of the dictionary.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Resampling — reinitialising dead units to point at high-reconstruction-error inputs — is the standard fix. It works, and it changes the dictionary, which means a dictionary trained with resampling is not comparable to one without.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p15-2">
+  <div class="src">
+    <p class="pn">¶ 15.2 · Duplication</p>
+    <p class="quote">Feature duplication occurs when multiple dictionary atoms learn the same direction.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If two atoms are nearly parallel, the reconstruction can split a feature's coefficient between them arbitrarily. The objective is indifferent, so the split is determined by initialisation. The dictionary then reports two features where the model has one, and a downstream circuit trace sees two nodes where there is one.</p>
+      <p>Detection: compute pairwise cosine among decoder columns and count pairs above a threshold. Report the distribution, not the count above an arbitrary cut.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Duplication inflates coverage metrics and deflates causal effect per feature, because each duplicate carries only part of the direction. It is one of the reasons a dictionary with a million features can have fewer than a million distinct ones.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p15-3">
+  <div class="src">
+    <p class="pn">¶ 15.3 · Absorption</p>
+    <p class="quote">Feature absorption and splitting: a specific feature can be absorbed into a more general one, or a general feature can split into several specific ones.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Suppose the model represents "dog" and "dalmatian", with the latter implying the former. A sparse dictionary can reconstruct "dalmatian" activations using the "dog" atom alone, because dog is active whenever dalmatian is. The specific atom then never fires on its own, and the feature disappears from the dictionary even though the model represents it.</p>
+      <p>This is not a training failure; it is the sparsity prior preferring the general atom. It is the dictionary-learning version of the hierarchy problem, and it gets worse as sparsity increases.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Absorption is measured with a constructed hierarchy: plant a parent and a child feature, train dictionaries at several sparsities, and find the threshold at which the child stops firing alone. Lab 13 does this and reports the curve.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p15-4">
+  <div class="src">
+    <p class="pn">¶ 15.4 · Instability across seeds</p>
+    <p class="quote">Feature instability across seeds: different random initialisations produce different dictionaries with similar loss.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The objective has a large set of near-optimal solutions. Two seeds can reach different members of that set with the same reconstruction. The features that replicate are the ones constrained by the data; the ones that do not are the ones the objective does not determine.</p>
+      <p>Measurement: train <span class="term">k</span> seeds, match features by cosine, and report the fraction that replicate at &gt;0.9. That fraction is a validity score for the dictionary, and it is almost never reported.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Instability is not uniform. High-frequency, low-level features replicate; rare semantic features often do not. Since the rare ones are the interesting ones, the validity of the most interesting claims is the lowest.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p15-5">
+  <div class="src">
+    <p class="pn">¶ 15.5 · Identifiability</p>
+    <p class="quote">Identifiability and theoretical concerns: many dictionaries reconstruct equally well and mean different things.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Identifiability is the property that the data determines the dictionary. Without it, a dictionary is one sample from a posterior over dictionaries, and the features are not estimable quantities. The theoretical conditions for identifiability in sparse coding are strong and are not met by language-model activations.</p>
+      <p>The practical consequence: a feature claim is a claim about a particular trained dictionary, not about the model, unless stability and causal tests support the stronger reading.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the deepest of the failure modes, because it cannot be fixed by a better architecture. It can only be bounded by reporting stability and by validating features causally.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box warn">
+  <span class="blabel">The reporting standard this book uses</span>
+  <p>Any dictionary result cited in later chapters is accompanied by four numbers: dead fraction, duplicate rate, seed replication, and causal effect. Where a paper does not report them, the claim is marked as <b>unstable</b> rather than accepted. Chapter 22's stability dimension formalises this.</p>
+</div>
+
+</div><figure class="fig" data-fig="superposition"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Five features, two dimensions</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 400" role="img" aria-label="Five feature directions in two dimensions, with measured interference" preserveAspectRatio="xMidYMid meet"><defs><marker id="arsuperposition" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aasuperposition" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="absuperposition" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridsuperposition" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="400" fill="url(#gridsup)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">FIVE FEATURES, TWO DIMENSIONS</text><line x1="100" y1="216" x2="400" y2="216" class="d-axis"/><line x1="250" y1="66" x2="250" y2="366" class="d-axis"/><text x="406" y="220" class="d-mono" text-anchor="start" font-size="9">dim 1</text><text x="250" y="58" class="d-mono" text-anchor="middle" font-size="9">dim 2</text><line x1="250" y1="216" x2="364.1" y2="178.9" class="d-feat-acc"/><circle cx="364.1" cy="178.9" r="4.5" class="d-fill-acc"/><text x="379.3436862161409" y="177.97368876500715" class="d-label" text-anchor="middle" font-size="10">f₁</text><line x1="250" y1="216" x2="254.2" y2="96.1" class="d-feat-blue"/><circle cx="254.2" cy="96.1" r="4.5" class="d-fill-blue"/><text x="254.74633155154015" y="84.08284752540297" class="d-label" text-anchor="middle" font-size="10">f₂</text><line x1="250" y1="216" x2="138.7" y2="171.0" class="d-feat-moss"/><circle cx="138.7" cy="171.0" r="4.5" class="d-fill-moss"/><text x="123.90299577891693" y="169.05350329543595" class="d-label" text-anchor="middle" font-size="10">f₃</text><line x1="250" y1="216" x2="166.6" y2="302.3" class="d-feat-gold"/><circle cx="166.6" cy="302.3" r="4.5" class="d-fill-gold"/><text x="155.5264616175764" y="317.83021284605655" class="d-label" text-anchor="middle" font-size="10">f₄</text><line x1="250" y1="216" x2="310.0" y2="319.9" class="d-feat-violet"/><circle cx="310.0" cy="319.9" r="4.5" class="d-fill-violet"/><text x="318.0" y="337.77945491468364" class="d-label" text-anchor="middle" font-size="10">f₅</text><path d="M364.12678195541844 178.91796067500633 Q412.0 192.0 254.18793960430014 96.0731007577085" class="d-edge-warn" stroke-width="1.2" fill="none" stroke-dasharray="4 4" marker-end="url(#arsuperposition)"/><text x="404" y="154" class="d-label-warn" text-anchor="start" font-size="10">interference 0.83</text><text x="520" y="70" class="d-mono" text-anchor="start">MEASURED</text><text x="520" y="104" class="d-label" text-anchor="start">features</text><text x="850" y="104" class="d-mono" text-anchor="end" font-size="11">5</text><line x1="520" y1="116" x2="850" y2="116" class="d-rule-faint"/><text x="520" y="142" class="d-label" text-anchor="start">dimensions</text><text x="850" y="142" class="d-mono" text-anchor="end" font-size="11">2</text><line x1="520" y1="154" x2="850" y2="154" class="d-rule-faint"/><text x="520" y="180" class="d-label" text-anchor="start">loss, sparse</text><text x="850" y="180" class="d-mono" text-anchor="end" font-size="11">0.004</text><line x1="520" y1="192" x2="850" y2="192" class="d-rule-faint"/><text x="520" y="218" class="d-label" text-anchor="start">loss, dense</text><text x="850" y="218" class="d-mono" text-anchor="end" font-size="11">0.099</text><line x1="520" y1="230" x2="850" y2="230" class="d-rule-faint"/><text x="520" y="256" class="d-label" text-anchor="start">max interference</text><text x="850" y="256" class="d-mono" text-anchor="end" font-size="11">0.83</text><line x1="520" y1="268" x2="850" y2="268" class="d-rule-faint"/><text x="520" y="294" class="d-label" text-anchor="start">sharp transition</text><text x="850" y="294" class="d-mono" text-anchor="end" font-size="11">none at this ratio</text><line x1="520" y1="306" x2="850" y2="306" class="d-rule-faint"/><text x="520" y="358" class="d-caption-2" text-anchor="start">The negative result is the finding: a 2-D toy cannot</text><text x="520" y="376" class="d-caption-2" text-anchor="start">show a phase transition that needs a large ratio.</text></svg></div><figcaption>Measured geometry at d=2, n=5: no sharp transition, maximum interference 0.83, and the honest negative result.</figcaption></figure><div class="ch-body"><h2><span class="s">15.6</span> Exercises</h2>
+<ol>
+  <li><b>Dead fraction.</b> Train dictionaries at three widths and report the dead fraction. Does it grow with width?</li>
+  <li><b>Duplicates.</b> Compute the pairwise cosine distribution for a released dictionary. How many pairs exceed 0.9?</li>
+  <li><b>Absorption curve.</b> Construct parent/child features and find the sparsity at which the child stops firing.</li>
+  <li><b>Seed replication.</b> Train three seeds and match features. What fraction replicates, and are the replicating features the frequent ones?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch14.html"><span>Previous</span><b>14 · Variants and the shrinkage wars</b></a><a class="next" href="ch16.html"><span>Next</span><b>16 · Transcoders, crosscoders, cross-layers</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

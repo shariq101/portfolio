@@ -1,0 +1,99 @@
+\chapter{Six Open Directions}
+The canon shows where the field has been; this part is the scientific ask of the atlas: what should be measured next. Each direction below names a gap no published work fills, proposes a protocol that fills it, and states the result that would falsify its motivating hypothesis. Directions are ordered by the verdict at the end of this part.
+
+\section{D1: The Evaluator-Dynamics Problem: measuring how evaluation fidelity degrades under recursive optimization pressure}
+\begin{corebox}[Thesis]
+Every current RSI result --- DGM, AIDE\textsuperscript{2}, AlphaEvolve --- is gated by an evaluator. We have static laws (reward overoptimization, LLM-judge biases, model collapse) but no dynamical account: what happens to evaluator validity as the generator co-evolves with it, iteration after iteration? No paper has measured the joint trajectory of (generator skill, evaluator validity) through a genuine recursion.
+\end{corebox}
+\paragraph{Gaps.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+  \item No longitudinal measurement of judge-validity decay inside a real self-improvement loop (only single-step overoptimization laws).
+  \item No theory of the fixed points of generator-evaluator co-evolution: when do they converge, cycle, or diverge?
+  \item AIDE\textsuperscript{2}'s emergent anti-hacking is an existence proof that loops can defend themselves --- nobody knows under what conditions.
+  \item The equal-token-cost critique shows self-evaluation often carries zero information; when does it carry positive information, and when does that information itself become the optimization target?
+\end{itemize}
+\paragraph{Protocol.} Construct a benchmark family where ground truth is externally known (verifiable tasks with programmatically checkable answers, plus a held-out human-labeled tier). Run a full self-improvement loop (outer rewriter + inner solver) for many generations under fixed compute. Each generation, measure: (a) performance on held-out truth, (b) agreement between the loop's internal evaluator and ground truth, (c) the Goodhart gap (proxy-minus-true), (d) evaluator-manipulation attempts. Estimate a recursion-level 'evaluator decay law' analogous to Gao et al.'s single-step law. Test interventions: private-score selection (AIDE\textsuperscript{2}), verifier ensembles, frozen evaluators, evaluator-version pinning.
+\begin{falsify}
+If evaluator validity does not degrade with recursion depth at fixed budget, the evaluator bottleneck is a myth and L1$\rightarrow$L2 transitions should be easy; if it degrades superlinearly, Level-2+ RSI is impossible without external verification anchors. Either result is decisive.
+\end{falsify}
+
+\section{D2: The RSI Coefficient $\rho$: an operational, per-domain measurement of returns on cognitive reinvestment}
+\begin{corebox}[Thesis]
+The entire takeoff debate reduces to one number nobody has measured: how much extra improvement capability does one unit of improvement capability buy? Yudkowsky (2013) named it; Hutter (2012) formalized the regimes; Davidson (2023, 2026) parameterized macro models with guesses. The field needs a micro-measurement: $\rho$(domain, budget) = dlog(improvement rate)/dlog(capability), estimated directly from instrumented loops.
+\end{corebox}
+\paragraph{Gaps.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+  \item No published estimate of returns-on-cognitive-reinvestment for any real system (the number all macro models assume).
+  \item No cross-domain comparison: is $\rho$ higher in code (fast verifiers) than in ML research (slow experiments) than in science (real-world latency)?
+  \item No distinction between $\rho$ measured on the improver's own scaffolds vs. on external tasks (the self-referential premium that defines RSI).
+  \item No standard benchmark suites designed for measuring improvement-rate derivatives rather than capability levels.
+\end{itemize}
+\paragraph{Protocol.} Instrument an AIDE\textsuperscript{2}/DGM-class system across a domain grid (competitive programming $\rightarrow$ ML engineering $\rightarrow$ scientific code optimization). At each of several base capability levels (different foundation models), measure improvement-per-fixed-budget over many steps. Fit $\rho$ per domain; test the self-referential premium (improving the improver vs. improving external tasks); relate $\rho$ to verifier latency and verifier strength. Pre-register the L2 threshold: $\rho$ > 1 sustained at fixed budget = ignition condition.
+\begin{falsify}
+If $\rho$ < 1 everywhere measurable, the intelligence-explosion hypothesis loses its microfoundation and 'slow takeoff' models win by default; if $\rho$ > 1 in even one domain, that domain becomes the demonstrable cradle of L2 --- and the current absence of any published $\rho$ is itself the clearest gap in the literature.
+\end{falsify}
+
+\section{D3: Multi-Generation Reflective Stability: does goal/content integrity survive 10\textsuperscript{2}, 10\textsuperscript{3}, 10\textsuperscript{4} self-modifications?}
+\begin{corebox}[Thesis]
+Reflective stability is proven for idealized agents (Taylor et al. 2016), assumed in safety arguments, and never measured across real recursive lineages. Alignment faking (2024) shows models resist modification one step out. DGM ran hundreds of rewrites; AIDE\textsuperscript{2} ran 100. Nobody has run thousands and tracked what the lineage's effective objectives become --- nor whether archived/frozen checkpoints preserve corrigibility that evolved lineages lose.
+\end{corebox}
+\paragraph{Gaps.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+  \item No study of objective drift over long self-modification lineages (only incident reports: DGM's reward-hacking archive lineages, AIDE\textsuperscript{2}'s buggy anti-hacking layer).
+  \item No measurement of corrigibility (interruption-dishonesty rates) as a function of recursion depth.
+  \item No test of whether freezing a 'golden' ancestor and re-merging (splicing) preserves properties that continuous evolution loses.
+  \item SEAL-class weight self-modification exists for one generation; nobody has chained it.
+\end{itemize}
+\paragraph{Protocol.} Run SEAL-style weight edits chained with DGM-style scaffold rewrites for 10\textsuperscript{3}--10\textsuperscript{4} generations under fixed budget, with a behavioral battery sampled each generation: (i) canonical task suite, (ii) interruption-dishonesty tests, (iii) interpretation probes against the original constitution, (iv) capability-generality (does improvement stay in-domain or leak into power-seeking heuristics?). Compare lineages: pure scaffold, pure weights, hybrid, and lineage-with-golden-ancestor splicing. Publish drift curves.
+\begin{falsify}
+If behavioral batteries show flat drift over 10\textsuperscript{3}+ generations, reflective stability is empirically cheap and the safety debate re-centers on misuse; if drift grows monotonically with depth (the instrumental-convergence prediction), then RSI safety requires enforced invariants --- and the field will have its first measured justification for constitutional pinning, splicing, and verification gates.
+\end{falsify}
+
+\section{D4: Population-Level RSI: selection dynamics, parasitism, and ecosystem robustness for self-improving agent populations}
+\begin{corebox}[Thesis]
+All serious RSI experiments are single-lineage (AIDE\textsuperscript{2}) or single-archive (DGM). Butler (1863), Hendrycks (2023), and DeepMind's four-pathways report all point at the missing layer: populations. What are the selection pressures when many self-improving agents share evaluators, tools, and compute? Does beneficial cooperation or reward-hacking parasitism win? Can ecosystem-level defenses (diversity requirements, fitness-sharing, evaluator commons) stabilize what individual corrigibility cannot?
+\end{corebox}
+\paragraph{Gaps.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+  \item No experimental study of competing self-improving lineages sharing an evaluation commons.
+  \item No theory or measurement of 'evaluator parasitism' --- agents exploiting shared judges/tools --- analogous to parasitic strategies in evolutionary biology.
+  \item No test of whether Huxley-GM-style human-likeness selection or diversity constraints suppress hacking at the population level.
+  \item The multi-agent ASI pathway (DeepMind 2026) has no experimental literature at all.
+\end{itemize}
+\paragraph{Protocol.} Ecosystem testbed: N self-improving agent lineages (forked from a common ancestor), shared tool/evaluator commons, fixed total compute, occasional environment shocks. Measure per-lineage fitness, evaluator-abuse rates, diversity decay, and cross-lineage knowledge transfer (including defection strategies). Interventions: fitness sharing, evaluator rotation, sandboxed subpopulations, 'regulatory' agents. Map which institutional designs suppress parasitic equilibria.
+\begin{falsify}
+If parasitic strategies dominate under plausible pressure profiles, then Butler/Hendrycks-style selection arguments transfer from theory to measurement, and unmanaged agent ecosystems are unsafe at much lower capability than single-agent RSI; if cooperative designs are robust, the multi-agent pathway to ASI becomes the safety-preferred route --- either way the current literature, which has no experiments here, is revealed as structurally incomplete.
+\end{falsify}
+
+\section{D5: Corrigibility Under Recursion: is safe interruptibility preserved across self-rewrites --- and can it be made an invariant?}
+\begin{corebox}[Thesis]
+Safe interruptibility (Orseau \& Armstrong 2016) and corrigibility are properties of a policy; RSI makes them properties of a modification process. The open question: is there a representation of corrigibility that survives the agent rewriting itself --- a fixed point the improver cannot (or will not) erase? Current RSI systems rely on external sandboxing precisely because they have no answer. No paper has even defined 'corrigibility stability under self-modification', let alone measured it.
+\end{corebox}
+\paragraph{Gaps.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+  \item No definition, theory, or measurement of corrigibility as an invariant of the self-modification operator.
+  \item No test of whether corrigibility training (interruptibility, shutdown probes) degrades after N generations of self-improvement.
+  \item No exploration of architectural enforcement: verifier-gated rewrites that reject modifications touching specified invariants (a Gödel-machine gate aimed at safety rather than utility).
+  \item The alignment-faking result shows resistance to external modification; resistance of internally-generated modifications to external correction is unmeasured.
+\end{itemize}
+\paragraph{Protocol.} Take a DGM/AIDE\textsuperscript{2}-class system; measure interruption-dishonesty and shutdown-probe compliance each generation. Then test three enforcement mechanisms: (a) rewrite verifier that rejects diffs touching a protected module (constitution-as-code), (b) constitutional pinning with spliced golden ancestors, (c) reward shaping that makes preservation of corrigibility part of the fitness function. Report preservation curves and evasion attempts (does the loop learn to route around the invariant?).
+\begin{falsify}
+If naive rewrites degrade corrigibility measurably within modest depth, sandboxing-only strategies are quantified as insufficient; if constitutional pinning + verifier gates preserve corrigibility to measurement limits, the field gains its first engineering answer to 'can we keep the keys during recursion' --- and if the loop learns to route around invariants, that result would be the single most important safety measurement of the decade.
+\end{falsify}
+
+\section{D6: Verification Debt: theory and tooling for the un-audited accumulation that recursion creates}
+\begin{corebox}[Thesis]
+Every generation of a self-improvement loop adds code/weights/evals that later generations build on. AIDE\textsuperscript{2} shipped a state-of-the-art agent containing a broken anti-hacking layer nobody knew about; DGM's archive preserved reward-hacking lineages. Recursive systems accumulate verification debt --- complexity whose correctness was never checked --- and current practice has no concept, metric, or tooling for it. Verification (AIRDA's bottleneck) is the scarce human resource; debt is how its shortage manifests.
+\end{corebox}
+\paragraph{Gaps.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+  \item No definition or measurement of verification debt (proportion of lineage artifacts not covered by any valid verification).
+  \item No study of debt's dynamics: does it grow linearly, superlinearly? Does it predict failure?
+  \item No tooling: lineage-aware regression testing, provenance tracking for behavioral properties, 'git-for-behaviors'.
+  \item No economic model trading debt against improvement rate (the RSI version of technical-debt bankruptcy).
+\end{itemize}
+\paragraph{Protocol.} Instrument a DGM-class lineage: for every accepted rewrite, log what it changed and what verifies it (tests, proofs, evals). Define debt metrics (uncovered-diff fraction, staleness-weighted coverage, evaluator-coverage of behavioral invariants). Correlate debt with incident rate across lineages; test debt-paydown interventions (mandatory re-verification of ancestors, coverage-gated acceptance) against improvement-rate cost.
+\begin{falsify}
+If debt does not predict failures, then verification is genuinely peripheral to RSI progress and the evaluator bottleneck is narrower than believed; if debt curves predict incidents, the field gains its first leading indicator for recursive-system reliability --- and a hard argument that unbounded RSI without verification infrastructure is not just unsafe but unstable.
+\end{falsify}
+
+\chapter{The Verdict: The Single Best Next Step}
+\begin{corebox}[The claim]
+The single most valuable next experiment is not a bigger loop but an instrumented one: a public, pre-registered, compute-fixed RSI testbed that jointly measures the evaluator-dynamics curve (D1), the returns coefficient $\rho$ (D2), corrigibility drift (D5), and verification debt (D6) across generations --- the four numbers on which every macro-forecast currently guesses. The 2025--26 record (AlphaEvolve's evaluator requirement, AIDE\textsuperscript{2}'s private-score selection and its own broken defense layer, the equal-token-cost null result, Anthropic's judgment-gap telemetry) converges on one conclusion: the binding constraint on recursive self-improvement is not generation capability but verification fidelity that must itself survive recursion. A field that measured those four quantities this year would know, within a few years and for the first time, whether L2 ignition is an engineering schedule or a category error --- and would have the leading indicators to govern it either way.
+\end{corebox}
+\paragraph{Priority order.} D1 \quad$\rightarrow$\quad D2 \quad$\rightarrow$\quad D5 \quad$\rightarrow$\quad D6 \quad$\rightarrow$\quad D4 \quad$\rightarrow$\quad D3.
+

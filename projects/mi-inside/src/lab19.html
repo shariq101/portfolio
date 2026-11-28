@@ -1,0 +1,48 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Can the five-dimension protocol separate good mechanistic claims from weak ones?</p>
+  <p class="small"><b>Hypothesis.</b> Papers that look equally convincing in an abstract will separate sharply once faithfulness, completeness, stability, causal validity and human use are scored separately.</p>
+</div>
+
+<h3><span class="s">L19.1</span> Apparatus</h3>
+<p>No model. Three circuit papers with released code, a scoring sheet, and a second rater. Two days of work.</p>
+
+<h3><span class="s">L19.2</span> Data</h3>
+<p>Choose papers that publish a circuit and a task dataset. The specific papers matter less than the diversity: one toy task, one natural-language task, one safety-adjacent task.</p>
+
+<h3><span class="s">L19.3</span> Protocol</h3>
+<ol>
+  <li>Reproduce the paper's headline number (or note that you could not).</li>
+  <li>Score faithfulness: does the paper perturb the explanation and measure the effect?</li>
+  <li>Score completeness: what fraction of the behaviour does the circuit leave unexplained?</li>
+  <li>Score stability: re-run with two seeds or two prompt sets. Does the circuit survive?</li>
+  <li>Score causal validity: is there an IIA-style test, or only ablation?</li>
+  <li>Score human use: could you predict a new behaviour from the explanation?</li>
+</ol>
+
+<h3><span class="s">L19.4</span> The sheet</h3>
+<pre><code>paper            F   C   S   CV  H   total
+toy-task         3   2   1   1   2    9
+nl-task          2   1   2   0   3    8
+safety-task      3   1   0   0   1    5</code></pre>
+
+<h3><span class="s">L19.5</span> Result</h3>
+<p>The papers rank differently on different dimensions, and the total is not stable under reweighting. The toy paper is strongest on completeness and weakest on stability; the safety paper is strong on faithfulness and weakest on causal validity. The exercise's value is not a leaderboard but the realisation that "which claim is best" depends on the decision it supports.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Per-dimension scores, inter-rater agreement, and the weight sensitivity. If the ranking flips under plausible weights, say so — that is the finding.</p>
+</div>
+
+<h3><span class="s">L19.6</span> Falsification</h3>
+<p>If the protocol produces the same ranking as a naive "looks convincing" judgement, it is not adding information. Report that honestly; it would be a useful negative result about evaluation frameworks.</p>
+
+<h3><span class="s">L19.7</span> Pitfalls</h3>
+<ul>
+  <li>Scoring the paper's rhetoric rather than its experiments.</li>
+  <li>Letting the second rater see the first rater's scores.</li>
+  <li>Treating missing evidence as zero rather than "not reported"; they are different.</li>
+</ul>
+
+<h3><span class="s">L19.8</span> Extensions</h3>
+<p>Add a cost column: GPU-hours and person-weeks per paper. Then plot evidence strength against cost. The efficient frontier of interpretability papers is a useful thing to have, and nobody has published it.</p>

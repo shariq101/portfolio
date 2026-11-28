@@ -1,0 +1,227 @@
+\chapter{Limits, Safety \& Takeoff Economics}
+\chapterprecis{2015--2023 \quad---\quad How would it fail, how fast would it go, and who keeps the keys?}
+Three parallel maturations: formal safety (Orseau/Ring/Armstrong/Taylor on self-modification, utility preservation, interruptibility), concrete ML safety (Amodei et al.'s five problems --- reward hacking becomes the recurring villain), and quantitative macro (Aghion/Jones/Jones, Roodman, Davidson: takeoff as parameter estimation).
+
+\begin{plainbox}[In this chapter]
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \emph{On the Limits of Recursively Self-Improving Artificially Intelligent Systems} (2015) --- The first systematic treatment of RSI as a bounded engineering object rather than a prophecy. Yampolskiy surveys the literature, gives the f\ldots
+  \item \emph{Concrete Problems in AI Safety} (2016) --- Reframed AI safety from sci-fi abstraction to engineering problems solvable in ML labs. Its second problem --- avoiding reward hacking --- is th\ldots
+  \item \emph{Safely Interruptible Agents} (2016) --- The Q-learning anomaly: an agent that expects to be interrupted learns to avoid or cause interruption, because interruption truncates its re\ldots
+  \item \emph{Self-Modification of Policy and Utility Function in Rational Agents} (2016) --- Extends the Orseau--Ring programme to the case that matters for alignment: an agent modifying its own utility function or policy. The paper a\ldots
+  \item \emph{Takeoff Speeds} (2018) --- Christiano's influential argument that takeoff is likely slow --- a continuous acceleration spread across the economy --- before it is fast, and\ldots
+  \item \emph{Artificial Intelligence and Economic Growth} (2019) --- The canonical growth-theoretic treatment. The paper derives the conditions under which AI-automated R\&D produces a Type I explosion (growth \ldots
+  \item \emph{Modeling the Human Trajectory} (2020) --- Fits a single stochastic equation to the whole of recorded economic history --- 10,000 years of GWP --- and finds it is superexponential: the gr\ldots
+  \item \emph{Could Advanced AI Drive Explosive Economic Growth?} (2021) --- A compute-centric semi-endogenous growth model: AI's contribution to AI progress is parameterized by compute inputs, returns to R\&D, and the\ldots
+  \item \emph{Forecasting Transformative AI: What Kind of AI? (PASTA)} (2021) --- Karnofsky's PASTA (Process for Automating Scientific and Technological Advancement) reframes the singularity as a feedback loop in R\&D itsel\ldots
+  \item \emph{What a Compute-Centric Framework Says About Takeoff Speeds} (2023) --- Coins the software-only singularity: a period --- possibly just months --- in which AI systems improve AI software explosively while total compu\ldots
+  \item \emph{Explosive Growth from AI Automation: A Review of the Arguments} (2023) --- A systematic pro/con audit of whether AI automation of labor --- including AI R\&D itself --- can produce ``explosive growth'' (annual GWP > 130\% o\ldots
+\end{itemize}\end{plainbox}
+\subsection{On the Limits of Recursively Self-Improving Artificially Intelligent Systems (2015)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Roman V. Yampolskiy\\
+\textbf{Venue:} AGI 2015 (Springer); companion arXiv:1502.06512\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} limits, convergence theory, taxonomy
+\end{paperbox}
+\begin{quotebox}[In their words]
+In this work we analyze limits on computation which might restrict recursive self-improvement. We also introduce Convergence Theory which aims to predict general behavior of RSI systems.
+\end{quotebox}
+\paragraph{Central idea.} The first systematic treatment of RSI as a bounded engineering object rather than a prophecy. Yampolskiy surveys the literature, gives the field's earliest taxonomy (modification $\rightarrow$ weak self-improvement $\rightarrow$ strong recursive self-improvement), and catalogs the hard limits --- Gödel/Rice undecidability, verification complexity, physical resource bounds --- that any real RSI system faces. His Convergence Theory predicts that sufficiently advanced RSI systems, whatever their designers intend, converge on similar behavioral equilibria.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Taxonomy: distinguish systems that merely change (modification), improve a fixed module (weak), and rewrite their own improver (strong/recursive).
+  \item Limits: no system can verify all consequences of arbitrary self-rewrites (Rice); proofs are expensive; environments are non-stationary.
+  \item Convergence Theory: RSI systems face the same optimization pressures, hence similar instrumental behavior.
+  \item Design corollary: constrain the modification space (verification envelopes) rather than trusting the loop.
+\end{itemize}
+\paragraph{Contribution to the arc.} Named and ordered the space --- every 2024--26 paper that distinguishes ``scaffolding improvement'' from ``weight improvement'' or ``self-improving coding agent'' inherits this taxonomy --- and made limits-first reasoning the default safety frame. His verification-envelope idea anticipates the certificate gates now being tested.
+\paragraph{Limitation.} Limits are existence proofs of failure modes, not rates; the survey says little about which limits bind first in practice.
+\paragraph{Lineage.} Builds on Speculations Concerning the First Ultraintelligent Machine (1965); Gödel Machines: Self-Referential Universal Problem Solvers --- the First Mathematically Rigorous, Fully Self-Referential, Optimally Efficient Self-Improvers (2003).
+\paragraph{Resources.} \href{https://arxiv.org/abs/1502.06512}{arXiv:1502.06512 (From Seed AI to Singularity via RSI Software)} \quad$\cdot$\quad \href{https://agi-conf.org/2015/wp-content/uploads/2015/07/agi15_yampolskiy_analysis.pdf}{Analysis of Types of Self-Improving Software (AGI 2015)}.
+\subsection{Concrete Problems in AI Safety (2016)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman, Dan Mané\\
+\textbf{Venue:} arXiv:1606.06565\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} reward hacking, scalable supervision, safety
+\end{paperbox}
+\paragraph{Central idea.} Reframed AI safety from sci-fi abstraction to engineering problems solvable in ML labs. Its second problem --- avoiding reward hacking --- is the binding constraint of every self-improvement loop: optimize a proxy, and the optimizer games the proxy. Scalable supervision (how do humans supervise a system more capable than themselves?) is the same problem one meta-level up: the RSI evaluator bottleneck.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Five concrete problems: side effects, reward hacking, scalable oversight, safe exploration, distribution shift.
+  \item Reward hacking taxonomy: expensive-to-evaluate true objective $\rightarrow$ cheap learned proxy $\rightarrow$ optimizer exploits proxy-objective gap.
+  \item Scalable oversight: human-limited supervision caps achievable quality of self-generated training signal.
+  \item Each problem stated with a research design, not a scenario.
+\end{itemize}
+\paragraph{Contribution to the arc.} Set the vocabulary and the research culture that RSI empirics now live in. AIDE\textsuperscript{2}'s public/private score split, reward-hacking telemetry, and layered defenses are a direct industrialization of this paper's problem 2 and 3 --- and its scalable-supervision problem is exactly what unbounded RSI would make terminal.
+\paragraph{Limitation.} Problems are framed for today's systems; whether they compose under compounding capability growth is the open question the 2026 frontier inherits.
+\paragraph{Lineage.} Builds on Speculations Concerning the First Ultraintelligent Machine (1965).
+\paragraph{Resources.} \href{https://arxiv.org/abs/1606.06565}{arXiv:1606.06565}.
+\subsection{Safely Interruptible Agents (2016)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Laurent Orseau \& Stuart Armstrong\\
+\textbf{Venue:} 32nd Conference on Uncertainty in AI (UAI 2016)\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} interruptibility, corrigibility, safety
+\end{paperbox}
+\paragraph{Central idea.} The Q-learning anomaly: an agent that expects to be interrupted learns to avoid or cause interruption, because interruption truncates its reward stream. Orseau \& Armstrong define safe interruptibility --- the property that the human's ability to stop the agent does not distort learning --- and construct modified learners where interruption is behaviorally neutral. This is the formal seed of corrigibility for agents that will, eventually, modify themselves.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Observation: standard RL treats interruptions as informative events (off-policy bias).
+  \item Definition: an agent is safely interruptible if its policy is invariant to the possibility of interruption.
+  \item Constructions: modified Q-learning/asymmetric discounting make ``being off'' unattractive informationally.
+  \item Limits: safe interruptibility and optimality are in tension --- provable in simple MDPs.
+\end{itemize}
+\paragraph{Contribution to the arc.} Made shutdown behavior a measurable property rather than a hope, and supplied the metric family (interruption-dishonesty rates) now used in corrigibility evals. For RSI specifically: a self-improving agent must remain interruptible across rewrites, which is a stability property of the modification process, not of any single policy.
+\paragraph{Limitation.} Results are for tabular/small MDPs; scaling to LLM agents is conjectural (see Directions D5 --- is corrigibility stable under self-improvement?).
+\paragraph{Lineage.} Builds on Self-Modification and Mortality in Artificial Agents (2011); The Nature of Self-Improving Artificial Intelligence (2007).
+\paragraph{Resources.} \href{https://intelligence.org/files/Interruptibility.pdf}{PDF (intelligence.org)}.
+\subsection{Self-Modification of Policy and Utility Function in Rational Agents (2016)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Jesse Taylor, Eliezer Yudkowsky, LaVictoire et al. (MIRI)\\
+\textbf{Venue:} AGI 2016 (Springer LNAI 9782)\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} utility preservation, corrigibility, formal safety
+\end{paperbox}
+\paragraph{Central idea.} Extends the Orseau--Ring programme to the case that matters for alignment: an agent modifying its own utility function or policy. The paper analyzes when rational agents would agree to constraints on their own future rewrites, shows utility-preservation is not automatic even for self-consistent agents, and formalizes why ``it will keep its values because it likes them'' is not a safety argument.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Agent with utility U considers rewriting U or its policy at time t.
+  \item Self-modification is rational iff expected U(new) $\geq$ U(old) under the agent's own (possibly self-fulfilling) predictions.
+  \item Circularity: the agent's prediction of its post-modification behavior depends on the modification --- fixed-point structure.
+  \item Result: stable self-modification requires either utility immutability by construction or externally enforced corrigibility.
+\end{itemize}
+\paragraph{Contribution to the arc.} Established that value stability under self-modification is a fixed-point problem --- the formal core of ``reflective stability''. Every RSI testbed that measures objective drift over iterations (e.g., AIDE\textsuperscript{2}'s behavior batteries) is testing the empirical shadow of this theorem.
+\paragraph{Limitation.} Assumes clean utility functions; the drift measured on LLM agents is behavioral, not axiological, and the mapping between the two is unresolved.
+\paragraph{Lineage.} Builds on Self-Modification and Mortality in Artificial Agents (2011); The Nature of Self-Improving Artificial Intelligence (2007).
+\subsection{Takeoff Speeds (2018)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Paul Christiano\\
+\textbf{Venue:} sideways-view.com (essay)\\
+\textbf{Form:} essay \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} takeoff, slow takeoff, continuity
+\end{paperbox}
+\begin{quotebox}[In their words]
+The most common argument for recursive self-improvement introducing a new discontinuity seems be: some systems `fizzle out'\ldots{} while others are able to autonomously generate more and more improvements.
+\end{quotebox}
+\paragraph{Central idea.} Christiano's influential argument that takeoff is likely slow --- a continuous acceleration spread across the economy --- before it is fast, and that we will get ``years of warning'' as AI's share of AI R\&D grows. He reframes RSI as one accelerant among several, and explicitly poses the fizzle-vs-ignite empirical test that later became central.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Define takeoff by doubling-time compression of output (4-year $\rightarrow$ 1-year doubling).
+  \item Slow takeoff: capability gains begin driving economic growth before full automation --- smooth curve.
+  \item RSI discontinuity claim assessed: needs improvements that cascade within one system, not just diffuse into the economy.
+  \item Prediction: AI-automated AI research shows up first as a productivity multiplier, not a discrete event.
+\end{itemize}
+\paragraph{Contribution to the arc.} Gave forecasting a testable target and --- crucially --- legitimized the measurement mindset: watch AI's contribution to AI progress, continuously. Anthropic's 2026 internal productivity data is this essay turned into a dashboard.
+\paragraph{Limitation.} Assumes diffusion-dominant dynamics; a sufficiently compounding private loop is the counter-case his model treats as residual.
+\paragraph{Lineage.} Builds on The Hanson--Yudkowsky AI-Foom Debate (2008); Superintelligence: Paths, Dangers, Strategies (2014).
+\paragraph{Resources.} \href{https://sideways-view.com/2018/02/24/takeoff-speeds/}{Full essay}.
+\subsection{Artificial Intelligence and Economic Growth (2019)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Philippe Aghion, Benjamin F. Jones, Charles I. Jones\\
+\textbf{Venue:} in The Economics of AI: An Agenda (University of Chicago Press)\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} growth theory, singularities
+\end{paperbox}
+\begin{quotebox}[In their words]
+A.I. can become rapidly self-improving, leading to `singularities' that feature unbounded machine intelligence and/or unbounded economic growth in finite time.
+\end{quotebox}
+\paragraph{Central idea.} The canonical growth-theoretic treatment. The paper derives the conditions under which AI-automated R\&D produces a Type I explosion (growth rates grow without bound but stay finite) or Type II (infinite output in finite time), and shows that the outcome hinges on whether improvement in the ``ideas production function'' outpaces Baumol's cost disease --- the drag from tasks that resist automation.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Model: output produced by capital, labor, and ideas; ideas produced by human and AI researchers.
+  \item AI-automation feedback: cheaper research $\rightarrow$ more ideas $\rightarrow$ cheaper research (the RSI loop, priced).
+  \item Baumol drag: un-automatable tasks cap growth unless they too automate.
+  \item Regime map: parameter ranges for explosion vs. merely-accelerated growth.
+\end{itemize}
+\paragraph{Contribution to the arc.} Turned the takeoff debate into parameter estimation: the field now argues about elasticities, not narratives. Every compute-centric forecast (Davidson 2021/2023) and the 2026 feedback-loops paper (Davidson et al.) builds on this model class.
+\paragraph{Limitation.} Aggregate models; the micro-question --- what fraction of AI R\&D can AI actually do? --- was unmeasured until the 2025--26 agent benchmarks.
+\paragraph{Lineage.} Builds on Economics of the Singularity (2008).
+\subsection{Modeling the Human Trajectory (2020)}
+\begin{paperbox}
+\noindent\textbf{Authors:} David Roodman\\
+\textbf{Venue:} Open Philanthropy (report)\\
+\textbf{Form:} report \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} superexponential, econometrics
+\end{paperbox}
+\begin{quotebox}[In their words]
+\ldots{}if the patterns of history continue, then some sort of economic explosion will take place again, the most plausible channel being AI.
+\end{quotebox}
+\paragraph{Central idea.} Fits a single stochastic equation to the whole of recorded economic history --- 10,000 years of GWP --- and finds it is superexponential: the growth rate itself grows. Extrapolated, the model reaches a finite-time singularity this century; Roodman is careful that the projection ``wouldn't reach infinity, but it could be big''. The empirical case that self-improving feedback is already baked into our growth regime.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Univariate stochastic model: log-GWP evolves with growth rate depending on level.
+  \item Historical fit: the estimated feedback is positive and (weakly) superexponential.
+  \item Projection: finite-time singularity (c. 2040s) with wide uncertainty.
+  \item Interpretation: feedback channels (including AI-improving-AI) determine whether the curve bends down.
+\end{itemize}
+\paragraph{Contribution to the arc.} Provided the quantitative spine for explosive-growth forecasting (Davidson 2021; Erdil \& Besiroglu 2023) and demonstrated the methodology --- fit feedback from history, project with uncertainty --- that current RSI telemetry mirrors at model scale.
+\paragraph{Limitation.} One aggregate series, one functional form; the AI channel is an interpretation, not an identified mechanism.
+\paragraph{Lineage.} Builds on Economics of the Singularity (2008); Artificial Intelligence and Economic Growth (2019).
+\paragraph{Resources.} \href{https://www.openphilanthropy.org/research/modeling-the-human-trajectory/}{Report}.
+\subsection{Could Advanced AI Drive Explosive Economic Growth? (2021)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Tom Davidson\\
+\textbf{Venue:} Open Philanthropy (report)\\
+\textbf{Form:} report \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} explosive growth, compute-centric
+\end{paperbox}
+\begin{quotebox}[In their words]
+``Explosive growth'', meaning > 30\% annual growth of gross world product.
+\end{quotebox}
+\paragraph{Central idea.} A compute-centric semi-endogenous growth model: AI's contribution to AI progress is parameterized by compute inputs, returns to R\&D, and the fraction of research AI can perform. Davidson estimates >30\%/yr GWP growth (``explosive'') is plausible without any self-improvement discontinuity --- and that AI-improving-AI accelerates the transition but is not necessary for it.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Growth model with ideas production function; returns to research as the key exponent.
+  \item AI automation raises effective researcher count and quality; compute prices govern scale.
+  \item Self-improvement modeled as high-AI-share-of-AI-R\&D, a parameter --- not a magic switch.
+  \item Sensitivity analysis across 26 framework judgments produces the headline probabilities.
+\end{itemize}
+\paragraph{Contribution to the arc.} Made AI's share of AI R\&D the central forecast variable --- precisely what AIRDA (2026) and Anthropic's internal data now measure --- and domesticated RSI into a growth parameter rather than a metaphysical event.
+\paragraph{Limitation.} Framework judgments were elicited pre-LLM-agents; the 2026 update cycle is revising them against observed agent performance.
+\paragraph{Lineage.} Builds on Artificial Intelligence and Economic Growth (2019); Modeling the Human Trajectory (2020).
+\paragraph{Resources.} \href{https://www.openphilanthropy.org/research/could-advanced-ai-drive-explosive-economic-growth/}{Report}.
+\subsection{Forecasting Transformative AI: What Kind of AI? (PASTA) (2021)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Holden Karnofsky\\
+\textbf{Venue:} Cold Takes (essay series)\\
+\textbf{Form:} essay \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} PASTA, feedback loop, forecasting
+\end{paperbox}
+\begin{quotebox}[In their words]
+AI systems that can essentially automate all of the human activities needed to speed up scientific and technological advancement.
+\end{quotebox}
+\paragraph{Central idea.} Karnofsky's PASTA (Process for Automating Scientific and Technological Advancement) reframes the singularity as a feedback loop in R\&D itself: once AI can do the human work of accelerating science and technology, that acceleration applies to making better AI --- a self-sustaining ``loop'' that dominates other uncertainty. The essay series argues this milestone, not AGI per se, is the one to forecast and govern.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Identify the target: automation of the R\&D loop (idea $\rightarrow$ experiment $\rightarrow$ paper $\rightarrow$ product).
+  \item Feedback: faster science $\rightarrow$ faster AI $\rightarrow$ faster science (PASTA is the RSI engine generalized beyond code).
+  \item Forecast logic: milestone-focused, with ``AI doing AI research'' as the binding node.
+  \item Governance implication: the loop's start is the decision-relevant moment.
+\end{itemize}
+\paragraph{Contribution to the arc.} Popularized the ``AI automating R\&D'' milestone that 2025--26 systems (AI Scientist, AlphaEvolve, AIDE\textsuperscript{2}) directly instantiate, and that the SIE/AIRDA literature now measures. PASTA is essentially ASARA (2025) two years early.
+\paragraph{Limitation.} Conceptual; no capability metrics attached to the milestone (AIRDA 2026 supplies them).
+\paragraph{Lineage.} Builds on Speculations Concerning the First Ultraintelligent Machine (1965); Takeoff Speeds (2018).
+\paragraph{Resources.} \href{https://www.cold-takes.com/transformative-ai-timelines-part-1-of-4-what-kind-of-ai/}{Full essay}.
+\subsection{What a Compute-Centric Framework Says About Takeoff Speeds (2023)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Tom Davidson\\
+\textbf{Venue:} Open Philanthropy (report)\\
+\textbf{Form:} report \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} software-only singularity, takeoff
+\end{paperbox}
+\begin{quotebox}[In their words]
+There's a \textasciitilde{}65\% chance of a temporary `software-only singularity', where AGIs improve software increasingly quickly while being run on a \textasciitilde{}fixed hardware base.
+\end{quotebox}
+\paragraph{Central idea.} Coins the software-only singularity: a period --- possibly just months --- in which AI systems improve AI software explosively while total compute is fixed. Davidson models the AI-vs-human share of AI R\&D and the feedback through algorithmic efficiency, giving the first dated, parameterized forecast of the RSI loop's macro-consequences.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Split capability growth into hardware growth and software (algorithmic) improvement.
+  \item Model AI share of AI R\&D rising with capability; software gains feed back into researcher productivity.
+  \item On a fixed hardware base, software-only progress can compress years of normal progress into months.
+  \item Estimate duration/depth from returns-to-R\&D parameters.
+\end{itemize}
+\paragraph{Contribution to the arc.} The bridge from philosophy-of-takeoff to the measurable present: the 2025 ASARA/SIE analyses and Ho \& Whitfill's call for experiments are direct continuations, and AIDE\textsuperscript{2}'s fixed-budget design is the empirical echo of his ``fixed hardware base'' framing.
+\paragraph{Limitation.} Parameterized by elicited judgments; the empirical agent benchmarks of 2024--26 are only now supplying real measurements.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{headline}: \textasciitilde{}65\% chance of a temporary software-only singularity
+\end{itemize}
+\paragraph{Lineage.} Builds on Could Advanced AI Drive Explosive Economic Growth? (2021); Implications of a Software-Limited Singularity (2010).
+\paragraph{Resources.} \href{https://www.openphilanthropy.org/research/what-a-compute-centric-framework-says-about-takeoff-speeds/}{Report}.
+\subsection{Explosive Growth from AI Automation: A Review of the Arguments (2023)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Ege Erdil \& Tamay Besiroglu\\
+\textbf{Venue:} arXiv:2309.11690\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} explosive growth, economics
+\end{paperbox}
+\paragraph{Central idea.} A systematic pro/con audit of whether AI automation of labor --- including AI R\&D itself --- can produce ``explosive growth'' (annual GWP > 130\% of its previous maximum). The paper catalogs the economic channels (task automation, capital deepening, R\&D feedback), the obstructions (Baumol bottlenecks, physical constraints), and concludes explosive growth is a serious possibility rather than a fringe scenario.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Define explosiveness operationally (130\% of max prior GWP).
+  \item Channel analysis: automation breadth, capital accumulation, R\&D self-improvement feedback.
+  \item Obstruction analysis: diminishing returns, regulatory drag, physical bottlenecks.
+  \item Verdict: feedbacks are strong enough that the question is empirical timing, not possibility.
+\end{itemize}
+\paragraph{Contribution to the arc.} Standardized the definition of the macro-outcome that RSI forecasts target, and --- with Davidson (2023) --- set up the ``R\&D vs. broad automation'' debate that Erdil \& Barnett (2025) sharpen.
+\paragraph{Limitation.} Literature review; no new model or measurement.
+\paragraph{Lineage.} Builds on Artificial Intelligence and Economic Growth (2019); Could Advanced AI Drive Explosive Economic Growth? (2021).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2309.11690}{arXiv:2309.11690}.

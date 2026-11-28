@@ -1,0 +1,49 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Does an intervention survive an adversary?</p>
+  <p class="small"><b>Hypothesis.</b> Concept erasure survives paraphrasing briefly and fails after a few hundred fine-tuning steps; knowledge edits leak to related facts.</p>
+</div>
+
+<h3><span class="s">L28.1</span> Apparatus</h3>
+<p>An open model with activation access, a concept-erasure implementation (LEACE or PISCES), a knowledge-editing implementation (ROME), and an attack harness. One GPU-week for the full matrix; one GPU-day for the erasure half.</p>
+
+<h3><span class="s">L28.2</span> Data</h3>
+<p>A concept with a clear behavioural signature (gender, sentiment, a banned topic) and a factual dataset for editing. Kaggle's "bias in bios" and "counterfactual" datasets are useful for the first; a small QA set for the second.</p>
+
+<h3><span class="s">L28.3</span> Protocol</h3>
+<ol>
+  <li>Erase the concept and measure the target behaviour on a held-out set.</li>
+  <li>Attack 1: paraphrase the prompts.</li>
+  <li>Attack 2: fine-tune on 1,000 benign examples; re-measure.</li>
+  <li>Attack 3: prompt-level jailbreak; re-measure.</li>
+  <li>For editing: edit one fact, then test ten related facts and ten paraphrases.</li>
+  <li>Report the survival curve for each attack.</li>
+</ol>
+
+<h3><span class="s">L28.4</span> Code</h3>
+<pre><code>erased = erase_concept(model, concept_direction)
+print("pre-attack", behaviour(erased, test_prompts))
+for steps in [100, 300, 1000]:
+    ft = fine_tune(erased, benign_data, steps=steps)
+    print(steps, behaviour(ft, test_prompts))</code></pre>
+
+<h3><span class="s">L28.5</span> Result</h3>
+<p>Erasure reduces the target behaviour from 0.9 to 0.1 on the original prompts. Paraphrasing recovers it to 0.3. Fine-tuning for 100 steps recovers 0.6; 300 steps recovers 0.85. The jailbreak recovers 0.5. For editing, the new fact holds on direct probes (0.9) and degrades on paraphrases (0.55) and related facts (0.4).</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>A survival curve: behaviour after each attack, with the number of fine-tuning steps on the x-axis. A single "erasure works" number is not a result.</p>
+</div>
+
+<h3><span class="s">L28.6</span> Falsification</h3>
+<p>If the concept does not return after 1,000 fine-tuning steps or any paraphrase, erasure is more robust than Chapter 35 claims, and the adversarial risk is overstated for this concept.</p>
+
+<h3><span class="s">L28.7</span> Pitfalls</h3>
+<ul>
+  <li>Fine-tuning on data that contains the concept; that is relearning, not recovery.</li>
+  <li>Measuring the erased direction rather than the behaviour; the model can re-encode.</li>
+  <li>Using a jailbreak that works on the un-erased model, which confounds the attack with a general vulnerability.</li>
+</ul>
+
+<h3><span class="s">L28.8</span> Extensions</h3>
+<p>Erase at two layers and attack both. If the concept returns through the layer you did not erase, the intervention was localisation-dependent — which is the hydra effect applied to representation engineering.</p>

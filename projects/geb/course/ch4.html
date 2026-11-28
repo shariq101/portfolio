@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter IV · Consistency, completeness, and geometry — The Formal Systems Course</title>
+<meta name="description" content="An animated lesson on Chapter IV of Gödel, Escher, Bach: explicit and implicit meaning, the mapping table, the modified pq-system, non-Euclidean geometry, undefined terms, and the two definitions of consistency and completeness.">
+<link rel="stylesheet" href="course.css">
+<script>document.documentElement.classList.add("js");</script>
+<noscript><style>
+  body{overflow:auto} .deck{position:static} .slide{position:static;opacity:1;visibility:visible;
+  transform:none;display:block;margin:0 0 48px;padding:24px} .controls{display:none}
+  .slide-inner{grid-template-columns:1fr}
+</style></noscript>
+</head>
+<body data-deck="ch4">
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="glyph">MIU</span> <span class="full">Formal Systems Course</span></a>
+  <span class="chapter-tag">Chapter IV · Consistency, completeness, and geometry</span>
+  <span class="count"><b data-count>1</b><span> / <span data-total>20</span></span></span>
+</header>
+<div class="progress"><i data-progress></i></div>
+
+<main class="deck">
+  <!-- 1 cover -->
+  <section class="slide slide--cover is-active">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Chapter IV · printed pages 90–110 · eight sections</p>
+        <p class="chapter-no anim" style="--d:1">IV</p>
+        <h1 class="anim" style="--d:2">The story is<br>the theorem.</h1>
+        <p class="lead anim" style="--d:3">A record player that destroys itself when fed the wrong
+        record. A formal system that proves its own falsehood when one axiom is added. A geometry
+        that survives losing its most famous postulate. The chapter's claim is that these are the
+        same shape seen three times.</p>
+        <p class="small anim" style="--d:4">This deck covers the whole chapter: the two levels of
+        meaning, the mapping table, the modified pq-system, Euclid and non-Euclidean geometry,
+        undefined terms, the varieties of consistency, embedding, and completeness.</p>
+        <p class="tiny anim" style="--d:5">Chapter map: Implicit and Explicit Meaning · Mapping the
+        Dialogue · The Art of the Fugue · The Modified pq-System and Inconsistency · The History of
+        Euclidean Geometry · Multiple Interpretations · Embedding · Number Theory and Completeness.</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">One structure, three costumes</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>The dialogue</h4>
+          <p>A record that cannot be played on the player that reads it.</p>
+        </div>
+        <div class="arrowline" style="margin:6px 0"><span class="line"></span><span>is isomorphic to</span><span class="line"></span></div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>The system</h4>
+          <p>A string that cannot be derived in the system that contains it.</p>
+        </div>
+        <div class="arrowline" style="margin:6px 0"><span class="line"></span><span>and to</span><span class="line"></span></div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>The geometry</h4>
+          <p>A term whose meaning is fixed only by the axioms that mention it.</p>
+        </div>
+        <p class="stage-note">The chapter's work is to make the isomorphism explicit without
+        pretending the costumes are identical.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act one of three</p>
+      <p class="act-no anim" style="--d:0">01</p>
+      <h2 class="anim" style="--d:1">Two floors of meaning</h2>
+      <p class="anim" style="--d:2">A story can say one thing and be another. The chapter starts by
+      separating the saying from the being, then builds a chart between them.</p>
+    </div>
+  </section>
+
+  <!-- 3 explicit / implicit -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Implicit and explicit</p>
+        <h2 class="anim" style="--d:1">Meaning is a mapping you stop noticing</h2>
+        <p class="lead anim" style="--d:2">Explicit meaning is an isomorphism so familiar that the
+        mapping disappears. Implicit meaning is the same kind of mapping, seen while it is still
+        doing work.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>Grooves → air → music.</b> Two isomorphisms chained: the
+          record's shape maps to vibrations, and the vibrations map to a tune.</li>
+          <li class="anim" style="--d:4"><b>The middle term is invisible</b> in ordinary listening.
+          We hear the music, not the chain.</li>
+          <li class="anim" style="--d:5"><b>The dialogue's second floor</b> is the same chain read as
+          a statement about formal systems.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Meaning arrives through a mapping. When
+        the mapping is familiar it feels like a property of the symbol; when it is forced it feels
+        like a discovery.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="flip">
+        <p class="stage-label">Flip the reading</p>
+        <div class="flip">
+          <div class="flip-inner">
+            <div class="face">
+              <span class="tagline">Explicit</span>
+              <p class="reading">The record plays a tune.<br>The player reproduces sound.</p>
+              <p class="eqn">grooves → air → music</p>
+              <p class="tiny">The mapping is learned, fluent, and out of sight.</p>
+            </div>
+            <div class="face back">
+              <span class="tagline">Implicit</span>
+              <p class="reading">The record is a string.<br>The player is a formal system.</p>
+              <p class="eqn">string → derivation → theorem</p>
+              <p class="tiny">The same chain, read at the level of symbols.</p>
+            </div>
+          </div>
+        </div>
+        <div class="demo-row"><button class="btn btn--primary" data-flip>Read the second floor</button></div>
+        <p class="stage-note">The chapter's wager: the second reading is not a metaphor added from
+        outside. It is the first reading's structure, seen from another level.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4 the dialogue -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The Contracrostipunctus</p>
+        <h2 class="anim" style="--d:1">A record that breaks its player</h2>
+        <p class="lead anim" style="--d:2">The Tortoise builds a phonograph and claims it can play
+        any record. The Crab brings a record whose groove, when played, produces a vibration that
+        shatters the phonograph. The joke is exact: the record's content is a description of the
+        player's weakness.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>The title:</b> “I Cannot Be Played on Record Player X”.</li>
+          <li class="anim" style="--d:4"><b>The trick:</b> the title is not a label added after the
+          music; it is the music's content, and the content is what does the damage.</li>
+          <li class="anim" style="--d:5"><b>The second half</b> repeats the pattern at a higher level:
+          a record that destroys the player that would analyze it.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The story is not an allegory with a
+        moral. It is a structure with a mapping, and the next slide draws the mapping.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The record's argument</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>If the player plays it</h4>
+          <p>The record's claim — “this cannot be played here” — is falsified.</p>
+        </div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>If the player cannot play it</h4>
+          <p>The record's claim is true, and the player is incomplete.</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>Either way</h4>
+          <p>The player is not perfect. The record has turned the player's own rule against it.</p>
+        </div>
+        <p class="stage-note">No contradiction is needed. The record simply says something the player
+        cannot accommodate without ceasing to be the player it claims to be.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5 mapping table -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The chart</p>
+        <h2 class="anim" style="--d:1">Twelve rows, one structure</h2>
+        <p class="lead anim" style="--d:2">The chapter stops the story and lays the correspondences
+        side by side. The rows are role assignments, not decorations: each story element does the
+        same logical job as its formal partner.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>The pivot</b> is the pair “unplayable record” and
+          “nontheorem”.</li>
+          <li class="anim" style="--d:4"><b>The self-referential row</b> is the song title, which
+          becomes the Gödel sentence.</li>
+          <li class="anim" style="--d:5"><b>The chart is a ladder,</b> not a definition: some rows
+          are tighter than others.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>An isomorphism is a structure-preserving
+        mapping. The table is the book's first full-dress example, and the rest of the chapter uses
+        its vocabulary.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The mapping</p>
+        <table class="truth-table">
+          <thead><tr><th>Story</th><th>Formal system</th></tr></thead>
+          <tbody>
+            <tr><td>phonograph</td><td>axiomatic system</td></tr>
+            <tr><td>record</td><td>string</td></tr>
+            <tr><td>playable record</td><td>theorem</td></tr>
+            <tr><td>unplayable record</td><td>nontheorem</td></tr>
+            <tr><td>sound</td><td>true statement</td></tr>
+            <tr><td>song title</td><td>Gödel sentence</td></tr>
+          </tbody>
+        </table>
+        <p class="stage-note">Six of the twelve rows. The omitted rows pair fidelity with strength,
+        blueprint with axioms, and reproducible sound with interpreted theorem.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6 self-reference -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The hinge</p>
+        <h2 class="anim" style="--d:1">“I Cannot Be Derived in Formal System X”</h2>
+        <p class="lead anim" style="--d:2">Replace “played” with “derived” and “record player” with
+        “formal system”, and the title becomes a sentence of number theory that says of itself that
+        it has no proof. The substitution is not a pun; it preserves the logical role.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>Not paradox.</b> The sentence does not say “this sentence
+          is false”; it says “this sentence has no proof”, which a consistent system can leave
+          undecided.</li>
+          <li class="anim" style="--d:4"><b>Not an outside description.</b> The content of the
+          sentence is what makes it unprovable.</li>
+          <li class="anim" style="--d:5"><b>The cost of self-reference</b> is that the system cannot
+          prove the sentence without proving something false about itself.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The record's title is the chapter's
+        first named Gödel sentence. Everything after this point is an attempt to make the naming
+        precise.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The sentence's shape</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Record</h4>
+          <p class="mono" style="font-size:1.05rem">“I cannot be played on X.”</p>
+        </div>
+        <div class="arrowline" style="margin:8px 0"><span class="line"></span><span>substitute</span><span class="line"></span></div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>String</h4>
+          <p class="mono" style="font-size:1.05rem">“I cannot be derived in X.”</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>What changes</h4>
+          <p><b>played → derived</b>; <b>player → system</b>. The grammar of the claim survives.</p>
+        </div>
+        <p class="stage-note">The mapping is exact enough to carry the argument, and the next act
+        tests how exact it is.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7 act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act two of three</p>
+      <p class="act-no anim" style="--d:0">02</p>
+      <h2 class="anim" style="--d:1">One symbol changes everything</h2>
+      <p class="anim" style="--d:2">Add an axiom, keep the old words, and the system looks
+      inconsistent. Change one meaning, and the contradiction disappears. The chapter's lesson is
+      about where the inconsistency was all along.</p>
+    </div>
+  </section>
+
+  <!-- 8 modified pq -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The modified pq-system</p>
+        <h2 class="anim" style="--d:1">A slight modification, a large change</h2>
+        <p class="lead anim" style="--d:2">Add one axiom schema to the pq-system and keep the old
+        rule. The new axioms, read the old way, are true: <span class="mono">x + 0 = x</span>. The
+        trouble comes from what the old rule can now derive from them.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>The schema:</b> if x is a hyphen-string, then
+          <span class="mono">xp-qx</span> is an axiom.</li>
+          <li class="anim" style="--d:4"><b>The old rule</b> then produces strings that read
+          “1 + 1 = 1” and “2 + 2 = 3”.</li>
+          <li class="anim" style="--d:5"><b>The system did not change its meaning.</b> The
+          interpretation stayed behind while the rules moved.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A formal system is a machine for
+        generating strings. The meaning is a mapping laid over the machine, and a new rule can break
+        the mapping without breaking the machine.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The new axiom, at work</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Axiom Schema II</h4>
+          <p class="mono" style="font-size:1.05rem">x p - q x</p>
+          <p class="tiny" style="margin-top:6px">For every run of hyphens x.</p>
+        </div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Old reading</h4>
+          <p class="mono">-p-q- &nbsp;→&nbsp; “1 + 0 = 1”<br>--p-q-- &nbsp;→&nbsp; “2 + 0 = 2”</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--crimson);border-radius:0 6px 6px 0">
+          <h4>After the old rule</h4>
+          <p class="mono">--p-q- &nbsp;→&nbsp; “2 + 1 = 2”</p>
+        </div>
+        <p class="stage-note">Each step is legal. The falsehood appears only when the old words are
+        kept.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 9 the trap -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The wool-pulling</p>
+        <h2 class="anim" style="--d:1">The fallacy is in the interpretation</h2>
+        <p class="lead anim" style="--d:2">The chapter argues that the system is inconsistent, then
+        takes it back. The fallacy was to keep the old interpreting words after changing the rules:
+        the isomorphism that justified those words has been damaged.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>External inconsistency:</b> a theorem comes out false in
+          the world.</li>
+          <li class="anim" style="--d:4"><b>Internal inconsistency:</b> two theorems come out
+          incompatible with each other.</li>
+          <li class="anim" style="--d:5"><b>Both charges</b> depend on the interpretation, not on the
+          strings.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Consistency is not a property of a
+        formal system per se. It belongs to the pair — system plus interpretation.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The two charges</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Against the world</h4>
+          <p>“2 plus 2 equals 3” is false. The system is inconsistent with arithmetic.</p>
+        </div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Against itself</h4>
+          <p><span class="mono">-p-q-</span> and <span class="mono">-p-q--</span> cannot both be true
+          under the old reading.</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>The repair</h4>
+          <p>Keep the system. Change one symbol's meaning.</p>
+        </div>
+        <p class="stage-note">The chapter's confession is part of the proof: a reader who has just
+        made the bad argument is ready to see why the good one works.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 10 one symbol -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The repair</p>
+        <h2 class="anim" style="--d:1">Read q as “greater than or equal to”</h2>
+        <p class="lead anim" style="--d:2">Leave p, the hyphens and the numbers alone. Change q, and
+        the two “contradictory” theorems become harmless: “1 + 1 ≥ 1” and “1 + 1 ≥ 2”.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>One symbol</b> is enough to remove both the external and
+          the internal inconsistency.</li>
+          <li class="anim" style="--d:4"><b>The old reading is not refuted;</b> it is no longer
+          licensed by the new system.</li>
+          <li class="anim" style="--d:5"><b>The repair has a cost:</b> the system no longer says
+          anything about addition.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A reinterpretation must be supported by
+        an isomorphism. Not every relabeling will do; the new meaning has to fit the new theorems.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="flip">
+        <p class="stage-label">Flip the meaning of q</p>
+        <div class="flip">
+          <div class="flip-inner">
+            <div class="face">
+              <span class="tagline">Old reading</span>
+              <p class="reading">q means “equals”.<br>The new system proves falsehoods.</p>
+              <p class="eqn">1 + 1 = 2 &nbsp;·&nbsp; 1 + 1 = 1</p>
+              <p class="tiny">Consistent with the old rules, inconsistent with the new ones.</p>
+            </div>
+            <div class="face back">
+              <span class="tagline">New reading</span>
+              <p class="reading">q means “is greater than or equal to”.<br>Both theorems are true.</p>
+              <p class="eqn">1 + 1 ≥ 2 &nbsp;·&nbsp; 1 + 1 ≥ 1</p>
+              <p class="tiny">Consistent, and weaker: order replaces addition.</p>
+            </div>
+          </div>
+        </div>
+        <div class="demo-row"><button class="btn btn--primary" data-flip>Read q the new way</button></div>
+        <p class="stage-note">The contradiction was never in the strings. It was in the insistence
+        that the old words still applied.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 11 act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act three of three</p>
+      <p class="act-no anim" style="--d:0">03</p>
+      <h2 class="anim" style="--d:1">What geometry was teaching</h2>
+      <p class="anim" style="--d:2">Euclid built a tower on ordinary words. Two thousand years later
+      the tower's fifth beam turned out to be optional, and the words turned out to be undefined
+      terms.</p>
+    </div>
+  </section>
+
+  <!-- 12 Euclid -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The Elements</p>
+        <h2 class="anim" style="--d:1">An architecture made of language</h2>
+        <p class="lead anim" style="--d:2">Euclid organized geometry so that each proposition depends
+        only on earlier ones. The achievement is architectural, but the girders are words, not steel.
+        A missing support produces no crash — only a subtle gap.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>Definitions of common words</b> cannot cancel the
+          associations those words carry.</li>
+          <li class="anim" style="--d:4"><b>Euclid's rigor</b> was relative to his language and his
+          time, not absolute.</li>
+          <li class="anim" style="--d:5"><b>The gaps were fertile:</b> two thousand years later they
+          became non-Euclidean geometry.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A proof is a structure whose strength
+        is a matter of what supports what. The structure can look sound while a beam is missing.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The ground floor</p>
+        <table class="truth-table">
+          <thead><tr><th>Postulate</th><th>What it licenses</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>a segment between any two points</td></tr>
+            <tr><td>2</td><td>indefinite extension of a segment</td></tr>
+            <tr><td>3</td><td>a circle from a radius</td></tr>
+            <tr><td>4</td><td>all right angles congruent</td></tr>
+            <tr><td>5</td><td>two lines meet under an angle condition</td></tr>
+          </tbody>
+        </table>
+        <p class="stage-note">The first four are short permissions. The fifth is long, conditional,
+        and contested for two millennia.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 13 fifth -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The fifth postulate</p>
+        <h2 class="anim" style="--d:1">The axiom that looks like a theorem</h2>
+        <p class="lead anim" style="--d:2">Euclid avoided the fifth postulate in the first
+        twenty-eight propositions. Those propositions form absolute geometry: the core that survives
+        every denial of the fifth.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>By 1763,</b> at least twenty-eight published proofs of the
+          fifth had been refuted.</li>
+          <li class="anim" style="--d:4"><b>The failures</b> confused everyday intuition with formal
+          properties — the same confusion as the modified pq-system's old reading.</li>
+          <li class="anim" style="--d:5"><b>Saccheri</b> derived hyperbolic geometry and called its
+          theorems “repugnant to the nature of the straight line”.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A failed proof is not a theorem. But a
+        long graveyard of failures is evidence that the attempt is aimed at the wrong target.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Euclid's fifth, in his words</p>
+        <div class="panel" style="margin-bottom:10px">
+          <p style="font-size:.95rem">If two lines meet a third so that the inner angles on one side
+          sum to less than two right angles, the two lines meet on that side when extended far
+          enough.</p>
+        </div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Modern equivalent</h4>
+          <p>Through a point not on a line there is exactly one parallel.</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>Why it looks provable</h4>
+          <p>It is a conditional, and conditionals are the grammar of theorems. Its global conclusion
+          is not visibly contained in its local hypothesis.</p>
+        </div>
+        <p class="stage-note">The wording matters: Euclid's version is about angles and meeting, not
+        about parallels.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 14 non-Euclid -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Non-Euclidean geometry</p>
+        <h2 class="anim" style="--d:1">Deny it in two directions</h2>
+        <p class="lead anim" style="--d:2">If no parallel exists, you get elliptical geometry. If at
+        least two exist, you get hyperbolic geometry. Both contain absolute geometry, which is why
+        both are still geometries.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>Bolyai and Lobachevsky</b> published hyperbolic geometry
+          in the same year; Gauss had the ideas but kept them private.</li>
+          <li class="anim" style="--d:4"><b>Farkas Bolyai's warning</b> — the bottomless night, the
+          broken mast — is the cost of the search, not a proof of its futility.</li>
+          <li class="anim" style="--d:5"><b>“Thinking straight”</b> means letting a straight line be
+          whatever satisfies the new propositions.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The same three strings, or the same
+        five postulates, can support different readings. Consistency is a property of the reading as
+        much as of the system.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="flip">
+        <p class="stage-label">Flip the geometry</p>
+        <div class="flip">
+          <div class="flip-inner">
+            <div class="face">
+              <span class="tagline">Euclidean</span>
+              <p class="reading">Exactly one parallel through the point.<br>The angle sum is 180°.</p>
+              <p class="eqn">space is flat</p>
+              <p class="tiny">The geometry of the page, and of the everyday world at small scales.</p>
+            </div>
+            <div class="face back">
+              <span class="tagline">Elliptical · hyperbolic</span>
+              <p class="reading">No parallel, or infinitely many.<br>The angle sum is more, or
+              less, than 180°.</p>
+              <p class="eqn">space is curved</p>
+              <p class="tiny">Both are models, not contradictions. The sphere is the elliptical
+              picture.</p>
+            </div>
+          </div>
+        </div>
+        <div class="demo-row"><button class="btn btn--primary" data-flip>See the other spaces</button></div>
+        <p class="stage-note">The fifth postulate selects one geometry among several. It does not
+        describe space itself; it adds a rule.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 15 undefined terms -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Undefined terms</p>
+        <h2 class="anim" style="--d:1">A term is defined by its role</h2>
+        <p class="lead anim" style="--d:2">“Point” and “line” do not need prior definitions. Their
+        meanings are fixed by the axioms and by the theorems in which they occur — the same way q's
+        meaning changed when the modified pq-system added a schema.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>POINT</b> = a pair of antipodal points on a sphere.</li>
+          <li class="anim" style="--d:4"><b>LINE</b> = a great circle. Two LINES always meet in
+          exactly one POINT.</li>
+          <li class="anim" style="--d:5"><b>Implicit definition</b> is definition by the totality of
+          propositions, not by a single sentence.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The sphere model shows that a
+        non-Euclidean geometry can be as concrete as a ball. The words are strange; the structure is
+        exact.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Elliptical geometry on a sphere</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>POINT</h4>
+          <p>Two antipodal points of the surface — one technical point, two visible dots.</p>
+        </div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>LINE</h4>
+          <p>A great circle, like the equator. Every two great circles meet at a pair of antipodes,
+          which is exactly one POINT.</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>The moral</h4>
+          <p>The axioms plus the model define the terms. The everyday image is optional.</p>
+        </div>
+        <p class="stage-note">The sphere is a model of elliptical geometry. Hyperbolic geometry also
+        has models — the Poincaré disk, the pseudosphere — though this chapter does not draw them.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 16 consistency -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Varieties of consistency</p>
+        <h2 class="anim" style="--d:1">Two definitions, and a graded family</h2>
+        <p class="lead anim" style="--d:2">Consistency: every theorem, when interpreted, is true in
+        some imaginable world. Completeness: every truth expressible in the system's notation is a
+        theorem.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>Internal consistency</b> asks only that the interpreted
+          theorems be compatible with one another.</li>
+          <li class="anim" style="--d:4"><b>External consistency</b> asks that they be true of the
+          actual world.</li>
+          <li class="anim" style="--d:5"><b>The brands</b> — logical, mathematical, physical,
+          biological — add constraints. Only the first two count by convention for formal systems.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The three chess players who each always
+        beat the next are internally consistent and externally false. The authorship triangle is
+        internally inconsistent because “invented by” cannot be cyclic.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The same strings, two verdicts</p>
+        <table class="truth-table">
+          <thead><tr><th>Reading of b</th><th>Verdict</th></tr></thead>
+          <tbody>
+            <tr><td>always beats</td><td>compatible — a bizarre but possible cycle</td></tr>
+            <tr><td>was invented by</td><td>incompatible — invention cannot turn</td></tr>
+            <tr><td>is bigger than</td><td>incompatible among natural numbers</td></tr>
+          </tbody>
+        </table>
+        <p class="stage-note">The strings TbZ, ZbE, EbT do not change. One relation is enough to make
+        the system internally inconsistent.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 17 completeness -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Completeness</p>
+        <h2 class="anim" style="--d:1">Complete at its own level</h2>
+        <p class="lead anim" style="--d:2">The pq-system proves every true addition of two positive
+        integers. Triple additions are not well-formed, so they are not counterexamples. Completeness
+        is relative to what the notation can express.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>Consistent and complete</b> is possible for a weak
+          system. The pq-system is the proof.</li>
+          <li class="anim" style="--d:4"><b>Completeness is cheap</b> when the domain is small; the
+          system cannot even say how many primes there are.</li>
+          <li class="anim" style="--d:5"><b>Gödel's theorem</b> says that sufficiently powerful
+          systems are incomplete by virtue of their power.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A low-fidelity phonograph can be
+        perfect at the narrow range of sounds it reproduces. Completeness without power is not the
+        goal.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="pq">
+        <p class="stage-label">Try the complete toy</p>
+        <div class="tester">
+          <div class="slider-row">
+            <label><span>x <b data-pq-xv>2</b></span>
+              <input class="slider" type="range" min="1" max="6" value="2" data-pq-x></label>
+            <label><span>y <b data-pq-yv>3</b></span>
+              <input class="slider" type="range" min="1" max="6" value="3" data-pq-y></label>
+          </div>
+          <p class="slider-note">Drag the runs, or type below. The criterion counts; it never
+          searches for a derivation.</p>
+          <label for="pqinput4">Type a pq-string</label>
+          <input id="pqinput4" value="--p---q-----" spellcheck="false" autocomplete="off">
+          <div class="demo-row">
+            <button class="btn btn--ghost" data-example="--p--q----">2 + 2 = 4</button>
+            <button class="btn btn--ghost" data-example="--p--q---">2 + 2 = 3</button>
+            <button class="btn btn--ghost" data-example="--p---p----q-------">not well formed</button>
+          </div>
+          <div class="verdict yes show"><b>A theorem.</b> It can be derived by the rule.
+            <div class="counts">2 + 3 = 5 &nbsp;·&nbsp; the run after q is 5 — equal.</div></div>
+        </div>
+        <p class="stage-note">Every true addition in this notation is a theorem. That is completeness,
+        and it is compatible with the system's expressive poverty.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 18 record player -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The closing allegory</p>
+        <h2 class="anim" style="--d:1">When both pass their tests</h2>
+        <p class="lead anim" style="--d:2">A record labeled “Canon on B-A-C-H” plays badly. Test the
+        record on another player; test the player with another record. If both pass, the fault is in
+        neither object.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>The record</b> stands for the interpretation.</li>
+          <li class="anim" style="--d:4"><b>The player</b> stands for the formal system.</li>
+          <li class="anim" style="--d:5"><b>The failure</b> belongs to the relation — the chain of two
+          isomorphisms in Figure 20.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Gödel's theorem is the precise version
+        of the allegory: a sufficiently powerful system cannot reproduce every truth about itself,
+        and the gap is structural rather than a defect of either the system or the world.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The test</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Test the record</h4>
+          <p>Play it on other players. If it sounds right, the record is fine.</p>
+        </div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Test the player</h4>
+          <p>Play other records. If they sound right, the player is fine.</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>Both pass</h4>
+          <p>Remember the chain of two isomorphisms, and think carefully.</p>
+        </div>
+        <p class="stage-note">The chapter withholds the resolution because the resolution is the rest
+        of the book.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 19 quiz -->
+  <section class="slide">
+    <div class="slide-inner single">
+      <div>
+        <p class="eyebrow anim" style="--d:0">Check yourself</p>
+        <h2 class="anim" style="--d:1">Three questions</h2>
+        <div class="quiz anim" style="--d:2;margin-bottom:12px">
+          <p class="q">Why did the modified pq-system look inconsistent?</p>
+          <div class="opts">
+            <button data-quiz-ok="0">The new axiom schema was false.<span class="why">Read the old way, the new axioms were true. The trouble came from the old rule applied to them.</span></button>
+            <button data-quiz-ok="1">The old interpreting words were kept after the rules changed.<span class="why">The isomorphism that justified those words had been damaged; changing one meaning repaired both charges.</span></button>
+            <button data-quiz-ok="0">The system had no theorems.<span class="why">It had too many, not too few.</span></button>
+            <button data-quiz-ok="0">The pq-rule was invalid.<span class="why">The rule was unchanged and remained valid. The interpretation was the problem.</span></button>
+          </div>
+        </div>
+        <div class="quiz anim" style="--d:3;margin-bottom:12px">
+          <p class="q">Saccheri thought he had found a contradiction. What had he actually found?</p>
+          <div class="opts">
+            <button data-quiz-ok="0">A proof of Euclid's fifth postulate.<span class="why">His proof failed; the “contradiction” was a repugnance, not a logical conflict.</span></button>
+            <button data-quiz-ok="1">Theorems of hyperbolic geometry, which offended his idea of a straight line.<span class="why">He had the geometry and mistook its strangeness for impossibility.</span></button>
+            <button data-quiz-ok="0">An inconsistency in arithmetic.<span class="why">The issue was geometric interpretation, not arithmetic.</span></button>
+            <button data-quiz-ok="0">A mistake in Euclid's first four postulates.<span class="why">The first four were untouched; the fifth was the contested one.</span></button>
+          </div>
+        </div>
+        <div class="quiz anim" style="--d:4">
+          <p class="q">The pq-system is complete. Why is that not the end of the story?</p>
+          <div class="opts">
+            <button data-quiz-ok="0">Because it is inconsistent.<span class="why">It is consistent under the standard reading.</span></button>
+            <button data-quiz-ok="0">Because it proves too much.<span class="why">It proves exactly the true two-number additions.</span></button>
+            <button data-quiz-ok="1">Because it can express so little; powerful systems are the ones that cannot be complete.<span class="why">Completeness without expressive power is cheap. Gödel's theorem is about systems strong enough to encode arithmetic.</span></button>
+            <button data-quiz-ok="0">Because no system can be complete.<span class="why">Weak systems can be complete. The theorem has a power condition.</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20 recap -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Recap · Chapter IV</p>
+        <h2 class="anim" style="--d:1">What the chapter adds to the course</h2>
+        <ul class="points">
+          <li class="anim" style="--d:2"><b>Meaning is a mapping.</b> Explicit and implicit meaning
+          are the same isomorphism at different levels of attention.</li>
+          <li class="anim" style="--d:3"><b>Consistency is relative.</b> It belongs to a system plus
+          an interpretation, not to strings alone.</li>
+          <li class="anim" style="--d:4"><b>One symbol can carry a contradiction.</b> The authorship
+          triangle needs only the relation “invented by”.</li>
+          <li class="anim" style="--d:5"><b>Geometry is the model.</b> An absolute core plus
+          different completions; undefined terms defined by their roles.</li>
+          <li class="anim" style="--d:6"><b>Completeness is maximal confirmation.</b> A weak system can
+          have it; a powerful one cannot.</li>
+        </ul>
+        <p class="cement anim" style="--d:7"><b>Where this goes</b>The next chapters make the record
+        player's allegory precise. TNT will encode its own syntax, and the Gödel sentence will be the
+        record that says, in the system's own notation, that the system cannot play it.</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">The chapter in one line</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>IV · the pairing</h4>
+          <p style="font-size:.9rem">A system's meaning is not inside its strings. It is in the
+          mapping, and the mapping can fail.</p>
+        </div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>The two definitions</h4>
+          <p class="mono" style="font-size:.85rem">consistent: every theorem true<br>complete: every
+          expressible truth a theorem</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>The chapter's gift</h4>
+          <p style="font-size:.9rem">A vocabulary for the rest of the book: skeleton, embedding,
+          interpretation, and the gap between truth and theorem.</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <a class="btn btn--primary" href="index.html">Course home</a>
+          <a class="btn" href="../index.html">Read the companion</a>
+        </div>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<nav class="controls" aria-label="Lesson navigation">
+  <button class="btn" data-prev>← <span>Back</span></button>
+  <div class="ticks" aria-label="Slides"></div>
+  <span class="hint">→ next · space</span>
+  <button class="btn btn--primary" data-next><span data-next-label>Next</span> →</button>
+</nav>
+<script src="course.js"></script>
+</body>
+</html>

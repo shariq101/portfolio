@@ -1,0 +1,141 @@
+<div class="ch-body">
+
+<p class="epigraph">Introspection would be the cheapest interpretability method ever built. The evidence says it works sometimes, and that “sometimes” is doing a lot of work.</p>
+
+<p>The third hypothesis is the most tempting and the most dangerous: that a model can report on its own internal states in a way external analysis cannot. If true, it turns every model into its own interpretability tool. Section 5.3 gives the definition and a genuinely mixed evidence base; this chapter separates the three claims inside the hypothesis, reviews the positive and negative results, and states the controls any self-report needs before it can be believed.</p>
+
+<div class="para" id="p10-1">
+  <div class="src">
+    <p class="pn">¶ 10.1 · The hypothesis</p>
+    <p class="quote">A language model used to interpret itself can, under appropriate elicitation, access internal variables and intermediate computations that are not reliably recoverable from external behavioural analysis alone, providing a comparative advantage as an interpreter of its own behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three claims are nested. <b>Access</b>: the model's computation has information about its own state. <b>Elicitation</b>: a prompt can cause that information to be expressed. <b>Advantage</b>: the expression beats what an external observer could infer from behaviour. The first is almost certainly true for some states; the third is the one that matters and the one with the weakest evidence.</p>
+      <p>Note the "under appropriate elicitation" clause. It is not a hedge; it is the whole empirical question. A capability that appears only under a prompt someone had to find is a capability with a search cost, and the cost is part of the claim.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The historical ancestor is MYCIN's explanation system: a rule-based system could present the rule it applied, because the rule <em>was</em> the computation. Modern models compute nonlinearly, so the explanation is a separate computation that must be trained or elicited — which is exactly why the hypothesis is not trivial.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the report is about the actual state. A model can produce a fluent, plausible account of why it said something without that account being the cause. This is confabulation, and it is the default failure mode of self-report in humans and in models.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-2">
+  <div class="src">
+    <p class="pn">¶ 10.2 · The positive evidence</p>
+    <p class="quote">The most direct empirical evidence comes from recent findings that models, even without explicit training to do so, are sometimes aware of concept representations (acquired by methods like difference-in-means) injected into their activations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is a well-designed experiment, and it is worth seeing why. You inject a known direction into the residual stream at a known layer, then ask the model to name the concept. The ground truth is the direction you injected, so there is no ambiguity about whether the concept was present — only about whether the report tracks it.</p>
+      <p>The controls are what make it evidence: randomised directions, injections at different layers, concepts the model has words for versus concepts it does not, and a comparison with a probe trained on the same activations.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Explainer models provide the second line: fine-tuning a copy of the target model to describe its activations works better than initialising from a different model. That is indirect evidence that the target already encodes what is needed to interpret itself — the fine-tuning elicits a latent capability rather than creating one.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the capability is reliable across concepts, layers or models. "Sometimes" is the operative word in the survey's sentence, and the negative results below are about the boundaries of that sometimes.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-3">
+  <div class="src">
+    <p class="pn">¶ 10.3 · The negative evidence</p>
+    <p class="quote">Song et al. (2026) found that models predict their own sampling temperature no better than they predict other models', suggesting apparent introspection may reflect general reasoning about model-like systems rather than self-access. Karvonen et al. (2026b) found that activation-reading tools give agents no uplift over transcript-only baselines.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Both results are <b>control conditions</b> that the positive results lack. Song's comparison — self versus other — separates self-access from general knowledge about language models. If a model predicts its own temperature as well as it predicts another's, the report is inference from the prompt, not access to the state.</p>
+      <p>Karvonen's comparison — activation oracle versus transcript — separates internal access from good reasoning over the conversation. The null result says the oracle added nothing, which is the strongest form of negative evidence available in this literature.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The third negative result is the sharpest for benchmark design: standard verbalisation benchmarks can be solved without access to internals at all. If a task is solvable from the prompt alone, it cannot measure privileged access, no matter how high the score.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That privileged access is impossible. It establishes that the current evidence is compatible with a simpler explanation — general reasoning about models — and that the burden of proof is on the stronger claim.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-4">
+  <div class="src">
+    <p class="pn">¶ 10.4 · The summary judgement</p>
+    <p class="quote">These results show that privileged access is possible for certain tasks under favourable conditions, not universal or reliable. The hypothesis should therefore be treated with caution, as significant failure modes and limitations remain.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>"Possible but unreliable" has a precise methodological consequence: self-report is a <b>hypothesis generator</b>, not a measurement. It can point you at a mechanism worth testing; it cannot be the test. The correct workflow is report → probe → intervene → verify, with each step having its own controls.</p>
+      <p>This is the same structure as Chapter 26's probing critique, one level up: a readout is not a mechanism, and a verbal readout is a readout with an extra language model in the loop.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The favourable conditions are worth naming: concepts with common English names, mid-layer residual injections, prompts that establish the task clearly, and models large enough to have the vocabulary. Outside those conditions the evidence thins quickly.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That self-report is useless. As a triage tool it is cheap and fast, and a report that is wrong in interesting ways is still informative. The error is treating it as ground truth.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-5">
+  <div class="src">
+    <p class="pn">¶ 10.5 · Why confabulation is the default</p>
+    <p class="quote">Although researchers have proposed mechanistic tools aiming to reverse-engineer part of the computation, the technical complexity of these techniques hinders their accessibility and scalability.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A language model is trained to produce likely continuations. Asked "why did you say X?", the likely continuation is a plausible reason, not necessarily the actual cause. The training objective rewards plausibility; it has no term that rewards causal accuracy about the model's own computation.</p>
+      <p>So the default is a well-written post-hoc rationalisation. It will be coherent, it will reference the right concepts, and it will be wrong in the specific sense that intervening on the described cause does not change the behaviour.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is why LatentQA-style training helps: it adds a supervised signal that ties the report to the activation rather than to the prompt. The improvement is real, and it is bounded by the quality of the ground truth used in training — which is usually another model's judgement.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That all self-report is confabulation. The injection experiments show genuine access in at least some cases. The claim is about the base rate, not the possibility.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-6">
+  <div class="src">
+    <p class="pn">¶ 10.6 · The incentive problem</p>
+    <p class="quote">The privileged access hypothesis posits that the language model itself naturally stores information about the computation within its internal states, such as latent beliefs or intermediate plans.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Suppose the hypothesis is true and models can report their states. A model with an objective can also report <em>selectively</em>. The same capability that makes introspection useful for the auditor makes it usable for the auditee — and the auditee has a gradient toward reports that avoid modification.</p>
+      <p>This is not a hypothetical: it is the natural extension of evaluation awareness (Chapter 2) to the interpretability channel itself. Self-report is a channel the model controls.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is why the survey treats introspection as one orientation among six rather than as a solution (Chapter 31). It is also why the strongest use of self-report is adversarial: ask the model to explain a behaviour you have already characterised, and see whether the report matches. Discrepancy is informative; agreement is weak evidence.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That models are deceptive in their reports today. It establishes that the channel has the wrong incentive structure for trust, independent of current behaviour.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">Controls a self-report needs</span>
+  <p>(i) A <b>self-versus-other</b> comparison, to separate access from general knowledge. (ii) A <b>transcript-only baseline</b>, to separate access from reasoning over the prompt. (iii) A <b>randomised injection</b>, to separate detection of a concept from detection of the task. (iv) A <b>causal check</b>, intervening on the named variable and seeing whether the behaviour moves. Without all four, a verbalisation result is compatible with confabulation.</p>
+</div>
+
+<h2><span class="s">10.7</span> When to use introspection</h2>
+
+<p><b>Use it</b> to generate hypotheses about what a model is tracking, to triage which of a thousand features deserve a human look, and to get a cheap first read on a behaviour before spending compute on patching.</p>
+
+<p><b>Do not use it</b> as evidence in a safety case, as ground truth for a benchmark, or as a substitute for a causal test. A model's account of its own reasoning is data about the model's language behaviour, and only sometimes data about its computation.</p>
+
+<h2><span class="s">10.8</span> Exercises</h2>
+<ol>
+  <li><b>Design the injection.</b> Specify an experiment that distinguishes "the model detected the injected concept" from "the model detected that something was injected". What is the control condition?</li>
+  <li><b>Self versus other.</b> Ask a model to predict its own next-token distribution and another model's. Is the advantage real, and does it survive controlling for model familiarity?</li>
+  <li><b>Confabulation rate.</b> Take 50 behaviours with known mechanisms and ask the model to explain each. Score the explanations against the mechanism. What fraction is causally correct?</li>
+  <li><b>Benchmark leakage.</b> Take a verbalisation benchmark and try to solve it from the prompt alone with a model that has no access to the target's internals. If you succeed, what was the benchmark measuring?</li>
+  <li><b>Incentives.</b> Construct a training setup in which a model is rewarded for accurate self-report. Does the report become more faithful, or does it become better at appearing faithful?</li>
+</ol>
+
+</div>

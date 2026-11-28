@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Karpathy Reader — an annotated edition</title>
+<meta name="description" content="A line-by-line annotated edition of six repositories by Andrej Karpathy: micrograd, makemore, minGPT, nanoGPT, minbpe and llm.c.">
+<link rel="stylesheet" href="assets/style.css?v=14">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <a class="wordmark" href="index.html">The Karpathy Reader<span>An annotated edition</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a class="on" href="#contents">Contents</a>
+      <a href="course.html#/visuals">Instruments</a>
+      <a href="course.html#/progress">Progress</a>
+      <a href="course.html#/glossary">Glossary</a>
+    </nav>
+    <div class="mast-right">
+      <a class="mast-link" href="course.html#/foundations/the-map">Begin reading</a>
+      <button class="theme-btn" id="themeBtn" type="button">Theme</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="front">
+    <p class="kicker">Six repositories · forty-five lessons</p>
+    <h1>From a scalar with a gradient to GPT-2 in C.</h1>
+    <p class="deck">An annotated, line-by-line edition of micrograd, makemore, minGPT, nanoGPT, minbpe and llm.c. Every load-bearing line set in context, with the reason it exists, what breaks without it, and an instrument that runs the arithmetic.</p>
+    <div class="front-actions">
+      <a class="btn solid" href="course.html#/foundations/the-map">Begin the course</a>
+      <a class="btn" href="#contents">Table of contents</a>
+    </div>
+    <dl class="front-facts">
+      <div><dt>Lessons</dt><dd>45</dd></div>
+      <div><dt>Repositories</dt><dd>6</dd></div>
+      <div><dt>Instruments</dt><dd>20</dd></div>
+      <div><dt>Annotated lines</dt><dd>778</dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="preface">
+    <div class="preface">
+      <p class="kicker">Preface</p>
+      <div class="preface-body">
+        <p>This is not a summary. It is the source itself — <code>engine.py</code>, <code>makemore.py</code>, <code>model.py</code>, <code>train.py</code>, <code>basic.py</code>, <code>train_gpt2.c</code> — opened at the line that carries the idea, with the reason it exists, what fails without it, and its equivalent in PyTorch.</p>
+        <p>Karpathy's repositories are short on purpose: micrograd's engine is ninety-four lines, minbpe's core seventy-four. Density, not length, is the difficulty. A video has to say things in sequence. A page can hold the code, the note and the instrument at once. That is the form this edition tries to use.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contents">
+    <div class="section-head">
+      <h2>Contents</h2>
+      <span class="section-note">Seven modules, in dependency order</span>
+    </div>
+    <ol class="toc">
+      <li><a href="course.html#/foundations/the-map">
+        <span class="toc-no">00</span>
+        <span><span class="toc-title">Foundations</span><span class="toc-desc">The graph, the derivative, the loss, the shape — the four ideas everything else reuses.</span></span>
+        <span class="toc-meta">4 lessons</span><span class="toc-arrow">→</span>
+      </a></li>
+      <li><a href="course.html#/micrograd/why-autograd">
+        <span class="toc-no">01</span>
+        <span><span class="toc-title">micrograd</span><span class="toc-desc">Reverse-mode autodiff, from a single scalar to a working MLP.</span></span>
+        <span class="toc-meta">7 lessons</span><span class="toc-arrow">→</span>
+      </a></li>
+      <li><a href="course.html#/makemore/bigram-as-nn">
+        <span class="toc-no">02</span>
+        <span><span class="toc-title">makemore</span><span class="toc-desc">Character models: counts, an MLP, BatchNorm and a WaveNet.</span></span>
+        <span class="toc-meta">8 lessons</span><span class="toc-arrow">→</span>
+      </a></li>
+      <li><a href="course.html#/mingpt/causal-self-attention">
+        <span class="toc-no">03</span>
+        <span><span class="toc-title">minGPT</span><span class="toc-desc">A readable GPT: causal self-attention, blocks, generation.</span></span>
+        <span class="toc-meta">6 lessons</span><span class="toc-arrow">→</span>
+      </a></li>
+      <li><a href="course.html#/nanogpt/train-loop">
+        <span class="toc-no">04</span>
+        <span><span class="toc-title">nanoGPT</span><span class="toc-desc">The same model, made fast enough to actually train.</span></span>
+        <span class="toc-meta">8 lessons</span><span class="toc-arrow">→</span>
+      </a></li>
+      <li><a href="course.html#/tokenizer/bpe-training">
+        <span class="toc-no">05</span>
+        <span><span class="toc-title">Tokenizers / BPE</span><span class="toc-desc">A byte-level tokenizer that round-trips any UTF-8 string.</span></span>
+        <span class="toc-meta">6 lessons</span><span class="toc-arrow">→</span>
+      </a></li>
+      <li><a href="course.html#/llmc/forward-pass">
+        <span class="toc-no">06</span>
+        <span><span class="toc-title">llm.c</span><span class="toc-desc">GPT-2 in C: forward pass, backward pass, AdamW, CUDA.</span></span>
+        <span class="toc-meta">6 lessons</span><span class="toc-arrow">→</span>
+      </a></li>
+    </ol>
+  </section>
+
+  <section class="section" id="specimen">
+    <div class="section-head">
+      <h2>Specimen</h2>
+      <span class="section-note">How a page reads · engine.py · micrograd</span>
+    </div>
+    <figure class="specimen">
+      <div class="cb" id="specimenCb">
+        <div class="cb-head"><span class="fname">engine.py</span><span>micrograd</span><span class="lang">python</span></div>
+        <div class="cb-body">
+          <div class="cl"><span class="ln">1</span><code class="lc"><span class="k-kw">class</span> <span class="k-cls">Value</span>:</code></div>
+          <div class="cl"><span class="ln">2</span><code class="lc">    <span class="k-str">""" stores a single scalar value and its gradient """</span></code></div>
+          <div class="cl"><span class="ln">3</span><code class="lc"></code></div>
+          <div class="cl"><span class="ln">4</span><code class="lc">    <span class="k-kw">def</span> <span class="k-fn">__init__</span>(<span class="k-bi">self</span>, data, _children=(), _op=<span class="k-str">''</span>):</code></div>
+          <div class="cl"><span class="ln">5</span><code class="lc">        <span class="k-bi">self</span>.data = data</code></div>
+          <div class="cl sel" data-note="1" data-line="6"><span class="ln">6</span><code class="lc">        <span class="k-bi">self</span>.grad = <span class="k-num">0</span></code></div>
+          <div class="cl"><span class="ln">7</span><code class="lc">        <span class="k-com"># internal variables used for autograd graph construction</span></code></div>
+          <div class="cl" data-note="1" data-line="8"><span class="ln">8</span><code class="lc">        <span class="k-bi">self</span>._backward = <span class="k-kw">lambda</span>: <span class="k-kw">None</span></code></div>
+          <div class="cl" data-note="1" data-line="9"><span class="ln">9</span><code class="lc">        <span class="k-bi">self</span>._prev = <span class="k-bi">set</span>(_children)</code></div>
+          <div class="cl"><span class="ln">10</span><code class="lc">        <span class="k-bi">self</span>._op = _op</code></div>
+        </div>
+        <div class="cb-hint"><b>3 annotated lines</b><span>· select a line to read its note</span></div>
+      </div>
+      <div class="lnote" id="specNote" aria-live="polite">
+        <div class="lnote-in">
+          <div class="lnote-top">
+            <span class="lnote-no" id="specNo">Line 6</span>
+            <span class="lnote-src" id="specSrc">self.grad = 0</span>
+            <a class="lnote-link" href="course.html#/micrograd/value-class">Full lesson</a>
+          </div>
+          <p id="specText">Every value owns its gradient, and every gradient starts at zero because gradients accumulate with <code>+=</code>. Starting from <code>None</code> would crash; starting from zero lets a fan-out node sum its contributions instead of losing one. The root is later overwritten with exactly 1 by <code>backward()</code>.</p>
+        </div>
+      </div>
+      <figcaption><b>Figure 1.</b> The constructor of <code>Value</code>. Lines in brass carry a note; selecting one opens the explanation beneath the block, the way a footnote sits below the text it annotates.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="instruments">
+    <div class="section-head">
+      <h2>Instruments</h2>
+      <span class="section-note">Two of twenty · they run in the browser</span>
+    </div>
+    <div class="plates">
+      <div>
+        <div class="plate-label">Instrument 01 · Autograd</div>
+        <div class="wg" data-widget="autograd" data-cfg='{"compact":true}'>
+          <div class="wg-head"><span class="t">The autograd engine — a real graph</span><span class="tag">Interactive</span></div>
+          <div class="wg-body"></div>
+          <div class="wg-desc">Every node is a <code>Value</code>. Press <b>Backward</b>: gradients appear in reverse topological order, each closure reading the <code>grad</code> its consumer already accumulated. This is reverse-mode autodiff itself, not an illustration of it.</div>
+          <div class="wg-foot">From <a href="course.html#/micrograd/value-class">The Value class</a></div>
+        </div>
+      </div>
+      <div>
+        <div class="plate-label">Instrument 02 · Byte-level BPE</div>
+        <div class="wg" data-widget="bpe" data-cfg="{}">
+          <div class="wg-head"><span class="t">Train a tokenizer on your own string</span><span class="tag">Interactive</span></div>
+          <div class="wg-body"></div>
+          <div class="wg-desc">Type anything. Merge the most frequent adjacent pair and watch the ids collapse. Then encode a probe: the encoder must apply merges in <i>learned order</i>, not by frequency, or the vocabulary means nothing.</div>
+          <div class="wg-foot">From <a href="course.html#/tokenizer/bpe-training">The BPE training loop</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="colophon">
+    <div class="section-head">
+      <h2>Colophon</h2>
+      <span class="section-note">How this edition is made</span>
+    </div>
+    <div class="colophon">
+      <div>
+        <h3>The form</h3>
+        <p>An annotated edition, not a summary. Upstream source is quoted at its real line numbers; the notes, instruments and essays are original. Where the current source differs from the recorded lectures, the source wins and the note says so.</p>
+      </div>
+      <div>
+        <h3>The build</h3>
+        <p>Plain HTML, CSS and JavaScript. No framework, no bundler, no network calls at runtime. The 32,033-name dataset is reduced once to a 27×27 count table and shipped with the page. Progress is kept in <code>localStorage</code>.</p>
+      </div>
+      <div>
+        <h3>The code</h3>
+        <p>Excerpts belong to Andrej Karpathy's repositories and are used under the MIT licence. This is an independent study companion, not affiliated with the author. Read it with any static server: <code>python3 -m http.server 8000</code>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span class="fmark">The Karpathy Reader</span>
+    <span>An independent study companion · upstream code MIT · annotations original</span>
+    <span><a href="course.html#/glossary">Glossary</a> · <a href="course.html#/visuals">Instruments</a> · <a href="course.html#/progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="assets/mount.js?v=14"></script>
+<script src="assets/widgets.js?v=14"></script>
+<script src="assets/widgets2.js?v=14"></script>
+<script>
+(function () {
+  var KC = window.KC;
+  var saved = "dark";
+  try { saved = localStorage.getItem("kc-theme") || "dark"; } catch (e) {}
+  document.documentElement.dataset.theme = saved;
+  var tb = document.getElementById("themeBtn");
+  if (tb) {
+    tb.setAttribute("aria-label", saved === "light" ? "Switch to dark theme" : "Switch to light theme");
+    tb.addEventListener("click", function () {
+      var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("kc-theme", next); } catch (e) {}
+      tb.setAttribute("aria-label", next === "light" ? "Switch to dark theme" : "Switch to light theme");
+      if (KC && KC.mountAll) KC.mountAll(document);
+    });
+  }
+
+  var NOTES = {
+    6: "Every value owns its gradient, and every gradient starts at zero because gradients accumulate with <code>+=</code>. Starting from <code>None</code> would crash; starting from zero lets a fan-out node sum its contributions instead of losing one. The root is later overwritten with exactly 1 by <code>backward()</code>.",
+    8: "The backward closure is a no-op until an operation overwrites it. A leaf keeps this default, which is why <code>backward()</code> can call <code>_backward</code> on every node without special-casing leaves.",
+    9: "The parents are held in a set, not a list: the graph is a DAG, and a node used twice should still appear once. <code>build_topo</code> relies on that to visit each node a single time."
+  };
+  var cb = document.getElementById("specimenCb");
+  if (cb) {
+    var rows = cb.querySelectorAll(".cl[data-note]");
+    Array.prototype.forEach.call(rows, function (row) {
+      row.addEventListener("click", function () {
+        Array.prototype.forEach.call(rows, function (r) { r.classList.remove("sel"); });
+        row.classList.add("sel");
+        var ln = row.getAttribute("data-line");
+        var no = document.getElementById("specNo");
+        var src = document.getElementById("specSrc");
+        var txt = document.getElementById("specText");
+        if (no) no.textContent = "Line " + ln;
+        if (src) src.textContent = row.querySelector(".lc").textContent.trim();
+        if (txt) txt.innerHTML = NOTES[ln] || "";
+      });
+    });
+  }
+
+  if (KC && KC.mountAll) KC.mountAll(document);
+})();
+</script>
+</body>
+</html>

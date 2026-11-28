@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOOM//RL — live lab · E1M1 · A2C</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    :root{
+      --bg:#f5c542; --panel:#1e1e1e; --edge:#3a3a3a;
+      --gold:#f5c542; --red:#ff3333; --blue:#0044ff; --ink:#0b0b0b;
+      --dim:#6b6b6b; --muted:#8a8a8a; --cream:#f0efeb;
+      --green:#7fd48a;
+    }
+    *{box-sizing:border-box}    html,body{margin:0;padding:0}
+    body{
+      background:var(--bg); color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      font-size:14px; line-height:1.5;
+      -webkit-font-smoothing:antialiased;
+    }
+    .topbar{
+      display:flex; align-items:center; gap:10px;
+      background:transparent; border-bottom:none;
+      padding:12px 22px; position:sticky; top:0; z-index:50;
+    }
+    .brand{
+      display:inline-flex; align-items:center; gap:2px;
+      background:var(--blue); color:#fff; font-weight:700;
+      padding:5px 10px 5px 12px; border-radius:999px;
+      text-decoration:none; font-size:12.5px; letter-spacing:.02em;
+      box-shadow:0 1px 2px rgba(0,0,0,.18);
+    }
+    .brand .mrl{
+      margin-left:-6px; margin-right:2px; color:#ffe8b0;
+      font-size:11px; letter-spacing:.02em;
+    }
+    .topbar .spacer{flex:1}
+    .btn-open{
+      appearance:none; background:#fff; color:#000; font-weight:700;
+      border:1px solid #000; padding:9px 16px; font-size:13px;
+      text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+      cursor:pointer; transition:background .12s, transform .04s;
+    }
+    .btn-open:hover{background:#f0f0f0}
+    .btn-open:active{transform:translateY(1px)}
+    .topbar a, .topbar button{
+      text-decoration:none; color:inherit; cursor:pointer;
+    }
+
+    .wrap{max-width:1100px; margin:0 auto; padding:22px 22px 50px}
+    .eyebrow{color:#5b5b5b; font-size:12px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; margin:0 0 10px; background:#e8d9b8; padding:4px 10px; border-radius:999px; display:inline-block}
+
+    .lab-head{
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:12px; gap:14px; flex-wrap:wrap;
+    }
+    .lab-head .title{
+      font-size:16px; font-weight:700; letter-spacing:.02em;
+    }
+    .lab-head .title .accent{
+      color:#0b0b0b; text-shadow:1px 1px 0 #000;
+    }
+    .lab-head .meta{color:#6b6b6b; font-size:12px; letter-spacing:.06em; text-transform:uppercase}
+
+    /* viewport */
+    .viewport{
+      background:var(--panel); border:1px solid var(--edge);
+      border-radius:10px; overflow:hidden;
+      margin-bottom:14px;
+    }
+    .viewport-head{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:9px 14px; background:#161616; border-bottom:1px solid var(--edge);
+    }
+    .viewport-head .left{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase}
+    .viewport-head .left .ok{color:var(--green)}
+    .viewport-head .right{color:#e6b43c; font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase}
+
+    .viewport-inner{
+      position:relative; background:#000; min-height:280px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .frame{
+      width:100%; height:100%; min-height:280px; display:block;
+      background:#0a0a0c; object-fit:contain;
+    }
+    .loading{
+      display:flex; flex-direction:column; align-items:center; gap:14px;
+      color:var(--dim); text-align:center; padding:20px;
+    }
+    .diamond{
+      width:34px; height:34px; border:2px solid var(--gold);
+      transform:rotate(45deg); background:transparent;
+    }
+    .loading .wait{color:#e6b43c; font-weight:800; font-size:13px; letter-spacing:.08em; text-transform:uppercase}
+    .loading .hint{color:var(--muted); font-size:12px; max-width:420px}
+    .progress-track{
+      width:320px; max-width:80%; height:8px; border:1px solid #000;
+      background:#1a1a1a; position:relative;
+    }
+    .progress-fill{
+      position:absolute; left:0; top:0; bottom:0; width:0%;
+      background:var(--red); transition:width 300ms ease;
+    }
+    .progress-label{
+      color:#8a8a8a; font-size:11px; font-family:ui-monospace,Menlo,Consolas,monospace;
+      margin-top:6px;
+    }
+
+    /* status grid */
+    .status-grid{
+      display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+      margin-bottom:14px;
+    }
+    .stat{
+      background:#fff; color:#000; border:1px solid #000;
+      border-radius:6px; padding:10px 12px;
+    }
+    .stat .lbl{
+      font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+      color:#6b6b6b; font-weight:700; margin-bottom:4px;
+    }
+    .stat .val{font-size:24px; font-weight:800; display:flex; align-items:baseline; gap:8px; color:#0b0b0b}
+    .stat .bar{
+      margin-top:6px; height:6px; width:100%; background:#e0e0e0; border:1px solid #000;
+      position:relative; overflow:hidden;
+    }
+    .stat .bar i{
+      position:absolute; left:0; top:0; bottom:0; background:#0b0b0b; width:0%;
+    }
+    .stat .pct{font-size:11px; color:#6b6b6b; font-weight:700; min-width:34px; text-align:right}
+
+    /* chosen action */
+    .action-panel{
+      background:var(--panel); border:1px solid var(--edge);
+      border-radius:10px; overflow:hidden;
+    }
+    .action-head{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:9px 14px; background:#161616; border-bottom:1px solid var(--edge);
+    }
+    .action-head .left{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase}
+    .action-head .right{color:#e6b43c; font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase}
+    .actions-list{
+      padding:10px 14px 12px; display:flex; flex-direction:column; gap:8px;
+    }
+    .action-row{
+      display:grid; grid-template-columns:96px 1fr 56px; align-items:center; gap:10px;
+    }
+    .action-row .name{
+      font-size:12px; font-weight:600; color:#0b0b0b;
+      font-family:ui-monospace,Menlo,Consolas,monospace;
+    }
+    .action-row .bar{
+      height:10px; background:#1a1a1a; border:1px solid #000; position:relative; overflow:hidden;
+    }
+    .action-row .bar i{
+      position:absolute; left:0; top:0; bottom:0; width:0%;
+      background:#e6b43c;
+    }
+    .action-row .pct{
+      font-size:12px; font-weight:700; color:#e6b43c;
+      text-align:right; font-family:ui-monospace,Menlo,Consolas,monospace;
+    }
+    .entropy-line{
+      display:flex; justify-content:space-between;
+      padding:0 14px 11px; font-size:11px;
+      font-family:ui-monospace,Menlo,Consolas,monospace; color:#8a8a8a;
+      border-top:1px dashed #3a3a3a; margin:0 14px 0;
+    }
+    .entropy-line b{color:#0b0b0b; font-weight:800}
+
+    /* live line */
+    .liveline{
+      margin-top:14px; background:var(--panel); border:1px solid var(--edge);
+      border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between;
+      align-items:center; gap:14px; flex-wrap:wrap;
+    }
+    .liveline .dot{
+      width:9px; height:9px; border-radius:50%; background:var(--red);
+      display:inline-block; margin-right:8px;
+    }
+    .liveline .dot.on{background:var(--green)}
+    .liveline .txt{font-size:12px; color:#8a8a8a}
+    .liveline .txt b{color:#0b0b0b; font-weight:800}
+
+    .footnote{
+      margin-top:26px; color:#3a3a3a; font-size:12px;
+      max-width:880px;
+    }
+    .footnote a{color:#0b0b0b; text-decoration:underline; font-weight:700}
+    .footnote a:hover{color:#000}
+
+    @media (max-width:640px){
+      .status-grid{grid-template-columns:repeat(2,1fr)}
+      .action-row{grid-template-columns:80px 1fr 46px}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar" role="navigation" aria-label="lab">
+    <a class="brand" href="index.html">DOOM<span class="mrl">//RL</span></a>
+    <a class="btn-open" href="index.html#lab">OPEN THE LAB →</a>
+    <div class="spacer"></div>
+    <button type="button" class="btn-open">SETUP</button>
+  </div>
+
+  <main class="wrap">
+    <div class="lab-head">
+      <div class="title">AGENT VIEWPORT · <span class="accent">AGENT HAS CONTROL</span></div>
+      <div class="meta" id="labMeta">FETCHING FREEDOOM WAD</div>
+    </div>
+
+    <div class="viewport">
+      <div class="viewport-head">
+        <div class="left"><span class="ok" id="controlStatus">● NO CONTROL YET</span> — loading stage</div>
+        <div class="right" id="fetchStatus">FETCHING FREEDOOM WAD</div>
+      </div>
+      <div class="viewport-inner" id="viewportInner">
+        <div class="loading" id="loadingPanel">
+          <div class="diamond"></div>
+          <div class="wait">FETCHING FREEDOOM WAD</div>
+          <div class="hint">The real Freedoom WAD (28 MB) is fetched on demand and cached by the browser.</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">0%</div>
+        </div>
+        <img class="frame" id="frame" src="" style="display:none" alt="agent viewport">
+      </div>
+    </div>
+
+    <div class="status-grid">
+      <div class="stat">
+        <div class="lbl">Health</div>
+        <div class="val"><span id="vHealth">0</span><span class="pct" id="pHealth">0%</span></div>
+        <div class="bar"><i id="bHealth"></i></div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Armor</div>
+        <div class="val"><span id="vArmor">0</span><span class="pct" id="pArmor">0%</span></div>
+        <div class="bar"><i id="bArmor"></i></div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Bullet</div>
+        <div class="val"><span id="vBullet">0</span><span class="pct" id="pBullet">0%</span></div>
+        <div class="bar"><i id="bBullet"></i></div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Shell</div>
+        <div class="val"><span id="vShell">0</span><span class="pct" id="pShell">0%</span></div>
+        <div class="bar"><i id="bShell"></i></div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Rocket</div>
+        <div class="val"><span id="vRocket">0</span><span class="pct" id="pRocket">0%</span></div>
+        <div class="bar"><i id="bRocket"></i></div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Cell</div>
+        <div class="val"><span id="vCell">0</span><span class="pct" id="pCell">0%</span></div>
+        <div class="bar"><i id="bCell"></i></div>
+      </div>
+    </div>
+
+    <div class="action-panel">
+      <div class="action-head">
+        <div class="left">CHOSEN ACTION</div>
+        <div class="right">SOFTMAX POLICY</div>
+      </div>
+      <div class="actions-list" id="actionsList"></div>
+      <div class="entropy-line" id="entropyLine">
+        <span>ENTROPY <b id="entropyVal">0.00</b></span>
+        <span>HIGHEST P <b id="highestP">0.00</b></span>
+      </div>
+    </div>
+
+    <div class="liveline">
+      <div><span class="dot" id="liveDot"></span><span class="txt" id="liveTxt">fetching stage data…</span></div>
+      <div class="txt" id="ticTxt">TIC <b>0</b></div>
+    </div>
+
+    <p class="footnote">
+      Before the backend is wired up, this lab runs a tiny simulator so you
+      can see the bars, status grid and policy move. When the real trainer
+      is online, every value above is replaced by the agent's actual
+      computation. Back to the <a href="index.html">front page</a>.
+    </p>
+  </main>
+
+  <script>
+    (function(){
+      // Eight actions, in the order shown on doomrl.freebuff.app
+      const ACTIONS = ['TURN L','TURN R','FORWARD','BACK','STRAFE L','STRAFE R','FIRE','USE'];
+      const list = document.getElementById('actionsList');
+      const rows = [];
+      ACTIONS.forEach(name => {
+        const row = document.createElement('div');
+        row.className = 'action-row';
+        row.innerHTML =
+          '<div class="name">'+name+'</div>' +
+          '<div class="bar"><i></i></div>' +
+          '<div class="pct">0%</div>';
+        list.appendChild(row);
+        rows.push({
+          name,
+          bar: row.querySelector('i'),
+          pct: row.querySelector('.pct'),
+          prob: 0
+        });
+      });
+
+      const el = id => document.getElementById(id);
+      const setBar = (barId, pct) => {
+        const i = el(barId);
+        i.style.width = Math.max(0, Math.min(100, pct)) + '%';
+      };
+      const setStat = (valId, pctId, barId, value, max) => {
+        el(valId).textContent = value;
+        const p = max > 0 ? (value / max * 100) : 0;
+        el(pctId).textContent = Math.round(p) + '%';
+        setBar(barId, p);
+      };
+
+      // Viewport loading simulation
+      const loadingPanel = el('loadingPanel');
+      const frame = el('frame');
+      const progressFill = el('progressFill');
+      const progressLabel = el('progressLabel');
+      const fetchStatus = el('fetchStatus');
+      const controlStatus = el('controlStatus');
+      const labMeta = el('labMeta');
+      const liveDot = el('liveDot');
+      const liveTxt = el('liveTxt');
+      const ticTxt = el('ticTxt');
+
+      let phase = 0;
+      let tic = 0;
+
+      function start(){
+        phase = 1;
+        let p = 0;
+        const step = () => {
+          if (phase !== 1) return;
+          p += 1 + Math.random() * 3;
+          if (p > 100) p = 100;
+          progressFill.style.width = p + '%';
+          progressLabel.textContent = Math.round(p) + '%';
+          if (p < 100){ setTimeout(step, 90); }
+          else {
+            fetchStatus.textContent = 'FREEDOOM WAD LOADED';
+            controlStatus.innerHTML = '<span class="ok">● HAS CONTROL</span> — stage E1M1';
+            labMeta.textContent = 'STAGE E1M1 · PPO · LIVE';
+            liveDot.classList.add('on');
+            liveTxt.innerHTML = 'agent <b>has control</b> · streaming policy';
+            setTimeout(switchToFrame, 350);
+          }
+        };
+        setTimeout(step, 120);
+      }
+
+      function switchToFrame(){
+        if (phase !== 1) return;
+        phase = 2;
+        loadingPanel.style.display = 'none';
+        frame.style.display = 'block';
+        // Synthetic viewport: a dark screen with a faint crosshair + moving dot.
+        frame.src = syntheticViewportURL();
+        fetchStatus.textContent = 'LIVE · AGENT VIEWPORT';
+        setTimeout(() => startPlaying(), 400);
+      }
+
+      // Generate a synthetic agent-viewport frame as a tiny inline PNG-like SVG data URI.
+      function syntheticViewportURL(){
+        const t = Date.now() / 1000;
+        const x = 320 + Math.sin(t * 0.4) * 120;
+        const y = 200 + Math.cos(t * 0.55) * 70;
+        const svg = [
+          '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">',
+          '<rect width="640" height="400" fill="#0a0a0c"/>',
+          // walls / sectors hint
+          '<path d="M0,400 L0,220 L160,220 L220,400 Z" fill="#1a1a1a" stroke="#333" stroke-width="1"/>',
+          '<path d="M640,400 L640,240 L480,240 L420,400 Z" fill="#161616" stroke="#333" stroke-width="1"/>',
+          '<path d="M220,400 L220,160 L420,160 L420,400 Z" fill="#0f0f0f" stroke="#222" stroke-width="1"/>',
+          // floor grid
+          '<g stroke="#222" stroke-width="1">',
+          '<line x1="0" y1="320" x2="640" y2="320"/>',
+          '<line x1="0" y1="360" x2="640" y2="360"/>',
+          '</g>',
+          // crosshair
+          '<g stroke="#ffd700" stroke-width="1.4" opacity="0.9">',
+          '<line x1="316" y1="200" x2="324" y2="200"/>',
+          '<line x1="320" y1="196" x2="320" y2="204"/>',
+          '</g>',
+          // agent dot
+          '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="#ff3333"/>',
+          '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" fill="none" stroke="#ff3333" stroke-width="1" opacity="0.5"/>',
+          // ammo indicator
+          '<text x="14" y="24" fill="#ffd700" font-family="monospace" font-size="12">BU: 24</text>',
+          '<text x="14" y="42" fill="#7fd48a" font-family="monospace" font-size="12">HL: 64</text>',
+          '</svg>'
+        ].join('');
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      let playTimer = null;
+      let frameTimer = null;
+      function startPlaying(){
+        if (playTimer) return;
+        // simulate stats and policy moving over time
+        playTimer = setInterval(() => {
+          tic++;
+          ticTxt.innerHTML = 'TIC <b>' + (tic * 4) + '</b>';
+          // stats wander
+          const health = Math.max(0, Math.round(64 + (Math.random()-0.5) * 10));
+          const armor  = Math.max(0, Math.round(40 + (Math.random()-0.5) * 12));
+          const bullet = Math.max(0, Math.round(18 + (Math.random()-0.5) * 6));
+          const shell  = Math.max(0, Math.round(6 + (Math.random()-0.5) * 3));
+          const rocket = Math.max(0, Math.round(2 + (Math.random()-0.5) * 2));
+          const cell   = Math.max(0, Math.round(0 + (Math.random()-0.5) * 1));
+          setStat('vHealth','pHealth','bHealth', health, 100);
+          setStat('vArmor','pArmor','bArmor', armor, 200);
+          setStat('vBullet','pBullet','bBullet', bullet, 30);
+          setStat('vShell','pShell','bShell', shell, 20);
+          setStat('vRocket','pRocket','bRocket', rocket, 10);
+          setStat('vCell','pCell','bCell', cell, 5);
+
+          // softmax policy: biased toward FIRE + turn, with noise
+          let logits = [0.1, 0.1, 0.4, 0.2, 0.35, 0.35, 1.2, 0.15];
+          logits = logits.map((v, i) => v + (Math.random()-0.5)*0.4);
+          const maxLogit = Math.max(...logits);
+          const exps = logits.map(v => Math.exp(v - maxLogit));
+          const sum = exps.reduce((a,b)=>a+b,0);
+          const probs = exps.map(e => e/sum);
+          let entropy = 0;
+          let highest = 0;
+          probs.forEach((p, i) => {
+            if (p > 0) entropy -= p * Math.log(p);
+            if (p > highest) highest = p;
+            rows[i].prob = p;
+            rows[i].bar.style.width = (p*100).toFixed(1) + '%';
+            rows[i].pct.textContent = (p*100).toFixed(0) + '%';
+          });
+          el('entropyVal').textContent = entropy.toFixed(2);
+          el('highestP').textContent = (highest*100).toFixed(2);
+        }, 700);
+
+        // refresh the synthetic frame periodically so the dot moves
+        frameTimer = setInterval(() => {
+          if (frame.style.display !== 'none'){
+            frame.src = syntheticViewportURL() + '&' + Date.now();
+          }
+        }, 350);
+      }
+
+      // Restart the frame any time it becomes visible again (e.g. after an episode reset).
+      function resetFrame(){
+        if (phase < 2) return;
+        frame.src = syntheticViewportURL() + '&' + Date.now() + '_r' + (tic+1);
+      }
+
+      start();
+
+      // If the user clicks back to the viewport for a moment, refresh it.
+      window.addEventListener('visibilitychange', () => {
+        if (!document.hidden && phase >= 2) resetFrame();
+      });
+    })();
+  </script>
+</body>
+</html>

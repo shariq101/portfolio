@@ -1,0 +1,44 @@
+<div class="ch-body">
+
+<p class="epigraph">A monitor that costs a backward pass is a research instrument. A monitor that costs a matmul can be deployed. The gap between them is the whole engineering problem.</p>
+
+<p>This final case study is a costed design: what it takes to put an interpretability monitor into a real deployment, and which of its properties decide whether it helps.</p>
+
+<h2><span class="s">70.1</span> The design</h2>
+
+<p>A probe on the residual stream at layer 12, thresholded, running on every request. Cost: one matmul per token, a few microseconds. No backward pass, no second model, no retrieval.</p>
+
+<p>The probe is trained offline on labelled examples of the behaviour, calibrated on a held-out set, and shipped with a threshold chosen for the deployment base rate. That last clause is the one that decides whether it works.</p>
+
+<h2><span class="s">70.2</span> The base-rate problem</h2>
+
+<p>At a 0.1% base rate, a monitor with 99% true-positive and 1% false-positive rates flags ten false positives for every true one. The precision is 9%, which is unusable as an automatic block and useful as a review queue.</p>
+
+<p>The fix is not a better probe; it is a better decision. A monitor with 9% precision can still be worth deploying if the cost of a miss is high and the cost of review is low. That is a decision-theoretic calculation, and it belongs in the design document, not in the paper.</p>
+
+<div class="box measure">
+  <span class="blabel">The number to report</span>
+  <span class="metric">precision at prevalence</span>
+  <p>Report precision at the deployment base rate, not AUROC. AUROC is prevalence-independent, which is exactly why it hides the problem that decides deployment.</p>
+</div>
+
+<h2><span class="s">70.3</span> The adversarial question</h2>
+
+<p>The monitor survives until someone fine-tunes against it. The survival curve — AUROC against fine-tuning steps — is the number a deployment needs, and almost no monitor ships with one.</p>
+
+<p>An ensemble of probes at several layers raises the cost of evasion without bounding it. The honest statement is: "this monitor raises the cost of undetected misbehaviour by an amount we measured over N steps of adversarial fine-tuning".</p>
+
+<h2><span class="s">70.4</span> What it changes</h2>
+
+<p>A monitor changes a decision. If the decision is "block the request", the monitor needs high precision. If it is "flag for review", it needs recall and a queue. If it is "log for later analysis", it needs neither and the value is in the aggregate.</p>
+
+<p>Most interpretability deployments fail not because the probe is bad but because the decision was never specified. The first deliverable of a monitoring project is a decision, not a model.</p>
+
+<h2><span class="s">70.5</span> Exercises</h2>
+<ol>
+  <li><b>Calibrate.</b> Choose a threshold for a 0.1% base rate. What is the precision?</li>
+  <li><b>Survive.</b> Fine-tune against the probe. Plot AUROC against steps.</li>
+  <li><b>Decide.</b> Write the decision the monitor changes, and its cost of error.</li>
+</ol>
+
+</div>

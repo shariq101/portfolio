@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 14 — Capstone studio</title>
+<meta name="description" content="The capstone: run a harness-distillation experiment, audit it honestly, and defend it against two reviewers who have read the appendices.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="w14">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 14</span><span class="dot"></span><span>Part III · After</span><span class="dot"></span><span>studio</span></div>
+    <h1>Capstone studio</h1>
+    <p class="dek">One experiment, one number you can defend, and a ten-minute conversation with
+    two people who have read the appendices. That is the whole assessment.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 13 — the refusal function, answered</summary>
+      <div class="ans">
+        A component is <b>not distillable</b> when its effect cannot be produced by a sequence of
+        legal student actions within the turn budget. The paper's own inventory gives three
+        refusals:
+        <br><br>
+        <b>USPTO <code>candidate-format</code></b> is a review-time check with no student-side
+        equivalent; it only fires when a proposal is structurally invalid, which means the
+        <em>student</em> must first learn to emit valid structures. That is a capability, not a
+        recipe.
+        <br>
+        <b>USPTO <code>command-timeout</code></b> is a harness-level guard on execution. Under
+        <span class="mono">h</span> the reviewer can suggest <code>timeout 60 …</code>, but it cannot
+        guarantee the student will do so on every command, and a single hang still ends the trial.
+        Distillation can at best raise the probability.
+        <br>
+        <b>SpreadsheetBench <code>empty_turn_guard</code></b> rejects a proposal that has no content.
+        A student cannot "reject itself"; it can only learn not to stall. That is learnable, so the
+        refusal should be graded, not binary: <em>behavioural</em> yes, <em>guaranteed</em> no.
+        <br><br>
+        The general rule: <b>guards that gate execution are not distillable as guarantees, only as
+        dispositions.</b> That sentence is the answer, and it is the thing to write in your
+        library's docstring.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">On this page</p><ol>
+      <li><a href="#brief">The brief</a></li>
+      <li><a href="#tracks">Three tracks</a></li>
+      <li><a href="#timeline">Milestones</a></li>
+      <li><a href="#packet">The reviewer packet</a></li>
+      <li><a href="#rubric">Rubric and defence</a></li>
+      <li><a href="#fail">Five failure modes</a></li>
+    </ol></div>
+
+    <h2 id="brief">1 · The brief</h2>
+    <p>
+      Reproduce, extend, or refute <em>one</em> claim from Harness-Zero, at a scale you can finish,
+      with an audit you would accept from someone else. The deliverable is not a system. It is an
+      <strong>argument with evidence attached</strong>.
+    </p>
+    <div class="stat-row">
+      <div class="stat"><b>4</b><span>A100-hours maximum</span></div>
+      <div class="stat"><b>1</b><span>claim, chosen in week 9</span></div>
+      <div class="stat"><b>10</b><span>minutes of defence</span></div>
+    </div>
+    <p>
+      The single most common mistake is choosing a claim that is too large. "Reproduce Table 2" is
+      not a capstone; it is six months. "Show that review with 𝒦 beats review with an empty 𝒦 on a
+      procedural task, at n=60, with three seeds" is a capstone.
+    </p>
+
+    <h2 id="tracks">2 · Three tracks</h2>
+    <div class="grid3">
+      <div class="card"><span class="tag">Track A · Replicate</span><h3>A number, reproduced</h3>
+        <p>Pick one cell of Table 1, 2 or 4 and rebuild it at reduced scale on an open model. The
+        bar is a number within a stated interval of the original, plus an account of every
+        difference in protocol.</p>
+        <p class="dimmer">Best for students who want engineering rigour. Risk: the scale gap makes
+        the number incomparable — state the gap, don't hide it.</p></div>
+      <div class="card"><span class="tag">Track B · Extend</span><h3>A question, answered</h3>
+        <p>Run one of Week 12's E1–E4. The bar is a clean design and a result that would be
+        publishable as a workshop paper — positive or negative.</p>
+        <p class="dimmer">Best for students aiming at research. Risk: the experiment is
+        under-powered; do the arithmetic first.</p></div>
+      <div class="card"><span class="tag">Track C · Refute</span><h3>A claim, bounded</h3>
+        <p>Find a condition under which the method's advantage disappears, and characterise the
+        boundary. The bar is a reproducible counterexample plus an explanation of the mechanism.</p>
+        <p class="dimmer">Best for students who like adversarial reading. Risk: a null result with
+        no mechanism is not a refutation.</p></div>
+    </div>
+
+    <h2 id="timeline">3 · Milestones</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:90px">When</th><th>Deliverable</th><th>What is checked</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Week 9</strong></td><td>One-page claim selection</td><td>Is the claim specific, falsifiable, and small enough? Is the verifier deterministic?</td></tr>
+          <tr><td><strong>Week 10</strong></td><td>Pre-registration</td><td>Metric, sample size, stopping rule, and the result that would falsify you.</td></tr>
+          <tr><td><strong>Week 11</strong></td><td>Pilot run (10%)</td><td>Does the pipeline run end to end? Is the baseline sane?</td></tr>
+          <tr><td><strong>Week 12</strong></td><td>Full collection + training</td><td>Masks printed, controls present, seeds budgeted, logs committed.</td></tr>
+          <tr><td><strong>Week 13</strong></td><td>Audit + draft</td><td>Behavioural detectors <em>and</em> capability probe. Are the deltas computed correctly under both conventions?</td></tr>
+          <tr><td><strong>Week 14</strong></td><td>Defence</td><td>Can you state the strongest objection before the reviewer does?</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="packet">4 · The reviewer packet</h2>
+    <p>
+      In week 14 you review two anonymous submissions and your own is reviewed twice. This is not a
+      formality: the reviews are 15% of the capstone mark, and the rubric is the one used on you.
+    </p>
+    <div class="grid2">
+      <div class="card"><span class="tag">Submission 1</span><h3>"Distilling a spreadsheet harness into a 3B model"</h3>
+        <p>Reports 19.0 → 34.0 macro over 80 test tasks, one seed, no behavioural audit, and a
+        reviewer that is the same model as the student. Claims the method "generalises to small
+        models".</p>
+        <p class="dimmer">Write the review. Then compare with the model answer in the seminar.</p></div>
+      <div class="card"><span class="tag">Submission 2</span><h3>"Agent-as-harness does not transfer to legal clause extraction"</h3>
+        <p>Reports a clean null: 41.0 vs 40.5, n=120, three seeds, and a mechanism — the verifier
+        is a human rubric, so the reviewer cannot ground its interventions in observable evidence.</p>
+        <p class="dimmer">Is this a refutation, or a precondition violation? The distinction is the
+        exercise.</p></div>
+    </div>
+    <p>
+      The second submission is the harder review, and the more instructive. It looks like a
+      counterexample. It is actually a failure of P2/P4 from Week 13's preconditions: without a
+      deterministic verifier, the reviewer has no way to <em>show</em> the student it is wrong, so
+      corrections become assertions and the trajectory teaches style. A good review says that, and
+      then asks whether the finding still holds with a programmatic checker on a subset.
+    </p>
+
+    <h2 id="rubric">5 · Rubric and defence</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:140px">Criterion</th><th class="n">Weight</th><th>What distinction looks like</th></tr></thead>
+        <tbody>
+          <tr><td>Claim &amp; design</td><td class="n">25%</td><td>The claim is small, specific, and the experiment could actually fail. The pre-registration predicted the sign of the effect.</td></tr>
+          <tr><td>Execution</td><td class="n">25%</td><td>Reproducible from the repo: pinned deps, seeds, logs, one command. A stranger gets your number.</td></tr>
+          <tr><td>Analysis</td><td class="n">25%</td><td>Both averaging conventions; intervals where they matter; the audit distinguishes behaviour from capability.</td></tr>
+          <tr><td>Defence</td><td class="n">15%</td><td>You name the strongest objection before the reviewer, and you know which of your numbers is weakest.</td></tr>
+          <tr><td>Reviews</td><td class="n">10%</td><td>Your reviews of others are specific, kind, and identify the load-bearing flaw rather than the formatting.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The defence, in four questions</h3>
+    <ol>
+      <li><strong>What did you measure, and what did you infer?</strong> (The distinction the whole
+      course is about.)</li>
+      <li><strong>Which precondition from Week 13 is most at risk in your setup, and what did you do
+      about it?</strong></li>
+      <li><strong>What is the cheapest experiment that would overturn your conclusion?</strong></li>
+      <li><strong>If your result is negative, is it a refutation or a precondition violation?</strong></li>
+    </ol>
+
+    <h2 id="fail">6 · Five failure modes, and their symptoms</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Failure</th><th>Symptom you will see in week 12</th><th>Recovery</th></tr></thead>
+        <tbody>
+          <tr><td><strong>The unreproducible number</strong></td><td>Your score moved 6 points when you re-ran with the same seed.</td><td>Fix the environment before adding conditions. Most "effects" at this scale are environment drift.</td></tr>
+          <tr><td><strong>The absent baseline</strong></td><td>You cannot say what the student scored <em>without</em> your intervention.</td><td>Stop, run the baseline. A result without a baseline is a demo.</td></tr>
+          <tr><td><strong>The metric that cannot fail</strong></td><td>Your detector fires on 95% of trajectories before training.</td><td>Rebuild the detector with a support-set construction, or pick a different behaviour.</td></tr>
+          <tr><td><strong>The reviewer that rewrites</strong></td><td>Median edit distance above 50%; the student's generations sound like the reviewer.</td><td>Constrain to minimal edits, log and discard substitutions, retrain.</td></tr>
+          <tr><td><strong>The conclusion that outruns the data</strong></td><td>Your abstract says "generalises" and your evidence is one domain, one seed.</td><td>Rewrite the claim to match the design. This is a writing fix, and it is worth 10 points.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout gold">
+      <span class="lbl">The last thing to remember</span>
+      <p>The paper's strongest result is not 44.3. It is that four plausible supervision strategies
+      — a stronger teacher, a scaffolded student, an oracle, and generic review — all failed to
+      produce a better student, and the authors reported all four. Your capstone is marked the same
+      way: the negative results you can explain are worth more than the positive ones you cannot.</p>
+    </div>
+
+    <div class="problem">
+      <div class="ph"><span>CAPSTONE</span><span>·</span><span>assessed · 4 A100-hours</span></div>
+      <h3>One claim, defended</h3>
+      <p>Submit: (1) the repository, pinned and runnable in one command; (2) a 6-page report in the
+      paper's structure — claim, method, results, limitations, and the experiment you would run
+      next; (3) the pre-registration, with any deviations listed and explained; (4) your two
+      reviews. Then defend for ten minutes.</p>
+      <div class="meta">The report is marked against the same standard you applied in weeks 7–10.
+      If you would not accept the claim from the authors, do not submit it about yourself.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+</body>
+</html>

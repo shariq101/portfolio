@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is visual chain of thought? — The Mental Imagery Atlas</title>
+<meta name="description" content="Definitions, taxonomy and falsifiability for the idea of thinking in pictures.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="theory">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html" class="active"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">T1 · Theory</p>
+  <h1>What is a visual<br>chain of thought?</h1>
+  <p class="lede">Chain-of-thought is a trick for spending compute: make the model write something down, then let it read what it wrote. The interesting question is what counts as <em>writing</em>, and whether the thing written has to be a word.</p>
+</header>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T1.1</span><h2>The definition problem</h2></div>
+
+  <p>An autoregressive model computes one distribution per position and moves on. Everything it can use later is what it wrote into the sequence. A chain of thought is therefore not a description of the model's inner life — it is a <em>memory allocation</em>. The intermediate tokens are the only channel through which step <i>n</i> can influence step <i>n+2</i> beyond what the weights already compress.</p>
+
+  <p>This makes CoT sound like a hardware constraint, and in the strict sense it is. But the constraint has a consequence that matters scientifically: if you change what the model is allowed to write, you change what kind of computation it can do. Words are a lossy, human-shaped code. A spatial layout expresses some things cheaply that language expresses badly: relative position, containment, distance, occlusion, the shape of a path.</p>
+
+  <p>So the phrase <b>visual chain of thought</b> names a hypothesis, not a category. It claims that at least one class of intermediate state is <i>about</i> space in the way a picture is about space, rather than in the way the sentence "the cup is left of the plate" is about space. The rest of this page is about how to make that claim testable.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T1.2</span><h2>Four families of intermediate state</h2></div>
+
+  <p>The design space is two-dimensional: <b>what gets written</b> (a discrete symbol, a continuous vector, a raster), and <b>what supervises it</b> (human text, task outcome, or an auxiliary target). Almost every method in the literature is a point in this table.</p>
+
+  <div class="table-wrap"><table class="tax">
+    <thead><tr><th>state</th><th>example</th><th>supervision</th><th>what it buys</th><th>what it costs</th></tr></thead>
+    <tbody>
+      <tr><td><b>Verbalised</b><br><span class="muted">text tokens</span></td><td>CoT, "let me check the map…"</td><td>human demonstrations, then outcome</td><td>auditable; inherits language priors</td><td>long; forces a spatial fact through a serial code</td></tr>
+      <tr><td><b>Programmatic</b><br><span class="muted">tool calls</span></td><td>code interpreter, crop-and-zoom</td><td>outcome, verifier</td><td>exact where exactness exists</td><td>needs an oracle; brittle to the unexpected</td></tr>
+      <tr><td><b>Raster</b><br><span class="muted">generated pixels</span></td><td>sketch-before-answer, image-CoT</td><td>outcome + image loss</td><td>genuinely depictive</td><td>expensive; discrete; the drawing must be decodable by the model itself</td></tr>
+      <tr class="hot"><td><b>Latent</b><br><span class="muted">continuous vectors</span></td><td>Mirage, Coconut-style latent reasoning</td><td>grounding loss, then outcome</td><td>cheap; unbounded precision; no tokenizer bottleneck</td><td>unreadable by construction — which is exactly the measurement problem</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="caption">The four families differ in <em>code</em>, not in principle: all of them are ways of persisting state across positions. Only the last is opaque, and opacity is why this atlas exists.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T1.3</span><h2>Why put the thought in a vector</h2></div>
+
+  <p>Three arguments, in increasing order of strength.</p>
+
+  <p><b>Bandwidth.</b> A vocabulary token carries roughly log₂(150k) ≈ 17 bits. A residual vector of width 3,584 carries 3,584 real numbers at whatever precision the network maintains — orders of magnitude more per position, before anyone argues about how many of those dimensions are used. A spatial scene does not fit in seventeen bits.</p>
+
+  <p><b>Continuity.</b> Language is a discrete code with no notion of small change: "left" and "right" are as far apart as "left" and "purple". Gradients cannot flow through an argmax. A latent state is differentiable end to end, so a training signal on the <i>answer</i> can shape the <i>intermediate</i> state directly — which is what stage two of Mirage does, and what verbalised CoT cannot do without reinforcement learning.</p>
+
+  <p><b>Alignment with the visual encoder.</b> A vision tower already represents the scene as a cloud of patch vectors. Keeping the thought in that space means the reasoning step and the percept share a coordinate system; a text step has to be re-encoded before the model can compare it to the image again. Stage one of Mirage is an explicit attempt to hold the latent near that space.</p>
+
+  <p>None of these arguments says the latent is <em>visual</em>. They say it is <em>capable</em> of being visual. The gap between capable and actual is the entire empirical question.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T1.4</span><h2>What “visual” would have to mean</h2></div>
+
+  <p>Three criteria, each of which can fail independently. A serious claim needs all three.</p>
+
+  <div class="triad" id="criteria"></div>
+
+  <p><b>Content</b> is the easy one and the one papers report. A probe above chance on a spatial property is content evidence — weak, because a probe can succeed on information the model never uses. <b>Format</b> is the structural claim: the state behaves like a scene, with a small number of effective dimensions, metric relations preserved, and a trajectory that moves rather than jitters. <b>Function</b> is the load-bearing claim: remove the state and the answer changes, and changing its content changes the answer in the direction the content predicts.</p>
+
+  <p>Most of the disagreement in this literature is people reporting one criterion and being read as having established another.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T1.5</span><h2>Where supervision comes from</h2></div>
+
+  <p>Nobody has labels for thoughts. Any latent-CoT method must manufacture a target, and the choice of target determines what the latent can possibly contain.</p>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">TABLE T1.1</span><span class="tag muted">THREE SIGNALS, THREE FAILURE MODES</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>signal</th><th>what it pushes toward</th><th>failure mode</th></tr></thead>
+      <tbody>
+        <tr><td><b>Grounding</b><br><span class="muted">cosine to a compressed helper image</span></td><td>a state the vision encoder would have produced</td><td>the latent becomes a picture of the input, including the parts the answer does not need</td></tr>
+        <tr><td><b>Outcome</b><br><span class="muted">cross-entropy on the answer</span></td><td>whatever minimises answer loss</td><td>the latent is free to encode shortcuts, or nothing at all, if the answer is reachable another way</td></tr>
+        <tr><td><b>Reward</b><br><span class="muted">GRPO on correctness</span></td><td>trajectories that end correctly</td><td>high variance; rewards the answer, not the state; can amplify a lucky shortcut</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Mirage uses all three in sequence. The ablation in the paper is informative precisely because the three are separable: removing grounding costs about six accuracy points, removing outcome supervision costs about thirty-seven.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T1.6</span><h2>What follows for measurement</h2></div>
+
+  <p>If a latent can be shaped by the answer, then a latent that helps the answer is not evidence of imagery — it is evidence of gradient descent. Conversely a latent that is decodable but unused is not evidence of failure: it may be a faithful picture of the input, retained for reasons the answer does not need. The informative object is therefore not the presence of spatial information but the <em>joint distribution</em> of decodability and necessity across steps. That is what the atlas measures, and why it insists on both instruments on every step.</p>
+
+  <p class="finding"><span class="tag">THE COMMITMENT</span> A model that genuinely reasons with mental imagery should have steps that are both readable and used. A model that merely carries imagery should have steps that are readable and inert. Separating those two populations is a measurement, not an interpretation.</p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

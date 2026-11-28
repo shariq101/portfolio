@@ -1,0 +1,164 @@
+<section class="chapter" id="ch12" data-toc="Time Itself Is a Resource">
+  <div class="chapter-head">
+    <div class="chnum">12</div>
+    <p class="kicker">Part III · The Machine</p>
+    <h1>Time Itself Is a Resource</h1>
+    <p class="dek">A turn is not a law of nature. It is a harness. When thinking takes time, the order
+      in which minds are allowed to think becomes part of the algorithm.</p>
+    <p class="meta">Asynchrony · latency · queueing · policy lag · <b>Laboratory 12: The Async Orchestra</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Conductor</span><span class="say">Everyone, wait for my beat.</span></p>
+      <p><span class="who">Violin</span><span class="say">I have finished my phrase. May I start the
+        next?</span></p>
+      <p><span class="who">Conductor</span><span class="say">Not until the cello has finished
+        hers.</span></p>
+      <p><span class="who">Cello</span><span class="say">I am waiting for the flute.</span></p>
+      <p><span class="who">Flute</span><span class="say">I am waiting for the beat.</span></p>
+      <p><span class="who conductor">Conductor</span><span class="say">Then we are not an orchestra.
+        We are a queue with instruments.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">And the queue is billed by the
+        minute.</span></p>
+    </div>
+
+    <p class="dropcap">Most multi-agent systems are written as a conversation. Agent A speaks, then
+      B, then C, then A again. The turn order is a design choice, and it is usually made for the
+      convenience of the programmer rather than the performance of the team. A turn is a lock: it
+      guarantees that each agent sees a stable past, and it guarantees that only one agent is thinking
+      at a time. The first guarantee is real. The second is expensive.</p>
+
+    <p>The paper's harness removes the lock. A team is <i>N</i> copies of one model. No agent is a
+      leader, no agent has a role, and there is no turn order. All agents work at the same time, each
+      on its own copy of the task, and whenever it chooses, an agent can message any teammate or all
+      of them and read the messages others have sent it. The agents never see each other's reasoning
+      or tool results. They share information only through messages they choose to send and read.</p>
+
+    <h2><span class="sn">12.1</span>What asynchrony buys</h2>
+
+    <p>Suppose an agent discovers, four seconds into a twelve-second search, that a branch is
+      exhausted. In a turn-taking harness, the discovery sits in a queue until the agent's turn ends.
+      In an asynchronous harness, the message arrives while the other agents are still working, and
+      they can change what they do next. The value of the discovery is not the four seconds it took
+      to find; it is the eight seconds of other agents' work it can redirect. Asynchrony is a way of
+      spending one agent's discovery on another agent's remaining time.</p>
+
+    <p>The cost is the mirror image. A message read while the sender is still working may be
+      incomplete. A reply may arrive after the question has become irrelevant. An agent may act on a
+      claim that has since been retracted, or duplicate a search because the claim arrived one second
+      too late. This is not a bug in the harness; it is the nature of concurrent information. The
+      paper's analysis finds duplicate claims at 16–17% of claims and false “exhausted” reports in
+      32% of failed exploration teams. Some of that is the price of acting before the world has
+      finished speaking.</p>
+
+    <h2><span class="sn">12.2</span>The queue behind the model</h2>
+
+    <p>Asynchrony does not mean infinite parallelism. A model server has a fixed number of slots for
+      concurrent sequences, a token budget per inference batch, and limited KV-cache memory for
+      retaining each agent's history. Long generations occupy sequence slots; long histories consume
+      KV-cache capacity, limiting how many agents can generate at once. A team of sixteen agents does
+      not run sixteen times faster than one agent; it runs as fast as the server can schedule them.</p>
+
+    <p>The basic accounting is Little's law. If agents arrive at the server at rate λ and each spends
+      time <i>W</i> in service, the average number in the system is <i>L</i> = λ<i>W</i>. To keep
+      <i>L</i> below the server's slot limit, either the arrival rate or the service time must fall.
+      A longer context makes <i>W</i> larger, which lowers the number of agents the server can hold.
+      This is why the paper's context limits and token allowances are not merely costs; they are
+      <em>scheduling parameters</em>. An agent that fills its context with messages is an agent that
+      takes longer to serve and reduces the team's effective parallelism.</p>
+
+    <div class="mathbox">
+      <span class="label">A toy completion time</span>
+      <p>Let each agent have <i>W</i> units of work, let the server process <i>K</i> agents at once,
+        and let a useful message save <i>s</i> units for every other agent if it arrives before they
+        finish. Ignoring latency, the makespan is roughly</p>
+      <span class="eq"><i>T</i> <span class="op">≈</span>
+        <span class="frac"><span class="num"><i>N W</i> − <i>N</i>(<i>N</i>−1)<i>s</i></span>
+        <span class="den"><i>K</i></span></span>,</span>
+      <p>clipped below the longest single agent's remaining work. The numerator is the team's total
+        work; the denominator is the parallelism. A message increases the first term's savings and
+        the second term's contention, because reading it costs context and time. The optimum is not
+        “send everything.” It is “send the message whose savings exceed its scheduling cost.”</p>
+    </div>
+
+    <p>The paper's numbers make the scheduling concrete. Information aggregation trains with 256
+      concurrent episodes; exploration uses 196 teams (784 solo episodes). The maximum accepted
+      policy lag is four updates: a rollout that was generated under a policy older than four updates
+      is discarded. Generation happens in chunks of up to 1,024 tokens, and message notifications are
+      delivered as tool results. None of these are details of the learning rule. They are the
+      conditions under which the learning rule is allowed to see the world.</p>
+
+    <h2><span class="sn">12.3</span>Staleness is a kind of noise</h2>
+
+    <p>When rollouts and training run at the same time, the policy that generated a rollout may not be
+      the policy that is being updated. The importance ratio corrects the mismatch in expectation,
+      but the correction is noisy, and a very stale sample is mostly archaeology. The paper bounds the
+      lag rather than correcting it without limit. The bound is a statement about the half-life of a
+      gradient: after four updates, the policy has moved enough that the old sample is no longer
+      informative about the new one.</p>
+
+    <p>This is the same trade-off as exploration, one level up. Exploration spends reward to learn;
+      asynchrony spends staleness to learn faster. Both are bets that the information gained is worth
+      more than the precision lost. A synchronous system is easier to reason about and slower. An
+      asynchronous system is faster and noisier. The paper chooses the second because the tasks are
+      long, the models are small, and the wall-clock budget is real. A book about swarms should be
+      honest that this is an engineering choice, not a theorem.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>“The asynchronous infrastructure lets agents exchange discoveries while their partners are
+        still working, and the shared reward trains those exchanges alongside task actions” (§7).
+        In-flight limits: 256 concurrent episodes for aggregation, 196 teams for exploration. Maximum
+        policy lag: 4 updates; stale rollouts are discarded. Generation chunks: up to 1,024 tokens.
+        Notifications are delivered as tool results (Appendix I).</p>
+    </div>
+
+    <h2><span class="sn">12.4</span>Exercises</h2>
+    <ol class="exlist">
+      <li>Six agents, each with 12 units of work, a server with 3 slots, and no messages. What is the
+        makespan? What if a message saves 2 units for each of the other five and arrives
+        immediately?<span class="ans">D · 24 units; (72 − 10)/3 ≈ 20.7, clipped by the longest
+        remaining work.</span></li>
+      <li class="c">Simulate the asynchronous orchestra with latency 0, 4, and 12. At what latency
+        does the message stop paying for itself?<span class="ans">C · depends on N and W; the message
+        is worthless once its arrival is later than the recipients' remaining work.</span></li>
+      <li class="j">A turn-taking harness gives every agent a stable past. An asynchronous harness
+        gives every agent a moving present. Which would you choose for a task where a wrong answer is
+        expensive, and why?<span class="ans">J · no answer; consider verification cost and the value
+        of a consistent transcript.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="orchestra" id="lab12">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 12</span>
+      <h3>The Async Orchestra</h3>
+      <p class="lab-sub">N players, K chairs, one useful discovery. Compare a queue with instruments
+        to an orchestra that listens while it plays.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">gantt · slots · latency</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> With one slot, the makespan is almost the sum of the work; messages
+        save time only after the queue reaches the recipient. With more slots, the team finishes
+        sooner, but the discovery arrives later relative to the remaining work. At high latency the
+        message is delivered after everyone has already finished, and the only thing it bought was
+        context. <span class="protocol">Protocol: fix N = 8 and W = 12. Measure makespan at K = 1, 3,
+        6 and latency 0, 6, 12. Find the latency at which the messaging benefit disappears for each
+        K. Why does the threshold fall as K rises?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 12</p>
+      <p>Six people each have a 12-step task. In the queued version, only one person may work at a
+        time; in the parallel version, three may work. At step 6, one person discovers a shortcut that
+        saves 2 steps for everyone else, but only if the news arrives before they finish.</p>
+      <p>Compute the completion time for both versions at news delay 0, 6, and 12 steps. When is the
+        shortcut worth sharing?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,197 @@
+<section class="chapter" id="ch8" data-toc="Common Knowledge">
+  <div class="chapter-head">
+    <div class="chnum">8</div>
+    <p class="kicker">Part II · The Many</p>
+    <h1>Common Knowledge</h1>
+    <p class="dek">Everyone can know a thing without everyone knowing that everyone knows it. The gap
+      between those two sentences is where coordination lives, and a public announcement is the
+      smallest machine that closes it.</p>
+    <p class="meta">Knowledge operators · blue eyes · public announcements · <b>Laboratory 8: The Island</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Echo 1</span><span class="say">I know the rule. We leave on the night we
+        know.</span></p>
+      <p><span class="who echo">Echo 2</span><span class="say">I know it too.</span></p>
+      <p><span class="who">Echo 1</span><span class="say">Then why has no one left?</span></p>
+      <p><span class="who echo">Echo 2</span><span class="say">Because I did not know that you knew
+        that I knew.</span></p>
+      <p><span class="who">Echo 1</span><span class="say">But you just said it.</span></p>
+      <p><span class="who echo">Echo 2</span><span class="say">Now we all know that we all heard it.
+        That is a different fact, and it took a public act.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Write down the time. Public acts are
+        not free, and they are not private.</span></p>
+    </div>
+
+    <p class="dropcap">In 1953, John McCarthy gave a puzzle a name that has outlived its island:
+      the <b>blue-eyed islanders</b>. A tribe lives on an island with a rule: anyone who discovers
+      their own eye colour must leave at midnight. There are no mirrors and no discussion of eye
+      colour. Every islander can see everyone else's eyes, but not their own. One day an outsider
+      arrives, looks around, and says: “I can see at least one person with blue eyes.” Then the
+      outsider leaves. What happens?</p>
+
+    <p>The naive answer is: nothing, because everyone already knew there were blue-eyed people. Each
+      islander can see at least <i>k</i>−1 blue-eyed people (where <i>k</i> is the true number), and
+      for <i>k</i> ≥ 2 everyone sees at least one. The announcement seems to add no information. The
+      correct answer is that all <i>k</i> blue-eyed islanders leave on the <i>k</i>-th night. The
+      announcement adds no first-order knowledge. It adds <em>common</em> knowledge: everyone knows
+      that everyone knows that everyone knows … that there is at least one blue-eyed person, to
+      arbitrary depth. That recursive fact is what the induction needs, and it is what a private
+      observation can never supply.</p>
+
+    <h2><span class="sn">8.1</span>Three knowledge operators</h2>
+
+    <p>Let <i>K</i><sub><i>i</i></sub><i>p</i> mean “agent <i>i</i> knows <i>p</i>.” Let
+      <i>E</i><i>p</i> = ⋀<sub><i>i</i></sub> <i>K</i><sub><i>i</i></sub><i>p</i> mean “everyone
+      knows <i>p</i>.” Then define <b>common knowledge</b> <i>C</i><i>p</i> as the infinite
+      conjunction</p>
+    <span class="eq"><i>C</i><i>p</i> <span class="op">=</span> <i>p</i> ∧ <i>E</i><i>p</i> ∧
+      <i>E</i><i>E</i><i>p</i> ∧ <i>E</i><i>E</i><i>E</i><i>p</i> ∧ ⋯ ,</span>
+    <p>or, equivalently, as the fixed point <i>C</i><i>p</i> = <i>E</i>(<i>p</i> ∧
+      <i>C</i><i>p</i>). The fixed-point form is the useful one. Common knowledge is not a very large
+      finite number of levels; it is the stable state in which the recursion has closed. In a finite
+      group of agents with finite knowledge, <i>C</i><i>p</i> can be characterised as the event that
+      survives iterated elimination of worlds in which someone does not know. That is the formal
+      content of the phrase “everyone knows that everyone knows.”</p>
+
+    <p>The distinction between <i>E</i><i>p</i> and <i>C</i><i>p</i> is not academic. In the island
+      puzzle with <i>k</i> = 3, every islander knows there are blue-eyed people (<i>E</i><i>p</i>).
+      But a blue-eyed islander considers it possible that there are only two, and in that world each
+      blue-eyed person considers it possible that there is only one, and in <em>that</em> world the
+      single blue-eyed person sees no blue eyes and does not know <i>p</i>. The third level fails.
+      The outsider's announcement eliminates that chain of possible worlds. It does not tell anyone
+      what they can see; it tells everyone that the chain has a bottom.</p>
+
+    <div class="mathbox">
+      <span class="label">The induction, in four lines</span>
+      <p><b>Base.</b> If <i>k</i> = 1, the single blue-eyed islander sees no blue eyes. The
+        announcement tells them at least one exists, so it must be them. They leave on night 1.</p>
+      <p><b>Step.</b> Suppose all blue-eyed islanders leave on night <i>k</i>−1 when there are
+        <i>k</i>−1 of them. With <i>k</i> blue-eyed islanders, each sees <i>k</i>−1 and waits to see
+        whether they leave on night <i>k</i>−1. When nobody leaves, each concludes there must be
+        <i>k</i>, and leaves on night <i>k</i>.</p>
+      <p>The induction is public: every step is known to everyone, because it depends only on the
+        public rule and the public absence of departures. That is why the announcement must be public.
+        A whisper to each islander would not do.</p>
+    </div>
+
+    <h2><span class="sn">8.2</span>A broadcast is a public announcement</h2>
+
+    <p>Now connect this to the swarm. In the paper's information-aggregation task, an agent must know
+      not only the numbers but also <em>who has reported</em>. The rule “wait until you have heard
+      from <i>N</i>−1 distinct senders” is a rule about the public record. A direct message creates
+      private knowledge: only the sender and the receiver know that the receiver has been told. A
+      broadcast creates something closer to public knowledge: every agent receives the same message
+      from the same sender, and each knows that the others received it too. The message is the same;
+      the <em>knowledge about the message</em> is different.</p>
+
+    <p>This is the deepest reason broadcasts win the aggregation task. It is not merely that a
+      broadcast is cheaper than <i>N</i>−1 direct messages, though it is. It is that a broadcast
+      produces a shared record. Each agent can reason not only “I have E<sub>2</sub>'s number” but
+      “E<sub>2</sub> has announced it, so E<sub>3</sub> has it too, and E<sub>3</sub> knows that I
+      have it.” That shared record is what allows the team to converge on a single submission
+      protocol without a leader. The public channel is doing the work that a central coordinator
+      would otherwise do: it makes the state of the team's knowledge a public object.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>“An agent's inbox can be in 2<sup><i>N</i>−1</sup> states depending on which teammates have
+        reported” (Appendix E). The winning protocol is one broadcast per agent: about 80% of swarms
+        settle on it, and teams that use it succeed about 30 percentage points more often than teams
+        that converse through direct messages on the same problem with the same policy (§6). The
+        public channel is selected by the reward.</p>
+    </div>
+
+    <h2><span class="sn">8.3</span>Common knowledge is fragile</h2>
+
+    <p>The island's announcement is reliable, simultaneous, and heard by everyone. Real channels are
+      none of those things. A message can be delayed, dropped, or read by some agents and not
+      others. If delivery is asynchronous, then at any moment some agents know <i>p</i>, some know
+      that others know <i>p</i>, and some are still waiting. The fixed point is not reached; it is
+      approached. A team that needs common knowledge to act will hesitate exactly as long as the
+      slowest reader.</p>
+
+    <p>This is one reason the paper's asynchronous harness matters, and one reason the learned
+      protocol is early and one-shot. If the first broadcast is sent before anyone reads, the team
+      does not need to wait for a common-knowledge fixed point; it needs only for each agent to read
+      once. The protocol replaces an infinite recursion with a finite schedule. It is a
+      <em>bounded</em> form of common knowledge: not “everyone knows that everyone knows, forever,”
+      but “everyone has had one chance to read the same public message.” That is enough for the task,
+      and it is affordable.</p>
+
+    <p>There is a lesson here for multi-agent systems generally. A leader is often described as
+      someone who coordinates. Formally, a leader is a device for creating common knowledge: everyone
+      knows that the leader has decided, and everyone knows that everyone knows, because the leader's
+      decision is public. A swarm without a leader must manufacture the same public record through
+      broadcast. The paper's result is that it can, and that the resulting protocol is not a
+      hierarchy in disguise. It is a public announcement, repeated by everyone, with no one in
+      charge.</p>
+
+    <h2><span class="sn">8.4</span>When nobody needs to know that nobody knows</h2>
+
+    <p>Common knowledge is sufficient for coordination, not necessary for it. In the exploration
+      task, agents do not need to know that everyone knows which branch is exhausted. They need only
+      to avoid the branch themselves. A claim is a hint, not a public commitment; a report is a
+      summary, not a treaty. The team can coordinate through <em>local</em> knowledge because the
+      environment, not the other agents, provides the feedback. This is why exploration is more
+      forgiving of asynchronous, partial communication than aggregation is. The world can tell you
+      that a branch is exhausted; another agent's report can only tell you what it believes.</p>
+
+    <p>The two tasks in the paper are therefore not two instances of the same coordination problem.
+      Aggregation is a problem of <b>common knowledge</b>: the answer exists only in the union of
+      private observations, and the team must assemble a public object. Exploration is a problem of
+      <b>division of labour</b>: the answer exists in the world, and the team must cover the world
+      without repeating itself. Aggregation rewards broadcast and early disclosure. Exploration
+      rewards claims, reports, and the willingness to choose a different door. The same learned
+      policy must discover both, which is one reason the paper trains separate swarms for the two
+      tasks rather than claiming a single general protocol.</p>
+
+    <h2><span class="sn">8.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>Five islanders, two blue-eyed. On which night does anyone leave? What does each blue-eyed
+        islander see on the first night?<span class="ans">D · night 2; each sees one blue-eyed person
+        and waits to see whether that person leaves on night 1.</span></li>
+      <li class="c">Implement the island simulation for <i>N</i> up to 12 and <i>k</i> up to
+        <i>N</i>. Turn the announcement off and verify that no one ever leaves for <i>k</i> ≥ 2.
+        <span class="ans">C · the no-announcement case has no base case; the induction never
+        starts.</span></li>
+      <li class="j">A broadcast is public only if everyone receives it. Suppose one agent's inbox is
+        full and silently drops the message. Is the protocol still common knowledge? What would you
+        add to the protocol to make it robust?<span class="ans">J · no answer; acknowledgements are
+        the usual answer, and they cost tokens.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="blueeyes" id="lab8">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 8</span>
+      <h3>The Island</h3>
+      <p class="lab-sub">N islanders, k blue-eyed, one public announcement. Step the nights and
+        watch an induction become a departure.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">knowledge · public announcement · nights</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> With the announcement off, no one ever leaves, even though every
+        islander can see blue eyes. The announcement adds no new fact; it adds the bottom of an
+        induction. Turn it on and set k to 1, 2, 3: the departure night moves one step for each
+        additional blue-eyed islander. <span class="protocol">Protocol: with N = 6, step through
+        nights for k = 1, 2, 3 with the announcement on. Record the departure night. Then turn the
+        announcement off and run 10 nights. What is missing, and at which level of “everyone knows”
+        does the chain break?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 8</p>
+      <p>Five islanders, two with blue eyes. Every islander can see the others' eyes but not their
+        own. An outsider says publicly: “I see at least one blue-eyed person.” Assume perfect
+        reasoning and a public rule that anyone who knows their own colour leaves at midnight.</p>
+      <p>On which night does the first person leave, and who? Explain the induction in three
+        sentences. Then remove the outsider's sentence and explain why nothing happens.</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

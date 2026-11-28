@@ -1,0 +1,64 @@
+<p>Every lab in this book is specified so that it fits a free Kaggle notebook. This appendix is the operational detail: what the account gives you, how to structure a notebook, which datasets to attach, and where the free tier stops being enough.</p>
+
+<h2><span class="s">H.1</span> What you get</h2>
+
+<table>
+  <thead><tr><th>Resource</th><th>Free tier</th><th>What it means for this book</th></tr></thead>
+  <tbody>
+    <tr><td>CPU</td><td>4 vCPU, 30 GB RAM</td><td>All four measured experiments run here</td></tr>
+    <tr><td>GPU</td><td>T4 or P100, 30 h/week</td><td>Enough for a 124M-parameter model, not a 7B one</td></tr>
+    <tr><td>Disk</td><td>20 GB working</td><td>One model plus one dataset at a time</td></tr>
+    <tr><td>Session</td><td>9 h CPU, 12 h GPU</td><td>Checkpoint; assume you will be interrupted</td></tr>
+    <tr><td>Persistence</td><td>20 GB notebook output</td><td>Save results as JSON, not as a live process</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">H.2</span> A notebook skeleton</h2>
+
+<pre><code># 1. environment
+!pip install -q transformer_lens sae_lens
+import torch, json, random, numpy as np
+SEED = 0
+torch.manual_seed(SEED); random.seed(SEED); np.random.seed(SEED)
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+
+# 2. data (attached dataset or generated)
+# 3. model
+# 4. measurement + control
+# 5. write results
+json.dump(results, open("/kaggle/working/results.json", "w"), indent=2)</code></pre>
+
+<p>Three rules. <b>Seed everything</b> before constructing parameters. <b>Write results to disk</b> as soon as they exist, because sessions die. <b>Run the control in the same cell</b> as the experiment, so the two cannot drift apart.</p>
+
+<h2><span class="s">H.3</span> Datasets to attach</h2>
+
+<ul>
+  <li><b>WikiText-103</b> — for dictionary training and language-model evaluation.</li>
+  <li><b>OpenWebText sample</b> — a broader distribution than Wikipedia.</li>
+  <li><b>The Pile sample</b> — the distribution most published dictionaries were trained on.</li>
+  <li><b>IOI dataset</b> — generated in-notebook from the template; no download needed.</li>
+  <li><b>A small instruction set</b> — for the fine-tuning labs (Lab 25).</li>
+</ul>
+
+<p>Attach datasets through the notebook's data panel rather than downloading at runtime: the download counts against your session and fails without warning on some datasets.</p>
+
+<h2><span class="s">H.4</span> Sizing the work</h2>
+
+<p>A 124M-parameter model (GPT-2 small) fits on a T4 in fp16 for forward passes and short fine-tunes. A 410M model fits for inference but not for training. Anything larger needs a rented GPU, and the labs say which ones.</p>
+
+<p>For dictionary training, the binding constraint is tokens, not parameters: 50M tokens on a 768-dimensional stream is a few GPU-hours at width 4,096. Halve the width and halve the time; the qualitative result usually survives.</p>
+
+<h2><span class="s">H.5</span> When to leave the free tier</h2>
+
+<p>Three signals. You need more than one model in memory. You need more than 12 hours of continuous training. You need a model above 1B parameters. At that point a single rented A100 for a day costs less than the engineering time spent working around the limits — and the labs are written so that you will know which of the three you hit.</p>
+
+<h2><span class="s">H.6</span> Reproducing this edition's numbers</h2>
+
+<pre><code>git clone &lt;this repository&gt;
+cd mi-inside
+python3 -m venv .venv
+.venv/bin/pip install torch numpy scikit-learn
+.venv/bin/python experiments.py        # ~7 minutes on CPU
+python3 build.py --stats              # rebuild the book</code></pre>
+
+<p>The four experiments are deliberately small enough to run on a laptop, because the point of a measured lab is that the reader can check it. If a number in the book cannot be reproduced in under ten minutes, it is cited with its source instead.</p>

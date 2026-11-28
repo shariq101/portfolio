@@ -1,0 +1,40 @@
+<div class="ch-body">
+
+<p class="epigraph">Five features, two dimensions, and a number that says: this is not the phase transition you were promised.</p>
+
+<p>Superposition is the theoretical backbone of the dictionary programme: models pack more features than they have dimensions, and that is why neurons are polysemantic. This case study reproduces the toy model and reports what a small version actually shows.</p>
+
+<h2><span class="s">55.1</span> The model</h2>
+
+<p>An input <span class="mono">x ∈ R^n</span> with at most <span class="mono">k</span> nonzeros is mapped to <span class="mono">h = Wx ∈ R^d</span> and reconstructed as <span class="mono">W^T h</span>. With <span class="mono">n &gt; d</span>, exact reconstruction of all inputs is impossible; with sparse inputs, approximate reconstruction is.</p>
+
+<p>Training minimises reconstruction error plus an L1 penalty on the code. Sweeping the penalty traces the capacity/sparsity frontier.</p>
+
+<h2><span class="s">55.2</span> What we measured</h2>
+
+<p>With <span class="mono">d = 2</span> and <span class="mono">n = 5</span>, loss falls from 0.099 to 0.004 as sparsity increases. The features spread around the circle rather than aligning with the axes, and the mean angle between a feature and its nearest axis stays near 0.90 cosine across the sweep. Maximum pairwise interference rises to 0.83.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">no sharp transition at d=2, n=5</span>
+  <p>The published phase diagrams show a sharp transition from axis-aligned to superposed representations as sparsity increases. At this ratio, we do not see one: the geometry changes smoothly. The honest conclusion is that the transition is a property of the ratio, and two dimensions is too few to exhibit it.</p>
+</div>
+
+<h2><span class="s">55.3</span> Why the negative result matters</h2>
+
+<p>It is a calibration failure that most reproductions would hide. Reporting "we reproduced superposition" on the basis of the loss curve would have been easy and wrong. The geometry is the claim, not the loss, and the geometry did not show the predicted discontinuity.</p>
+
+<p>It is also a lesson about scale: toy models are toys. A result that requires <span class="mono">n/d</span> in the hundreds cannot be demonstrated at <span class="mono">n/d = 2.5</span>, and the correct response is to say so rather than to squint at a curve.</p>
+
+<h2><span class="s">55.4</span> What would settle it</h2>
+
+<p>Run the sweep at <span class="mono">d = 8, n = 64</span> and <span class="mono">d = 32, n = 512</span>, and plot the fraction of features within 10° of an axis against sparsity. If the fraction jumps, the transition is real and ratio-dependent; if it declines smoothly at every scale, the phenomenon is more gradual than the theory suggests.</p>
+
+<h2><span class="s">55.5</span> Exercises</h2>
+<ol>
+  <li><b>Reproduce.</b> Train at d=2, n=5. Report loss, cosine and interference.</li>
+  <li><b>Scale.</b> Repeat at d=8, n=64. Does a transition appear?</li>
+  <li><b>Metric.</b> Define axis alignment. Does the choice of metric change the conclusion?</li>
+</ol>
+
+</div>

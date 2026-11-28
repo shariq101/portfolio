@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 · Information and redundancy — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="03-classical-toolkit.html">Next chapter →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 2 · Foundations</p>
+      <h1>Information and redundancy</h1>
+      <div class="meta">Entropy · conditional entropy · the key budget · index of coincidence · model mismatch</div>
+    </header>
+
+    <p class="first">Decipherment is possible because language is boring. The same letters recur, the same syllables follow the same neighbours, and the same formulae appear on a thousand stones. Boredom is measurable, and the measure is redundancy.</p>
+
+    <p>This chapter builds the measurement from scratch. It is the only chapter whose mathematics you need in order to read the rest, and every quantity here is reproduced live in <a href="../labs/lab-01-redundancy.html">Lab 1</a>.</p>
+
+    <h2>Entropy: the cost of not knowing</h2>
+    <p>Let <span class="math">X</span> be a random variable over an alphabet of size <span class="math">k</span>, with distribution <span class="math">p(x)</span>. Shannon's entropy is</p>
+    <div class="eq">H(X) = − Σ p(x) log₂ p(x)   bits per symbol<span class="where">H is the expected number of yes/no questions needed to identify X, under the best possible code.</span></div>
+    <p>For a uniform distribution over 26 letters, <span class="math">H = log₂ 26 ≈ 4.70</span> bits. For English unigrams, <span class="math">H ≈ 4.14</span> bits — the distribution is uneven, so each letter carries a little less information than a uniform draw. That difference is small. The large difference appears when context is allowed.</p>
+
+    <h2>Conditional entropy: context buys information</h2>
+    <p>The quantity that matters for decipherment is the entropy of the next character given the previous ones:</p>
+    <div class="eq">H(Xₜ | Xₜ₋₁ … Xₜ₋ₙ) = − Σ p(xₜ₋ₙ…xₜ) log₂ p(xₜ | xₜ₋ₙ…xₜ₋₁)<span class="where">the average cost of the next character, once the previous n characters are known.</span></div>
+    <p>For English, the plug-in estimate falls from about 4.1 bits at order 1 to roughly 2.6 at order 2 and 1.6–2.0 at order 3, depending on the corpus. It then flattens — not because language has stopped being predictable, but because the corpus is too small to estimate longer contexts. A neural language model continues to improve where the n-gram estimate flattens. It does not repeal the limit; it moves it.</p>
+    <p>The redundancy of a text is the fraction of its maximal information content that is predictable:</p>
+    <div class="eq">R = 1 − Hₙ / H₀,   H₀ = log₂ k<span class="where">R ≈ 0.6–0.75 for English prose at practical orders; higher for formulaic corpora.</span></div>
+    <p>Redundancy is why a damaged text can be restored, why a substitution key can be found, and why a language model can score a hypothesis. It is also why a wrong model is dangerous: it supplies predictability where the text has none.</p>
+
+    <div class="callout fix">
+      <span class="tag">What redundancy buys</span>
+      <p>Every method in Parts II–III is a way of converting redundancy into constraints. Frequency analysis spends it on a key. Segmentation spends it on boundaries. Restoration spends it on missing characters. Attention learns to spend it on correspondence.</p>
+    </div>
+
+    <h2>The key budget</h2>
+    <p>Make the accounting concrete. A monoalphabetic substitution over 26 letters has <span class="math">26!</span> possible keys. The entropy of a uniform choice among them is</p>
+    <div class="eq">log₂(26!) = Σᵢ₌₁²⁶ log₂ i ≈ 88.4 bits<span class="where">the size of the search space, expressed in the same units as the text.</span></div>
+    <p>If English supplies about 1.5 bits of constraint per character, then in principle roughly <span class="math">88.4 / 1.5 ≈ 59</span> characters suffice to identify the key. In practice hill-climbing needs several hundred, because the optimizer is not optimal, the model is not the truth, and many wrong keys are locally plausible. The gap between 59 and 400 is the gap between information-theoretic possibility and computational reality — a gap that reappears at every level of this book.</p>
+    <p>Two lessons follow. First, the relevant quantity is not text length but <em>constraint per character</em>. A highly formulaic text can be long and still uninformative about a key, because its characters are predictable for reasons unrelated to the key. Second, the budget is a lower bound on data, not a guarantee of success.</p>
+
+    <h2>Index of coincidence: a diagnostic, not a decoder</h2>
+    <p>The index of coincidence measures how often two randomly chosen letters from a text are the same:</p>
+    <div class="eq">IC = Σᵢ nᵢ(nᵢ − 1) / [N(N − 1)]<span class="where">nᵢ is the count of letter i and N the total. Normalised by k, uniform random = 1.</span></div>
+    <p>English prose sits near 0.066 raw (≈1.7 normalised); a uniform 26-letter string sits near 0.0385 (≈1.0). The statistic is crude, but it is a powerful diagnostic. If a ciphertext's IC is near random while you believe it is a simple substitution, something is wrong with your belief. If its IC is near English, a monoalphabetic hypothesis is at least viable.</p>
+    <p>IC does not tell you the key, the language, or the meaning. It tells you whether the distribution has the shape your method assumes. That is the role of diagnostics throughout decipherment: they do not solve the problem, they tell you which problem you are actually facing.</p>
+
+    <h2>The cost of the wrong model</h2>
+    <p>Here is the experiment that matters. Train a character model on English. Evaluate it on Latin, Greek transliteration, and Hawaiian. The model's top-5 accuracy collapses — not because those languages are unstructured, but because the structure is different. The model confidently predicts English continuations for non-English contexts.</p>
+    <p>This is worse than having no model. A wrong prior does not merely fail to help; it drives the search toward fluent, wrong answers. In Bayesian terms, the likelihood is misspecified: the true hypothesis receives low probability under a model that assumes the wrong language, and a false hypothesis that happens to look English receives high probability. The posterior is sharp and wrong.</p>
+    <p>Every decipherment project must therefore answer a prior question before it answers the decipherment question: <em>what is the evidence that my language model is the right one?</em> For Linear B, the answer came from the grid: the readings produced Greek-looking words, and Greek was a live hypothesis. For an isolate, there may be no such check — which is why the field's failures cluster there.</p>
+
+    <div class="callout wall">
+      <span class="tag">The wall</span>
+      <p>Redundancy is only usable through a model, and the model must match the text. Measuring entropy tells you that structure exists; it does not tell you whose structure it is.</p>
+    </div>
+
+    <h2>What the numbers do not say</h2>
+    <p>Three cautions before the methods begin.</p>
+    <p><strong>Entropy estimates are biased.</strong> The plug-in estimator <span class="math">Hₙ</span> underestimates the true conditional entropy when contexts are sparse, because unseen continuations contribute nothing. The downward bias grows with order. Comparing entropy across corpora of different sizes is therefore treacherous unless the estimator is held fixed — which is why Lab 1 uses the same order and the same sample size for every corpus.</p>
+    <p><strong>Low entropy is not meaning.</strong> A repetitive ritual formula has low entropy and high predictability, but a model that learns it has learned the formula, not the language. This distinction returns in Chapter 9, where a restoration model can be excellent at formulae and useless at names.</p>
+    <p><strong>A good score is not a decipherment.</strong> A language model can assign high probability to a text that is phonetically impossible, historically anachronistic, or semantically empty. The score is a necessary condition for a reading, not a sufficient one. Chapter 10 turns this into an evaluation protocol.</p>
+
+    <h2>The bridge to Chapter 3</h2>
+    <p>We now have the resource and the diagnostic. The classical decipherers had neither in formal form, but they used both: al-Kindī's frequency table is an entropy argument in disguise, and Ventris's grid is a constraint argument that does not rely on entropy at all. Chapter 3 reconstructs their methods in the order they were invented, and shows exactly which assumption each one needed — and which one it broke.</p>
+
+    <div class="callout resid">
+      <span class="tag">What this leaves broken</span>
+      <p>We can measure redundancy and detect a distributional anomaly, but we cannot yet recover a key, segment a text, or read a sign. Those are search problems. The next two chapters build the search.</p>
+    </div>
+
+    <nav class="chapter-nav">
+      <a href="01-the-problem.html">← 1 · The problem</a>
+      <a href="03-classical-toolkit.html">3 · The classical toolkit →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 2</div>
+    <div><a href="../labs/lab-01-redundancy.html">Lab 1 — the redundancy budget</a> · <a href="03-classical-toolkit.html">Next chapter →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

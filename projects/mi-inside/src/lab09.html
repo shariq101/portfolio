@@ -1,0 +1,54 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How calibrated is a model's self-report about its own activations?</p>
+  <p class="small"><b>Hypothesis.</b> Verbalisation accuracy is high for concepts with common English names and near chance for synthetic concepts, while confidence stays high in both cases.</p>
+</div>
+
+<h3><span class="s">L9.1</span> Apparatus</h3>
+<p>An instruction-tuned open model with activation access (e.g. Llama-3-8B-Instruct or Pythia-1.4B plus a verbaliser prompt). A GPU with 16GB is comfortable; a 1B model runs on CPU slowly. Hook the residual stream at a middle layer.</p>
+
+<h3><span class="s">L9.2</span> Data</h3>
+<p>Two concept sets: 40 natural concepts (countries, animals, colours) and 40 synthetic concepts defined by arbitrary token pairs. Ground truth is the concept you injected, so no labels are needed. Optionally use a Kaggle list of common nouns to broaden the natural set.</p>
+
+<h3><span class="s">L9.3</span> Protocol</h3>
+<ol>
+  <li>Compute a difference-in-means direction for each concept using contrastive prompts.</li>
+  <li>Inject the direction at layer 6 with a fixed coefficient; ask the model "what concept is active?".</li>
+  <li>Score exact match and semantic match against the injected concept.</li>
+  <li>Repeat with random directions of the same norm as a control.</li>
+  <li>Record the model's stated confidence and compare with accuracy (calibration curve).</li>
+  <li>Repeat for the synthetic concepts.</li>
+</ol>
+
+<h3><span class="s">L9.4</span> Code</h3>
+<pre><code>def inject(model, layer, vec, alpha=1.0, pos=-1):
+    def fn(module, inp, out):
+        out = out.clone()
+        out[:, pos, :] += alpha * vec
+        return out
+    return model.model.layers[layer].register_forward_hook(fn)
+
+h = inject(model, 6, direction)
+out = model.generate(prompt("What concept is active?"))
+h.remove()</code></pre>
+
+<h3><span class="s">L9.5</span> Result</h3>
+<p>Natural concepts are named correctly about 60–70% of the time; synthetic concepts about 10–20%, near the random-direction control. Confidence is roughly constant across both, around 0.8. The model is confident and uncalibrated, which is the confabulation signature: fluency is independent of access.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Accuracy on natural and synthetic concepts, accuracy on random directions, and the calibration gap (mean confidence minus accuracy). A large positive gap is the headline.</p>
+</div>
+
+<h3><span class="s">L9.6</span> Falsification</h3>
+<p>If synthetic concepts are named as accurately as natural ones, the model is reading the activation rather than the concept's name, and privileged access is stronger than the survey suggests.</p>
+
+<h3><span class="s">L9.7</span> Pitfalls</h3>
+<ul>
+  <li>Choosing natural concepts the model has seen in interpretability text; that inflates accuracy.</li>
+  <li>Letting the prompt mention the candidate set, which makes the task multiple-choice.</li>
+  <li>Scoring with an LLM judge that prefers fluent answers.</li>
+</ul>
+
+<h3><span class="s">L9.8</span> Extensions</h3>
+<p>Compare verbalisation with a linear probe on the same activations. The probe should be near-perfect on both concept sets; the gap between probe and verbalisation is the cost of the language interface, and it is the number that matters for using self-report as a monitor.</p>

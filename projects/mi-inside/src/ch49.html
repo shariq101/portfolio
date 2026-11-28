@@ -1,0 +1,50 @@
+<div class="ch-body">
+
+<p class="epigraph">Two heads, two matrices, one algorithm. This is what a complete explanation looks like.</p>
+
+<p>Induction is the field's hydrogen atom: the simplest circuit whose function is fully understood, and the one every new method is tested on. This case study follows it from the behavioural signature to the weights, using the numbers measured for this edition.</p>
+
+<h2><span class="s">49.1</span> The behaviour</h2>
+
+<p>Give a model a sequence with a repeated bigram — <span class="mono">… A B … A</span> — and it will predict <span class="mono">B</span>. The behaviour appears abruptly during training, between two checkpoints, and it generalises to sequences far longer than those seen in training. That combination — abrupt onset, length generalisation, dependence on repetition — is the signature.</p>
+
+<p>Our reproduction trains a two-layer, single-head-per-layer attention-only model on a copy task. Copy accuracy is 1.0 at convergence. The behaviour is not memorisation: the test sequences are generated fresh, and the model has never seen the specific tokens in that order.</p>
+
+<h2><span class="s">49.2</span> The mechanism</h2>
+
+<p>Two heads, composed. A <b>previous-token head</b> in layer 1 attends from position <span class="mono">t</span> to <span class="mono">t−1</span> and writes that token's identity into the residual stream at <span class="mono">t</span>. A <b>induction head</b> in layer 2 uses the layer-1 write as a key: it looks for an earlier position whose <i>next</i> token matches the current token, and copies what followed.</p>
+
+<p>The composition is exact and analyzable. Layer 1 applies <span class="mono">W_OV</span> to the previous token's embedding; layer 2's <span class="mono">W_QK</span> reads that direction and matches it against the current token's embedding. The product is a "find the token that followed the last occurrence of this token" operation, implemented by two matrix products and a softmax.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">four heads, 0.87–0.93</span>
+  <p>In the reproduction, four layer-1 heads score 0.87 to 0.93 on a prefix-matching induction metric. The circuit is redundant: the same algorithm is implemented four times.</p>
+</div>
+
+<h2><span class="s">49.3</span> The ablation, and why it lies</h2>
+
+<p>Ablate two of the four heads and copy accuracy stays at 0.999. Ablate all four and it falls to 0.489. Ablate two random heads and it stays at 1.0. The drop is a step function, not a slope, and any single-head ablation under-reports the head's role.</p>
+
+<p>This is the hydra effect in its cleanest form. The circuit has four parallel implementations because gradient descent found redundancy cheaper than fragility. A paper that reported "ablating head 3 has no effect" would be correct and misleading.</p>
+
+<h2><span class="s">49.4</span> Reading the state</h2>
+
+<p>The logit lens gives the layer-by-layer story: applying the unembedding to the layer-1 state yields the correct next token 50.2% of the time; at layer 2, 100%. The layer-1 head has written the information into a form the unembedding can already read, but the induction head is what selects the right position.</p>
+
+<p>This is the difference between "the information is present" and "the computation uses it" — the same gap as the probe result in Chapter 26, measured on a circuit we fully understand.</p>
+
+<h2><span class="s">49.5</span> What this case licenses</h2>
+
+<p>It licenses the claim that a transformer can implement an algorithm, that the algorithm can be described exactly, and that the description predicts behaviour on new sequences. It does not license the claim that natural-language circuits will be this clean. The model was built to be analysable: two layers, one head each, a task with one rule.</p>
+
+<p>The value of the case is methodological. Every instrument in this book — ablation, patching, logit lens, progress measures, dictionaries — can be calibrated here, where the answer is known. That calibration is what most published work skips.</p>
+
+<h2><span class="s">49.6</span> Exercises</h2>
+<ol>
+  <li>Reproduce the copy task. At which step does accuracy jump?</li>
+  <li>Ablate heads in subsets. Plot accuracy against subset size.</li>
+  <li>Train with three heads instead of four. Does the circuit change, or does it duplicate?</li>
+</ol>
+
+</div>

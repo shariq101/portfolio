@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9 · The epigraphic turn — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="10-evaluation.html">Next chapter →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 9 · The epigraphic turn</p>
+      <h1>The epigraphic turn</h1>
+      <div class="meta">Ithaca · Aeneas · unknown-length gaps · multimodal provenance · human–AI complementarity</div>
+    </header>
+
+    <p class="first">In 2022, a Nature paper introduced Ithaca, a transformer that restored, dated, and geographically attributed ancient Greek inscriptions. In 2025, the same core team introduced Aeneas, which added the thing historians actually do first: find the parallels that explain a text. Together they mark a turn from generic sequence modelling to a scholarly instrument.</p>
+
+    <p>This chapter reads both papers as a residual chain. Ithaca solved multitask prediction but left contextualization untouched. Aeneas solved contextualization, unknown-length restoration, and multimodal provenance, but left the corpus small, the language narrow, and the meaning unaddressed. Understanding why each step was necessary is more useful than memorizing the numbers.</p>
+
+    <h2>Ithaca: three tasks, one encoder</h2>
+    <p>Ithaca takes a transcription of a Greek inscription, with gaps, and predicts three things: the missing characters, the geographical provenance, and the date. The architecture is a transformer encoder over characters, with task-specific heads. The training corpus, I.PHI, contains 78,608 inscriptions — about 1.93 times the previous benchmark, Pythia, after an extended ruleset for extracting date intervals from messy metadata.</p>
+    <p>The restoration task is masked language modelling at the character level. A span of known length is replaced by a mask, and the model ranks candidate fills. Ithaca reports 62% top-1 and 78.3% top-20 accuracy on held-out text. Geographical attribution reaches 70.8% top-1 and 84.8% top-3 across the regions in the corpus. Dating has a mean error of 28.7 years and a median of 3 — a distribution with a long tail, which matters for how the result should be reported.</p>
+    <p>The collaboration study is the part that changed the field's imagination. Historians restored, dated, and placed inscriptions alone, and then with Ithaca's top-20 hypotheses. The combination beat either the historians or the model alone. The paper is careful about what this means: the model is a assistive instrument, not an autonomous epigrapher.</p>
+
+    <div class="callout fix">
+      <span class="tag">What Ithaca solved</span>
+      <p>It united three tasks that had been treated separately, scaled the corpus, and made human–AI complementarity an object of measurement. It showed that a task-specific transformer could be a scholarly tool rather than a benchmark entry.</p>
+    </div>
+    <div class="callout wall">
+      <span class="tag">What Ithaca left broken</span>
+      <p>Contextualization. Ithaca could restore a text without finding the parallels that justify the restoration. Its gaps had known lengths. Its evidence was internal — the model's weights — not a set of inscriptions a historian could inspect and contest.</p>
+    </div>
+
+    <h2>Aeneas: the retrieval turn</h2>
+    <p>Aeneas takes an inscription's text and, optionally, an image. It has three components that matter.</p>
+    <p><strong>Contextualization.</strong> Each inscription is encoded into an embedding — a "historical fingerprint" that mixes what the text says with its language, date, and provenance. A query retrieves the most similar inscriptions from the corpus, ranked by relevance. This is the computational form of the scholar's parallel hunt, and it is the paper's central contribution.</p>
+    <p><strong>Unknown-length restoration.</strong> Ithaca assumed the number of missing characters was known. Aeneas lets the model choose the length, restoring gaps where the missing extent is unknown. Top-20 accuracy is 73% for gaps up to ten characters when the length is known, and 58% when it is not. The drop is the price of an extra degree of freedom, and it is the honest number to quote for heavily damaged material.</p>
+    <p><strong>Multimodal provenance.</strong> Geographical attribution uses the image as well as the text, reaching 72% accuracy over 62 provinces. This is not a cosmetic addition. Epigraphers read letterforms, layout, and material as evidence; a text-only model ignores a modality the discipline relies on.</p>
+    <p>The corpus is the Latin Epigraphic Dataset (LED): more than 176,000 inscriptions, about 16 million characters, assembled from EDR, EDH, and EDCS-ELT and harmonized into a machine-actionable resource. It is the largest such corpus of Latin inscriptions, and it is still tiny by the standards of language-model pretraining. The paper says so directly: the scale limits generalization.</p>
+
+    <h2>The historian study</h2>
+    <p>Twenty-three historians worked on 60 held-out inscriptions in three conditions: alone, with Aeneas's retrieved parallels, and with parallels plus predictions. The design isolates two different contributions. Parallels are evidence; predictions are answers. The study found that the combination outperformed both the historians alone and the model alone on restoration and geographical attribution. Historians judged the parallels useful starting points in 90% of cases and reported a 44% increase in confidence.</p>
+    <p>Two cautions. The sample is small, the task is lab-based, and the ground truth is itself a scholarly construct. And "confidence" is not accuracy. The study is strong evidence for complementarity on these tasks; it is not evidence that the tool improves long-run historical judgement.</p>
+
+    <div class="callout fix">
+      <span class="tag">What Aeneas solved</span>
+      <p>The search bottleneck in contextualization: embeddings retrieve deep textual and contextual parallels in seconds, at a scale no reader can match. It also removed the known-length assumption and added the visual modality.</p>
+    </div>
+    <div class="callout wall">
+      <span class="tag">What Aeneas assumed</span>
+      <p>A large, curated, machine-actionable corpus in the target language, with trustworthy metadata and images; and a shared historical context between query and corpus. For a language with no such corpus, the method has nothing to retrieve.</p>
+    </div>
+
+    <h2>Why this is not just "a bigger model"</h2>
+    <p>The interesting claim is not that Aeneas uses a transformer. It is that the architecture encodes a scholarly workflow. Retrieval is separate from prediction because evidence is separate from inference. The image is an input because provenance is partly visual. The date is a distribution because scholars debate dates. The human study is part of the method because the instrument is judged by what it does in a historian's hands.</p>
+    <p>This is the right template for computational work in the humanities: build the instrument around the practice, not around the benchmark. It is also why the residual is so specific. Aeneas does not translate Latin; it contextualizes it. It does not explain meaning; it retrieves parallels. It does not tell you whether a restoration is historically true; it gives you a ranked hypothesis and the evidence to judge it.</p>
+
+    <h2>The residual chain, stated plainly</h2>
+    <table class="prose-table">
+      <thead><tr><th>Step</th><th>What it solved</th><th>What it left broken</th></tr></thead>
+      <tbody>
+        <tr><td>Pythia (2019)</td><td>Neural restoration of Greek text on a small corpus.</td><td>One task, small data, no provenance or dating.</td></tr>
+        <tr><td>Ithaca (2022)</td><td>Multitask restoration, dating, and attribution; human–AI study.</td><td>Known-length gaps; no contextualization; internal evidence only.</td></tr>
+        <tr><td>Aeneas (2025)</td><td>Retrieval of parallels; unknown-length restoration; multimodal provenance; larger corpus.</td><td>16M characters is small; Latin-specific; no translation; similarity is not relevance.</td></tr>
+        <tr><td>The frontier</td><td>Nothing yet.</td><td>Isolates, semantics, and a falsification protocol for meaning.</td></tr>
+      </tbody>
+    </table>
+
+    <p>Notice what is absent from this table: a solution to the unknown-language problem. Ithaca and Aeneas are not decipherment systems in the sense of Chapter 1. They are reading aids for languages with large corpora and rich metadata. That is a legitimate and important achievement. It is not the same achievement as reading Linear A.</p>
+
+    <h2>What the epigraphic turn teaches</h2>
+    <p>Three lessons generalize beyond Greek and Latin.</p>
+    <p><strong>Evidence must be external.</strong> A model's internal attention is not a citation. Aeneas's parallels are inspectable, rankable, and contestable. That is what makes the output scholarly rather than oracular.</p>
+    <p><strong>The task decomposition matters more than the architecture.</strong> Restoration, dating, provenance, and contextualization are different questions with different evidence. Collapsing them into one prompt loses the ability to say which evidence supports which answer.</p>
+    <p><strong>The human is part of the instrument.</strong> The study is not a marketing add-on. It is the only way to know whether the model's outputs are useful, and it changes the design: predictions are presented with parallels, uncertainty, and saliency because a historian needs to evaluate them.</p>
+
+    <div class="callout resid">
+      <span class="tag">What this leaves broken</span>
+      <p>Meaning, and the evaluation of meaning. Aeneas can tell you which inscriptions are like yours and what characters are missing. It cannot tell you what the text meant to the people who wrote it. Chapter 10 asks how we would know if any method could.</p>
+    </div>
+
+    <nav class="chapter-nav">
+      <a href="08-foundation-models-and-llms.html">← 8 · Foundation models and LLMs</a>
+      <a href="10-evaluation.html">10 · Evaluation and epistemics →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 9</div>
+    <div><a href="../papers/aeneas.html">Aeneas deep dive</a> · <a href="../labs/lab-07-restoration.html">Lab 7</a> · <a href="10-evaluation.html">Next chapter →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

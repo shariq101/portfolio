@@ -1,0 +1,76 @@
+<div class="ch-body">
+
+<p class="epigraph">If interpretability can be trained in, the post-hoc problem disappears — at a price measured on a Pareto frontier.</p>
+
+<p>The survey's Section 6.10 covers models designed to be readable: sparse weights, sparse activations, sparse attention, KANs and MOLT. This chapter explains each intervention, what it buys, and why the capability cost is the central empirical question.</p>
+
+<div class="para" id="p30-1">
+  <div class="src">
+    <p class="pn">¶ 30.1 · Weight sparsity</p>
+    <p class="quote">Under highly sparse regimes, neurons receive input from far fewer upstream neurons, and circuits become much sparser.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If each neuron has at most <span class="term">k</span> non-zero incoming weights, the computational graph is sparse by construction, and a circuit is a small subgraph of an already small graph. At <span class="term">&lt;1%</span> active weights, mean-ablation confirms the resulting circuits are necessary and sufficient for the capability.</p>
+      <p>The cost is capability: sparsity removes capacity, and the loss curve is the price list.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Gao et al. characterise the capability–interpretability Pareto frontier: increasing sparsity makes decomposition easier and performance worse, and increasing model size shifts the frontier outward. So the trade is real but not fixed.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p30-2">
+  <div class="src">
+    <p class="pn">¶ 30.2 · Feature and attention sparsity</p>
+    <p class="quote">Feature-sparse and attention-sparse training constrain how many units can participate for a given input.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An L1 penalty on activations during pretraining makes the representation sparse, which reduces superposition and pushes features toward axes. Attention sparsity restricts each query to a few keys, which makes routing interpretable by construction.</p>
+      <p>Both are attempts to make the post-hoc dictionary unnecessary by making the model already sparse. The risk is that the model learns a different, sparser solution to the task — which is easier to read and may be worse.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p30-3">
+  <div class="src">
+    <p class="pn">¶ 30.3 · KANs and MOLT</p>
+    <p class="quote">Modifications of computational primitives, such as Kolmogorov–Arnold Networks and MOLT, replace the learned unit with a different primitive.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A KAN replaces linear weights with learnable univariate functions on edges, so the computation is a sum of one-dimensional functions — readable by plotting. MOLT changes the primitive to a learnable transformation that better matches certain tasks.</p>
+      <p>Both change the unit of analysis from a static feature to a function, which is closer to how the computation is organised but further from the transformer the field studies.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The transfer problem is immediate: a mechanism found in a KAN is a mechanism of a KAN. Interpretability by design is valuable as a scientific control, and it does not directly tell you about deployed transformers.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p30-4">
+  <div class="src">
+    <p class="pn">¶ 30.4 · The exchange rate</p>
+    <p class="quote">Increasing sparsity generally makes the model easier to decompose but degrades task performance, producing a capability–interpretability Pareto frontier.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The frontier is the right object to report: capability on one axis, a decomposition measure (circuit size, feature purity) on the other, and model size as a parameter that shifts the curve. A single point is not a result.</p>
+      <p>My reproduction (Lab 26) shows the expected shape: at 50% weight sparsity the capability loss is small and the circuit shrinks; at 95% the circuit is tiny and the loss is substantial.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The policy question follows: if a lab trains a readable model at a 5% capability cost, is that a good trade for safety? The answer depends on whether the readability is used, which is Chapter 36's opportunity-cost argument.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">30.5</span> Exercises</h2>
+<ol>
+  <li><b>Frontier.</b> Train models at 0%, 50%, 90%, 95% weight sparsity and plot loss against circuit size.</li>
+  <li><b>Shift.</b> Repeat at two widths. Does the frontier move outward?</li>
+  <li><b>Attention sparsity.</b> Constrain each query to 4 keys and measure interpretability versus accuracy.</li>
+  <li><b>Transfer.</b> Take a circuit found in a sparse model and test it on a dense one. Does it exist?</li>
+</ol>
+
+</div>

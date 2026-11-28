@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The transformer design recipe · Pixels & Gradients</title>
+<meta name="description" content="A step-by-step procedure for turning a task, token budget and compute budget into a Transformer — tokenization, width, depth, heads, FFN ratio, normalization, positions, masking, readout, ledgers and four worked designs.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="transformer-design-recipe" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link active" href="../transformers/design-recipe.html" aria-current="page"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Transformers · chapter twenty-five</div><h1>The transformer design recipe</h1><p class="standfirst">A step-by-step procedure for turning a task, token budget and compute budget into a Transformer — tokenization, width, depth, heads, FFN ratio, normalization, positions, masking, readout, ledgers and four worked designs.</p><div class="chips"><span class="chip part">Part V · Transformers</span><span class="chip">24 min read</span><span class="chip">Advanced</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>The previous chapters explain how a Transformer works and what it costs. This chapter is the procedure for making one. It is a recipe because the design space is mostly a sequence of constrained choices: choose the tokens, choose the sequence length, choose the width, choose the depth, choose the heads, choose the FFN ratio, choose the normalization and position, choose the mask and readout, count the ledger, and only then train.</p>
+<p>The recipe does not promise a state-of-the-art model. It promises a model whose shapes close, whose parameter and MAC ledgers reconcile, and whose choices you can defend. That is the minimum for a serious experiment.</p>
+<h2 id="25-1-the-recipe-in-one-page">25.1 The recipe in one page</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Step</th><th style="text-align:left">Decision</th><th style="text-align:left">Default</th><th style="text-align:left">Check</th></tr></thead><tbody><tr><td style="text-align:left">0</td><td style="text-align:left">Contract</td><td style="text-align:left">task, metric, data, hardware, budget</td><td style="text-align:left">can you state the constraint numerically?</td></tr><tr><td style="text-align:left">1</td><td style="text-align:left">Tokenization</td><td style="text-align:left">patches for images, subwords for text</td><td style="text-align:left">tokens carry the information the task needs</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">Sequence length</td><td style="text-align:left">$N$ from tokenization; keep $N&lt;2d$ if possible</td><td style="text-align:left">attention memory</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">Width</td><td style="text-align:left">256–1024; multiple of heads</td><td style="text-align:left">parameter budget</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left">Depth</td><td style="text-align:left">6–24; balance with width</td><td style="text-align:left">depth/width trade</td></tr><tr><td style="text-align:left">5</td><td style="text-align:left">Heads</td><td style="text-align:left">$d/h=64$ default</td><td style="text-align:left">divisibility, head dim</td></tr><tr><td style="text-align:left">6</td><td style="text-align:left">FFN ratio</td><td style="text-align:left">4×; 8/3 with SwiGLU</td><td style="text-align:left">block parameter share</td></tr><tr><td style="text-align:left">7</td><td style="text-align:left">Normalization</td><td style="text-align:left">pre-norm LayerNorm or RMSNorm</td><td style="text-align:left">final LN</td></tr><tr><td style="text-align:left">8</td><td style="text-align:left">Position</td><td style="text-align:left">learned for fixed length; relative/RoPE for variable</td><td style="text-align:left">extrapolation</td></tr><tr><td style="text-align:left">9</td><td style="text-align:left">Mask</td><td style="text-align:left">causal for generation, padding for batching</td><td style="text-align:left">row sums, no leakage</td></tr><tr><td style="text-align:left">10</td><td style="text-align:left">Readout</td><td style="text-align:left">CLS or GAP; linear or MLP</td><td style="text-align:left">head parameter share</td></tr><tr><td style="text-align:left">11</td><td style="text-align:left">Count</td><td style="text-align:left">params, MACs, score memory</td><td style="text-align:left">reconcile with framework</td></tr><tr><td style="text-align:left">12</td><td style="text-align:left">Train</td><td style="text-align:left">optimizer, schedule, regularization, precision</td><td style="text-align:left">matched recipe</td></tr></tbody></table></div>
+<p>The order matters. Tokenization fixes $N$; $N$ fixes the attention budget; the budget constrains width and depth; width and depth constrain the heads and FFN. A decision made early cannot be undone cheaply later.</p>
+<h2 id="25-2-step-0-define-the-contract">25.2 Step 0: define the contract</h2>
+<p>Write the contract as a sentence with numbers:</p>
+<blockquote><p>A 224×224 RGB classifier, 1,000 classes, ≤20G MACs, ≤100M parameters, ≤16 GB at batch 64 in bf16, trained from scratch on 1.2M images, target top-1 ≥80%.</p></blockquote>
+<p>For a language model:</p>
+<blockquote><p>A 6-layer decoder, 32,000-token vocabulary, 512-token context, ≤40M parameters, ≤20G MACs per sequence, trained on 2B tokens, target validation loss ≤3.0.</p></blockquote>
+<p>The contract fixes:</p>
+<ol><li><strong>Input and output.</strong> Resolution, sequence length, vocabulary, number of classes, output shape.</li><li><strong>Data.</strong> Number of examples, label quality, domain, augmentation budget.</li><li><strong>Compute.</strong> MACs per forward pass, training FLOPs, latency, throughput.</li><li><strong>Memory.</strong> Weights, activations, attention matrices, optimizer state, batch size.</li><li><strong>Precision.</strong> fp32, fp16, bf16, int8.</li><li><strong>Starting point.</strong> From scratch, fine-tune, frozen backbone, distillation.</li></ol>
+<p>If you cannot write the contract, you are not ready to choose a block. Architecture choices are only good or bad relative to a constraint.</p>
+<p><strong>Why this matters more for Transformers.</strong> A CNN's cost is linear in resolution; a Transformer's attention cost is quadratic in sequence length. The same "small" change from 224 to 384 increases tokens by 2.93× and attention by 8.57×. The contract must specify the token budget, not just the image size.</p>
+<h2 id="25-3-step-1-choose-the-tokenization">25.3 Step 1: choose the tokenization</h2>
+<p>The tokenizer defines what the model sees. It is not a preprocessing detail; it is the first architectural choice.</p>
+<h3 id="images">Images</h3>
+<p>For a $H\times W$ image and patch $P$:</p>
+<div class="eq">$$
+N=\frac{HW}{P^2}+1
+$$</div>
+<p>with a CLS token. The patch projection is a convolution with kernel $P$ and stride $P$. The patch size trades detail against token count:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">$P$ at 224</th><th style="text-align:right">Patches</th><th style="text-align:right">$N$</th><th style="text-align:right">Attention entries</th><th style="text-align:left">Character</th></tr></thead><tbody><tr><td style="text-align:right">8</td><td style="text-align:right">784</td><td style="text-align:right">785</td><td style="text-align:right">616,225</td><td style="text-align:left">fine detail, expensive</td></tr><tr><td style="text-align:right">16</td><td style="text-align:right">196</td><td style="text-align:right">197</td><td style="text-align:right">38,809</td><td style="text-align:left">the standard compromise</td></tr><tr><td style="text-align:right">32</td><td style="text-align:right">49</td><td style="text-align:right">50</td><td style="text-align:right">2,500</td><td style="text-align:left">cheap, coarse</td></tr></tbody></table></div>
+<p>Choose $P$ so that one patch is roughly the size of the smallest task-relevant structure. For ImageNet classification, 16×16 is a good default. For segmentation or small objects, 8×8 or a hierarchical model. For a quick baseline, 32×32.</p>
+<p>A convolutional stem is an alternative tokenizer: run a few convolutions at stride 2, then patchify the feature map. This reduces $N$ while preserving local detail, and it is cheaper than a small patch at high resolution. Hybrids are a strong default when compute is tight.</p>
+<h3 id="text">Text</h3>
+<p>Use a subword tokenizer (BPE, WordPiece, Unigram) with a vocabulary of 32k–128k. The vocabulary size trades sequence length against embedding parameters:</p>
+<ul><li>A larger vocabulary shortens $N$, which reduces attention cost quadratically.</li><li>A larger vocabulary grows the embedding table linearly and can dilute the training signal per token.</li></ul>
+<p>For a 512-token context, 32k is a reasonable default. For long context, 64k–128k is common. For a small domain-specific corpus, 16k–32k is enough.</p>
+<h3 id="audio-video-multimodal">Audio, video, multimodal</h3>
+<p>Audio is a spectrogram or a waveform tokenized into frames; video is a sequence of image patch tokens plus a temporal position; multimodal models use separate tokenizers per modality and project them to a shared width. The design rule is the same: the token must carry enough information, and the sequence must be short enough to afford.</p>
+<p><strong>The tokenization test.</strong> Take one token and ask: could a human solve the task from this token alone, with the rest of the sequence? If the answer is no for every token, the tokenizer is too coarse. If the answer is yes for most tokens, it may be too fine.</p>
+<h2 id="25-4-step-2-choose-the-sequence-length">25.4 Step 2: choose the sequence length</h2>
+<p>The sequence length $N$ is the single most important number in a Transformer budget. It enters:</p>
+<ul><li>attention compute: $O(N^2d)$;</li><li>attention memory: $O(N^2hL)$;</li><li>FFN compute: $O(Nd^2)$;</li><li>positional table: $O(Nd)$;</li><li>the KV cache: $O(NLd)$.</li></ul>
+<p>At $d=768$, the projection term $4Nd^2$ equals the quadratic term $2N^2d$ when</p>
+<div class="eq">$$
+N=2d=1536.
+$$</div>
+<p>Below the crossover, the block is projection-dominated; above it, attention-dominated. This gives a practical rule:</p>
+<p><strong>Keep $N$ below $2d$ unless you have a specific reason not to.</strong> At $d=768$, that means $N\le1536$. At $d=512$, $N\le1024$. At $d=1024$, $N\le2048$. The rule is not a law; it is a way to avoid paying for quadratic attention before you have the width to use it.</p>
+<p>For images at 224 and $P=16$, $N=197$, far below the crossover. For 384 and $P=16$, $N=577$, still below. For 512 and $P=8$, $N=4097$, above; attention dominates. If you need that resolution, use a larger patch, a hierarchical model or windowed attention.</p>
+<h3 id="the-memory-check">The memory check</h3>
+<p>Compute the score memory before the parameter count:</p>
+<div class="eq">$$
+\text{bytes}=L\cdot h\cdot N^2\cdot\text{bytes per element}.
+$$</div>
+<p>For $L=12$, $h=12$, $N=197$, fp16: 11.2 MB. For $N=1024$: 302 MB. For $N=4096$: 4.8 GB. The last number is per sequence, before Q/K/V and activations. If it does not fit, the architecture does not fit, regardless of the parameter count.</p>
+<h2 id="25-5-step-3-choose-the-width">25.5 Step 3: choose the width</h2>
+<p>The width $d$ is the residual stream dimension. It controls:</p>
+<ul><li>parameters per block: $12d^2+13d$ (with a 4× FFN and two LayerNorms);</li><li>MACs per block: $12Nd^2+2N^2d$;</li><li>attention heads: $d/h$ per head;</li><li>embedding table: $Vd$;</li><li>KV cache: $2L N d$ elements, or $4L N d$ bytes in fp16.</li></ul>
+<p>Width is quadratic in the parameter budget and linear in the token budget. Doubling $d$ quadruples the per-block parameters and the projection MACs, but only doubles the FFN's token-wise cost? No: the FFN is $8Nd^2$, so it also quadruples. Everything in the block scales as $d^2$ except the attention score term, which scales as $d$.</p>
+<p>A practical range:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Scale</th><th style="text-align:right">Width</th><th style="text-align:left">Typical use</th></tr></thead><tbody><tr><td style="text-align:left">tiny</td><td style="text-align:right">128–256</td><td style="text-align:left">CIFAR, small text, prototyping</td></tr><tr><td style="text-align:left">small</td><td style="text-align:right">384–512</td><td style="text-align:left">1M-image classification, small language model</td></tr><tr><td style="text-align:left">base</td><td style="text-align:right">768</td><td style="text-align:left">ViT-B, GPT-2 small</td></tr><tr><td style="text-align:left">large</td><td style="text-align:right">1024–1280</td><td style="text-align:left">ViT-L, 1B-class language models</td></tr><tr><td style="text-align:left">very large</td><td style="text-align:right">2048–8192</td><td style="text-align:left">modern LLMs</td></tr></tbody></table></div>
+<p>Choose the width first, then the depth. Width determines the representational capacity per token; depth determines the number of sequential transformations. A narrow deep model is cheaper in parameters but has a longer gradient path; a wide shallow model is easier to train but has less compositional depth.</p>
+<p><strong>Divisibility.</strong> Choose $d$ divisible by the number of heads. If $d=768$ and $h=12$, each head is 64. If $d=1000$ and $h=12$, the split is uneven and frameworks either pad or error. Use multiples of 64 or 128 for hardware efficiency.</p>
+<h2 id="25-6-step-4-choose-the-depth">25.6 Step 4: choose the depth</h2>
+<p>Depth is the number of blocks. It controls:</p>
+<ul><li>parameters: $L\times(12d^2+13d)$;</li><li>MACs: $L\times(12Nd^2+2N^2d)$;</li><li>path length through the network;</li><li>the residual stream's growth.</li></ul>
+<p>The parameter budget gives a first estimate:</p>
+<div class="eq">$$
+L\approx\frac{P_{\text{target}}}{12d^2}.
+$$</div>
+<p>For a 86M-parameter model at $d=768$: $86M/(12\times589{,}824)\approx12.1$. That is ViT-B. For a 307M model at $d=1024$: $307M/(12\times1{,}048{,}576)\approx24.4$. That is ViT-L. The family is not arbitrary; it follows the budget.</p>
+<p>Depth heuristics:</p>
+<ul><li><strong>6 layers</strong> for small datasets and quick experiments.</li><li><strong>12 layers</strong> for a base model at 224 or a 512-token text model.</li><li><strong>24 layers</strong> for a large model with abundant data.</li><li><strong>32+ layers</strong> for very large models; pre-norm and careful initialization are mandatory.</li></ul>
+<p>Depth and width are not independent. At a fixed parameter budget, a wider model has fewer layers and a shorter gradient path; a deeper model has more layers and a longer path. The scaling laws suggest that both should grow together, roughly balancing parameter count and compute. The ViT family does this: B (12×768), L (24×1024), H (32×1280).</p>
+<h2 id="25-7-step-5-choose-the-heads">25.7 Step 5: choose the heads</h2>
+<p>The head count $h$ partitions the width into $h$ subspaces of dimension $d_k=d/h$. The QKV and output parameter count is $4d^2+4d$, independent of $h$. The score memory is $L\cdot h\cdot N^2$, linear in $h$. The attention MACs are $4Nd^2+2N^2d$, independent of $h$ at fixed $d$.</p>
+<p>So the head count is a trade between:</p>
+<ul><li><strong>expressivity</strong>: more heads mean more independent attention patterns;</li><li><strong>memory</strong>: more heads mean more score matrices;</li><li><strong>per-head dimension</strong>: more heads mean smaller subspaces, which can be too small to represent a useful relation.</li></ul>
+<p>A default: $d_k=64$. Then $h=d/64$. For $d=768$, $h=12$; for $d=512$, $h=8$; for $d=1024$, $h=16$. This is the original Transformer and ViT convention.</p>
+<p>When to deviate:</p>
+<ul><li><strong>Small models</strong>: $d=256$, $h=4$ gives $d_k=64$; $h=8$ gives $d_k=32$, which is often too narrow.</li><li><strong>Large models</strong>: $d=4096$, $h=32$ gives $d_k=128$; some models use $h=64$ with $d_k=64$ for more heads and more memory.</li><li><strong>Inference-bound models</strong>: grouped-query attention reduces the KV cache by sharing K/V across heads; the head count for Q can stay high.</li></ul>
+<p><strong>Do not choose $h$ first.</strong> Choose $d$, then choose $h$ so that $d/h$ is 64 or 128. The head count is a consequence of the width, not a free knob.</p>
+<h2 id="25-8-step-6-choose-the-ffn-ratio">25.8 Step 6: choose the FFN ratio</h2>
+<p>The FFN is the larger half of the block. At ratio $r=d_{ff}/d$:</p>
+<div class="eq">$$
+P_{\text{FFN}}=2rd^2+rd+d,
+$$</div>
+<div class="eq">$$
+\text{MACs}_{\text{FFN}}=2rNd^2.
+$$</div>
+<p>The standard $r=4$ gives $8d^2+5d$ and $8Nd^2$. The block parameter split at $r=4$:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:right">Parameters</th><th style="text-align:right">Share</th></tr></thead><tbody><tr><td style="text-align:left">MHSA</td><td style="text-align:right">$4d^2+4d$</td><td style="text-align:right">33.3%</td></tr><tr><td style="text-align:left">FFN</td><td style="text-align:right">$8d^2+5d$</td><td style="text-align:right">66.6%</td></tr><tr><td style="text-align:left">2 LN</td><td style="text-align:right">$4d$</td><td style="text-align:right">0.1%</td></tr></tbody></table></div>
+<p>The FFN dominates. Changing $r$ from 4 to 2 saves about 4d² per block and reduces the block's capacity; changing it to 8 adds 4d² and increases the cost. The original 4× is a good default.</p>
+<p>For a gated FFN (SwiGLU), there are three matrices instead of two:</p>
+<div class="eq">$$
+\operatorname{SwiGLU}(x)=W_2\left(\operatorname{Swish}(W_1x)\odot W_3x\right).
+$$</div>
+<p>At $d_{ff}=\frac{8}{3}d$, the parameter count is approximately $8d^2$, matching the 4× two-matrix FFN. The gated version often performs better at the same parameter budget, at the cost of a more complex kernel.</p>
+<p><strong>When to use a smaller FFN.</strong> If the model is attention-heavy (long sequences, small $d$), the FFN may be a smaller share of the MACs, and reducing $r$ can free budget for more layers or heads. If the model is parameter-bound and the task is per-token (classification, regression), a larger FFN may help. Measure.</p>
+<h2 id="25-9-step-7-choose-normalization">25.9 Step 7: choose normalization</h2>
+<p>The default is <strong>pre-norm LayerNorm</strong>:</p>
+<div class="eq">$$
+x\leftarrow x+\operatorname{Attn}(\operatorname{LN}(x)),\qquad
+x\leftarrow x+\operatorname{FFN}(\operatorname{LN}(x)),
+$$</div>
+<p>with a final LayerNorm before the head. This is the most stable arrangement for deep models and the one used by ViT and GPT.</p>
+<p>Alternatives:</p>
+<ul><li><strong>Post-norm</strong>: $\operatorname{LN}(x+\operatorname{Attn}(x))$; original Transformer; needs warmup; can be slightly better at shallow depth.</li><li><strong>RMSNorm</strong>: no mean subtraction, no bias; $d$ parameters; cheaper; used in LLaMA and T5.</li><li><strong>QK-norm</strong>: normalize $Q$ and $K$ before the dot product; stabilizes attention logits at large scale.</li></ul>
+<p>The normalization choice interacts with initialization. Pre-norm with a zero-initialized residual branch starts as an identity network; post-norm does not. If you use post-norm, initialize the residual branch small and use warmup. If you use pre-norm, do not forget the final LayerNorm; without it, the logits inherit the residual stream's scale, which grows with depth.</p>
+<p><strong>Parameter count.</strong> LayerNorm has $2d$ parameters per layer; RMSNorm has $d$. At 12 layers and $d=768$, that is 18,432 vs 9,216 — negligible compared with the 85M block parameters, but not zero.</p>
+<h2 id="25-10-step-8-choose-positions">25.10 Step 8: choose positions</h2>
+<p>Position is what turns a set into a sequence. The options:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Method</th><th style="text-align:right">Parameters</th><th style="text-align:left">Extrapolation</th><th style="text-align:left">Used by</th></tr></thead><tbody><tr><td style="text-align:left">Sinusoidal</td><td style="text-align:right">0</td><td style="text-align:left">theoretical, poor in practice</td><td style="text-align:left">original Transformer</td></tr><tr><td style="text-align:left">Learned absolute</td><td style="text-align:right">$L_{\max}d$</td><td style="text-align:left">none</td><td style="text-align:left">BERT, ViT</td></tr><tr><td style="text-align:left">Relative bias</td><td style="text-align:right">small table</td><td style="text-align:left">good</td><td style="text-align:left">T5, Swin</td></tr><tr><td style="text-align:left">RoPE</td><td style="text-align:right">0</td><td style="text-align:left">good with scaling</td><td style="text-align:left">modern LLMs</td></tr><tr><td style="text-align:left">ALiBi</td><td style="text-align:right">0</td><td style="text-align:left">good</td><td style="text-align:left">some LLMs</td></tr></tbody></table></div>
+<p>For a fixed-length vision model, a learned table is simple and works. For a variable-length language model, relative or rotary is better. For a model that must extrapolate to longer sequences, test the extrapolation explicitly; theoretical ability is not trained behaviour.</p>
+<p><strong>The positional budget.</strong> A learned table costs $L_{\max}d$ parameters. At $L_{\max}=197,d=768$, that is 151,296 — small. At $L_{\max}=32{,}768,d=4096$, it is 134M — large. For long context, relative methods save parameters as well as improving extrapolation.</p>
+<p><strong>The 2-D question.</strong> Images have two axes. ViT uses a 1-D learned table over the flattened patch order, which is sufficient because the patch order encodes the grid. A 2-D encoding can be more explicit, but it is not required. For videos, add a temporal position or a 3-D encoding.</p>
+<h2 id="25-11-step-9-choose-the-mask">25.11 Step 9: choose the mask</h2>
+<p>The mask is part of the architecture, not an implementation detail.</p>
+<ul><li><strong>Encoder</strong>: no mask, except padding. Every token can read every other token.</li><li><strong>Decoder self-attention</strong>: causal mask. Token $i$ can read $j\le i$.</li><li><strong>Cross-attention</strong>: no causal mask; the decoder can read the entire source. Padding mask on the source.</li><li><strong>Prefix LM</strong>: causal mask within the target, full attention on the prefix.</li><li><strong>Image ViT</strong>: no mask; all patches are visible.</li></ul>
+<p>The mask must be applied to the scores <strong>before</strong> the softmax. A mask after the softmax requires renormalization and is not equivalent. Use a finite negative number (`-1e9` in fp32, the dtype minimum in fp16) rather than literal `-inf` if your kernel does not support it.</p>
+<p><strong>The three mask tests:</strong></p>
+<ol><li>Row sums are one over the allowed entries.</li><li>Future entries have zero weight (causal).</li><li>Padding entries have zero weight (padding).</li></ol>
+<p>Run them on a small matrix before training. A mask bug can produce a model with excellent training loss and useless generation.</p>
+<h2 id="25-12-step-10-choose-the-readout">25.12 Step 10: choose the readout</h2>
+<p>For classification:</p>
+<ul><li><strong>CLS token</strong>: a learned token attends to the sequence; its final state is the image/sentence representation. Used by ViT and BERT.</li><li><strong>Global average pooling</strong>: average the token states; parameter-free; used by many ConvNeXt-style heads and some ViTs.</li><li><strong>MLP head</strong>: one or two linear layers after the pooled/CLS state; more capacity, more parameters.</li></ul>
+<p>For dense prediction, keep the per-token states and attach a task head that restores spatial structure. For generation, use the last position's state and a linear + softmax over the vocabulary; tie the output projection to the embedding if the vocabulary is large.</p>
+<p><strong>Head parameter count:</strong></p>
+<div class="eq">$$
+P_{\text{head}}=d\cdot K+K
+$$</div>
+<p>for $K$ classes, or $d\cdot V$ for a tied language head. At $d=768,K=1000$, the head is 769K parameters, 0.9% of ViT-B. At $d=4096,V=128k$, the head is 524M parameters, often tied to the embedding.</p>
+<p><strong>Do not forget the final LayerNorm.</strong> In a pre-norm model, the stream's norm grows with depth; the head expects a normalized input. Omitting the final LN is a common bug that costs several points of accuracy.</p>
+<h2 id="25-13-step-11-count-reconcile-check">25.13 Step 11: count, reconcile, check</h2>
+<p>Before training, produce three tables.</p>
+<h3 id="parameter-ledger">Parameter ledger</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Formula</th><th style="text-align:right">Value</th></tr></thead><tbody><tr><td style="text-align:left">patch/token embedding</td><td style="text-align:left">$P^2C d+d$ or $Vd$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">CLS + positions</td><td style="text-align:left">$d+L_{\max}d$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">per block</td><td style="text-align:left">$12d^2+13d$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">$L$ blocks</td><td style="text-align:left">$L(12d^2+13d)$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">final LN</td><td style="text-align:left">$2d$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">head</td><td style="text-align:left">$dK+K$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:left"></td><td style="text-align:right"></td></tr></tbody></table></div>
+<h3 id="mac-ledger">MAC ledger</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Formula</th><th style="text-align:right">Value</th></tr></thead><tbody><tr><td style="text-align:left">embedding</td><td style="text-align:left">$N P^2C d$ or $Nd^2$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">attention</td><td style="text-align:left">$4Nd^2+2N^2d$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">FFN</td><td style="text-align:left">$8Nd^2$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">per block</td><td style="text-align:left">$12Nd^2+2N^2d$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">$L$ blocks</td><td style="text-align:left">$L(12Nd^2+2N^2d)$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">head</td><td style="text-align:left">$NdK$</td><td style="text-align:right"></td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:left"></td><td style="text-align:right"></td></tr></tbody></table></div>
+<h3 id="memory-ledger">Memory ledger</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Formula</th><th style="text-align:right">Value</th></tr></thead><tbody><tr><td style="text-align:left">weights</td><td style="text-align:left">params × bytes</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">attention scores</td><td style="text-align:left">$L h N^2$ × bytes</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">activations</td><td style="text-align:left">roughly $L N d$ × bytes × factor</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">KV cache (inference)</td><td style="text-align:left">$4LND$ bytes in fp16</td><td style="text-align:right"></td></tr><tr><td style="text-align:left">optimizer (training)</td><td style="text-align:left">2× params × 4 bytes (Adam)</td><td style="text-align:right"></td></tr></tbody></table></div>
+<p>Reconcile with the framework: instantiate the model, count parameters, and compare. If the total differs, print the per-layer table and find the row that differs. Do not adjust the total by hand.</p>
+<h2 id="25-14-step-12-train-and-diagnose">25.14 Step 12: train and diagnose</h2>
+<p>The recipe:</p>
+<ul><li><strong>Optimizer</strong>: AdamW, $\beta_1=0.9$, $\beta_2=0.95$–$0.999$, weight decay 0.05, no decay on LayerNorm/bias.</li><li><strong>Schedule</strong>: warmup 5–10%, cosine or linear decay to 10% of peak.</li><li><strong>Peak LR</strong>: $10^{-3}$ for ViT-B at batch 4096; $10^{-4}$ for fine-tuning; scale with batch size.</li><li><strong>Clip</strong>: global norm 1.0.</li><li><strong>Precision</strong>: bf16/fp16, fp32 for LN, softmax and loss.</li><li><strong>Regularization</strong>: dropout 0–0.1, stochastic depth 0.1–0.2, label smoothing 0.1, mixup/cutmix for vision.</li><li><strong>Data</strong>: augmentation matched to dataset size; more augmentation for smaller datasets.</li></ul>
+<p>Diagnostics:</p>
+<ol><li><strong>Overfit one batch.</strong> If the model cannot reach near-zero loss on 8–32 examples, there is a bug, not a capacity problem.</li><li><strong>Check shapes and masks.</strong> Print the score matrix for a tiny input; verify the causal mask and row sums.</li><li><strong>Monitor gradient norm.</strong> A spike before divergence is a warning; clipping should be rare.</li><li><strong>Monitor attention entropy.</strong> Collapsed entropy means saturated attention; high entropy means the head is ignoring its input.</li><li><strong>Compare with a matched baseline.</strong> Same data, same recipe, same compute. Architecture claims without matched budgets are not evidence.</li></ol>
+<h2 id="25-15-worked-design-a-vit-b-16">25.15 Worked design A: ViT-B/16</h2>
+<p><strong>Contract.</strong> 224×224 RGB, 1,000 classes, ≤20G MACs, ≤100M parameters, from scratch or fine-tune.</p>
+<p><strong>Tokenization.</strong> $P=16$, $N=196+1=197$.</p>
+<p><strong>Width/depth/heads.</strong> $d=768$, $L=12$, $h=12$, $d_k=64$.</p>
+<p><strong>FFN.</strong> $d_{ff}=3072$, ratio 4.</p>
+<p><strong>Normalization.</strong> Pre-norm LayerNorm, final LN.</p>
+<p><strong>Position.</strong> Learned 1-D table, 197 rows.</p>
+<p><strong>Readout.</strong> CLS token, linear head.</p>
+<p><strong>Ledger.</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:right">Parameters</th><th style="text-align:right">MACs</th></tr></thead><tbody><tr><td style="text-align:left">patch embedding</td><td style="text-align:right">590,592</td><td style="text-align:right">115,605,504</td></tr><tr><td style="text-align:left">CLS + positions</td><td style="text-align:right">152,064</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">12 blocks</td><td style="text-align:right">85,054,464</td><td style="text-align:right">17,447,454,720</td></tr><tr><td style="text-align:left">final LN</td><td style="text-align:right">1,536</td><td style="text-align:right">negligible</td></tr><tr><td style="text-align:left">classifier</td><td style="text-align:right">769,000</td><td style="text-align:right">768,000</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:right"><strong>86,567,656</strong></td><td style="text-align:right"><strong>17,563,828,224</strong></td></tr></tbody></table></div>
+<p><strong>Checks.</strong> 86.6M &lt; 100M; 17.56G &lt; 20G; attention memory 11.2 MB; parameters reconcile with the published ViT-B/16.</p>
+<p><strong>Why this design.</strong> The width and depth follow the parameter budget; the patch size keeps $N$ below the crossover; the FFN ratio is standard; the CLS readout is the original ViT. It is a conservative base model, not a tuned one.</p>
+<h2 id="25-16-worked-design-b-a-5m-parameter-vit-for-128-128">25.16 Worked design B: a 5M-parameter ViT for 128×128</h2>
+<p><strong>Contract.</strong> 128×128 RGB, 100 classes, ≤5M parameters, ≤500M MACs, trained on 100k images.</p>
+<p><strong>Tokenization.</strong> $P=16$, grid 8×8, $N=64+1=65$.</p>
+<p><strong>Width/depth/heads.</strong> $d=256$, $L=6$, $h=8$, $d_k=32$. The head dimension is 32, not 64; at this width, 8 heads of 32 are a reasonable compromise. A 4-head model with $d_k=64$ is the alternative; it has fewer heads but wider subspaces.</p>
+<p><strong>FFN.</strong> $d_{ff}=1024$, ratio 4.</p>
+<p><strong>Ledger.</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Calculation</th><th style="text-align:right">Parameters</th><th style="text-align:right">MACs</th></tr></thead><tbody><tr><td style="text-align:left">patch embedding</td><td style="text-align:left">$16^2\cdot3\cdot256+256$</td><td style="text-align:right">196,864</td><td style="text-align:right">12,582,912</td></tr><tr><td style="text-align:left">CLS + positions</td><td style="text-align:left">$256+65\cdot256$</td><td style="text-align:right">16,896</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">6 blocks</td><td style="text-align:left">$6(12\cdot256^2+13\cdot256)$</td><td style="text-align:right">4,738,560</td><td style="text-align:right">319,687,680</td></tr><tr><td style="text-align:left">final LN</td><td style="text-align:left">$2\cdot256$</td><td style="text-align:right">512</td><td style="text-align:right">negligible</td></tr><tr><td style="text-align:left">classifier</td><td style="text-align:left">$256\cdot100+100$</td><td style="text-align:right">25,700</td><td style="text-align:right">25,600</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:left"></td><td style="text-align:right"><strong>4,978,532</strong></td><td style="text-align:right"><strong>332,296,192</strong></td></tr></tbody></table></div>
+<p><strong>Checks.</strong> 4.98M &lt; 5M; 332M &lt; 500M; attention memory $6\cdot8\cdot65^2\cdot2=405{,}600$ bytes ≈ 0.4 MB.</p>
+<p><strong>Why this design.</strong> The 16×16 patch keeps the sequence at 65 tokens, which is tiny. The model is parameter-bound, not compute-bound: the blocks are 95% of the parameters but only 96% of the MACs. At this scale, the FFN and attention are balanced; a wider model would exceed the parameter budget.</p>
+<p><strong>What to change if accuracy is low.</strong> Increase the patch resolution to 8 (N=257, 4× tokens, 16× attention) if compute allows; or add a convolutional stem; or train longer with stronger augmentation. Do not simply add depth; the parameter budget is already tight.</p>
+<h2 id="25-17-worked-design-c-a-6-layer-text-transformer">25.17 Worked design C: a 6-layer text Transformer</h2>
+<p><strong>Contract.</strong> 512-token context, 32,000-token vocabulary, ≤40M parameters, ≤20G MACs per sequence, encoder-only or decoder-only.</p>
+<p><strong>Tokenization.</strong> Subword BPE, $V=32{,}000$.</p>
+<p><strong>Width/depth/heads.</strong> $d=512$, $L=6$, $h=8$, $d_k=64$.</p>
+<p><strong>FFN.</strong> $d_{ff}=2048$, ratio 4.</p>
+<p><strong>Ledger (encoder, tied embeddings).</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Calculation</th><th style="text-align:right">Parameters</th><th style="text-align:right">MACs</th></tr></thead><tbody><tr><td style="text-align:left">embedding</td><td style="text-align:left">$32{,}000\cdot512$</td><td style="text-align:right">16,384,000</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">positions</td><td style="text-align:left">$512\cdot512$</td><td style="text-align:right">262,144</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">6 blocks</td><td style="text-align:left">$6(12\cdot512^2+13\cdot512)$</td><td style="text-align:right">18,914,304</td><td style="text-align:right">11,274,289,152</td></tr><tr><td style="text-align:left">final LN</td><td style="text-align:left">$2\cdot512$</td><td style="text-align:right">1,024</td><td style="text-align:right">negligible</td></tr><tr><td style="text-align:left">output head</td><td style="text-align:left">tied to embedding</td><td style="text-align:right">0</td><td style="text-align:right">8,388,608,000</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:left"></td><td style="text-align:right"><strong>35,561,472</strong></td><td style="text-align:right"><strong>19,662,897,152</strong></td></tr></tbody></table></div>
+<p><strong>Checks.</strong> 35.6M &lt; 40M; 19.66G &lt; 20G; KV cache at 512 tokens, fp16: $2\cdot6\cdot512\cdot512\cdot2=6{,}291{,}456$ bytes ≈ 6 MB.</p>
+<p><strong>Why this design.</strong> The width and depth are the original Transformer's base configuration. The 512-token context is short by modern standards but keeps the attention term below the projection term ($N=512&lt;2d=1024$). The tied embedding saves 16.4M parameters, which is why the model fits under 40M.</p>
+<p><strong>If you untie the head</strong>, add 16.4M parameters; the total becomes 51.9M and the contract is violated. This is a good example of a small implementation choice changing the budget.</p>
+<h2 id="25-18-worked-design-d-a-1g-mac-vit-at-384">25.18 Worked design D: a 1G-MAC ViT at 384</h2>
+<p><strong>Contract.</strong> 384×384 RGB, 1,000 classes, ≤1G MACs, ≤10M parameters, inference on a mid-range GPU.</p>
+<p><strong>Tokenization.</strong> $P=32$, grid 12×12, $N=144+1=145$. The large patch is the only way to keep the token count low at this resolution.</p>
+<p><strong>Width/depth/heads.</strong> $d=256$, $L=6$, $h=4$, $d_k=64$.</p>
+<p><strong>FFN.</strong> $d_{ff}=1024$, ratio 4.</p>
+<p><strong>Ledger.</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Calculation</th><th style="text-align:right">Parameters</th><th style="text-align:right">MACs</th></tr></thead><tbody><tr><td style="text-align:left">patch embedding</td><td style="text-align:left">$32^2\cdot3\cdot256+256$</td><td style="text-align:right">786,688</td><td style="text-align:right">113,246,208</td></tr><tr><td style="text-align:left">CLS + positions</td><td style="text-align:left">$256+145\cdot256$</td><td style="text-align:right">37,376</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">6 blocks</td><td style="text-align:left">$6(12\cdot256^2+13\cdot256)$</td><td style="text-align:right">4,738,560</td><td style="text-align:right">748,784,640</td></tr><tr><td style="text-align:left">final LN</td><td style="text-align:left">$2\cdot256$</td><td style="text-align:right">512</td><td style="text-align:right">negligible</td></tr><tr><td style="text-align:left">classifier</td><td style="text-align:left">$256\cdot1000+1000$</td><td style="text-align:right">257,000</td><td style="text-align:right">256,000</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:left"></td><td style="text-align:right"><strong>5,820,136</strong></td><td style="text-align:right"><strong>862,286,848</strong></td></tr></tbody></table></div>
+<p><strong>Checks.</strong> 5.82M &lt; 10M; 862M &lt; 1G; attention memory $6\cdot4\cdot145^2\cdot2=1{,}009{,}200$ bytes ≈ 1 MB.</p>
+<p><strong>Why this design.</strong> At 384, a 32×32 patch gives 145 tokens; a 16×16 patch would give 577 and roughly 4× the attention cost. The model is compute-bound by the patch embedding and FFN, not attention. The 4-head, 64-dimensional split is efficient at this width.</p>
+<p><strong>What you lose.</strong> A 32×32 patch discards fine detail before attention sees it. For classification of large objects, this is acceptable; for small objects or segmentation, it is not. The design is a budget model, not a universal one.</p>
+<h2 id="25-19-the-rules">25.19 The rules</h2>
+<ol><li><strong>Choose tokens before layers.</strong> The tokenizer fixes $N$, and $N$ fixes the budget.</li><li><strong>$N$ is the budget; $N^2$ is the enemy.</strong> Check the crossover $N=2d$.</li><li><strong>At $N&lt;2d$, projections dominate.</strong> Do not blame attention for a cost that is mostly FFN and QKV.</li><li><strong>Fix $d$, then choose $h$.</strong> The head count partitions the width; it does not change the QKV parameter budget.</li><li><strong>$d_k=64$ is a default, not a law.</strong> At small width, 4 heads of 64 may be better than 8 of 32.</li><li><strong>The FFN is the larger half.</strong> At ratio 4, it is 66.6% of block parameters.</li><li><strong>Pre-norm by default.</strong> Use post-norm only with warmup and a reason.</li><li><strong>Always add the final LayerNorm.</strong> Pre-norm streams grow with depth.</li><li><strong>Position every token.</strong> Without it, the model is a set model.</li><li><strong>Mask before the softmax.</strong> After the softmax is a different operation.</li><li><strong>Test the mask directly.</strong> Row sums, future leak, padding leak.</li><li><strong>Separate key and value dimensions.</strong> $d_K$ controls similarity; $d_V$ controls what is passed.</li><li><strong>Tie embeddings when the vocabulary is large.</strong> It saves $Vd$ and regularizes.</li><li><strong>Choose CLS or GAP, not both by accident.</strong> They are alternative readouts.</li><li><strong>Patch size controls detail and compute.</strong> Smaller patches are not free.</li><li><strong>Resolution changes require position interpolation.</strong> The table was learned for a different grid.</li><li><strong>Count the patch embedding and the head.</strong> They are small but not zero.</li><li><strong>Memory is not MACs.</strong> The score matrices can dominate before the arithmetic does.</li><li><strong>Initialize residual branches small.</strong> Deep Transformers are sensitive to init.</li><li><strong>Match the recipe to the data.</strong> Architecture comparisons without matched recipes are not evidence.</li></ol>
+<h2 id="25-20-anti-patterns">25.20 Anti-patterns</h2>
+<p><strong>Pixel tokens at 224.</strong> 50,176 tokens, 2.52B score entries, 5 GB per matrix. Use patches or a stem.</p>
+<p><strong>No positional encoding.</strong> The model is permutation-equivariant; it cannot tell "dog bites man" from "man bites dog".</p>
+<p><strong>Mask after softmax.</strong> The weights no longer sum to one over the allowed set; renormalize or, better, mask before.</p>
+<p><strong>Causal mask off by one.</strong> Masking the diagonal prevents the model from seeing the current token; not masking the future leaks the target.</p>
+<p><strong>Dividing by $d_K$ instead of $\sqrt{d_K}$.</strong> The softmax becomes too flat as the head grows; gradients shrink.</p>
+<p><strong>LayerNorm over the batch.</strong> It breaks variable-length sequences and train/test consistency. Use LayerNorm over features.</p>
+<p><strong>Post-norm at depth without warmup.</strong> The identity path passes through a normalization; deep stacks diverge.</p>
+<p><strong>Forgetting the final LayerNorm.</strong> The logits inherit an unbounded residual stream.</p>
+<p><strong>Counting parameters but not score memory.</strong> A model can have few parameters and still not fit.</p>
+<p><strong>Changing patch size and calling it the same model.</strong> The token count and compute change; the name should change too.</p>
+<p><strong>Comparing ViT and CNN without matching data and recipe.</strong> The architecture label is not the only variable.</p>
+<p><strong>Using attention maps as proof of causation.</strong> Attention is one component of a residual stream.</p>
+<p><strong>Untied embeddings by accident.</strong> The parameter count changes by $Vd$; check it.</p>
+<p><strong>Training with label leakage.</strong> A causal mask bug produces excellent training loss and useless generation.</p>
+<h2 id="25-21-the-one-page-checklist">25.21 The one-page checklist</h2>
+<p><strong>Contract</strong></p>
+<ul><li>[ ] Input resolution / sequence length / vocabulary / classes.</li><li>[ ] Parameter, MAC and memory budgets.</li><li>[ ] Data size, augmentation, precision, hardware.</li></ul>
+<p><strong>Tokenization</strong></p>
+<ul><li>[ ] Patch size or subword vocabulary chosen.</li><li>[ ] $N$ computed; $N&lt;2d$ checked.</li><li>[ ] Attention memory computed.</li></ul>
+<p><strong>Block</strong></p>
+<ul><li>[ ] Width divisible by heads.</li><li>[ ] Depth from the parameter budget.</li><li>[ ] FFN ratio 4 (or 8/3 with SwiGLU).</li><li>[ ] Pre-norm LayerNorm, final LN.</li><li>[ ] Position encoding chosen and tested.</li></ul>
+<p><strong>Mask and readout</strong></p>
+<ul><li>[ ] Causal mask for generation; padding mask for batching.</li><li>[ ] Mask before softmax; row sums and leak tests pass.</li><li>[ ] CLS or GAP; head parameter count.</li><li>[ ] Tied embeddings if vocabulary is large.</li></ul>
+<p><strong>Ledger</strong></p>
+<ul><li>[ ] Parameter table reconciles with the framework.</li><li>[ ] MAC table includes embedding, blocks and head.</li><li>[ ] Memory table includes scores, activations and optimizer.</li><li>[ ] KV cache for inference.</li></ul>
+<p><strong>Training</strong></p>
+<ul><li>[ ] AdamW, warmup, cosine/linear decay.</li><li>[ ] Gradient clipping; bf16/fp16 with fp32 softmax.</li><li>[ ] Overfit one batch; check masks; monitor gradient norm.</li><li>[ ] Matched baseline for any architecture claim.</li></ul>
+<h2 id="25-22-exercises">25.22 Exercises</h2>
+<p><strong>★ 1.</strong> A 224×224 image is tokenized with $P=16$. Compute $N$, $N^2$, the attention memory for 12 layers and 12 heads in fp16, and the attention MACs per layer at $d=768$.</p>
+<p><strong>★ 2.</strong> For $d=512$, find the sequence length at which the quadratic term equals the projection term. Repeat for $d=256$ and $d=1024$.</p>
+<p><strong>★★ 3.</strong> Design a 5M-parameter ViT for 96×96 input. Choose $P$, $d$, $L$, $h$, $d_{ff}$ and classes. Write the full ledger and check the budget.</p>
+<p><strong>★★ 4.</strong> A 6-layer text Transformer has $d=512$, $V=32{,}000$, tied embeddings. Recompute the parameter count with untied embeddings and with a 64k vocabulary. Which fits a 50M budget?</p>
+<p><strong>★★ 5.</strong> A ViT-B/16 is evaluated at 384. Compute the token count, attention memory and total MACs. If the positional table is interpolated, what changes and what does not?</p>
+<p><strong>★★ 6.</strong> You have a 2G-MAC budget and a 384×384 input. Compare $P=16,d=384,L=6$ with $P=32,d=512,L=8$. Which is cheaper, and which preserves more detail? Write both ledgers.</p>
+<p><strong>★★★ 7.</strong> Implement a parameter-counting function for a Transformer block and verify it against PyTorch for $d\in\{256,512,768\}$, $h\in\{4,8,12\}$, ratio 4. Where does the count differ, and why?</p>
+<p><strong>★★★ 8.</strong> Design a decoder-only model for 4,096-token context with a 2G-MAC budget per sequence. Choose $d$, $L$, $h$, $d_{ff}$ and a KV-cache strategy. Compute the cache size at batch 8 and fp16. Does it fit an 80 GB GPU alongside the weights?</p>
+<p><strong>★★★ 9.</strong> A 12-layer post-norm Transformer diverges at depth 24. Propose three changes, in order of expected impact, and design an experiment to distinguish them. Consider pre-norm, warmup and initialization.</p>
+<p><strong>★★★ 10.</strong> Build a matched comparison between a ViT and a ConvNeXt at the same MAC budget on CIFAR-100. Hold the recipe fixed, report accuracy and training time, and explain any gap using the inductive-bias argument. What would you conclude if the gap disappears with more data?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#25-1-the-recipe-in-one-page">25.1 The recipe in one page</a><a class="toc-h2" href="#25-2-step-0-define-the-contract">25.2 Step 0: define the contract</a><a class="toc-h2" href="#25-3-step-1-choose-the-tokenization">25.3 Step 1: choose the tokenization</a><a class="toc-h3" href="#images">Images</a><a class="toc-h3" href="#text">Text</a><a class="toc-h3" href="#audio-video-multimodal">Audio, video, multimodal</a><a class="toc-h2" href="#25-4-step-2-choose-the-sequence-length">25.4 Step 2: choose the sequence length</a><a class="toc-h3" href="#the-memory-check">The memory check</a><a class="toc-h2" href="#25-5-step-3-choose-the-width">25.5 Step 3: choose the width</a><a class="toc-h2" href="#25-6-step-4-choose-the-depth">25.6 Step 4: choose the depth</a><a class="toc-h2" href="#25-7-step-5-choose-the-heads">25.7 Step 5: choose the heads</a><a class="toc-h2" href="#25-8-step-6-choose-the-ffn-ratio">25.8 Step 6: choose the FFN ratio</a><a class="toc-h2" href="#25-9-step-7-choose-normalization">25.9 Step 7: choose normalization</a><a class="toc-h2" href="#25-10-step-8-choose-positions">25.10 Step 8: choose positions</a><a class="toc-h2" href="#25-11-step-9-choose-the-mask">25.11 Step 9: choose the mask</a><a class="toc-h2" href="#25-12-step-10-choose-the-readout">25.12 Step 10: choose the readout</a><a class="toc-h2" href="#25-13-step-11-count-reconcile-check">25.13 Step 11: count, reconcile, check</a><a class="toc-h3" href="#parameter-ledger">Parameter ledger</a><a class="toc-h3" href="#mac-ledger">MAC ledger</a><a class="toc-h3" href="#memory-ledger">Memory ledger</a><a class="toc-h2" href="#25-14-step-12-train-and-diagnose">25.14 Step 12: train and diagnose</a><a class="toc-h2" href="#25-15-worked-design-a-vit-b-16">25.15 Worked design A: ViT-B/16</a><a class="toc-h2" href="#25-16-worked-design-b-a-5m-parameter-vit-for-128-128">25.16 Worked design B: a 5M-parameter ViT for 128×128</a><a class="toc-h2" href="#25-17-worked-design-c-a-6-layer-text-transformer">25.17 Worked design C: a 6-layer text Transformer</a><a class="toc-h2" href="#25-18-worked-design-d-a-1g-mac-vit-at-384">25.18 Worked design D: a 1G-MAC ViT at 384</a><a class="toc-h2" href="#25-19-the-rules">25.19 The rules</a><a class="toc-h2" href="#25-20-anti-patterns">25.20 Anti-patterns</a><a class="toc-h2" href="#25-21-the-one-page-checklist">25.21 The one-page checklist</a><a class="toc-h2" href="#25-22-exercises">25.22 Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../transformers/slide-companion.html"><span class="pager-dir">← Previous</span><span class="pager-title">The lecture, slide by slide</span></a>
+        <a class="pager next" href="../detection/object-detection.html"><span class="pager-dir">Next →</span><span class="pager-title">Detection: what counts as correct</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Causal census · VisionAtlas DINOv2 ViT-L/14</title>
+<meta name="description" content="E9 exact ablation census for DINOv2 ViT-L/14: 864 exact unit ablations, a calibrated first-order surrogate over all 98,688 units, quadrants and dose response.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="causal">
+<nav data-va-nav></nav>
+<main>
+<header class="hero wrap" style="padding-bottom:28px">
+  <div class="kicker"><span class="dot"></span>E3 · E9 · the causal surface</div>
+  <h1>Every unit, <em>two instruments</em>.</h1>
+  <p class="sub">There is no classifier logit here, so the causal read-out is the frozen photo probe's margin. Every head and twenty neurons per block are ablated exactly on six held-out photos; a first-order surrogate ranks the other 98,688 units. The surrogate is calibrated against the exact sample, and the calibration is printed beside the ranking.</p>
+  <div class="hero-meta"><span><b>exact</b> all 384 heads + 20 neurons / block</span><span><b>surrogate</b> all 98,688</span><span><b>probe</b> <span data-site-key="headline.probe_best" data-digits="3"></span> held-out</span></div>
+</header>
+
+<section class="wrap" style="padding-bottom:20px"><div class="kpi-row" id="ca-kpis"></div></section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Calibration</div><h2>Does the cheap instrument rank the expensive one?</h2></div><div class="aside">Each point is a unit measured both ways. The diagonal is perfect agreement; the printed Spearman is the only claim the surrogate is allowed to make.</div></div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>Exact vs surrogate</h3><span class="cap" id="scatter-cap"></span></div><div id="scatter"></div><div class="legend-inline"><span><i style="background:#d7a4ff"></i>head</span><span><i style="background:#63d9c4"></i>neuron</span><span><i style="background:rgba(184,242,74,.4)"></i>identity</span></div></div>
+      <div class="panel"><div class="ph"><h3>Spearman by block</h3><span class="cap">exact sample</span></div><div id="cal-block"></div>
+        <div class="mini" style="grid-template-columns:1fr 1fr;margin-top:12px">
+          <div class="m"><div class="k">overall ρ</div><div class="v" id="rho">—</div></div>
+          <div class="m"><div class="k">n</div><div class="v" id="cal-n">—</div></div>
+        </div>
+        <div class="callout" style="margin-top:12px" id="cal-note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">E3 · quadrants</div><h2>Detect is not write.</h2></div><div class="aside">A unit can carry class information (detect AUC) without moving the probe margin (write effect), or the reverse. The threshold is fixed before the run: detect &gt; 0.75, write &gt; 0.02.</div></div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>Population quadrants</h3><span class="cap">all 98,688 units</span></div><div id="quad-bars"></div></div>
+      <div class="panel"><div class="ph"><h3>What each quadrant means</h3></div>
+        <div id="quad-copy"></div>
+        <div class="cap" style="margin-top:10px" id="quad-thr"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Ranking</div><h2>The top of the census, with the exact check attached.</h2></div><div class="aside">The table is sorted by absolute surrogate effect. Units with an exact measurement carry it beside the surrogate, never instead of it.</div></div>
+    <div class="controls"><div class="seg" id="rank"><button class="on" data-r="ef">surrogate</button><button data-r="exact">exact sample</button></div><span class="count" id="rank-note"></span></div>
+    <div class="tbl-wrap"><div class="tbl-scroll"><table class="tbl" id="top"><thead><tr><th>unit</th><th>pop</th><th class="num">block</th><th class="num">surrogate</th><th class="num">exact</th><th class="num">detect</th><th>grade</th><th>concept</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Dose response</div><h2>What happens when the unit is amplified?</h2></div><div class="aside">Exact ablation is the zero end. The dose curve re-runs the probe with the unit's mask gain set to 0, 1 and 2, on the same held-out images.</div></div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>Probe margin change</h3><span class="cap">mean over images</span></div><div class="controls"><select id="dose-unit"></select></div><div id="dose"></div></div>
+      <div class="panel"><div class="ph"><h3>Surrogate distribution</h3><span class="cap">all 98,688 units</span></div><div id="hist"></div>
+        <div class="cap" style="margin-top:10px">The bulk is near zero; the tails are where ablation matters. The exact sample is stratified, not random.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">D5 · controls</div><h2>Registers and outliers, zeroed.</h2></div><div class="aside">A register ablation is only meaningful beside a matched random-patch control. The same is true for outlier patches.</div></div>
+    <div class="grid g2">
+      <div class="panel"><div class="ph"><h3>Register / random patch</h3></div><div id="regzero"></div></div>
+      <div class="panel"><div class="ph"><h3>Outlier / matched control</h3></div><div id="outzero"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer data-va-foot></footer>
+<script src="assets/common.js"></script>
+<script src="assets/causal.js"></script>
+</body>
+</html>

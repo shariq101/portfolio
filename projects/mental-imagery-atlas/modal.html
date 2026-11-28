@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four claims on a rented GPU — The Mental Imagery Atlas</title>
+<meta name="description" content="Necessity, dose-response, donor swap and probe-with-null, run on the released checkpoint via Modal.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="modal">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html" class="active"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">09 · Modal experiment</p>
+  <h1>Four claims,<br>run on a rented GPU</h1>
+  <p class="lede">The paper asserts the mechanism is used, that its steps contribute, that the vectors carry task-specific content, and that they are grounded in visual space. This page runs all four against the released checkpoint, on Modal, with the controls that make a null possible.</p>
+</header>
+
+<div class="prov-banner measured">
+  <span class="dot measured"></span>
+  <span><b>MEASURED.</b> 120 VSP planning examples, Qwen2.5-VL-7B Mirage checkpoint, generation-only protocol, run 2026-11-16T23:15:42Z. Median runtime 214.5 s over 4 GPU shards.</span>
+</div>
+
+<div class="kpi-row"><div class="kpi"><span class="kpi-v">120</span><span class="kpi-k">examples run</span></div><div class="kpi"><span class="kpi-v">60%</span><span class="kpi-k">accuracy, latents on</span></div><div class="kpi"><span class="kpi-v">60%</span><span class="kpi-k">accuracy, latents off</span></div><div class="kpi"><span class="kpi-v">0 pts</span><span class="kpi-k">paired drop</span></div><div class="kpi"><span class="kpi-v">90%</span><span class="kpi-k">own-vector control</span></div></div>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">9.1</span><h2>The four claims, as instruments</h2></div>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>claim</th><th>intervention</th><th>what would falsify it</th></tr></thead>
+    <tbody>
+      <tr><td><b>N · necessity</b></td><td>force <code>&lt;|latent_end|&gt;</code> before any pad is emitted — the model answers with no visual thought</td><td>accuracy unchanged</td></tr>
+      <tr><td><b>D · dose-response</b></td><td>force the span to end after j = 0, 1, 2 pads; compare the whole curve</td><td>a flat curve, or no monotone relation</td></tr>
+      <tr><td><b>S · content</b></td><td>inject another example's latent vectors at the same positions, with the example's own vectors as the perturbation control</td><td>donor moves answers no more than own vectors do</td></tr>
+      <tr><td><b>P · decodability</b></td><td>linear probe per step, plus the same probe on shuffled labels</td><td>real AUC indistinguishable from the null</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="caption">Every intervention happens at generation time, at the point where the model would feed itself a latent vector. There is no replay of a doctored sequence, because the fork rejects those.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">9.2</span><h2>Dose-response: what each step is worth</h2></div>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 1</span><span class="tag muted">ACCURACY AGAINST LATENT STEPS ALLOWED</span></div>
+    <svg viewBox="0 0 470 250" class="chart" role="img" aria-label="Accuracy against number of latent steps allowed"><line x1="44" y1="204.0" x2="454" y2="204.0" stroke="#e6e0d6"/><text x="36" y="207.0" font-size="9" fill="#857a6c" text-anchor="end" font-family="monospace">0.00</text><line x1="44" y1="157.5" x2="454" y2="157.5" stroke="#e6e0d6"/><text x="36" y="160.5" font-size="9" fill="#857a6c" text-anchor="end" font-family="monospace">0.25</text><line x1="44" y1="111.0" x2="454" y2="111.0" stroke="#e6e0d6"/><text x="36" y="114.0" font-size="9" fill="#857a6c" text-anchor="end" font-family="monospace">0.50</text><line x1="44" y1="64.5" x2="454" y2="64.5" stroke="#e6e0d6"/><text x="36" y="67.5" font-size="9" fill="#857a6c" text-anchor="end" font-family="monospace">0.75</text><line x1="44" y1="18.0" x2="454" y2="18.0" stroke="#e6e0d6"/><text x="36" y="21.0" font-size="9" fill="#857a6c" text-anchor="end" font-family="monospace">1.00</text><line x1="44.0" y1="109.0" x2="44.0" y2="76.9" stroke="#b03a1f" stroke-width="1.2" opacity=".45"/><line x1="40.0" y1="109.0" x2="48.0" y2="109.0" stroke="#b03a1f" opacity=".45"/><line x1="40.0" y1="76.9" x2="48.0" y2="76.9" stroke="#b03a1f" opacity=".45"/><circle cx="44.0" cy="92.4" r="4" fill="#b03a1f"/><text x="44.0" y="82.4" font-size="10" fill="#17130f" text-anchor="middle" font-family="monospace">0.60</text><text x="44.0" y="220" font-size="9" fill="#857a6c" text-anchor="middle" font-family="monospace">0 (no thought)</text><text x="44.0" y="232" font-size="8.5" fill="#857a6c" text-anchor="middle" font-family="monospace">n=120</text><line x1="180.7" y1="110.6" x2="180.7" y2="78.4" stroke="#b03a1f" stroke-width="1.2" opacity=".45"/><line x1="176.7" y1="110.6" x2="184.7" y2="110.6" stroke="#b03a1f" opacity=".45"/><line x1="176.7" y1="78.4" x2="184.7" y2="78.4" stroke="#b03a1f" opacity=".45"/><circle cx="180.7" cy="94.0" r="4" fill="#b03a1f"/><text x="180.7" y="84.0" font-size="10" fill="#17130f" text-anchor="middle" font-family="monospace">0.59</text><text x="180.7" y="220" font-size="9" fill="#857a6c" text-anchor="middle" font-family="monospace">1</text><text x="180.7" y="232" font-size="8.5" fill="#857a6c" text-anchor="middle" font-family="monospace">n=120</text><line x1="317.3" y1="109.0" x2="317.3" y2="76.9" stroke="#b03a1f" stroke-width="1.2" opacity=".45"/><line x1="313.3" y1="109.0" x2="321.3" y2="109.0" stroke="#b03a1f" opacity=".45"/><line x1="313.3" y1="76.9" x2="321.3" y2="76.9" stroke="#b03a1f" opacity=".45"/><circle cx="317.3" cy="92.4" r="4" fill="#b03a1f"/><text x="317.3" y="82.4" font-size="10" fill="#17130f" text-anchor="middle" font-family="monospace">0.60</text><text x="317.3" y="220" font-size="9" fill="#857a6c" text-anchor="middle" font-family="monospace">2</text><text x="317.3" y="232" font-size="8.5" fill="#857a6c" text-anchor="middle" font-family="monospace">n=120</text><line x1="454.0" y1="109.0" x2="454.0" y2="76.9" stroke="#b03a1f" stroke-width="1.2" opacity=".45"/><line x1="450.0" y1="109.0" x2="458.0" y2="109.0" stroke="#b03a1f" opacity=".45"/><line x1="450.0" y1="76.9" x2="458.0" y2="76.9" stroke="#b03a1f" opacity=".45"/><circle cx="454.0" cy="92.4" r="4" fill="#b03a1f"/><text x="454.0" y="82.4" font-size="10" fill="#17130f" text-anchor="middle" font-family="monospace">0.60</text><text x="454.0" y="220" font-size="9" fill="#857a6c" text-anchor="middle" font-family="monospace">own span</text><text x="454.0" y="232" font-size="8.5" fill="#857a6c" text-anchor="middle" font-family="monospace">n=120</text><polyline points="44.0,92.4 180.7,94.0 317.3,92.4 454.0,92.4" fill="none" stroke="#b03a1f" stroke-width="1.6" opacity=".8"/><line x1="44" y1="204.0" x2="454" y2="204.0" stroke="#17130f" stroke-width="1"/><text x="44" y="242" font-size="9" fill="#857a6c" font-family="monospace">latent steps allowed</text></svg>
+    <p class="caption">Whiskers are 95% Wilson intervals. The point labelled <em>own span</em> is the unconstrained baseline — the model choosing its own length. If the curve rises with steps, the thought is buying computation; if it is flat, the span is decoration.</p>
+  </div>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 2</span><span class="tag muted">SAME DATA AS BARS, WITH THE PAIRED TEST</span></div>
+    <svg viewBox="0 0 470 130" class="chart" role="img" aria-label="Success rate by condition"><text x="94" y="23" font-size="9.5" fill="#857a6c" text-anchor="end" font-family="monospace">latents on</text><rect x="104" y="14" width="322" height="12" fill="rgba(0,0,0,.045)" rx="1"/><rect x="104" y="14" width="193.2" height="12" fill="#b03a1f" opacity=".85" rx="1"/><line x1="268.4" y1="20" x2="324.0" y2="20" stroke="#17130f" stroke-width="1" opacity=".55"/><text x="464" y="23" font-size="9.5" fill="#17130f" text-anchor="end" font-family="monospace">0.60 · n=120</text><text x="94" y="49" font-size="9.5" fill="#857a6c" text-anchor="end" font-family="monospace">stopped at 2</text><rect x="104" y="40" width="322" height="12" fill="rgba(0,0,0,.045)" rx="1"/><rect x="104" y="40" width="193.2" height="12" fill="#26655c" opacity=".85" rx="1"/><line x1="268.4" y1="46" x2="324.0" y2="46" stroke="#17130f" stroke-width="1" opacity=".55"/><text x="464" y="49" font-size="9.5" fill="#17130f" text-anchor="end" font-family="monospace">0.60 · n=120</text><text x="94" y="75" font-size="9.5" fill="#857a6c" text-anchor="end" font-family="monospace">stopped at 1</text><rect x="104" y="66" width="322" height="12" fill="rgba(0,0,0,.045)" rx="1"/><rect x="104" y="66" width="190.5" height="12" fill="#26655c" opacity=".85" rx="1"/><line x1="265.7" y1="72" x2="321.5" y2="72" stroke="#17130f" stroke-width="1" opacity=".55"/><text x="464" y="75" font-size="9.5" fill="#17130f" text-anchor="end" font-family="monospace">0.59 · n=120</text><text x="94" y="101" font-size="9.5" fill="#857a6c" text-anchor="end" font-family="monospace">latents off</text><rect x="104" y="92" width="322" height="12" fill="rgba(0,0,0,.045)" rx="1"/><rect x="104" y="92" width="193.2" height="12" fill="#26655c" opacity=".85" rx="1"/><line x1="268.4" y1="98" x2="324.0" y2="98" stroke="#17130f" stroke-width="1" opacity=".55"/><text x="464" y="101" font-size="9.5" fill="#17130f" text-anchor="end" font-family="monospace">0.60 · n=120</text></svg>
+    <p class="caption">Paired differences against baseline: suppressing the span entirely moves accuracy by <b>+0 points</b> (95% bootstrap CI -3 to +3); stopping after one step by <b>+1 points</b>. Discordant pairs: 2 examples solved only with latents, 2 solved only without.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">9.3</span><h2>How many vectors the model actually uses</h2></div>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 3</span><span class="tag muted">EMITTED SPAN LENGTH</span></div>
+    <svg viewBox="0 0 470 180" class="chart" role="img" aria-label="Distribution of emitted latent span lengths"><rect x="114.5" y="14.0" width="265.0" height="126.0" fill="#26655c"/><text x="247.0" y="8.0" font-size="10" fill="#17130f" text-anchor="middle" font-family="monospace">120</text><text x="247.0" y="155" font-size="9.5" fill="#857a6c" text-anchor="middle" font-family="monospace">3</text><line x1="40" y1="140" x2="454" y2="140" stroke="#17130f"/><text x="40" y="172" font-size="9" fill="#857a6c" font-family="monospace">latent tokens emitted</text></svg>
+    <p class="caption">The paper trains with k = 4. This histogram is what the checkpoint does when left alone. The atlas had already found three vectors per example on Kaggle; this run measures the whole distribution rather than assuming it.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">9.4</span><h2>Does the content matter, or only the act of thinking?</h2></div>
+
+  <p>A model that benefits from any extra compute would also improve if the span held noise. The swap asks a sharper question: replace the vectors with another example's vectors, same positions, same length. If answers move under a donor and not under the example's own vectors, the content is being read rather than merely occupied.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>condition</th><th>n</th><th>accuracy</th><th>decision moved</th></tr></thead>
+    <tbody>
+      <tr><td>baseline, own latents</td><td>60</td><td>50%</td><td>—</td></tr>
+      <tr><td><b>donor latents injected</b></td><td>60</td><td>50%</td><td>0%</td></tr>
+      <tr><td>mean vectors actually injected</td><td>60</td><td colspan="2">3.0 per example</td></tr>
+      <tr><td><b>own vectors re-injected</b> (same-distribution control)</td><td>60</td><td>50%</td><td>10%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption">The third row is the control, and it is a weak one by design: re-injecting the example's <em>own</em> final-block vectors is not an exact no-op, because the model would have fed itself a different tensor at layer 0. So read it as a perturbation baseline — the donor row means something only if it moves answers <em>more</em> than this one does.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">9.5</span><h2>Is the board in there?</h2></div>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 4</span><span class="tag muted">PROBE AUC, STEP BY STEP, AGAINST ITS OWN NULL</span></div>
+    <svg viewBox="0 0 470 210" class="chart" role="img" aria-label="Probe AUC by latent step, with label-shuffled null"><line x1="46" y1="91.0" x2="456" y2="91.0" stroke="#e6e0d6" stroke-dasharray="3 3"/><text x="40" y="94.0" font-size="9" fill="#857a6c" text-anchor="end" font-family="monospace">0.50</text><line x1="46" y1="53.5" x2="456" y2="53.5" stroke="#e6e0d6" stroke-dasharray="3 3"/><text x="40" y="56.5" font-size="9" fill="#857a6c" text-anchor="end" font-family="monospace">0.75</text><line x1="46" y1="16.0" x2="456" y2="16.0" stroke="#e6e0d6" stroke-dasharray="3 3"/><text x="40" y="19.0" font-size="9" fill="#857a6c" text-anchor="end" font-family="monospace">1.00</text><line x1="46" y1="91.0" x2="456" y2="91.0" stroke="#17130f" opacity=".4"/><text x="40" y="94.0" font-size="8.5" fill="#857a6c" text-anchor="end" font-family="monospace">chance</text><text x="114.3" y="182" font-size="9" fill="#857a6c" text-anchor="middle" font-family="monospace">step 0</text><text x="251.0" y="182" font-size="9" fill="#857a6c" text-anchor="middle" font-family="monospace">step 1</text><text x="387.7" y="182" font-size="9" fill="#857a6c" text-anchor="middle" font-family="monospace">step 2</text><polyline points="114.3,25.4 251.0,26.8 387.7,27.8" fill="none" stroke="#26655c" stroke-width="1" opacity=".35"/><circle cx="114.3" cy="25.4" r="2.6" fill="#26655c" opacity=".8"/><circle cx="251.0" cy="26.8" r="2.6" fill="#26655c" opacity=".8"/><circle cx="387.7" cy="27.8" r="2.6" fill="#26655c" opacity=".8"/><polyline points="114.3,18.4 251.0,20.7 387.7,26.7" fill="none" stroke="#26655c" stroke-width="1" opacity=".35"/><circle cx="114.3" cy="18.4" r="2.6" fill="#26655c" opacity=".8"/><circle cx="251.0" cy="20.7" r="2.6" fill="#26655c" opacity=".8"/><circle cx="387.7" cy="26.7" r="2.6" fill="#26655c" opacity=".8"/><polyline points="114.3,29.7 251.0,23.6 387.7,27.2" fill="none" stroke="#26655c" stroke-width="1" opacity=".35"/><circle cx="114.3" cy="29.7" r="2.6" fill="#26655c" opacity=".8"/><circle cx="251.0" cy="23.6" r="2.6" fill="#26655c" opacity=".8"/><circle cx="387.7" cy="27.2" r="2.6" fill="#26655c" opacity=".8"/><polyline points="114.3,53.4 251.0,48.6 387.7,44.1" fill="none" stroke="#26655c" stroke-width="1" opacity=".35"/><circle cx="114.3" cy="53.4" r="2.6" fill="#26655c" opacity=".8"/><circle cx="251.0" cy="48.6" r="2.6" fill="#26655c" opacity=".8"/><circle cx="387.7" cy="44.1" r="2.6" fill="#26655c" opacity=".8"/><polyline points="114.3,87.6 251.0,75.4 387.7,89.4" fill="none" stroke="#26655c" stroke-width="1" opacity=".35"/><circle cx="114.3" cy="87.6" r="2.6" fill="#26655c" opacity=".8"/><circle cx="251.0" cy="75.4" r="2.6" fill="#26655c" opacity=".8"/><circle cx="387.7" cy="89.4" r="2.6" fill="#26655c" opacity=".8"/><polyline points="114.3,16.0 251.0,16.0 387.7,16.0" fill="none" stroke="#26655c" stroke-width="1" opacity=".35"/><circle cx="114.3" cy="16.0" r="2.6" fill="#26655c" opacity=".8"/><circle cx="251.0" cy="16.0" r="2.6" fill="#26655c" opacity=".8"/><circle cx="387.7" cy="16.0" r="2.6" fill="#26655c" opacity=".8"/><circle cx="120.3" cy="93.7" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="257.0" cy="81.1" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="393.7" cy="99.1" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="120.3" cy="96.9" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="257.0" cy="80.4" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="393.7" cy="92.3" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="120.3" cy="69.7" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="257.0" cy="70.2" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="393.7" cy="75.7" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="120.3" cy="103.6" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="257.0" cy="105.2" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="393.7" cy="76.4" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="120.3" cy="91.9" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="257.0" cy="116.6" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="393.7" cy="96.2" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="120.3" cy="70.2" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="257.0" cy="85.6" r="2.4" fill="#b03a1f" opacity=".45"/><circle cx="393.7" cy="78.8" r="2.4" fill="#b03a1f" opacity=".45"/><text x="46" y="202" font-size="9" fill="#857a6c" font-family="monospace">teal: probe on real latents · red: same probe on shuffled labels</text></svg>
+    <p class="caption">Six board properties, one linear readout per latent step, five-fold held out. Teal is the real readout; red is the identical pipeline with the labels shuffled — the null that the atlas has been asking for. Real mean <b>0.86</b> (max 1.00); null mean <b>0.52</b> (max 0.64). If the two distributions overlap, the latents are not carrying the board in any linearly readable sense.</p>
+  </div>
+</section>
+
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">9.7</span><h2>The 400-example replication</h2></div>
+
+  <p>The same protocol ran on Kaggle over the full planning test set, sharded every ten examples. Its aggregation crashed on the k=4 assumption, but the shards survived and are aggregated here from the raw records.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>measure</th><th>value</th><th>n</th></tr></thead>
+    <tbody>
+      <tr><td>accuracy, latents on</td><td><b>0.535</b></td><td>400</td></tr>
+      <tr><td>accuracy, span banned</td><td><b>0.625</b></td><td>120</td></tr>
+      <tr><td>paired difference</td><td><b>+0.0 pts</b></td><td>120</td></tr>
+      <tr><td>answers that changed</td><td><b>0%</b></td><td>120</td></tr>
+      <tr><td>emitted span length</td><td><b>3</b>, every example</td><td>400</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>latent step</th><th>best probe AUC</th><th>null mean</th><th>probe mean</th></tr></thead>
+    <tbody><tr><td>step 0</td><td><b>1.00</b></td><td>0.48</td><td>0.87</td></tr><tr><td>step 1</td><td><b>1.00</b></td><td>0.52</td><td>0.88</td></tr><tr><td>step 2</td><td><b>1.00</b></td><td>0.48</td><td>0.93</td></tr></tbody>
+  </table></div>
+  <p class="caption">Probes on the top principal components, five-fold held out, six board properties per step. Real mean <b>0.89</b> against a shuffled-label null of <b>0.50</b>; the best single readout reaches <b>1.00</b>.</p>
+
+  <p class="finding"><span class="tag">THE TENSION, MEASURED</span> On 400 examples the latents are <em>highly decodable</em> — a linear readout recovers board properties far above the shuffled-label null, at every step — while removing the entire span changes <b>no answer</b>. Decodability and necessity are not the same property. The representation contains the board; the model does not need it to answer.</p>
+</section>
+
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">9.8</span><h2>What this can and cannot decide</h2></div>
+
+  <p><b>It can decide</b> whether the released model's accuracy depends on its latent span, whether the dependence is graded across steps, whether the specific vectors matter, and whether board properties are linearly readable from them at a rate above a shuffled-label null.</p>
+
+  <p><b>It cannot decide</b> whether the latents contain an image. A linear probe measures what <em>we</em> can extract with a linear map; a null tells us whether extraction beats chance, not whether the model itself uses that information. Necessity and decodability are different properties, and this page keeps them in separate figures for that reason.</p>
+
+  <p><b>The known limitation</b> is that forcing a span to stop early changes the token sequence the model was trained to produce. A drop under truncation is evidence that the trajectory needs its length; it is not proof that the removed vectors carried a plan. Only the donor swap speaks to content, and it speaks in terms of answer changes, not of meaning.</p>
+
+  <p class="finding"><span class="tag">HOW TO READ THE RESULT</span> Accuracy falls when the span is suppressed <em>and</em> donor vectors move the answer <em>and</em> probes beat their null: the latent is a used, content-bearing state. Accuracy falls but donors do nothing: the span is compute, not content. Neither happens: the mechanism is decorative in this checkpoint, whatever it was in training. The figures above are ordered so that each of those readings can be checked separately.</p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

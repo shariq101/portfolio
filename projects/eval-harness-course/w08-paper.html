@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 8 · Lessons from the Trenches — The Measurement Engine</title>
+<meta name="description" content="An exhaustive section-by-section reading of Biderman et al. (2024), Lessons from the Trenches on Reproducible Evaluation of Language Models.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w08">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 08 <em>·</em> Part II · The Paper</p>
+    <h1>Lessons from the Trenches
+      <span class="sub">A practices paper is an argument about how a field should work. Read it as an argument, not as a manual.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Paper</dt><dd>arXiv:2405.14782 · v2</dd></div>
+      <div><dt>Authors</dt><dd>Biderman, Schoelkopf, Sutawika, Gao, Tow, Abbasi, et al.</dd></div>
+      <div><dt>Length</dt><dd>6 pages + 2 appendices</dd></div>
+      <div><dt>Read</dt><dd>All of it, twice, with a pencil</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 7</span>
+      <p class="small"><strong>1.</strong> The <em>result</em> survives as a historical record of what the system did on that date; it is not reproducible, because the system no longer exists, but it is auditable, because the samples let anyone re-derive the statistic. Replicability requires the underlying capability claim to survive a new system, which is a different and much harder claim. <strong>2.</strong> The key must include the rendered context, which contains the tool outputs; that makes the cache nearly useless for a live environment (every run is new), which is the correct behaviour but a real cost — the practical compromise is a two-level key: a run-level key over the initial state, and a trajectory log that records each environment response. <strong>3.</strong> Because the template is not the string: Jinja has defaults, whitespace control, and the dataset's field values are unknown to the reviewer. Send the rendered contexts for a sample of items, plus the code that produced them.</p>
+    </div>
+
+    <p class="lead drop">
+      This paper is unusual. It reports no new model, no new benchmark, and no new capability. It
+      reports three years of operational experience maintaining an evaluation library, converts
+      that experience into a set of claims about how the field should measure, and offers the
+      library as an existence proof that the recommended practices can be made the default. To
+      read it well you must ask a different question from the one you ask of an empirical paper:
+      not “is the effect real?” but “is the diagnosis right, and does the remedy follow?”.
+    </p>
+
+    <h2>The paper at a glance</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Section</th><th>Job it does</th><th>Central claim</th><th>Evidence offered</th></tr></thead>
+        <tbody>
+          <tr><td>§1 Introduction</td><td>Establishes stakes</td><td>Evaluation practices shape research direction and deployment decisions</td><td>Citation to prior critiques; no new data</td></tr>
+          <tr><td>§2.1 The Key Problem</td><td>Names the root difficulty</td><td>Semantic equivalence cannot be checked without the model under test</td><td>Conceptual argument; survey of metric families</td></tr>
+          <tr><td>§2.2 Benchmark validity</td><td>Scopes the paper</td><td>Validity matters but is not what a harness can fix</td><td>Messick (1994); Subramonian et al. (2023)</td></tr>
+          <tr><td>§2.3 Implementation</td><td>Lists practical obstacles</td><td>Undocumented details, cost, and deprecation make comparison impossible</td><td>Case: <code>code-davinci-002</code> deprecation</td></tr>
+          <tr><td>§2.4 Conventions</td><td>Explains drift</td><td>Benchmarks predate prompting and chat, so retrofits are undocumented</td><td>Figure 1 timeline</td></tr>
+          <tr><td>§3 Best practices</td><td>Prescribes</td><td>Eight practices materially improve rigour</td><td>Authors' experience; no controlled trial</td></tr>
+          <tr><td>§4 lm-eval</td><td>Instantiates</td><td>Defaults can encode best practice</td><td>Architecture + published formal appendix</td></tr>
+          <tr><td>§5 Case studies</td><td>Demonstrates</td><td>The design enables multiprompt evaluation and exposes setup sensitivity</td><td>Table 1; community adoption (Table 2, App. B)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>§1 · The stakes argument</h2>
+    <p>
+      The introduction makes a two-part causal claim. First, evaluation shapes the field's
+      direction: what gets measured gets optimised, and “inconsistencies or biases in evaluation
+      practices can lead to skewed performance comparisons, which may influence the direction of
+      future research and the adoption of new methods”. Second, bad evaluation causes deployment
+      harm, citing Bender &amp; Friedman on the consequences of deploying models on tasks they are
+      ill-suited for, and Raji et al. on the mismatch between benchmark performance and
+      real-world use.
+    </p>
+    <p>
+      Neither claim is tested. Both are plausible and widely believed. Notice the rhetorical
+      structure: the paper earns the right to prescribe by describing a problem everyone
+      recognises, not by proving that the problem causes measurable harm. That is normal for a
+      practices paper, and it is worth being explicit that the argument is
+      <em>abductive</em> — the best explanation for the reproducibility failures the authors
+      experienced is a missing orchestration layer, and here is a layer that removes them.
+    </p>
+
+    <h2>§2.1 · The Key Problem</h2>
+    <p>
+      This is the paper's best idea and the part you should be able to state from memory:
+    </p>
+    <blockquote>
+      <p>“The biggest challenge in language model evaluation is a concept we term the Key Problem:
+      when evaluating language models, there can be many semantically equivalent but syntactically
+      different ways of expressing the same idea. In an ideal world, we would have a way to
+      automatically detect when two sentences express the same content but in different words.”</p>
+    </blockquote>
+    <p>
+      Then the sting:
+    </p>
+    <blockquote>
+      <p>“Unfortunately, our best tools for determining whether two sentences are semantically
+      equivalent are the very models we are seeking to evaluate.”</p>
+    </blockquote>
+    <p>
+      This is a circularity, and it is not a technical inconvenience — it is structural. Any
+      automatic grader strong enough to judge open-ended generation is a model of the same class as
+      the one being graded. Its errors are therefore correlated with the errors of the system under
+      test in ways you cannot characterise without an independent grader, which you do not have.
+      The paper's contribution here is not to solve the Key Problem but to show that every
+      scoring family is an attempt to route around it, and that each route has a characteristic
+      failure.
+    </p>
+
+    <h3>The three families, and their characteristic failures</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Family</th><th>How it routes around the Key Problem</th><th>Characteristic failure</th><th>What it silently measures</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Human evaluation</strong></td><td>Ask people whether two strings mean the same thing</td><td>Cost, scale, annotator variance, unclear rubrics; not reproducible without the annotators</td><td>Agreement with a particular pool of raters under a particular prompt</td></tr>
+          <tr><td><strong>Automatic n-gram metrics</strong> (BLEU, ROUGE)</td><td>Measure surface overlap with a reference</td><td>Rewards paraphrase-poor text; punishes correct answers phrased differently</td><td>Lexical similarity to one reference, not correctness</td></tr>
+          <tr><td><strong>Model-based metrics</strong> (LLM judges)</td><td>Use a model to judge equivalence</td><td>Circularity; position bias, verbosity bias, self-preference, prompt sensitivity</td><td>Agreement with the judge's own priors</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The paper's survey is compressed but the citations are the right ones: Kim et al. (2024),
+      Wang et al. (2024), Liu et al. (2023) for model-based grading; and for its flaws, Wang et al.
+      (2023), Shen et al. (2023), Zeng et al. (2024), Hu et al. (2024), Chen et al. (2024). Read
+      that list as a claim: the failure modes of LLM judges were already well documented by 2024,
+      so a paper that uses a judge without addressing them is choosing not to cite the literature.
+      Week 14 returns to judges with the full taxonomy.
+    </p>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        The Key Problem has a corollary that the paper states but does not develop: <strong>every
+        benchmark with a fixed answer set is a compromise in which the answer space is small
+        enough to check mechanically.</strong> Multiple choice is cheap precisely because it
+        eliminates the Key Problem by fiat — and in doing so it changes the measured construct
+        from “can the model answer” to “can the model rank four options”. The paper's Table 1 is,
+        in effect, a measurement of how large that change is. It is very large.
+      </p>
+    </div>
+
+    <h2>§2.2 · Validity, and the scope decision</h2>
+    <p>
+      Section 2.2 introduces construct validity with Messick as the anchor, then makes the move
+      that defines the whole paper:
+    </p>
+    <blockquote>
+      <p>“While validity is an ongoing problem in language model evaluation, we focus on mitigating
+      other concerns first: as we will describe, lm-eval is designed to ensure measurements are
+      consistent across runs and models, regardless of (construct) validity. This is due to our
+      goal of building research infrastructure for evaluations.”</p>
+    </blockquote>
+    <p>
+      This is an honest and consequential scoping. A harness is a
+      <em>consistency machine</em>: it can guarantee that two models were measured the same way.
+      It cannot guarantee that the measurement is of the thing you care about. The analogy is a
+      calibrated thermometer that is inserted into the wrong organ: perfectly consistent, perfectly
+      useless. The paper says, in effect, “we are building the calibration; someone else must
+      argue about placement”.
+    </p>
+    <p>
+      You should be able to defend this choice and to attack it. In its favour: consistency is a
+      precondition for any validity argument, and the field's immediate failure was inconsistency.
+      Against it: a harness that standardises a bad protocol can <em>entrench</em> it, because the
+      shared implementation becomes the de facto construct. That is the consequential-validity
+      risk from Week 1, and the paper does not address it.
+    </p>
+
+    <h2>§2.3 · Implementation difficulties</h2>
+    <p>
+      Three subsections, each a distinct obstacle. The numbering in the paper skips 2.3.1 and
+      2.3.2 in the HTML rendering, but the content covers: the absence of a shared implementation,
+      the cost of comparison, and the deprecation problem. The last is the most quoted sentence in
+      the paper:
+    </p>
+    <blockquote>
+      <p>“Notably, OpenAI's code-davinci-002 model was deprecated in January 2024, making at
+      minimum hundreds of research studies irreproducible.”</p>
+    </blockquote>
+    <p>
+      This is a stronger claim than it looks. It says that a large fraction of the empirical
+      literature on in-context learning is now <em>unfalsifiable</em>, because the system it
+      measured cannot be re-run. The remedy the paper implies — and which the field has only
+      partially adopted — is to treat outputs as the archival artefact rather than the model
+      endpoint (Week 7).
+    </p>
+
+    <h2>§2.4 · Fast-changing conventions</h2>
+    <p>
+      The paper's Figure 1 plots benchmark creation dates against the arrival of in-context
+      learning and chat interfaces, making a simple point with a lot of force: most benchmarks were
+      designed for fine-tuning classifiers, then retrofitted for prompted generative models by
+      people who were not the original authors. There is, in the paper's words, “no ground-truth
+      implementation from the original benchmark authors for many of these popular benchmarks
+      ‘retrofitted’ to be used with autoregressive LMs”.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Benchmark</th><th>Year</th><th>Designed for</th><th>Retrofit problem</th></tr></thead>
+        <tbody>
+          <tr><td>SuperGLUE</td><td>2019</td><td>Fine-tuned classifier heads</td><td>No canonical prompt; label verbalisers invented later</td></tr>
+          <tr><td>ARC</td><td>2018</td><td>Science QA, 4-way</td><td>Cloze vs lettered formats disagree by up to 22 points (Table 1)</td></tr>
+          <tr><td>HellaSwag</td><td>2019</td><td>Adversarial ending selection</td><td>Length normalisation interacts with adversarial distractors</td></tr>
+          <tr><td>MMLU</td><td>2021</td><td>Exam QA, 4-way</td><td>Letter vs answer-string scoring; subject weighting</td></tr>
+          <tr><td>GSM8K</td><td>2021</td><td>Chain-of-thought generation</td><td>Answer extraction regex; CoT vs no-CoT is a different task</td></tr>
+          <tr><td>BIG-bench / BBH</td><td>2022</td><td>Prompted evaluation (contemporary)</td><td>Better specified, but 200+ tasks averaged into one number</td></tr>
+        </tbody>
+        <caption>Benchmark vintage against evaluation convention. The retrofit problem is not a criticism of the datasets; it is the reason a shared implementation matters.</caption>
+      </table>
+    </div>
+
+    <h2>§3 · Best practices, in the paper's order</h2>
+    <p>
+      The recommendations are the operational heart. I list them as the paper does, with the
+      mechanism each one addresses. Week 9 takes each apart; here, just get the shape.
+    </p>
+    <ol>
+      <li><strong>Perform qualitative analyses.</strong> Review a small batch of outputs before
+      testing at scale — “it is very easy to have bugs in your generation code”, and catching them
+      early saves compute and increases confidence. The harness supports this with <code>--limit</code>
+      and per-sample logging.</li>
+      <li><strong>Report the prompt and format.</strong> The exact template, the number and content
+      of shots, the answer space. Without it, “ARC 0-shot” is ambiguous.</li>
+      <li><strong>Choose metrics that match the answer space.</strong> Unnormalised versus
+      normalised accuracy is not a detail; Appendix A formalises the options.</li>
+      <li><strong>Control and report few-shot selection.</strong> Which examples, in what order,
+      sampled with what seed.</li>
+      <li><strong>Evaluate across multiple prompts and report the distribution.</strong> The
+      BigScience practice: many templates, report spread, not a point.</li>
+      <li><strong>Measure and report uncertainty.</strong> “Most works on language modeling do not
+      perform statistical significance testing, which can significantly decrease confidence in
+      results.” Multiple seeds and multiple shot selections are the recommended variance
+      components.</li>
+      <li><strong>Use a shared, published implementation.</strong> The orchestration argument; the
+      harness is the recommendation instantiated.</li>
+      <li><strong>Check for contamination, and re-run baselines yourself.</strong> Do not compare
+      your number to a number from another setup.</li>
+    </ol>
+    <p>
+      Note the epistemic status of this list. It is not derived from a theory, and it is not
+      validated by an experiment. It is a distillation of practice, and its authority comes from
+      the authors' position as maintainers of the infrastructure through which a large fraction of
+      the field evaluates. That is a real form of evidence — the evidence of the person who has
+      seen ten thousand broken runs — but it is not the same as a controlled study, and Week 10
+      will hold it to that standard.
+    </p>
+
+    <h2>§4 · The library as an argument</h2>
+    <p>
+      The architectural sections we covered in Week 5. What matters here is the <em>rhetorical</em>
+      move: the paper does not merely recommend practices, it argues that a library can make the
+      practices the path of least resistance.
+    </p>
+    <blockquote>
+      <p>“we strive to design best practices into the functionality of the library itself, so that
+      the default and easy-to-use functionality guides users to follow best practices.”</p>
+    </blockquote>
+    <p>
+      This is a design philosophy with a name in other fields — <em>paved roads</em>, or
+      <em>secure by default</em>. Its power is that it changes behaviour without changing
+      incentives: nobody has to be persuaded to report a standard error if the harness prints one.
+      Its weakness is that defaults become invisible, and an invisible default is a norm that
+      nobody is defending. When the harness prints an SE computed under an independence assumption
+      that your clustered data violates, the paved road leads somewhere wrong, smoothly.
+    </p>
+
+    <h2>§5 · The case studies</h2>
+    <h3>5.1 Multiprompt evaluation</h3>
+    <p>
+      The BigScience collaboration added PromptSource to a fork of the harness so that evaluations
+      could run over many templates, and “most papers that came out of the BigScience Workshop used
+      this functionality to report distributions of scores across different prompting set-ups”.
+      This is the paper's strongest empirical asset: not a number, but an existence proof that a
+      community can adopt distributional reporting when the tooling makes it cheap.
+    </p>
+    <h3>5.2 Setup sensitivity, quantified</h3>
+    <p>
+      Table 1 (reproduced in Week 4) is the paper's central quantitative exhibit. Five models, two
+      prompt styles, two benchmarks. The headline facts: Mistral-7B moves from 50.1 to 72.4 on ARC
+      depending on format; Falcon-7B moves from 40.2 to 25.9; and the “hybrid” MMLU variant moves
+      Mistral by 10 points on MMLU. Read as an argument, the table establishes that
+      <em>format is a first-order effect</em>, comparable to or larger than the differences between
+      models that papers are written to claim. Rather than take my word for it, operate the table.
+    </p>
+
+    <div class="w" data-w="table1"></div>
+
+    <p>
+      Cycle the four columns. Under cloze prompting Mixtral leads Mistral by 6.6 points, with a
+      13.2-point gap down to Llama-2 in third. Under ARC with MMLU-style prompting the lead is 8.9.
+      On MMLU the leader is unchanged, the gap to second is 8.5, and the intervals are so narrow
+      that the ordering is not in doubt — precision bought with 14,042 items. Falcon-7B drops from
+      fourth to fifth, then back to fourth. Nothing about any checkpoint changed between these
+      columns. Only the string did.
+    </p>
+    <h3>5.3 Adoption</h3>
+    <p>
+      Appendix B.1 surveys recent architecture papers and records whether they used the harness
+      for each benchmark. This is a bibliometric argument — “most new works are evaluating on the
+      same key benchmarks and methodologies” — and it is the weakest form of evidence in the paper,
+      because it measures adoption of a tool rather than rigour of a result. A world in which
+      everyone uses the harness and nobody reports uncertainty is a world where this table looks
+      perfect and the field's problem persists.
+    </p>
+
+    <h2>Appendix A, formalised</h2>
+    <p>
+      The appendix is the part of the paper that will outlive it, because it converts a practice into
+      mathematics. Four definitions, in the paper's terms, with the detail that matters for
+      implementation.
+    </p>
+    <h3>A.1 · Conditional log-likelihood</h3>
+    <p>
+      For context <em>x</em> and continuation <em>y</em> = (y<sub>1</sub>, …, y<sub>m</sub>),
+      the harness computes the sum of per-token log-probabilities of the continuation, each conditioned
+      on the full preceding context including earlier continuation tokens:
+    </p>
+    <div class="eq">
+      LL(x, y) = Σ<sub>j=1..m</sub> log P(y<sub>j</sub> | x, y<sub>1..j−1</sub>)
+      <span class="tag">(8.1)</span>
+    </div>
+    <p>
+      Three implementation facts are stated in the appendix and omitted from most re-implementations.
+      The context and continuation must be tokenised <em>jointly</em> (the boundary can participate in a
+      merge). The continuation is scored <em>including</em> its leading whitespace, so the trailing
+      whitespace of the prompt is moved into the target — the whitespace treaty of Week 2. And the
+      <code>is_greedy</code> flag records whether the continuation would have been produced by greedy
+      decoding, which is the check that a scored prefix is a plausible prefix.
+    </p>
+    <h3>A.2 · The four multiple-choice metrics</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Metric</th><th>Definition in the appendix</th><th>What the appendix says about it</th></tr></thead>
+        <tbody>
+          <tr><td>unconditional</td><td>argmax<sub>i</sub> LL(x, a<sub>i</sub>)</td><td>The default; sensitive to length</td></tr>
+          <tr><td>acc_norm</td><td>argmax<sub>i</sub> LL(x, a<sub>i</sub>) / |a<sub>i</sub>|<sub>bytes</sub></td><td>Byte normalisation “removes the dependence on the model's tokenizer but still normalises by answer string length”</td></tr>
+          <tr><td>acc_mutual_info</td><td>argmax<sub>i</sub> [log P(a<sub>i</sub>|x) − log P(a<sub>i</sub>|null)]</td><td>“Nonstandard”, provided under an option, used selectively by Brown et al. and Askell et al.</td></tr>
+          <tr><td>token-mean</td><td>argmax<sub>i</sub> LL(x, a<sub>i</sub>) / m<sub>i</sub></td><td>Per-token rather than per-byte; differs when tokenisers differ</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The phrase “removes the dependence on the model's tokenizer” is the crux and deserves unpacking.
+      Dividing by <em>bytes</em> makes two models with different tokenizers comparable on the same
+      item, because the denominator is a property of the answer string. Dividing by <em>tokens</em>
+      does not: a model with a finer tokenizer divides by a larger number and is systematically
+      advantaged. If you implement only one line from this appendix, implement the byte version and
+      the null-context baseline.
+    </p>
+    <h3>A.3 · Rolling log-likelihood</h3>
+    <p>
+      Perplexity has three forms, and the appendix reports all three precisely because they disagree:
+    </p>
+    <div class="eq">
+      ppl<sub>word</sub> = exp(−(1/W)Σ log p(w)) &nbsp;·&nbsp;
+      ppl<sub>byte</sub> = exp(−(1/B)Σ log p(b)) &nbsp;·&nbsp;
+      BPB = −(1/B)Σ log<sub>2</sub> p(b)
+      <span class="tag">(8.2)</span>
+    </div>
+    <p>
+      Word perplexity is what the pre-neural literature reported and is not comparable across
+      tokenizers or tokenisation conventions. Byte perplexity and BPB differ only by a log base; BPB is
+      the one to report.       The appendix is also explicit about chunking: the harness uses non-overlapping
+      windows of the model's context length, following Gao et al. (2020), and does <em>not</em> use the
+      strided sliding-window scheme that Press et al. (2022) analyse (and that had become standard for
+      WikiText-103), because a stride of s costs L/s times the compute.
+      That is a comparability decision, and it is stated rather than hidden — which is the whole point
+      of having an appendix.
+    </p>
+    <h3>A.4 · Generation</h3>
+    <p>
+      The appendix documents the generation path as a pipeline: context → decoding parameters →
+      stop-sequence truncation → filter chain → answer extraction → matcher. Its most important
+      sentence is the admission that answer extraction is heuristic and model-specific, and therefore
+      that “it is difficult to separate models' compliance with the evaluation format from their answer
+      correctness” without the code and the outputs. That sentence is why Week 3 insists on reporting
+      parse rate: the harness authors knew the confound existed and could not remove it, so they
+      documented it.
+    </p>
+
+    <h2>Reproducing Table 1 by hand</h2>
+    <p>
+      You can check the paper's arithmetic with a calculator, and doing so teaches you what the ±
+      means. Take Mistral-7B on ARC-Challenge, cloze: 50.1 ± 2.86, n = 1,172. The standard error of a
+      proportion at p = 0.501 is √(0.501·0.499/1172) = 0.01461, and 1.96 × 0.01461 = 2.86. So the ± is
+      exactly a 95% normal interval built from the SE of the mean. Check the MMLU cell: 24.5 ± 0.71 at
+      n = 14,042 gives √(0.245·0.755/14042) = 0.00363 and 1.96 × 0.00363 = 0.71. Consistent to two
+      decimals.
+    </p>
+    <p>
+      Two conclusions follow. First, the paper's intervals are internally consistent and correctly
+      computed — there is no arithmetic error to catch. Second, they are <em>marginal</em> intervals,
+      and the comparison the table invites is <em>paired</em>. Compute the paired version and the table
+      changes character: because Mistral and Mixtral agree on most ARC items, the standard error of
+      their difference is far smaller than √(2.86² + 2.23²) = 3.63, and the 24.6-point gap becomes
+      overwhelmingly decisive. Conversely, Falcon versus NeoX (40.2 versus 38.0) is a 2.2-point gap
+      whose marginal intervals overlap almost completely, and whose paired interval may or may not
+      exclude zero depending on how often the two models agree. The table cannot tell you which,
+      because the table does not contain per-item data.
+    </p>
+    <p>
+      That last sentence is the most important thing in Part II: <strong>a results table without
+      per-item records cannot support a paired analysis, and a paired analysis is the only one that
+      answers the question the table raises.</strong> The paper's own recommendation — publish the
+      samples — is therefore not a nicety about transparency; it is what would make its central exhibit
+      interpretable.
+    </p>
+
+    <h2>The argument, reconstructed</h2>
+
+    <figure class="fig plate">
+      <svg viewBox="0 0 460 138" class="chart" role="img" aria-label="The paper's argument chain: diagnosis, practices, artefact, evidence, and the gap at construct validity.">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#6d6553"/>
+          </marker>
+        </defs>
+        <g font-family="-apple-system,Helvetica,Arial" font-size="9">
+          <rect x="0" y="24" width="98" height="44" fill="none" stroke="#6d6553"/>
+          <text x="8" y="41" fill="#ece6d7">DIAGNOSIS</text>
+          <text x="8" y="55" fill="#a9a293">the Key Problem</text>
+          <text x="8" y="66" fill="#a9a293">+ inconsistency</text>
+
+          <rect x="120" y="24" width="98" height="44" fill="none" stroke="#6d6553"/>
+          <text x="128" y="41" fill="#ece6d7">PRACTICES</text>
+          <text x="128" y="55" fill="#a9a293">eight tropes</text>
+          <text x="128" y="66" fill="#a9a293">§3</text>
+
+          <rect x="240" y="24" width="98" height="44" fill="none" stroke="#8fa8a4"/>
+          <text x="248" y="41" fill="#ece6d7">ARTEFACT</text>
+          <text x="248" y="55" fill="#8fa8a4">lm-eval</text>
+          <text x="248" y="66" fill="#8fa8a4">§4 + Appendix A</text>
+
+          <rect x="360" y="24" width="98" height="44" fill="none" stroke="#6d6553"/>
+          <text x="368" y="41" fill="#ece6d7">EVIDENCE</text>
+          <text x="368" y="55" fill="#a9a293">Table 1</text>
+          <text x="368" y="66" fill="#a9a293">+ adoption</text>
+
+          <line x1="98" y1="46" x2="118" y2="46" stroke="#6d6553" marker-end="url(#ar2)"/>
+          <line x1="218" y1="46" x2="238" y2="46" stroke="#6d6553" marker-end="url(#ar2)"/>
+          <line x1="338" y1="46" x2="358" y2="46" stroke="#6d6553" marker-end="url(#ar2)"/>
+
+          <line x1="0" y1="88" x2="458" y2="88" stroke="#3a3a34"/>
+          <text x="0" y="103" fill="#d98a74">EXCLUDED BY THE AUTHORS:</text>
+          <text x="0" y="117" fill="#a9a293">construct validity · contamination · human baselines · cost · multi-turn</text>
+          <text x="0" y="131" fill="#a9a293">each omission is a place where the chain is weaker than the rhetoric</text>
+        </g>
+      </svg>
+      <div class="fcap"><b>Fig. 8.1.</b> The paper's argument moves from a diagnosis to practices to an
+      artefact to evidence. The dashed line is the boundary the authors draw explicitly: everything
+      below it is out of scope, and every criticism in Week 10 lands there.</div>
+    </figure>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Claim</th><th>Warrant</th><th>Strength</th><th>What would falsify it</th></tr></thead>
+        <tbody>
+          <tr><td>Evaluation practice is inconsistent and this distorts the field</td><td>Authors' experience; broad citation</td><td>Strong consensus, weak measurement</td><td>A study showing reported results replicate across independent implementations at high rates</td></tr>
+          <tr><td>The Key Problem is the root cause</td><td>Conceptual argument</td><td>Strong as a diagnosis, untestable as stated</td><td>A grader that agrees with human equivalence judgements without being a model of comparable class</td></tr>
+          <tr><td>Format sensitivity is large</td><td>Table 1</td><td>Strong for these five models and two formats</td><td>A broad sweep showing the effect is small on average across model families</td></tr>
+          <tr><td>A shared harness fixes reproducibility</td><td>Architecture + adoption</td><td>Moderate — fixes execution, not validity</td><td>Evidence that harness-shared results still fail to reproduce</td></tr>
+          <tr><td>Best practices improve rigour</td><td>Experience</td><td>Untested</td><td>A controlled comparison of papers with and without the practices, measuring downstream error rates</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        The paper is often cited for Table 1 and for the three request primitives, but its most
+        durable contribution may be the <strong>formal appendix</strong>. Appendix A writes down,
+        in equations, what everyone was doing implicitly: how a conditional log-likelihood is
+        computed, what the normalisations are, how rolling perplexity handles chunking, what the
+        generation path does. Formalising a practice is how you make it criticisable. If you take
+        one thing from this week into your own work, take the habit of writing the appendix.
+      </p>
+    </div>
+
+    <h2>What the paper is not</h2>
+    <ul>
+      <li>It is not a benchmark. It proposes no new items and reports no new capability.</li>
+      <li>It is not a controlled study. There is no experiment with a treatment and a control; the
+      case studies are demonstrations.</li>
+      <li>It is not a solution to validity. It explicitly disclaims construct validity.</li>
+      <li>It is not a survey of evaluation. Its citation base is the authors' practice and the
+      immediate literature; whole traditions (psychometrics beyond Messick, IRT, adaptive testing)
+      are absent.</li>
+      <li>It is not neutral about architecture. The recommendation “use a shared harness” is also
+      the recommendation “use our harness”, and the paper does not seriously engage with the
+      costs of centralisation — which Week 11 does.</li>
+    </ul>
+
+    <div class="box lab">
+      <span class="label">Lab 8 · Re-derive Table 1</span>
+      <ol class="small">
+        <li>Take the five models and two formats in Table 1. Recompute <em>one</em> cell from scratch with your own harness (weeks 5–7). You will not match exactly; explain the residual.</li>
+        <li>Compute the paired difference between formats for each model with a paired bootstrap. Which of the five format effects are significant after pairing, and which were only significant because the marginal CIs were wide?</li>
+        <li>Now compute the <em>model</em> ranking under each format. Show that the ranking is not invariant. State which ranking you would publish and why.</li>
+        <li>Write the caption you would use if you were the authors, in 40 words, that does not overclaim.</li>
+        <li><strong>Deliverable:</strong> your cell, the paired analysis, the two rankings, and the caption.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>The paper disclaims construct validity. Argue that this disclaimer is impossible to honour: can a harness standardise a protocol without implicitly endorsing it as the construct?</li>
+        <li>The Key Problem says we cannot check semantic equivalence without the model under test. Formulate the strongest version of this circularity argument, then find the weakest link in it.</li>
+        <li>If you were allowed one new experiment to add to this paper, what would it be, and what would it cost? Justify it against the paper's own recommendations.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w09-lessons.html">Week 9</a>.</p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Biderman et al. (2024). arXiv:2405.14782. All sections, twice.</span></li>
+      <li><span class="r">CORE</span><span class="t">The paper's Appendix A. Read it with the harness source open beside it.</span></li>
+      <li><span class="r">CTX</span><span class="t">Subramonian et al. (2023). VALID: A Framework for Evaluating LLM Benchmark Validity.</span></li>
+      <li><span class="r">CTX</span><span class="t">Srivastava et al. (2022). Beyond the Imitation Game, §2 (benchmark design at scale).</span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 8 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/widgets.js"></script>
+</body>
+</html>

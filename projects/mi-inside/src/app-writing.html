@@ -1,0 +1,48 @@
+<p>Most interpretability papers fail on structure rather than on results. This appendix gives the shape that works: what each section must contain, the five numbers every result needs, and the objections a reviewer will raise in the order they raise them.</p>
+
+<h2><span class="s">Q.1</span> The shape</h2>
+
+<p><b>Claim.</b> One sentence, falsifiable, with its scope. Not "we study features" but "dictionary features at layer 6 of model M are causally relevant to task T on distribution D".</p>
+
+<p><b>Method.</b> Enough detail to reproduce without the code, including the intervention semantics and the control.</p>
+
+<p><b>Result.</b> The number, its variance, and the control's number, in one table.</p>
+
+<p><b>Scope.</b> Where it holds and where it was not tested. This section is short in good papers and absent in bad ones.</p>
+
+<p><b>Limitations.</b> The two strongest objections, stated fairly, with the experiment that would settle them.</p>
+
+<h2><span class="s">Q.2</span> The five numbers</h2>
+
+<p>Every causal result needs: the effect size, its variance across prompts, the matched control's effect, the held-out performance, and the compute cost. A paper missing any of the five invites the reviewer to ask for it, and the revision costs more than the original measurement would have.</p>
+
+<p>For a dictionary result, add the L0, the R², the dead-feature fraction, and the seed count. For a circuit result, add the residual — the fraction of behaviour the account does not explain.</p>
+
+<h2><span class="s">Q.3</span> The objections, in order</h2>
+
+<p><b>First: is the effect real?</b> Reviewer asks for a control and variance. <b>Second: is it the effect you think?</b> Reviewer asks whether the intervention is off-distribution. <b>Third: does it generalise?</b> Reviewer asks for a second model or distribution. <b>Fourth: is it novel?</b> Reviewer asks for the delta over the cited work. <b>Fifth: does it matter?</b> Reviewer asks what decision changes.</p>
+
+<p>Answering the first three in the paper is the difference between a revise-and-resubmit and a rejection, because the first three are the ones the reviewer can check.</p>
+
+<h2><span class="s">Q.4</span> Reporting negative results</h2>
+
+<p>A negative result needs the same five numbers. "We found no effect" without variance and a control is not a result; with them, it is. State the smallest effect the design could have detected — the power calculation is one line and it converts a null into a bound.</p>
+
+<p>Publish the replication failures. The field's literature is biased toward positive results, and the bias is expensive: every group rediscovers the same dead ends.</p>
+
+<h2><span class="s">Q.5</span> Figures</h2>
+
+<p>One figure per claim. The x-axis is the thing you varied; the y-axis is the thing you measured; the control is a second line on the same axes. If the control is in a separate figure, the reader will not compare them.</p>
+
+<p>Plot distributions, not means. A bar chart of averages hides exactly the variance the reviewer wants, and error bars computed from three seeds are not a distribution.</p>
+
+<h2><span class="s">Q.6</span> The abstract test</h2>
+
+<p>Read the abstract, then the results. Every claim in the abstract should map to a number in the results, and every number should have a control. If the abstract says "we show that the model represents X", the results must contain an intervention; if it says "we find features", the results must contain a stability measure.</p>
+
+<p>This test catches most overclaiming before a reviewer does, and it costs ten minutes.</p>
+
+<div class="box principle">
+  <span class="blabel">The one rule</span>
+  <p>Write the five lines before the paper: question, design, control, number, licence. Everything else is elaboration, and the elaboration is only as good as the fifth line — what the number actually entitles you to say.</p>
+</div>

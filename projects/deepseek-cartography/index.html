@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A routing-aware map of 2,416,128 units in DeepSeek-V2-Lite · DeepSeek Cartography</title>
+<meta name="description" content="Every stage of a dense neuron map, re-derived for a model where three quarters of the units belong to experts the prompt bank rarely routes. Measured on the released checkpoint: coverage, association, communities, intervention, reachability, and per-expert dictionaries.">
+<link rel="stylesheet" href="assets/styles.css?v=9">
+</head><body>
+<div id="banner" class="banner"></div>
+<header class="masthead">
+  <a class="brand" href="index.html">DeepSeek <span>Cartography</span></a>
+  <nav><a href="index.html" class="on">Overview</a>
+<a href="census.html" class="">Census</a>
+<a href="topics.html" class="">Topics</a>
+<a href="communities.html" class="">Communities</a>
+<a href="compare.html" class="">Compare</a>
+<a href="layers.html" class="">Layers</a>
+<a href="causal.html" class="">Intervention</a>
+<a href="mining.html" class="">Mining</a>
+<a href="polysemy.html" class="">Polysemy</a>
+<a href="method.html" class="">Method</a>
+<a href="runs.html" class="">Runs</a></nav>
+</header>
+<div class="hero">
+  <div class="kicker">Mechanistic interpretability · sparse mixture of experts</div>
+  <h1>A routing-aware map of <em>2,416,128</em> units in DeepSeek-V2-Lite</h1>
+  <p class="dek">Every stage of a dense neuron map, re-derived for a model where three quarters of the units belong to experts the prompt bank rarely routes. Measured on the released checkpoint: coverage, association, communities, intervention, reachability, and per-expert dictionaries.</p>
+</div>
+<main>
+
+<section>
+  <div class="secno">01 · scope</div>
+  <h2>The design difference between a dense model and a mixture of experts</h2>
+  <p>A dense model has one kind of unit and one way for a unit to be silent. In a
+  mixture of experts there are two. A unit can be quiet because it is selective, or
+  because the expert that owns it was never routed. Only about one token in ten
+  reaches any given expert. A census that does not separate those cases reports
+  roughly three quarters of the model as unused and calls it a discovery.</p>
+  <p>This project re-derives every stage of a dense neuron map for DeepSeek-V2-Lite:
+  2,416,128 routed and shared units across 26 MoE layers, 1,664 routed expert units,
+  top-6 routing over 64 experts. Each stage below states the dense technique it
+  replaces, the reason that technique is not valid here, and what was measured
+  instead. The measurements are taken on the released checkpoint; nothing is
+  simulated.</p>
+  <div id="headline" class="cards"></div>
+</section>
+<section class="bleed">
+  <div class="secno">02 · architecture</div>
+  <h2>Fig. 0 · the model as a routing lattice</h2>
+  <p>Each row is a transformer layer and each cell an expert, with the shared
+  block set apart at the right. A cell is filled where routing was measured on
+  that layer, by the share of prompts that put the expert in the top six; where a
+  layer falls outside the measured panel the cell is left as an outline, because
+  nothing was measured there and the uniform expectation is not a measurement.
+  The point of the figure is the sparsity: a token addresses six of sixty-four
+  experts per layer, so most of the map is not addressable by any one prompt.</p>
+  <figure>
+    <div class="figcard">
+      <div class="fighead"><span class="figtitle">27 layers · 64 experts · top-6 routing</span>
+        <span class="figsub">filled = measured reach · outline = outside the panel</span></div>
+      <canvas id="moe-map" aria-label="One row per transformer layer, one cell per expert, filled by measured reach"></canvas>
+      <div class="legend">
+        <span><i style="background:rgba(15,111,102,.78)"></i>high reach</span>
+        <span><i style="background:rgba(15,111,102,.15)"></i>low reach</span>
+        <span><i style="background:rgba(168,72,31,.30)"></i>shared expert</span>
+        <span><i style="background:transparent;outline:1px solid rgba(23,20,16,.2)"></i>outside the panel</span>
+      </div>
+    </div>
+    <figcaption><span class="meas">Fig. 0</span> Per token, a MoE layer activates
+    <span class="mono">6 × 1,408 + 2,816 = 11,264</span> of its
+    <span class="mono">92,928</span> units — 12.1%. Hover a cell for its measured
+    reach. The dense layer 0 is not gated and is drawn as one block.</figcaption>
+  </figure>
+</section>
+<section>
+  <div class="secno">03 · provenance</div>
+  <h2>What is measured, and under what conditions</h2>
+  <div class="figcard"><div id="state"></div></div>
+</section>
+<section>
+  <div class="secno">04 · claims</div>
+  <h2>The five results this map was built to produce</h2>
+  <ol>
+    <li><b>Coverage, separated.</b> Material units, units in experts that were never
+    routed, and units that were routed and stayed quiet. These are three different
+    claims about the model and only two of them are claims about a neuron.</li>
+    <li><b>Association within the expert.</b> Whether a unit carries a domain beyond
+    the domain its expert already carries, tested only on prompts where that expert
+    was routed, against a routing-only baseline.</li>
+    <li><b>A routing-conditioned graph.</b> Experts recruited by the same prompts, and
+    units compared only on prompts where both could act.</li>
+    <li><b>Necessity and sufficiency under rerouting.</b> Free routing minus frozen
+    routing isolates the part of the damage caused by displacing other experts rather
+    than by the ablated units themselves.</li>
+    <li><b>Reachability.</b> For a unit the bank never recruited, whether the binding
+    constraint was the router or the unit. The search reports which term moved.</li>
+  </ol>
+  <div class="note">The intervention stage produced a null result: none of the eight
+  tested communities clears the sufficiency criterion. It is reported as a null on
+  the <a href="causal.html">Intervention</a> page, together with the effect sizes
+  that bound it.</div>
+</section>
+
+</main>
+<footer>
+  <p>DeepSeek Cartography · all values are queries over <span class="mono">site/data/bundle.json</span>,
+  assembled from the measurement artifacts in <span class="mono">results/</span>. No number is typed in.</p>
+</footer>
+<script src="assets/app.js?v=17"></script>
+</body></html>

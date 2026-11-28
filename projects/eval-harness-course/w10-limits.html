@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 10 · Adversarial reading — The Measurement Engine</title>
+<meta name="description" content="What the paper does not claim, what its evidence cannot support, and how to write the review that would have rejected it.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w10">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 10 <em>·</em> Part II · The Paper</p>
+    <h1>Adversarial reading
+      <span class="sub">A good paper is one that survives a hostile reader. This week you become that reader — starting with your own work.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>The paper + two hostile reviews of comparable work</dd></div>
+      <div><dt>Deliverable</dt><dd>A review with a recommendation</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 11</dd></div>
+      <div><dt>Purpose</dt><dd>Learn to separate claim, evidence, and inference</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 9</span>
+      <p class="small"><strong>1.</strong> Highest expected value for a lab publishing three models a year: Trope 6 (paired uncertainty) and Trope 2 (publish the rendered prompt) — both cheap, both immediately decision-relevant. Lowest: Trope 5 as stated (full prompt sweeps) because the compute cost is large and the information is partially recoverable from Trope 2. Trope 10 is high-value but not actionable by a single lab. <strong>2.</strong> Estimating a capability level needs protocol-averaging (Trope 5) because you want the estimand, not one draw; comparing two models needs pairing (Trope 6) because the contrast is what matters. If forced to choose: pairing, because a comparison with an unknown protocol effect is at least accompanied by an honest interval, whereas a level with no interval is unusable. <strong>3.</strong> Separate the <em>protocol registry</em> (which should be centralised and slow-moving) from the <em>item pool</em> (which should be federated and refreshable). Retirement then becomes adding a new pool under the same registry versioning, with both pools reported — comparability preserved, saturation escape available.</p>
+    </div>
+
+    <p class="lead">
+      Last week we took the paper's advice seriously. This week we take it apart. The goal is not
+      to diminish it — a paper that changes practice deserves more scrutiny, not less — but to
+      teach the specific skill of separating what a paper <em>claims</em>, what its evidence
+      <em>supports</em>, and what its readers <em>infer</em>. Those three are never the same, and
+      the gap is where careers are made and errors propagate.
+    </p>
+
+    <h2>Move 1 · Separate claim from evidence</h2>
+    <p>
+      A practices paper makes causal claims without a causal design. That is legitimate, but it
+      means every claim must be tested against the strongest evidence the paper actually offers,
+      which is usually weaker than the prose implies. Here is the audit.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>What readers infer</th><th>What the paper shows</th><th>Gap</th></tr></thead>
+        <tbody>
+          <tr><td>“Using lm-eval makes your results reproducible.”</td><td>Using lm-eval makes your <em>execution</em> match other users' execution, given the same version, template and backend</td><td>Reproducibility also needs pinned data, pinned model, logged samples. The paper says so in §3 but the inference drops it.</td></tr>
+          <tr><td>“Prompt format matters enormously.”</td><td>For five specific models on two benchmarks, two formats differ by up to 22 points</td><td>Generality across model families, languages, and task types is not established. The effect could be a property of these checkpoints.</td></tr>
+          <tr><td>“The field's evaluations are unreliable.”</td><td>The authors struggled to reproduce results; several concrete obstacles are documented</td><td>No base rate. We do not know what fraction of published results fail to reproduce, only that some do.</td></tr>
+          <tr><td>“Best practices improve rigour.”</td><td>Eight practices are recommended from experience, and encoded as defaults</td><td>No controlled comparison of papers that follow them against papers that do not.</td></tr>
+          <tr><td>“The harness is widely adopted, so the ecosystem is healthier.”</td><td>Appendix B records citation/usage of the harness across architecture papers</td><td>Tool adoption ≠ measurement quality. A monoculture can be consistently wrong.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Move 2 · The irony audit</h2>
+    <p>
+      The most instructive criticisms of a methods paper are the places where it violates its own
+      recommendations. This is not gotcha journalism; it is diagnostic, because a recommendation
+      that its own authors could not follow is a recommendation with an unstated cost.
+    </p>
+    <ul>
+      <li><strong>It recommends significance testing and reports none.</strong> Table 1 gives
+      marginal 95% CIs and no tests. The comparisons the table invites — “Mistral is better than
+      Llama-2 on ARC” — are exactly the ones that need a paired test. The omission is
+      understandable (the table's purpose is to show format sensitivity, not to rank models) but
+      it demonstrates how hard the practice is to apply even for the people advocating it.</li>
+      <li><strong>It recommends multiple seeds and evaluates single runs.</strong> The case studies
+      are single evaluations. The variance components the paper tells you to report are not
+      reported for its own numbers.</li>
+      <li><strong>It recommends qualitative analysis; the case studies are quantitative.</strong>
+      No example outputs from the Table 1 runs appear. The reader cannot see what a 26.6 versus
+      38.0 looks like in text.</li>
+      <li><strong>It recommends contamination checks; contamination is not analysed.</strong> For
+      benchmarks that predate the training corpora of the models evaluated, this is the largest
+      unaddressed threat to the table's interpretation.</li>
+    </ul>
+    <p>
+      Each of these is a real cost: seeds cost compute, contamination analysis requires training
+      data you may not have, qualitative analysis requires a human who understands the domain. The
+      paper's recommendations are cheap to state and expensive to follow. That is worth knowing
+      before you commit your own lab to them.
+    </p>
+
+    <h2>Move 3 · The strongest objection</h2>
+    <p>
+      Beyond the list of omissions there is one structural objection, and you should be able to
+      state it in a paragraph.
+    </p>
+    <div class="box def">
+      <span class="label">The centralisation objection</span>
+      <p>
+        The paper's remedy for inconsistent evaluation is a shared implementation. But a shared
+        implementation is a <em>single point of epistemic failure</em>. If its default metric is
+        wrong for a task, the error propagates to every paper that uses it, and — because everyone
+        uses the same code — no independent implementation exists to catch it. The pre-harness
+        world was noisy but diverse; the post-harness world is consistent but correlated. The
+        paper argues the trade is worth making, and it probably is, but it does not argue it; it
+        assumes it.
+      </p>
+    </div>
+    <p>
+      The counter-argument is that diversity without documentation is not diversity of
+      measurement — it is diversity of bugs, which is worse than a shared bias because you cannot
+      even characterise it. A shared implementation with published per-sample records at least
+      makes the bias visible. But visibility is not correction, and the objection stands.
+    </p>
+
+    <h2>Move 4 · What the paper could not have known</h2>
+    <p>
+      Written in 2024, the paper's scope stops at prompted, single-turn evaluation of open-weight
+      and hosted chat models. Four developments since then have changed the object of measurement,
+      and each one stresses the paper's framework in a specific place.
+    </p>
+    <ol>
+      <li><strong>Reasoning models with long internal traces.</strong> The measured output is now
+      thousands of hidden tokens plus a short answer. Log-likelihood scoring over candidate answers
+      no longer captures the computation, and generation-based scoring becomes mandatory — which
+      makes the parser the dominant source of variance.</li>
+      <li><strong>Agentic systems.</strong> The unit of evaluation is a trajectory in an
+      environment, not a string. The harness must sandbox, replay, and budget. Week 14.</li>
+      <li><strong>Benchmark saturation at the top.</strong> MMLU, HumanEval and GSM8K are near
+      ceiling for frontier models; the discriminating range has moved to harder, newer, and more
+      expensive items, which changes the cost structure of measurement.</li>
+      <li><strong>Evaluation as a regulated activity.</strong> Model evaluations now appear in
+      policy documents, procurement, and safety commitments, which raises the stakes of the
+      consequential-validity face the paper explicitly set aside.</li>
+    </ol>
+
+    <h2>Move 5 · Steelman</h2>
+    <p>
+      Having attacked it, defend it. What is the strongest case for this paper?
+    </p>
+    <p>
+      It identified the correct <em>layer</em>. Before it, the field argued about benchmarks; after
+      it, a serious lab argues about protocols. That reframing is the contribution, and it is
+      robust to every criticism above: even if Table 1 does not generalise, even if adoption
+      metrics are weak, the claim that <em>the orchestration layer determines the validity of the
+      number</em> is true and was not obvious.
+    </p>
+    <p>
+      Second, it made the argument <em>operational</em>. A critique without an artefact is a
+      position paper; a critique with a library that a thousand labs use is infrastructure. The
+      formal appendix alone — writing down what everyone was doing implicitly — would be a
+      contribution if the rest of the paper did not exist.
+    </p>
+    <p>
+      Third, its honesty about scope is rare. Most papers overclaim validity; this one says, in
+      the middle of its own argument, that it is not addressing construct validity at all. That
+      sentence makes the paper criticisable, which is what makes it useful.
+    </p>
+
+    <h2>The reviewer's arithmetic</h2>
+    <p>
+      A review is stronger when it contains a computation rather than an adjective. Here is the one I
+      run on tables like Table 1, using nothing but the published numbers.
+    </p>
+    <p>
+      Claim under review: “Mistral-7B substantially outperforms Llama-2-7B on ARC-Challenge.” The table
+      gives 50.1 ± 2.86 and 43.5 ± 2.84, a gap of 6.6 points. As marginals, the intervals overlap
+      (50.1 − 2.86 = 47.2 versus 43.5 + 2.84 = 46.3 — they just barely do not, in fact, so a naive
+      reader would call it significant). Now compute what the claim costs to support. Under pairing with
+      an assumed agreement rate of 0.6, p<sub>10</sub> + p<sub>01</sub> = 0.4 and p<sub>10</sub> −
+      p<sub>01</sub> = 0.066, so Var(d) = 0.4 − 0.0044 = 0.396 and SE = √(0.396/1172) = 1.84 points. The
+      gap is 3.6 SE: decisively significant.
+    </p>
+    <p>
+      So the claim survives — but notice what the reviewer had to <em>assume</em> to check it. The
+      agreement rate is not in the paper. The whole paired analysis is unavailable without per-item
+      data, so the reviewer is reduced to hypotheticals. That is the content of the review: not “your
+      result is wrong”, but “your result is not checkable, and here is the one table that would make it
+      so”.
+    </p>
+    <p>
+      The technique generalises. For any two-model claim, write down (i) the marginal gap, (ii) the
+      implied paired SE under two or three plausible agreement rates, (iii) whether the conclusion is
+      stable across them. If the claim flips depending on an unstated agreement rate, the claim is not
+      identified — and saying exactly that, with the arithmetic, is what separates a review from an
+      opinion.
+    </p>
+
+    <h2>Five questions that test the argument, not the protocol</h2>
+    <p>
+      Week 9 gave an eight-question protocol audit. These five test whether the paper's
+      <em>argument</em> holds, and they are the ones that decide acceptance at a methods venue.
+    </p>
+    <ol>
+      <li><strong>What is the counterfactual?</strong> If the recommendation were ignored, what would be
+      different and how would we know? A paper that cannot name the counterfactual cannot be wrong.</li>
+      <li><strong>Which claim is load-bearing?</strong> Identify the one claim that, if false, collapses
+      the paper. For this paper it is “format and protocol choices move scores by more than model
+      differences” — not the existence of the harness. Then ask what evidence supports exactly that.</li>
+      <li><strong>Is the evidence selected to fit?</strong> Five models, two benchmarks, two formats.
+      Were these chosen because they demonstrate the effect, or because they were available? The paper
+      does not say, and that is a fair question.</li>
+      <li><strong>Does the artefact test the thesis?</strong> A harness can be excellent engineering and
+      irrelevant to the thesis. Ask: what observation would the harness produce that an ordinary script
+      would not?</li>
+      <li><strong>What does adoption measure?</strong> If the paper's evidence is that people use the
+      tool, ask whether usage is evidence of the tool's correctness or of its convenience. Those imply
+      very different futures.</li>
+    </ol>
+
+    <h2>The rebuttal you owe your own results</h2>
+    <p>
+      The week's real deliverable is not a review of someone else's paper; it is the habit of writing
+      the hostile review of your own. The template, which you should fill before submitting anything:
+    </p>
+    <pre><code>CLAIM        What exactly am I asserting? One sentence, no hedges.
+COUNTERFACTUAL  What result would have refuted it? Did I look for it?
+ALTERNATIVE  Name the three most plausible alternative explanations.
+             For each: which observation distinguishes it, and did I make it?
+DEPENDENCE   Which single assumption, if wrong, reverses the conclusion?
+SCOPE        Over what population of models, items, prompts does this hold?
+             What did I not test?
+COST         What would it cost a sceptic to check me, and did I reduce it?</code></pre>
+    <p>
+      The <code>DEPENDENCE</code> line is the one that catches most errors. In evaluation work it is
+      almost always “the ranking depends on the metric” or “the ranking depends on the prompt”, and
+      both are checkable in an afternoon. If you cannot fill that line, you have not found the load-bearing
+      assumption yet — and it is usually the one you inherited from your own tooling.
+    </p>
+
+    <h2>The genre question: what should a practices paper prove?</h2>
+    <p>
+      It is unfair to demand a controlled experiment from a paper whose contribution is infrastructure,
+      but it is not unfair to ask what would count as evidence for its central claim. Three standards are
+      available, in increasing order of strength:
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Standard</th><th>What it requires</th><th>Does this paper meet it?</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Demonstration</strong></td><td>An existence proof that the recommended practice is possible and produces a different answer</td><td>Yes — Table 1 and the BigScience multiprompt case</td></tr>
+          <tr><td><strong>Adoption</strong></td><td>Evidence that the practice spread and changed what people report</td><td>Partly — Appendix B is bibliometric, not behavioural</td></tr>
+          <tr><td><strong>Causal</strong></td><td>Evidence that adopting the practice reduced error, compared with a control</td><td>No — and no such study exists in the literature</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The honest verdict is that the paper meets the first standard decisively, gestures at the second,
+      and cannot meet the third. That is a normal profile for infrastructure work, and it is enough to
+      justify the paper's existence — but not enough to justify the sentence “using a shared harness
+      makes evaluation reproducible”, which is the sentence most readers take away. The gap between what
+      a paper demonstrates and what its readers infer is exactly what Week 10 trains you to see.
+    </p>
+
+    <h2>The review you would write</h2>
+    <p>
+      Here is the structure I want in your week-10 deliverable. It is the structure of a real
+      conference review, and learning to write it is the point of the week.
+    </p>
+    <pre><code>SUMMARY (3 sentences)
+  What the paper does, in the authors' terms, without evaluation.
+
+STRENGTHS (3 bullets)
+  Each tied to a specific section or table. No adjectives without evidence.
+
+MAJOR CONCERNS (exactly 3, ordered by severity)
+  C1. Claim / evidence mismatch. Quote the claim, quote the evidence,
+      state what would be needed. Say whether it is fixable in revision.
+  C2. Missing baseline or analysis. Name the analysis, not just its absence.
+  C3. Generality. State the population over which the claim is asserted
+      and the population over which it was measured.
+
+MINOR CONCERNS (numbered, one line each)
+  Typos, unclear figures, missing citations — with locations.
+
+RECOMMENDATION
+  Accept / weak accept / weak reject / reject, plus the single change
+  that would move your recommendation one step.
+</code></pre>
+    <p>
+      The discipline that separates a good review from a bad one: every major concern must be
+      <em>actionable</em>. “The evaluation is insufficient” is not a concern; “Table 1's CIs are
+      marginal, so the model ranking it implies is not identified; a paired bootstrap over items
+      would settle it” is a concern.
+    </p>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        The most common failure of student reviews is attacking a paper for not doing something it
+        never claimed to do — criticising a practices paper for lacking a controlled experiment, or
+        a benchmark paper for lacking a theory of intelligence. The test is simple: <strong>find
+        the sentence in the paper that makes the claim you are attacking.</strong> If you cannot
+        quote it, you are attacking a paper you wrote in your head.
+      </p>
+    </div>
+
+    <div class="box lab">
+      <span class="label">Lab 10 · Write the rejection</span>
+      <ol class="small">
+        <li>Write the review above for <em>Lessons from the Trenches</em>, as if it had been submitted to a methods track. Recommendation: your honest one.</li>
+        <li>Then write a 200-word author response defending the paper against your own three major concerns. You must be persuasive in both directions.</li>
+        <li>Finally, write the <em>one</em> experiment you would add if you were the authors with six months and a thousand GPU-hours.</li>
+        <li><strong>Deliverable:</strong> review + response + the experiment. Graded on whether the concerns are actionable and whether the response engages them rather than deflecting.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>The paper reports no significance tests, in a paper recommending significance tests. Is this a fatal inconsistency, a scope choice, or evidence that the recommendation is impractical? Argue for one.</li>
+        <li>Construct the strongest possible version of the centralisation objection, including the scenario in which shared infrastructure causes a field-wide error that persists for years. Then say what institutional design would catch it.</li>
+        <li>If you had to bet on which of the paper's eight recommendations will still be followed in ten years, which would you pick and why? Which will be quietly abandoned?</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w11-ecosystem.html">Week 11</a>.</p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Biderman et al. (2024), with a pencil, looking for claim/evidence gaps.</span></li>
+      <li><span class="r">CTX</span><span class="t">Raji et al. (2021). AI and the Everything in the Whole Wide World Benchmark.</span></li>
+      <li><span class="r">CTX</span><span class="t">Burnell et al. (2023). Rethink reporting of evaluation results in AI. <em>Science</em>.</span></li>
+      <li><span class="r">CTX</span><span class="t">Any two conference reviews you can find for a benchmark paper — read for structure, not content.</span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 10 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

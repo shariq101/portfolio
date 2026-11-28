@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls — Neuron Function Atlas</title>
+<meta name="description" content="The fourteen pinned degrees of freedom, the statistics, the hypotheses and the failure modes.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="controls">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 23 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">pilot · 0.5B</span>
+      <p>Target <code>Qwen/Qwen2.5-3B</code>. Instruct weights only for refusal rows and model diffing.</p>
+      <p>One T4. One seed. Degrees of freedom frozen before stage 1.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">03 · controls</p>
+      <h1>A method is a set of decisions. These are the ones usually made silently.</h1>
+      <p class="lede">Every fork below changes at least one headline count. They are pinned before stage 1, with a stated alternative, and a claim that flips under the alternative is demoted rather than footnoted.</p>
+
+      <h2>The model facts that shape the readout</h2>
+      <div class="grid two" id="facts"></div>
+
+      <h2>Fourteen pinned degrees of freedom</h2>
+      <p id="dof-intro">Pinned value, sensitivity check, and the failure each one prevents. The registry is the source; this table is generated from it.</p>
+      <div id="dof-table"></div>
+
+      <h2>Statistics that are procedures, not caveats</h2>
+      <div class="split">
+        <div>
+          <h3>Multiplicity</h3>
+          <p>Benjamini–Hochberg at q = 0.05 inside each family, where a family is one layer × one label or one layer × one task. The family is named whenever a count is reported. Bonferroni is printed as a conservative column, not used to rescue a result.</p>
+          <h3>Uncertainty</h3>
+          <p>Prompt-level bootstrap, 1,000 resamples, for every interval. Proportions use Wilson. Patching effects are paired by prompt. No model-level variance is claimed: one checkpoint, one seed.</p>
+        </div>
+        <div>
+          <h3>Nulls</h3>
+          <p>AUC gets a label-permutation null (1,000 permutations) because with 40 examples per label the null is not 0.5. Attribution gets a permuted-activation control per task, and the 95th percentile is the floor a shortlist must clear. MI gets a shuffle estimator that permutes tokens inside prompts.</p>
+          <h3>Stopping</h3>
+          <p>Stages stop on a fixed budget or when the marginal neuron adds no new association. Every early stop records the number attempted and the reason, so a partial run is still a documented run.</p>
+        </div>
+      </div>
+
+      <h2>Seven hypotheses, and what would falsify them</h2>
+      <p>The pilot column is the measured 0.5B outcome. “Not run” means the stage was out of scope for the pilot, not that it passed.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>hypothesis</th><th>falsified if</th><th>pilot</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">H1</td><td>A mixed corpus recruits most neurons: ≥ 85% material at τ = 1%.</td><td>material share &lt; 85%</td><td><span class="chip ember">layer-dependent</span> mean 85.4%, final layer 31%</td></tr>
+            <tr><td class="mono">H2</td><td>Domain selectivity is real but sparse: 10–35% of neurons, null ≤ 0.55, replication &gt; 1.</td><td>replication ≤ 1 or null AUC &gt; 0.6</td><td><span class="chip ember">not supported</span> null p95 0.58, up to 89% selective</td></tr>
+            <tr><td class="mono">H3</td><td>Task neurons move the metric ≥ 3× more than size-matched random neurons.</td><td>ratio &lt; 1.5 or CI includes 1</td><td><span class="chip ember">failed</span> median ratio −3.06</td></tr>
+            <tr><td class="mono">H4</td><td>Attribution patching is a usable shortlist: ρ ≥ 0.5 against real patching.</td><td>ρ &lt; 0.3</td><td><span class="chip ember">missed</span> ρ 0.45 over nine valid tasks</td></tr>
+            <tr><td class="mono">H5</td><td>Polysemy is the norm: median ≥ 2 task/domain associations.</td><td>median &lt; 1.5</td><td><span class="chip ember">failed</span> median 1.0</td></tr>
+            <tr><td class="mono">H6</td><td>Aggregate descriptions are causally checkable: ≥ 50% pass a directional test.</td><td>&lt; 30% pass</td><td><span class="chip ember">below target</span> 45% causal pass, degenerate explainer</td></tr>
+            <tr><td class="mono">H7</td><td>A dictionary decomposes a neuron: ≤ 5 features for 50% variance, spliced KL &lt; 10%.</td><td>&lt; 30% of neurons, or spliced KL ≥ 30%</td><td><span class="chip ember">failed</span> FVE 0.78 / 0.85, 239–413 features for half</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Failure modes and their controls</h2>
+      <p>Each of these has a specific mechanism in the register, not a general promise to be careful.</p>
+      <div id="fail-table"></div>
+
+      <div class="note-box">
+        <div class="h">The one caveat that cannot be fixed</div>
+        <p>One model, one seed. Everything here is a statement about Qwen2.5-3B with the corpus and seed in the ledger. It is not a claim about transformers in general, and the intervals do not include model-level variance because there is only one model.</p>
+      </div>
+
+      <footer class="pfoot">
+        <span>Generated from <code>experiments/registry.json</code></span>
+        <span><a href="ledger.html">Provenance for every number →</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

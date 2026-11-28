@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment program — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="PROTOCOL.html" aria-current="page">Experiments</a>
+      <a class="nav-cta" href="kaggle/README.md">Kaggle pack</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="section tight">
+  <div class="wrap">
+    <p class="kicker">Research program · six protocols</p>
+    <h1 style="max-width:19ch">Experiments that could fail.</h1>
+    <p class="lede">A design for testing the claims of Ithaca and Aeneas under blind, held-out, ablation-controlled conditions — and for finding out whether any of it transfers to a language with no large corpus.</p>
+    <div class="btn-row" style="margin-top:20px">
+      <a class="btn" href="#e1">E1 · Context</a>
+      <a class="btn ghost" href="#e2">E2 · Length</a>
+      <a class="btn ghost" href="#e3">E3 · Provenance</a>
+      <a class="btn ghost" href="#e4">E4 · Dating</a>
+      <a class="btn ghost" href="#e5">E5 · Historians</a>
+      <a class="btn ghost" href="#e6">E6 · LLMs</a>
+    </div>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap-narrow">
+    <div class="callout note">
+      <span class="tag">Status</span>
+      <p>These are designs, not completed studies. No result in this project should be read as a replication of Ithaca or Aeneas. The Kaggle pack implements the shared harness and two runnable baselines; the neural and human protocols require the full corpora and, for E5, ethics approval and participant recruitment.</p>
+    </div>
+
+    <h2>The shared protocol</h2>
+    <p>All six experiments use the same skeleton, so that a result in one is comparable to a result in another.</p>
+
+    <table class="prose-table">
+      <thead><tr><th>Element</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Pre-registration</td><td>Hypothesis, primary metric, split, and stopping rule are written before the run. Secondary analyses are labelled exploratory.</td></tr>
+        <tr><td>Unit of split</td><td>Inscription, not character. For generalization claims, split by province and by period as well.</td></tr>
+        <tr><td>Primary metrics</td><td>Restoration: Top-20 exact-span accuracy and MRR. Provenance: top-1 and macro-F1. Dating: median absolute error, CRPS, and calibration.</td></tr>
+        <tr><td>Baselines</td><td>Majority class; formula retrieval; unigram/bigram LM; copy-the-context; ablate the novel component.</td></tr>
+        <tr><td>Uncertainty</td><td>1,000-sample bootstrap over test items; paired bootstrap for system comparisons; permutation test against shuffled labels.</td></tr>
+        <tr><td>Multiplicity</td><td>One pre-registered primary comparison per experiment; Holm–Bonferroni for the rest.</td></tr>
+        <tr><td>Artifacts</td><td>Code, split file, per-item predictions, calibration table, and run log. No aggregate number without its item-level file.</td></tr>
+        <tr><td>Data governance</td><td>LED and I.PHI are used under their terms; derived splits and predictions may be shared, raw text may not be redistributed beyond the licence.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="e1">E1 · Where does context actually help?</h2>
+    <p><strong>Question.</strong> How much of the gain in restoration comes from modelling longer context, and how much comes from memorizing formulae?</p>
+    <p><strong>Hypothesis.</strong> The marginal gain from a larger context window is concentrated in formulaic spans. On non-formulaic spans — names, numbers, unusual phrasing — the gain is much smaller, and a retrieval baseline can match it.</p>
+    <p><strong>Design.</strong> A stratified comparison, not a new model. Take a held-out set of gaps and label each gap by formulaicness: the length of the longest n-gram shared with the training corpus, or whether the gold fill appears in a training inscription. Evaluate four scorers — unigram, bigram, 5-gram with backoff, and a transformer — at two corpus sizes (10% and 100%). The primary outcome is Top-20 exact-span accuracy, reported separately for formulaic and non-formulaic gaps.</p>
+    <p><strong>Baselines.</strong> Formula retrieval (fill with the most frequent matching n-gram from the training corpus); copy-the-context; a frequency-ranked candidate list.</p>
+    <p><strong>Ablations.</strong> Remove retrieval from the transformer; shuffle the right-hand context; mask the formula tokens in the input.</p>
+    <p><strong>Analysis.</strong> Mixed-effects logistic regression with a random intercept per inscription, and an interaction term between formulaicness and scorer. Report the interaction, not just the main effects.</p>
+    <p><strong>Falsifier.</strong> No interaction: the transformer's advantage is uniform across formulaic and non-formulaic gaps. That would be a strong result in the other direction, and it would make the "memorization" critique much weaker.</p>
+    <p><strong>Compute.</strong> CPU for the n-gram conditions; about one GPU-hour for the transformer at this corpus size.</p>
+
+    <h2 id="e2">E2 · Is unknown length the real bottleneck?</h2>
+    <p><strong>Question.</strong> When the gap length is unknown, are errors mostly about the number of missing characters or about their identity?</p>
+    <p><strong>Hypothesis.</strong> Most unknown-length failures are length failures. Conditional on the predicted length being correct, accuracy is close to the known-length ceiling.</p>
+    <p><strong>Design.</strong> Three conditions on the same items: (i) oracle length, (ii) length predicted by a separate classifier, (iii) length marginalized by beam search over 1…L+6. Decompose Top-20 into exact-span accuracy, length accuracy, and content accuracy given correct length.</p>
+    <p><strong>Baselines.</strong> Always predict the training-set mean gap length; always predict the most frequent length for the genre.</p>
+    <p><strong>Ablations.</strong> Length prior strength; maximum length; beam width. Report the full curve, not one point.</p>
+    <p><strong>Analysis.</strong> Report the three accuracies and the length confusion matrix. A single Top-20 number hides the decomposition.</p>
+    <p><strong>Falsifier.</strong> Conditional content accuracy stays low even when the length is correct. That would mean length is not the bottleneck, and the next experiment should focus on the decoder.</p>
+    <p><strong>Compute.</strong> About two GPU-hours; the beam search is the expensive part.</p>
+
+    <h2 id="e3">E3 · Does the image add provenance, or photography?</h2>
+    <p><strong>Question.</strong> Aeneas reports 72% province accuracy using text and image. How much of the image gain is genuine stylistic evidence, and how much is a photographic artifact correlated with collection or province?</p>
+    <p><strong>Hypothesis.</strong> Joint text+image beats text-only, but a substantial part of the gain disappears when images are stratified by source collection and matched on photographic style.</p>
+    <p><strong>Design.</strong> Train four heads: text-only, image-only, joint, and joint with a style-adversarial penalty. Evaluate on a random inscription split and on a held-out-province split. Stratify by image source (museum, archive, excavation) and by image quality.</p>
+    <p><strong>Baselines.</strong> Majority province; province predicted from findspot metadata only (an upper bound that a text model should not be expected to match); text-only transformer.</p>
+    <p><strong>Ablations.</strong> Remove colour; grayscale; downsample; crop the image to the text region; remove the image at test time.</p>
+    <p><strong>Analysis.</strong> Accuracy and macro-F1 with bootstrap CIs, plus a confusion matrix. A style classifier trained on image source should not be able to predict the province from the same features the provenance model uses; if it can, the gain is suspect.</p>
+    <p><strong>Falsifier.</strong> The joint gain survives style control and held-out provinces. That would strengthen the multimodal claim considerably.</p>
+    <p><strong>Compute.</strong> About four GPU-hours, dominated by image encoding.</p>
+
+    <h2 id="e4">E4 · What does a date distribution mean?</h2>
+    <p><strong>Question.</strong> Are Aeneas's date distributions calibrated, and does the two-peaked <em>Res Gestae</em> result reflect evidence or a prior?</p>
+    <p><strong>Hypothesis.</strong> The distributions are informative in-distribution and overconfident out-of-distribution. The two peaks are real, but the relative height is sensitive to the corpus composition.</p>
+    <p><strong>Design.</strong> Evaluate on a random split, a held-out-period split, and a held-out-province split. Report median absolute error, CRPS, and reliability diagrams by stratum. Re-run the <em>Res Gestae</em> analysis with the training corpus resampled by period and province to see whether the peak heights move.</p>
+    <p><strong>Baselines.</strong> Corpus mean date; median date by province; a linear regression on text length and formula count.</p>
+    <p><strong>Ablations.</strong> Remove provenance from the embedding; remove the image; restrict training to the same period.</p>
+    <p><strong>Analysis.</strong> Calibration curves, not just average error. A model that is within 13 years on average and badly calibrated in the tail is not the same instrument as one that is slightly worse on average but honest about uncertainty.</p>
+    <p><strong>Falsifier.</strong> Calibration holds across periods and provinces, and the peak heights are stable under resampling. That would support the stronger interpretation of the RGDA result.</p>
+    <p><strong>Compute.</strong> About two GPU-hours.</p>
+
+    <h2 id="e5">E5 · Does the historian plus the model beat both?</h2>
+    <p><strong>Question.</strong> Does Aeneas-style assistance improve expert performance, and does it improve the quality of the resulting argument rather than only the task score?</p>
+    <p><strong>Hypothesis.</strong> Complementarity holds for restoration and provenance, is weaker for dating, and confidence gains can occur without accuracy gains.</p>
+    <p><strong>Design.</strong> A pre-registered, blinded, within-subject study. Twenty-four historians, forty inscriptions (Latin and Greek), three conditions: alone; with retrieved parallels; with parallels and predictions. Condition order is counterbalanced; items are assigned to conditions in a balanced Latin square. Primary outcome: restoration Top-1. Secondary: provenance top-1, date error, time on task, confidence calibration, and a qualitative coding of the participant's written rationale.</p>
+    <p><strong>Baselines.</strong> The same participants in the alone condition; the model alone on the same items.</p>
+    <p><strong>Analysis.</strong> Mixed-effects logistic regression with random intercepts for participant and item; paired bootstrap for the condition contrasts. Inter-rater reliability for the qualitative coding. Report the pre-registered primary comparison first, then the exploratory analyses.</p>
+    <p><strong>Power.</strong> With 40 items × 24 participants, the design has over 900 observations per condition. It is powered to detect a 10-percentage-point difference in restoration accuracy at α = .05 with 80% power under a conservative intra-class correlation. The precise calculation should be redone with the pilot variance.</p>
+    <p><strong>Ethics.</strong> Informed consent, fair credit, no deception, and a data-sharing agreement. Participants can withdraw; their contributions are acknowledged.</p>
+    <p><strong>Falsifier.</strong> No complementarity on the primary outcome, or a complementarity that disappears when time on task is controlled. Either would be an important negative result.</p>
+    <p><strong>Compute.</strong> No GPU; the cost is human time and interface engineering.</p>
+
+    <h2 id="e6">E6 · Can an LLM decipher without having read the answer?</h2>
+    <p><strong>Question.</strong> How much of the reported LLM decipherment success is pattern induction, and how much is contamination from pretraining?</p>
+    <p><strong>Hypothesis.</strong> Tools improve grounding, but an LLM alone fails on synthetic isolates. A substantial share of published successes on known scripts is explained by contamination.</p>
+    <p><strong>Design.</strong> Two tracks. <em>Synthetic:</em> generate substitution and syllabic ciphers with no public answer, from held-out plaintext; evaluate sign accuracy, held-out word accuracy, and exact-match on unseen sentences. <em>Historical:</em> use inscriptions published after the model's training cutoff, or texts whose readings are disputed, and score against a pre-registered gold standard. Conditions: zero-shot, few-shot, LLM + retrieval, LLM + solver, and a task-specific baseline.</p>
+    <p><strong>Contamination probes.</strong> Ask the model to identify the source text without solving it; paraphrase the prompt; use a canary string; compare performance on public versus synthetic items of matched difficulty. A large public–synthetic gap is evidence of contamination.</p>
+    <p><strong>Metrics.</strong> Sign accuracy, held-out word accuracy, exact-sentence accuracy, calibration, cost per item, and refusal rate. Report the model's reasoning separately from its answer.</p>
+    <p><strong>Baselines.</strong> Frequency analysis; a bigram LM with hill-climbing; the task-specific model from E1.</p>
+    <p><strong>Falsifier.</strong> LLM + tools matches the task-specific baseline on synthetic isolates, with no public–synthetic gap. That would be a genuine capability result, and it would need replication on a second cipher family.</p>
+    <p><strong>Compute.</strong> API budget for the LLM conditions; one GPU for the task-specific baseline.</p>
+
+    <h2>What success would let us claim</h2>
+    <p>If E1–E4 hold, the field would have a sharper picture of what the epigraphic models actually learn: context helps most where formulae help, length is a first-order error source, some multimodal gain is photographic, and date distributions are informative but not calibrated out of distribution. That is a useful, unglamorous result.</p>
+    <p>If E5 holds, human–AI complementarity would have a replication with a stronger design. If E6 holds in the negative direction, the field would have a quantitative estimate of how much LLM decipherment is memory. If it holds in the positive direction, the isolate frontier would have a new method worth pursuing.</p>
+    <p>None of these experiments deciphers an unknown language. They are the conditions under which such a claim could be believed.</p>
+
+    <h2>Run it</h2>
+    <p>The Kaggle pack implements the harness: corpus preparation, an n-gram restoration baseline, a small transformer restorer, a retrieval baseline, and an evaluation script with bootstrap intervals and permutation tests. It runs on a free Kaggle CPU for the n-gram and retrieval conditions and on a T4/P100 for the neural condition.</p>
+    <div class="eq">cd experiments/kaggle
+python3 01_prepare_corpus.py --input data/teaching_corpus.json --out work
+python3 02_ngram_restoration.py --work work --order 5 --gap 6
+python3 05_evaluate.py --results work/ngram_results.json</div>
+    <p class="footnote">The teaching corpus is a small set of formulaic inscriptions, not the LED. It is sufficient to exercise the harness and to see the shape of the effects; it is not sufficient to estimate the paper's numbers. See <a href="kaggle/README.md">the pack README</a>.</p>
+
+    <nav class="chapter-nav">
+      <a href="../book/10-evaluation.html">← Chapter 10</a>
+      <a href="../papers/aeneas.html">Aeneas deep dive →</a>
+    </nav>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Experiment program</div>
+    <div><a href="../index.html">Home</a> · <a href="../papers/aeneas.html">Aeneas</a> · <a href="kaggle/README.md">Kaggle pack</a></div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

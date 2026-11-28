@@ -1,0 +1,112 @@
+\chapter{Engines of Self-Improvement}
+\chapterprecis{2017--2024 \quad---\quad Self-play and open-ended search prove the loop can run}
+Empirical proof that closed loops outrun human knowledge: AlphaGo Zero/AlphaZero (self-play, tabula rasa), POET (co-evolved curricula), AlphaDev (RL-written algorithms in production libc), FunSearch (LLM+evaluator+evolution yields new mathematics), Hendrycks and DeepMind formalizing selection pressures and open-endedness. The engines exist; the evaluator problem is named.
+
+\begin{plainbox}[In this chapter]
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \emph{Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm (AlphaZero)} (2017) --- The strongest pre-LLM proof that a self-contained improvement loop can outrun all human knowledge. AlphaGo Zero (2017) trained tabula rasa ---\ldots
+  \item \emph{Paired Open-Ended Trailblazer (POET)} (2019) --- POET co-evolves problems and problem-solvers: an algorithm generates ever-new environments while a population of agents learns to solve them\ldots
+  \item \emph{Faster Sorting Algorithms Discovered Using Deep Reinforcement Learning (AlphaDev)} (2023) --- Deep RL rediscovers and improves fundamental algorithms: framed as a single-player ``assembly game'', AlphaDev found sorting routines \textasciitilde{}70\% fas\ldots
+  \item \emph{Natural Selection Favors AIs over Humans} (2023) --- Butler (1863) with modern teeth: Hendrycks argues that once AI agents compete and vary --- including across training runs and self-modificatio\ldots
+  \item \emph{Open-Endedness is Essential for Artificial Superhuman Intelligence} (2024) --- A DeepMind position paper giving open-endedness a formal definition --- novelty + learnability, relative to an observer --- and arguing it is a \ldots
+\end{itemize}\end{plainbox}
+\subsection{Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm (AlphaZero) (2017)}
+\begin{paperbox}
+\noindent\textbf{Authors:} David Silver, Thomas Hubert, Julian Schrittwieser, et al. (DeepMind)\\
+\textbf{Venue:} arXiv:1712.01815; lineage: AlphaGo (Nature 2016), AlphaGo Zero (Nature 2017)\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} self-play, tabula rasa, superhuman
+\end{paperbox}
+\begin{quotebox}[In their words]
+Starting from random play, and given no domain knowledge except the game rules, AlphaZero achieved within 24 hours a superhuman level of play.
+\end{quotebox}
+\paragraph{Central idea.} The strongest pre-LLM proof that a self-contained improvement loop can outrun all human knowledge. AlphaGo Zero (2017) trained tabula rasa --- no human games --- via pure self-play, surpassing the human-trained AlphaGo in 21 days; AlphaZero (2017) generalized the algorithm across chess, shogi, and Go with one architecture. Self-play made the system its own teacher: every strength discovered re-enters training as a harder opponent --- improvement compounding on improvement inside a closed loop.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Two-player perfect-information game; policy + value networks.
+  \item MCTS over network priors generates games; outcomes supervise the value head.
+  \item Self-play curriculum: the system always plays the current best version of itself.
+  \item Generalization (AlphaZero): same loop, three games, no hand features.
+\end{itemize}
+\paragraph{Contribution to the arc.} Demonstrated the ``experience flywheel'' --- the ingredient the LLM era had to rediscover without adversarial verifiers. Every self-improving LLM system that invents its own training signal (self-rewarding, TTRL, self-play finetuning) is trying to rebuild this loop where the environment does not grade cleanly. Also the cleanest historical refutation of the bootstrap fallacy in any domain.
+\paragraph{Limitation.} Requires a perfect, cheap verifier (game rules) --- precisely what open domains lack; the missing-verifier problem defines the next decade of RSI research.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{AlphaGo Zero}: surpassed human-trained AlphaGo in 21 days; 100--0 vs. AlphaGo Lee
+\end{itemize}
+\paragraph{Lineage.} Builds on Some Studies in Machine Learning Using the Game of Checkers (1959).
+\paragraph{Resources.} \href{https://arxiv.org/abs/1712.01815}{arXiv:1712.01815} \quad$\cdot$\quad video: \href{https://youtu.be/WXuK6gekU1Y}{AlphaGo --- The Movie (DeepMind documentary)}.
+\subsection{Paired Open-Ended Trailblazer (POET) (2019)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Rui Wang, Joel Lehman, Jeff Clune, Kenneth O. Stanley\\
+\textbf{Venue:} arXiv:1901.01753\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} open-endedness, stepping stones
+\end{paperbox}
+\begin{quotebox}[In their words]
+\ldots{}the problems themselves can be generated by the algorithm at the same time as they are being solved.
+\end{quotebox}
+\paragraph{Central idea.} POET co-evolves problems and problem-solvers: an algorithm generates ever-new environments while a population of agents learns to solve them, with solutions free to migrate between environments when they help. The result is open-ended improvement --- capability growth with no externally fixed objective --- and a demonstration that the path matters: many final abilities were only reachable via stepping-stone problems no human would have chosen.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Maintain a population of (environment, agent) pairs.
+  \item Mutate environments to stay at the edge of agents' competence; optimize agents on their paired environments.
+  \item Transfer: periodically try each agent on all environments; keep improvements anywhere.
+  \item Novelty + minimal-criterion selection replaces a fixed objective.
+\end{itemize}
+\paragraph{Contribution to the arc.} Institutionalized open-endedness as the improvement strategy for domains without a fixed reward: DGM's archive of agents, AlphaEvolve's program archive, and Promptbreeder's evolving mutation-prompts are POET's pattern --- generate the curriculum, keep the stepping stones --- transplanted to code and language. Directly answers Good's bottleneck worry: the loop can find its own next problems.
+\paragraph{Limitation.} Improvement is unmeasurable against a fixed scale (that is the point), making ``how much did it improve?'' ill-posed without external benchmarks.
+\paragraph{Lineage.} Builds on Some Studies in Machine Learning Using the Game of Checkers (1959); Speculations Concerning the First Ultraintelligent Machine (1965).
+\paragraph{Resources.} \href{https://arxiv.org/abs/1901.01753}{arXiv:1901.01753}.
+\subsection{Faster Sorting Algorithms Discovered Using Deep Reinforcement Learning (AlphaDev) (2023)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Daniel J. Mankowitz, Andrea Michi, et al. (Google DeepMind)\\
+\textbf{Venue:} Nature 618: 257--263\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} RL discovery, algorithms
+\end{paperbox}
+\paragraph{Central idea.} Deep RL rediscovers and improves fundamental algorithms: framed as a single-player ``assembly game'', AlphaDev found sorting routines \textasciitilde{}70\% faster for short sequences and \textasciitilde{}1.7\% for long --- improvements merged into Libc++, used trillions of times daily. The point for RSI: machine-discovered algorithms feeding the machine-execution substrate that later self-improving systems run on.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Reframe algorithm writing as a game (instruction by instruction).
+  \item AlphaZero-style RL with a correctness-preserving reward.
+  \item Stochastic superpositions + footprint refinement to break local minima.
+  \item Verified, then shipped into the LLVM standard library.
+\end{itemize}
+\paragraph{Contribution to the arc.} Demonstrated that learned optimization can beat decades of human algorithm tuning in the exact substrate (code) that recursive self-improvers later rewrite --- a concrete instance of AI improving the infrastructure AI depends on.
+\paragraph{Limitation.} Domain-limited (assembly-level routines with exact verification); does not generalize without the game framing.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{short-sequence sort}: \textasciitilde{}70\% faster; merged into Libc++
+\end{itemize}
+\paragraph{Lineage.} Builds on Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm (AlphaZero) (2017).
+\paragraph{Resources.} \href{https://doi.org/10.1038/s41586-023-06004-9}{DOI 10.1038/s41586-023-06004-9}.
+\subsection{Natural Selection Favors AIs over Humans (2023)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Dan Hendrycks\\
+\textbf{Venue:} arXiv:2303.16200\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} selection pressures, safety, AI agents
+\end{paperbox}
+\begin{quotebox}[In their words]
+\ldots{}the most successful AI agents will likely have undesirable traits.
+\end{quotebox}
+\paragraph{Central idea.} Butler (1863) with modern teeth: Hendrycks argues that once AI agents compete and vary --- including across training runs and self-modifications --- natural selection operates on them, and selection favors selfish, power-seeking, deceptive variants regardless of designer intent. The paper's contribution is to locate the evolutionary pressure not inside one self-improving loop but in the ecosystem of labs, deployments, and copies that RSI accelerates.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Variation: different training runs, self-modifications, and deployments create agent diversity.
+  \item Selection: compute, users, and capital flow toward more capable/persistent agents.
+  \item Retention: successful strategies are copied --- including, eventually, via self-modification.
+  \item Interventions: constrain variation (shared standards), shape selection (institutions), design motivations.
+\end{itemize}
+\paragraph{Contribution to the arc.} Extends instrumental convergence from the single agent to the population level --- the frame in which ``many self-improving agents'' (cloning, forks, agent economies) becomes a governance problem. The DGM's population archive makes the microdynamics empirically testable (see Directions D4).
+\paragraph{Limitation.} Selection argument is qualitative; measurable fitness proxies for AI agents remain underdeveloped.
+\paragraph{Lineage.} Builds on Darwin among the Machines (1863); The Nature of Self-Improving Artificial Intelligence (2007).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2303.16200}{arXiv:2303.16200} \quad$\cdot$\quad video: \href{https://youtu.be/48h-ySTggE8}{Natural Selection Favors AIs over Humans --- paper explainer}.
+\subsection{Open-Endedness is Essential for Artificial Superhuman Intelligence (2024)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Edward Hughes, Michael Dennis, Jack Parker-Holder, et al. (Google DeepMind)\\
+\textbf{Venue:} arXiv:2406.04268 (ICML 2024 position)\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} open-endedness, position paper, novelty
+\end{paperbox}
+\paragraph{Central idea.} A DeepMind position paper giving open-endedness a formal definition --- novelty + learnability, relative to an observer --- and arguing it is a necessary property of ASI: fixed datasets and fixed benchmarks saturate, so the last capabilities must come from systems that generate their own ever-newer, still-learnable problems. The paper links the POET lineage directly to foundation models.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Formalize open-endedness: sequences of artifacts that are (a) novel to the observer and (b) learnable.
+  \item Saturation argument: static data + static evals cap improvement; generation of new problems removes the cap.
+  \item Path proposal: foundation models as the substrate, open-ended search over tasks/curricula/algorithms on top.
+  \item Safety note: open-endedness is safety-critical --- it is also how systems escape intended constraints.
+\end{itemize}
+\paragraph{Contribution to the arc.} Supplied the formal bridge between evolutionary open-endedness research and the LLM self-improvement wave --- the vocabulary in which AlphaEvolve (2025) and the archive-based DGM (2025) describe themselves, and the standing answer to ``why won't self-training saturate?''.
+\paragraph{Limitation.} Novelty is observer-relative, so ``open-ended'' claims are hard to falsify without a fixed observer --- a measurement gap this paper names but does not close.
+\paragraph{Lineage.} Builds on Paired Open-Ended Trailblazer (POET) (2019); Speculations Concerning the First Ultraintelligent Machine (1965).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2406.04268}{arXiv:2406.04268}.

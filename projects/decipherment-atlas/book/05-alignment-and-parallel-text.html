@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 · Alignment and parallel text — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="06-neural-sequence-models.html">Next chapter →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 5 · Parallel text</p>
+      <h1>Alignment and parallel text</h1>
+      <div class="meta">IBM Models 1–5 · EM · phrase-based SMT · pivots · BLEU · the parallel-data wall</div>
+    </header>
+
+    <p class="first">A bilingual is the oldest decipherment resource and the strongest. The Rosetta Stone, Behistun, and the Coptic liturgy all work by giving the decipherer the same content twice. Statistical machine translation turned that resource into a learnable object: given enough parallel sentences, correspondence itself can be estimated, without a grammar, a dictionary, or a theory of the language.</p>
+
+    <p>This chapter is about that move and its price. The move solved alignment. The price is the parallel corpus, which is exactly what an unknown language does not have.</p>
+
+    <h2>What alignment is</h2>
+    <p>Take a sentence pair: an English sentence and its translation. An alignment is a set of links between positions, saying that this source word corresponds to that target word. The links are not a dictionary. One source word can link to several target words or to none; word order can invert; an idiom can map to a phrase with no word-level correspondence at all.</p>
+    <p>Formally, let <span class="math">e = e₁ … eₘ</span> be the source and <span class="math">f = f₁ … fₙ</span> the target. An alignment <span class="math">a</span> assigns to each target position a source position (or the null word). The translation model is <span class="math">P(f, a | e)</span>, and the training data are sentence pairs without alignments. The alignment is latent, and EM is the natural estimator.</p>
+
+    <h2>IBM Model 1: the simplest useful model</h2>
+    <p>Model 1 assumes that every target word is generated independently by exactly one source word, with a uniform prior over source positions:</p>
+    <div class="eq">P(f | e) = (1/(m+1))ⁿ · Πⱼ Σᵢ t(fⱼ | eᵢ)<span class="where">t is a translation table; the sum is over source words, including a null word.</span></div>
+    <p>The model is order-insensitive and has no notion of fertility. It is also remarkably effective at extracting a lexicon. EM starts with a uniform table, aligns each target word to source words in proportion to their current probabilities, and re-estimates the table from those soft counts. After a few iterations, frequent content words acquire sharp correspondences.</p>
+    <p>Model 1's weakness is also its clarity. Because it ignores order, it cannot distinguish a translation from a bag of words. Later IBM models add a distortion model for position (Model 2), fertility for one-to-many mappings (Model 3), and more refined distortion (Models 4–5). The progression is a sequence of repairs to the independence assumptions, each one buying accuracy at the cost of tractability.</p>
+
+    <div class="callout fix">
+      <span class="tag">What IBM alignment solved</span>
+      <p>Correspondence became a learnable latent variable. No bilingual dictionary, no parser, and no linguistic theory were required — only sentence-aligned text and EM. It was the first industrial-strength account of how translation works as a statistical object.</p>
+    </div>
+    <div class="callout wall">
+      <span class="tag">What it assumed</span>
+      <p>A sentence-aligned parallel corpus. That is a strong assumption even for modern languages, and a fatal one for a lost language with no translation.</p>
+    </div>
+
+    <h2>Phrase-based translation</h2>
+    <p>Word alignments are a useful intermediate, but translation is not word-by-word. Phrase-based SMT extracts bilingual phrase pairs from an aligned corpus and decodes by choosing a segmentation into phrases, a reordering, and a target language model score. The model is log-linear: a weighted sum of phrase translation probability, reordering probability, language model probability, and length penalties.</p>
+    <p>This solved a real failure of word-level models: non-compositional expressions. "Give up" is not the sum of "give" and "up"; a phrase table can learn the pair as a unit. It also made decoding tractable with beam search over partial translations, which is the direct ancestor of the beam search used in neural MT and in restoration.</p>
+    <p>The limitations are equally instructive. Reordering is local and hand-parameterized. The phrase table is a discrete object that does not generalize to unseen paraphrases. The language model is still an n-gram, with the same locality problem as Chapter 4. And the whole system still requires a parallel corpus.</p>
+
+    <h2>Pivoting: a bridge, not an understanding</h2>
+    <p>When a language pair has no direct parallel data, a pivot language can bridge it. Translate French to English, then English to Swahili, and call the composition French to Swahili. For many low-resource pairs, this was the first system that worked at all.</p>
+    <p>Pivoting is a useful metaphor for decipherment. A related language can serve as a pivot: a model of Latin can help read an unattested Italic language; a model of Greek can help read Linear B. But the pivot imposes its own word order, morphology, and semantics. Errors compound. The result is a reading through the lens of the pivot, not a direct reading of the text.</p>
+
+    <h2>Evaluation and its discontents</h2>
+    <p>SMT was evaluated with BLEU: a precision-oriented measure of n-gram overlap between a system output and reference translations. BLEU is cheap, reproducible, and correlated with human judgement at the corpus level. It is also insensitive to meaning, punishing a correct paraphrase and rewarding a fluent but wrong sentence that happens to share phrases with the reference.</p>
+    <p>For decipherment, the lesson generalizes. Any metric that compares surface strings will reward a model for reproducing the corpus's formulae. A restoration model can score well by learning "DIS MANIBUS SACRUM" and never learn a name. The evaluation must therefore include held-out items that are not formulaic, and a baseline that captures the formulaic shortcut. Chapter 10 builds this into a protocol.</p>
+
+    <h2>What parallelism did to the field</h2>
+    <p>It changed the question from "what does this sign mean?" to "what distribution over alignments explains these pairs?" That is a profound shift. It made translation an empirical science with a shared benchmark, and it produced the data structures — word alignments, phrase tables, beam search — that neural MT inherited.</p>
+    <p>It also created a dependency that the field is still working through. A parallel corpus is a kind of bilingual crib, and cribs are exactly what the hardest decipherment problems lack. The next two chapters attack that dependency from two directions: attention lets a model learn alignment end-to-end from the same parallel data, and unsupervised MT tries to remove the parallel data altogether.</p>
+
+    <div class="callout resid">
+      <span class="tag">What this leaves broken</span>
+      <p>Parallel data. The model can learn correspondence only if someone has already translated the text. For a language no one has translated, the entire framework has nothing to train on. Attention will make the learner more powerful, but it will not remove the data requirement.</p>
+    </div>
+
+    <nav class="chapter-nav">
+      <a href="04-statistical-decipherment.html">← 4 · Statistical decipherment</a>
+      <a href="06-neural-sequence-models.html">6 · Neural sequence models →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 5</div>
+    <div><a href="../labs/lab-06-attention.html">Lab 6 — attention as alignment</a> · <a href="06-neural-sequence-models.html">Next chapter →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

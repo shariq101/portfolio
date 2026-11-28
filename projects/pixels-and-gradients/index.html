@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixels & Gradients</title>
+<meta name="description" content="A complete course in machine learning for computer vision — foundations, optimizers, implementation and the research frontier.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/course.css?v=1795361184">
+<link rel="stylesheet" href="assets/theme.css?v=1795361184">
+</head>
+<body data-slug="index" data-root="">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="syllabus.html">Syllabus</a>
+      <a href="foundations/what-is-vision.html">Foundations</a>
+      <a href="optimization/landscape.html">Optimizers</a>
+      <a href="architectures/convolution.html">Architectures</a>
+      <a href="labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link active" href="index.html" aria-current="page"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="sources.html">Source map</a>
+      <a href="glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-kicker">Machine Learning for Computer Vision · Lectures 0–4, rebuilt</div>
+    <h1>See the surface.<br>Then <em>descend</em> it.</h1>
+    <p class="lede">A complete course in how machines learn to see — and in the machinery that moves them downhill. Five lecture decks become <strong>twenty-seven chapters</strong>, twenty-four instruments you can drag, twelve runnable labs, and a path from the first pixel to the current research frontier.</p>
+    <div class="hero-meta">
+      <span><b>198</b> source slides</span>
+      <span><b>24</b> interactive instruments</span>
+      <span><b>12</b> NumPy labs</span>
+      <span><b>No GPU</b> for the core</span>
+    </div>
+  </div>
+</section>
+
+<div class="home-grid">
+  <main class="home-main">
+    <h2>Two questions, one course</h2>
+    <p>Computer vision asks: <em>what is in this image, where is it, and what does it mean?</em> Machine learning asks: <em>how do we find the parameters that make a model answer well?</em> The two questions meet in a single object — a loss function over millions of parameters, estimated from batches of pixels, minimised by an optimizer that never sees the whole surface.</p>
+    <p>Most courses teach one half. This one refuses to separate them. Every vision task in Part I is written as a loss you could optimise; every optimizer in Part II is demonstrated on the geometry that convolutional networks actually produce. When you finish, you should be able to read a paper's method section, reproduce its training recipe, diagnose a loss curve, and know which claims in the results table are load-bearing.</p>
+
+    <div class="stat-strip">
+      <div class="stat"><div class="n">198</div><div class="l">slides read, page by page</div></div>
+      <div class="stat"><div class="n">27</div><div class="l">chapters + reference</div></div>
+      <div class="stat"><div class="n">24</div><div class="l">instruments, no libraries</div></div>
+      <div class="stat"><div class="n">12</div><div class="l">labs, pure NumPy</div></div>
+    </div>
+
+    <div class="shelf-head">
+      <div>
+        <div class="shelf-eyebrow">The curriculum</div>
+        <h2>The path</h2>
+      </div>
+      <div class="shelf-count">28 chapters &amp; labs · 198 source slides · 24 instruments</div>
+    </div>
+    <div class="shelf-wrap">
+      <button class="shelf-arrow prev" type="button" data-shelf-prev aria-label="Scroll to previous papers">‹</button>
+      <div class="path" id="course-shelf" tabindex="0" aria-label="Course chapters as papers">
+      <a class="path-step" href="foundations/what-is-vision.html">
+        <span class="path-num">01</span>
+        <span><span class="path-title">What a pixel promises</span><span class="path-desc">Image formation, the inverse problem, the abstraction ladder, and why a 3-year-old beats a supercomputer at seeing.</span></span>
+        <span class="path-tag">Foundations</span>
+      </a>
+      <a class="path-step" href="foundations/tasks-data-metrics.html">
+        <span class="path-num">02</span>
+        <span><span class="path-title">Tasks, data, measurement</span><span class="path-desc">From classification to vision-language; datasets that shaped the field; metrics and the ways they lie.</span></span>
+        <span class="path-tag">Foundations</span>
+      </a>
+      <a class="path-step" href="foundations/learning.html">
+        <span class="path-num">03</span>
+        <span><span class="path-title">Learning from examples</span><span class="path-desc">Empirical risk, backpropagation, inductive bias, regularisation, and the experimental method.</span></span>
+        <span class="path-tag">Foundations</span>
+      </a>
+      <a class="path-step" href="optimization/landscape.html">
+        <span class="path-num">04</span>
+        <span><span class="path-title">The landscape</span><span class="path-desc">Curvature, canyons, the 2/L stability limit, Newton's method, saddles, and high-dimensional geometry.</span></span>
+        <span class="path-tag">Optimization</span>
+      </a>
+      <a class="path-step" href="optimization/sgd.html">
+        <span class="path-num">05</span>
+        <span><span class="path-title">Stochastic gradient descent</span><span class="path-desc">The algorithm, the noise, the batch-size laws, and how to choose a learning rate without guessing.</span></span>
+        <span class="path-tag">Optimization</span>
+      </a>
+      <a class="path-step" href="optimization/momentum.html">
+        <span class="path-num">06</span>
+        <span><span class="path-title">Momentum and acceleration</span><span class="path-desc">Heavy ball, Nesterov, effective step size, and why μ=0.9 is the most reused number in deep learning.</span></span>
+        <span class="path-tag">Optimization</span>
+      </a>
+      <a class="path-step" href="optimization/adaptive.html">
+        <span class="path-num">07</span>
+        <span><span class="path-title">Adaptive methods</span><span class="path-desc">AdaGrad, RMSProp, Adam and its bias correction, then the failures that produced AMSGrad, Lion and Adan.</span></span>
+        <span class="path-tag">Optimization</span>
+      </a>
+      <a class="path-step" href="optimization/weight-decay.html">
+        <span class="path-num">08</span>
+        <span><span class="path-title">Weight decay, done properly</span><span class="path-desc">Why L2 is not decay in Adam, what AdamW changes, and how to tune λ when the schedule moves.</span></span>
+        <span class="path-tag">Optimization</span>
+      </a>
+      <a class="path-step" href="optimization/frontier.html">
+        <span class="path-num">09</span>
+        <span><span class="path-title">The frontier</span><span class="path-desc">Shampoo, Muon, Lion, Sophia, 8-bit states, GaLore, μP, edge-of-stability, and open problems worth chasing.</span></span>
+        <span class="path-tag">Research</span>
+      </a>
+      <a class="path-step" href="optimization/convergence.html">
+        <span class="path-num">10</span>
+        <span><span class="path-title">Convergence, honestly</span><span class="path-desc">What rates actually promise, spectra, SGD noise floors, and the assumptions Adam's proof hides.</span></span>
+        <span class="path-tag">Advanced</span>
+      </a>
+      <a class="path-step" href="optimization/preconditioning.html">
+        <span class="path-num">11</span>
+        <span><span class="path-title">Preconditioning and matrix optimizers</span><span class="path-desc">Newton, Fisher, K-FAC, Shampoo, SOAP and Muon — what it means to respect geometry.</span></span>
+        <span class="path-tag">Advanced</span>
+      </a>
+      <a class="path-step" href="optimization/zoo.html">
+        <span class="path-num">12</span>
+        <span><span class="path-title">The complete optimizer zoo</span><span class="path-desc">Every method on the lecture's research slide, its update, its evidence, and when not to use it.</span></span>
+        <span class="path-tag">Advanced</span>
+      </a>
+      <a class="path-step" href="optimization/scale.html">
+        <span class="path-num">13</span>
+        <span><span class="path-title">Optimization at scale</span><span class="path-desc">Mixed precision, memory arithmetic, ZeRO/FSDP, numerical failure modes and checkpoints.</span></span>
+        <span class="path-tag">Advanced</span>
+      </a>
+      <a class="path-step" href="architectures/convolution.html">
+        <span class="path-num">14</span>
+        <span><span class="path-title">The convolution, exactly</span><span class="path-desc">Output geometry, receptive fields, parameter and MAC accounting, groups and depthwise filters.</span></span>
+        <span class="path-tag">Architectures</span>
+      </a>
+      <a class="path-step" href="architectures/inception.html">
+        <span class="path-num">15</span>
+        <span><span class="path-title">Inception and the multi-branch block</span><span class="path-desc">Branch arithmetic, 1×1 dimension reduction, factorized convolutions and Inception-ResNet.</span></span>
+        <span class="path-tag">Architectures</span>
+      </a>
+      <a class="path-step" href="architectures/residuals.html">
+        <span class="path-num">16</span>
+        <span><span class="path-title">Residuals, bottlenecks and depth</span><span class="path-desc">Identity shortcuts, bottleneck counting, ResNeXt cardinality and squeeze-and-excitation.</span></span>
+        <span class="path-tag">Architectures</span>
+      </a>
+      <a class="path-step" href="architectures/efficient.html">
+        <span class="path-num">17</span>
+        <span><span class="path-title">Efficient architectures and design spaces</span><span class="path-desc">Depthwise separable blocks, MobileNetV2, EfficientNet, NAS, RegNet and ConvNeXt.</span></span>
+        <span class="path-tag">Architectures</span>
+      </a>
+      <a class="path-step" href="architectures/slide-companion.html">
+        <span class="path-num">18</span>
+        <span><span class="path-title">The lecture, slide by slide</span><span class="path-desc">All forty architecture slides in order: what each shows, the arithmetic behind it, and the design lesson.</span></span>
+        <span class="path-tag">Architectures</span>
+      </a>
+      <a class="path-step" href="architectures/design-recipe.html">
+        <span class="path-num">19</span>
+        <span><span class="path-title">The design recipe</span><span class="path-desc">Twelve steps from task and budget to a counted architecture, with four worked designs and shape tables.</span></span>
+        <span class="path-tag">Architectures</span>
+      </a>
+      <a class="path-step" href="transformers/attention.html">
+        <span class="path-num">20</span>
+        <span><span class="path-title">Attention, exactly</span><span class="path-desc">Queries, keys, values, softmax, scaling, masks and multi-head splitting — derived and counted to the last MAC.</span></span>
+        <span class="path-tag">Transformers</span>
+      </a>
+      <a class="path-step" href="transformers/transformer-block.html">
+        <span class="path-num">21</span>
+        <span><span class="path-title">The Transformer block</span><span class="path-desc">The residual stream, positions, the 4× FFN, LayerNorm, pre-norm, and exact encoder and decoder ledgers.</span></span>
+        <span class="path-tag">Transformers</span>
+      </a>
+      <a class="path-step" href="transformers/training.html">
+        <span class="path-num">22</span>
+        <span><span class="path-title">Training and generation</span><span class="path-desc">Teacher forcing, the causal mask, decoding, KV caches, exposure bias and a stable training recipe.</span></span>
+        <span class="path-tag">Transformers</span>
+      </a>
+      <a class="path-step" href="transformers/vision-transformer.html">
+        <span class="path-num">23</span>
+        <span><span class="path-title">Vision Transformers</span><span class="path-desc">Images as patch tokens, the CLS readout, the ViT-B/16 ledger, the token budget and the data-efficiency trade.</span></span>
+        <span class="path-tag">Transformers</span>
+      </a>
+      <a class="path-step" href="transformers/slide-companion.html">
+        <span class="path-num">24</span>
+        <span><span class="path-title">The lecture, slide by slide</span><span class="path-desc">All forty-eight transformer slides in order: what each frame establishes, its arithmetic, and the trap it avoids.</span></span>
+        <span class="path-tag">Transformers</span>
+      </a>
+      <a class="path-step" href="transformers/design-recipe.html">
+        <span class="path-num">25</span>
+        <span><span class="path-title">The transformer design recipe</span><span class="path-desc">Twelve steps from tokens and budget to a counted Transformer, with four worked designs and twenty rules.</span></span>
+        <span class="path-tag">Transformers</span>
+      </a>
+      <a class="path-step" href="detection/object-detection.html">
+        <span class="path-num">26</span>
+        <span><span class="path-title">Detection: what counts as correct</span><span class="path-desc">IoU, precision and recall, the PR curve and AP, then Viola–Jones: boosting, Haar features, integral images and the cascade.</span></span>
+        <span class="path-tag">Detection</span>
+      </a>
+      <a class="path-step" href="playbook.html">
+        <span class="path-num">27</span>
+        <span><span class="path-title">The practitioner's playbook</span><span class="path-desc">Recipes for CNNs, ViTs, detection, diffusion and LLMs; debugging; ablations; deployment.</span></span>
+        <span class="path-tag">Industry</span>
+      </a>
+      <a class="path-step" href="labs.html">
+        <span class="path-num">28</span>
+        <span><span class="path-title">The laboratory</span><span class="path-desc">Twelve experiments, from a six-line optimizer to attention masks and ViT budgeting. Run them, break them, measure them.</span></span>
+        <span class="path-tag">Practice</span>
+      </a>
+      </div>
+      <button class="shelf-arrow next" type="button" data-shelf-next aria-label="Scroll to next papers">›</button>
+    </div>
+
+    <h2>How to read it</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h4>1 · Predict</h4>
+        <p>Before every figure, write down what you expect. The gap between your prediction and the instrument is the part you will remember.</p>
+      </div>
+      <div class="card">
+        <h4>2 · Derive</h4>
+        <p>Every formula that matters is derived at least once, by hand, from the previous line. Nothing is asserted because a library does it.</p>
+      </div>
+      <div class="card">
+        <h4>3 · Run</h4>
+        <p>The instruments are not illustrations. Change the condition number, turn off bias correction, remove weight decay, and watch the claim fail.</p>
+      </div>
+      <div class="card">
+        <h4>4 · Build</h4>
+        <p>Each part ends in code you can run. The lab manual assumes NumPy and nothing else; the optional PyTorch appendix maps every line to production practice.</p>
+      </div>
+    </div>
+
+    <h2>What you will be able to do</h2>
+    <p>By the end you should be able to: read an image as a sampled function and explain what information is destroyed at each stage; choose the right task formulation and metric for a real problem; derive the gradient of a two-layer network and implement it; explain why a canyon-shaped loss forces a small learning rate; derive momentum's effective step and Nesterov's change of variables; write AdamW from scratch and match PyTorch; run a learning-rate range test, a weight-decay ablation, and a seed-variance study; diagnose a training run from its curves; place a new optimizer paper in the landscape of ideas rather than treating it as a bag of tricks; count a convolution or a bottleneck from its shapes; explain why Inception, ResNet and depthwise blocks make the trade-offs they do; design a stage stack from a budget and reconcile its parameter and MAC ledgers; compute IoU, match detections to ground truth, and derive AP under two conventions; derive attention, count a Transformer block, and choose a patch size from a token budget; explain why pre-norm, the causal mask and the FFN ratio exist; read an architecture table without confusing FLOPs with latency; and reason about convergence rates, preconditioning and the numerical contract of a large run.</p>
+
+    <p style="margin-top:28px"><a href="foundations/what-is-vision.html" style="font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase">Begin with Chapter 1 →</a></p>
+  </main>
+
+  <aside class="home-side">
+    <h2>Start here</h2>
+    <p style="color:var(--muted);font-size:13.5px">New to the field? Read Chapters 1–3 in order, then run Lab 1. Already train models? Start at Chapter 4, the landscape, and use the earlier chapters as reference.</p>
+    <div class="rail-card" style="margin-top:18px">
+      <div class="rail-label">The wager</div>
+      <p>“It is comparatively easy to make computers exhibit adult level performance on intelligence tests, and difficult or impossible to give them the skills of a one-year-old when it comes to perception and mobility.”</p>
+      <p style="margin-top:8px;color:var(--amber);font-family:var(--mono);font-size:10px">— Hans Moravec, 1988</p>
+    </div>
+    <h2 style="margin-top:30px">Built from</h2>
+    <p style="color:var(--muted);font-size:13.5px">Lecture 0, <em>Introduction</em>, Lecture 1, <em>Optimizers</em>, Lecture 2, <em>CNN architectures</em>, Lecture 3, <em>Transformers</em>, and Lecture 4, <em>Object detection</em>, from the ML4CV course at the University of Bologna. The source map records what each of the 198 slides contributed, and where the course goes beyond them.</p>
+    <p><a href="sources.html" style="font-size:13px">Open the source map →</a></p>
+    <h2 style="margin-top:30px">Reference</h2>
+    <p style="font-size:13px"><a href="glossary.html">Glossary</a> · <a href="syllabus.html">Syllabus</a> · <a href="labs.html">Labs</a> · <a href="playbook.html">Playbook</a></p>
+  </aside>
+</div>
+        </div>
+        <aside class="rail">
+          
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        
+        <a class="pager next" href="syllabus.html"><span class="pager-dir">Next →</span><span class="pager-title">Syllabus</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="syllabus.html">Syllabus</a>
+      <a href="foundations/what-is-vision.html">Foundations</a>
+      <a href="optimization/landscape.html">Optimization</a>
+      <a href="architectures/convolution.html">Architectures</a>
+      <a href="labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="glossary.html">Glossary</a>
+      <a href="sources.html">Source map</a>
+      <a href="history.html">History</a>
+      <a href="playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/js/optim.js?v=1795361184"></script>
+<script defer src="assets/js/widgets.js?v=1795361184"></script>
+<script defer src="assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="assets/js/transformers.js?v=1795361184"></script>
+<script defer src="assets/js/detection.js?v=1795361184"></script>
+<script defer src="assets/js/mlp.js?v=1795361184"></script>
+<script defer src="assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

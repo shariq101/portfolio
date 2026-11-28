@@ -1,0 +1,161 @@
+<p class="lede">This is the part a survey usually rushes. Three hundred pages have argued that mechanistic interpretability can describe computation; this section states, as sharply as the evidence allows, what it cannot do — and then, and only then, what the future of the work looks like.</p>
+
+<p>The structure is deliberate. Each limit is stated as a claim, given its strongest evidence, and then classified: <b>engineering</b> (a better instrument would fix it), <b>statistical</b> (more data or better design would narrow it), or <b>structural</b> (no known method fixes it, and the field should stop promising that one will). The classification is the most useful thing this section can offer, because it tells a research programme where to spend and a safety team what not to rely on.</p>
+
+<h2><span class="s">X.1</span> Limit one: underdetermination</h2>
+
+<div class="box warn">
+  <span class="blabel">The claim</span>
+  <p>For any finite set of interventions, more than one mechanism is consistent with all of them. A verified explanation is therefore a member of an equivalence class, not a unique truth.</p>
+</div>
+
+<p>The argument is old and does not depend on neural networks. A hypothesis is tested together with auxiliary assumptions — about the data distribution, the intervention's semantics, the metric, the model's internals. When a prediction fails, any of them could be responsible; when it succeeds, several hypotheses may predict the same success. Interpretability adds a quantitative version: two circuits that agree on every single-component ablation can differ on a pairwise intervention, and the set of possible interventions is infinite.</p>
+
+<p>The practical consequence is not scepticism. It is that a mechanism claim should be reported with the intervention set that supports it, the way a confidence interval is reported with an estimate. "Circuit C is necessary for behaviour B on distribution D under mean ablation" is a scientific sentence. "The model uses circuit C" is a slogan.</p>
+
+<p><b>Classification: structural.</b> You can shrink the equivalence class; you cannot collapse it. The research response is not to seek uniqueness but to characterise the class — to report which alternative mechanisms survive the evidence, and to design the intervention that would separate them. That is what causal abstraction does when it is done well.</p>
+
+<h2><span class="s">X.2</span> Limit two: proxy fidelity</h2>
+
+<div class="box warn">
+  <span class="blabel">The claim</span>
+  <p>Every replacement model, dictionary and verbaliser is a proxy. A proxy can be faithful on the distribution it was fitted to and wrong on the distribution that matters.</p>
+</div>
+
+<p>The numbers are sobering and specific. When a model's activations are replaced by cross-layer transcoder reconstructions, top-1 predictions match on roughly half of Pile prompts for an 18-layer transformer — with attention frozen, layer-norm statistics cached, and per-layer error-correction terms added. Each of those conditions increases fidelity and decreases interpretability, and the error-correction term is an uninterpretable channel doing measurable work.</p>
+
+<p>A circuit traced through such a replacement is a circuit of the replacement. The inference to the target model requires a local fidelity assumption that the global number does not establish. This is not a reason to abandon replacement models; it is a reason to test commutation rather than agreement. A proxy that agrees on outputs but not on interventions is a predictor, not an explanation.</p>
+
+<p><b>Classification: statistical, partly.</b> Better proxies and IIA testing narrow the gap. But the gap cannot be closed in general, because the proxy is a different function with a different causal structure, and the target's behaviour on the deployment distribution is unknown.</p>
+
+<h2><span class="s">X.3</span> Limit three: the ontology problem</h2>
+
+<div class="box warn">
+  <span class="blabel">The claim</span>
+  <p>There is no guarantee that a model's computation decomposes into units a human can name, at a granularity a human can hold.</p>
+</div>
+
+<p>Three separate problems hide here. <b>Granularity</b>: a circuit can be described at the level of heads, features or weights, and no level is privileged by the model. <b>Vocabulary</b>: concepts are named by the describer, and the selection effect in Chapter 5 means the catalogue over-represents the nameable. <b>Expressibility</b>: some computations may have no faithful natural-language description at all, in which case the requirement that explanations be readable is a lossy filter on the truth.</p>
+
+<p>The empirical version is the machine-specific concept: a unit that is coherent, reusable and causally efficacious but has no short English description. If those are common — and the sampling procedure cannot tell us the denominator — then interpretability's deliverable is a description in a language we do not speak.</p>
+
+<p><b>Classification: structural.</b> This is the limit most often waved away and least often addressed. The partial response is to build evaluations where the ground-truth concepts are deliberately unnameable, and to measure whether methods recover them (Lab 27). If they do, the ontology problem is about communication rather than discovery. If they do not, the field has been studying the subset of computation that happens to be describable.</p>
+
+<h2><span class="s">X.4</span> Limit four: scale, architecture and distribution</h2>
+
+<div class="box warn">
+  <span class="blabel">The claim</span>
+  <p>Most mechanistic results are established on models of 1–10B parameters, on short tasks, with architectures that are no longer the frontier.</p>
+</div>
+
+<p>Three gaps, each with a different remedy. <b>Architectural</b>: grouped-query attention, multi-head latent attention, gated MLPs and mixture-of-experts change what a node is. A head is not a unit when heads share a KV cache; a layer is not a layer when it routes to two of sixty-four experts. <b>Behavioural</b>: circuit discovery is per-token while safety-relevant behaviour unfolds over trajectories, tool calls and multi-turn interaction. <b>Distributional</b>: a mechanism that holds on a benchmark may not hold on deployment, and the difference is unmeasurable from outside.</p>
+
+<p>None of these is a refutation. Induction heads appear across architectures; sparse circuits appear in models trained with weight sparsity; the same dictionary methods work at 70B parameters. But "the method works at scale" and "the mechanism transfers" are different claims, and only the first has been demonstrated.</p>
+
+<p><b>Classification: engineering, mostly.</b> Architecture-specific re-derivations, trajectory-level circuit methods, and training-dynamics instrumentation are all tractable research programmes. The distributional gap is harder, because it requires access to deployment data that labs do not share.</p>
+
+<h2><span class="s">X.5</span> Limit five: adversarial robustness</h2>
+
+<div class="box warn">
+  <span class="blabel">The claim</span>
+  <p>Interpretability results are conditional on the model not optimising against the interpretation. Safety cases are adversarial by construction, so this condition fails exactly where it matters.</p>
+</div>
+
+<p>The smallest demonstration is measurable: erase a concept, fine-tune on benign data, and watch the concept return in a different direction within a few hundred steps. The general form is Goodhart's law applied to representation: any measure used as a target stops being a good measure. A model that can represent a concept in several subspaces can be trained to use the one the monitor does not read.</p>
+
+<p>This is the limit that most directly undermines the safety case for interpretability. A detector validated without an adversary is evidence about current behaviour, not about behaviour under pressure. And pressure is the deployment condition.</p>
+
+<p><b>Classification: structural, with a partial mitigation.</b> No general fix is known. The mitigation is diversity — monitors at several layers and granularities, with independent evidence — and it raises the cost of the attack without bounding it. Anyone who tells you their monitor is adversarially robust should be asked for the attack they ran.</p>
+
+<h2><span class="s">X.6</span> Limit six: the missing completeness theorem</h2>
+
+<div class="box warn">
+  <span class="blabel">The claim</span>
+  <p>There is no theorem saying that a model's computation decomposes into a small set of interpretable parts. Without one, "we have not found the rest" and "there is no rest" are indistinguishable.</p>
+</div>
+
+<p>Every circuit paper assumes decomposition. On toy tasks the assumption is vindicated: modular addition has a compact algorithm, induction has two heads. On natural-language tasks the circuits explain most of the logit difference and leave a residual. Whether the residual is a second circuit, distributed computation, or noise is not decidable from the evidence reported.</p>
+
+<p><b>Classification: unknown.</b> This is the honest answer, and it is uncomfortable. If decomposition holds broadly, the current programme is on track and needs better instruments. If it fails, the programme can still deliver local causal knowledge but not the global accounts it promises.</p>
+
+<h2><span class="s">X.7</span> The scorecard</h2>
+
+<table>
+  <thead><tr><th>Limit</th><th>What it blocks</th><th>Type</th><th>Nearest remedy</th></tr></thead>
+  <tbody>
+    <tr><td>Underdetermination</td><td>“This is the mechanism”</td><td>Structural</td><td>Report the equivalence class; IIA</td></tr>
+    <tr><td>Proxy fidelity</td><td>Claims about the target from a proxy</td><td>Statistical</td><td>Commutation tests, not agreement</td></tr>
+    <tr><td>Ontology</td><td>Guaranteed readable explanations</td><td>Structural</td><td>Unnameable-concept benchmarks</td></tr>
+    <tr><td>Scale / architecture</td><td>Transfer to frontier models</td><td>Engineering</td><td>Architecture-specific re-derivation</td></tr>
+    <tr><td>Adversarial</td><td>Guarantees under optimisation pressure</td><td>Structural</td><td>Diverse monitors; no bound known</td></tr>
+    <tr><td>Completeness</td><td>“We found the whole circuit”</td><td>Unknown</td><td>A theory of decomposition</td></tr>
+  </tbody>
+</table>
+
+<p>Read the type column as a budget instruction. Engineering limits reward more people and more compute. Statistical limits reward better design. Structural limits reward honesty and, sometimes, a different research question. A field that treats all six as engineering will overpromise for a decade.</p>
+
+<h2><span class="s">X.8</span> What can be proved, and what cannot</h2>
+
+<p>It is worth being precise about the word "prove", because the survey's title invites it. Interpretability can prove things about interventions: that removing this component changes that output, that this direction steers that behaviour, that this abstraction commutes on these pairs. Those are theorems about experiments, and they are valuable.</p>
+
+<p>It cannot prove things about mechanisms in the strong sense — that this is the computation, that nothing else contributes, that the account holds off-distribution. And it cannot prove safety properties at all, because a safety property is a claim about an adversary, and no interpretability result in the literature includes one.</p>
+
+<p>The distinction is not pessimism. It is the difference between an instrument with a specification and a instrument with a mythology. The specification is: local causal knowledge, with controls, at a cost, on a distribution. That is enough to change decisions. It is not enough to certify a system.</p>
+
+<h2><span class="s">X.9</span> The future: five programmes, ordered by leverage</h2>
+
+<p>If the limits above are taken seriously, the research agenda writes itself. The ordering below is by leverage — how much of the rest of the field a result would unblock.</p>
+
+<h3>1. Evaluation with hidden ground truth</h3>
+<p>The field cannot compare methods because there is no task on which the answer is known and unpublished. A rotating private benchmark of synthetic tasks with planted mechanisms would change the incentive for every method paper. Cost: one team, one year. Payoff: precision and recall instead of plausibility.</p>
+
+<h3>2. Causal abstraction as a default</h3>
+<p>If every circuit paper reported an IIA score on a counterfactual set, causal validity would become a common currency. The infrastructure is a dataset per task, reusable across papers. Cost: moderate. Payoff: the difference between "the subgraph is sufficient" and "the description is right".</p>
+
+<h3>3. Stable dictionaries by construction</h3>
+<p>Report the features that replicate across seeds; treat the rest as noise. Better, constrain training so that replication is a design target. Cost: low, and available now. Payoff: dictionary claims become claims about the model rather than about one training run.</p>
+
+<h3>4. Inference-time monitors with measured robustness</h3>
+<p>A monitor that needs a backward pass is not deployable; a monitor that has not been attacked is not evidence. The target is a cheap probe or feature threshold, calibrated at deployment prevalence, with a survival curve under fine-tuning. Cost: one GPU-week per monitor. Payoff: the first interpretability artefact that could enter a deployment decision.</p>
+
+<h3>5. A theory of sufficiency</h3>
+<p>Replace "is the mechanism complete?" with "is the decision invariant to the interventions the mechanism fails to predict?" That is a testable robustness property, and it is the shape a safety case can actually use. Cost: theory. Payoff: a criterion the field currently lacks.</p>
+
+<h2><span class="s">X.10</span> What the next five years should look like</h2>
+
+<p>Three predictions, offered with the confidence the evidence supports. <b>First</b>, dictionaries will become infrastructure rather than results: released per layer, evaluated on stability, used as inputs to circuit work. <b>Second</b>, the interesting frontier will move from features to computations — transcoders and cross-layer methods — because the safety questions are about what the model does, not what it contains. <b>Third</b>, the field's central methodological fight will be about evaluation, not about architecture: whether a claim can be scored against hidden ground truth.</p>
+
+<p>What will not happen, on current evidence, is a completeness theorem. The most likely future is a discipline of local causal knowledge with explicit scope conditions, rigorous about interventions, honest about the equivalence class, and useful precisely because it stops claiming more than that. That is a real science. It is also a smaller promise than the one the field has been making, and making the smaller promise well would be the most valuable thing interpretability could do for safety.</p>
+
+<h2><span class="s">X.11</span> Six failure scenarios, written out</h2>
+
+<p>The limits are easier to hold in mind as stories. Each of the following is a plausible deployment in which interpretability was used correctly and the outcome was still bad, because the claim outran the evidence.</p>
+
+<p><b>The monitor that was calibrated on the wrong distribution.</b> A probe reaches 0.98 AUROC on the evaluation set and 0.71 on deployment traffic, because the evaluation set was drawn from a benchmark and the traffic was drawn from users. Nothing in the probe was wrong; the calibration was. The fix — recalibrating at deployment prevalence — was known and skipped.</p>
+
+<p><b>The circuit that was a circuit for the template.</b> A team finds a mechanism, writes a mitigation, and ships it. The mitigation works on the template and fails on paraphrases, which is what the unrun paraphrase test would have shown. The mechanism was real; the distribution was narrow; the gap was the deployment.</p>
+
+<p><b>The feature that was a caption.</b> A dictionary feature is labelled "deception" and enters a report. It fires on the contexts where deception was demonstrated, which is exactly the selection effect. When the model is evaluated on a new form of deception, the feature does not fire. The label described the examples, not the mechanism.</p>
+
+<p><b>The erasure that was a readout.</b> A capability is removed, verified gone, and shipped. A benign fine-tune restores it in three hundred steps. The verification measured the readout, not the representation, and the restoration test was not run because it costs a GPU-day.</p>
+
+<p><b>The adversary that was not in the threat model.</b> A monitor is validated against accidental misbehaviour and deployed against a model that can be fine-tuned. The first adversary moves the behaviour to a representation the monitor does not read, and the monitor reports green.</p>
+
+<p><b>The explanation that was a story.</b> A verbaliser describes a state fluently, the description is plausible, and it is used in a decision. It was confabulated. The check — does the description predict an intervention? — was never run, because the description was convincing.</p>
+
+<p>Six stories, one shape: a real result, a claim that travelled further than the result, and a decision made at the end of the journey. The technical content of this book is, in the end, a set of instruments for shortening that journey.</p>
+
+<h2><span class="s">X.12</span> What a safety case would actually require</h2>
+
+<p>It is worth stating the positive version, because critique without a specification is cheap. A safety case that leaned on interpretability would need, at minimum:</p>
+
+<p><b>A named threat model</b>, including whether the model can optimise against the analysis. <b>A mechanism claim with a scope</b>, stated as a distribution and an intervention set. <b>A monitor with a survival curve</b> under adversarial fine-tuning. <b>An invariance argument</b> — that the decision is unchanged by the interventions the account does not predict. <b>An independent line of evidence</b>, behavioural or otherwise, that would fail if the mechanism claim were wrong.</p>
+
+<p>None of the five exists in a form a deployment could cite today. The first three are engineering, and could exist within a year or two. The fourth is the sufficiency criterion of Chapter 39 and is genuinely open. The fifth is a norm, not a technique, and norms are the cheapest thing on the list to adopt.</p>
+
+<p>That is the honest future: not a theorem, but a specification. A field that can say what a safety case would require, and which of the requirements it can currently meet, is more useful than one that promises the conclusion and skips the premises.</p>
+
+<div class="box principle">
+  <span class="blabel">The summary in one paragraph</span>
+  <p>Mechanistic interpretability can tell you, with controls, that a component or direction causally contributes to a behaviour on a distribution. It cannot yet tell you that it has found the whole mechanism, that the description is unique, that the account transfers to a frontier model, or that an adversary cannot route around it. Those four gaps are not equally fixable, and the difference between them is the difference between a research programme and a promise.</p>
+</div>

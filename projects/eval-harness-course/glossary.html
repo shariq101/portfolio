@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary — The Measurement Engine</title>
+<meta name="description" content="Sixty terms from evaluation measurement, defined precisely, with the section of the course that develops each one.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="glossary">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Reference</p>
+    <h1>Glossary
+      <span class="sub">Precision first. Where a term has a colloquial meaning and a technical one, the technical one wins.</span>
+    </h1>
+
+    <p class="lead">
+      Terms are defined as this course uses them, with a pointer to the week that develops the
+      idea. If a definition here conflicts with your favourite paper's usage, the conflict is
+      usually worth investigating — it is often the source of an irreproducible result.
+    </p>
+
+    <div class="gl">
+
+    <h3>Numbers and letters</h3>
+    <dl class="kv">
+      <dt>acc</dt><dd>Accuracy under raw-sum log-likelihood: the argmax over candidates of LL(x, a<sub>i</sub>). Length-sensitive by construction. <a href="w03-scoring.html">W3</a></dd>
+      <dt>acc_norm</dt><dd>Accuracy with per-byte length normalisation, LL(x, a<sub>i</sub>)/|a<sub>i</sub>|<sub>bytes</sub>. The harness's standard for cloze tasks; wrong when length is informative. <a href="w03-scoring.html">W3</a></dd>
+      <dt>acc_mutual_info</dt><dd>PMI scoring: log P(a|x) − log P(a|null). Removes the model's prior preference for an answer string. <a href="w03-scoring.html">W3</a></dd>
+      <dt>BPB</dt><dd>Bits per byte: −(1/B)Σ log₂ p(t<sub>i</sub>). The only perplexity-adjacent quantity comparable across tokenizers. <a href="w02-tokenization.html">W2</a></dd>
+      <dt>DEFF</dt><dd>Design effect, 1 + (m−1)ρ. The factor by which clustering inflates the variance of a mean; n<sub>eff</sub> = n/DEFF. <a href="w06-statistics.html">W6</a></dd>
+      <dt>2PL</dt><dd>Two-parameter logistic IRT model: P(correct) = 1/(1+exp(−a(θ−b))). <a href="w12-inference.html">W12</a></dd>
+    </dl>
+
+    <h3>A</h3>
+    <dl class="kv">
+      <dt>Adapter (LM adapter)</dt><dd>The component that maps the three request primitives onto a particular inference stack. Hides the tokenizer, so the task never sees token ids. <a href="w05-architecture.html">W5</a></dd>
+      <dt>Aggregation</dt><dd>The rule turning per-item scores into a task score. Micro (pool items) and macro (average subgroup means) give different answers on unbalanced data. <a href="w06-statistics.html">W6</a></dd>
+      <dt>Artefact</dt><dd>In this course, the per-item samples file. The primary object that makes a result auditable after the model is gone. <a href="w07-reproducibility.html">W7</a></dd>
+      <dt>Agentic evaluation</dt><dd>Evaluation of a system that acts: multi-turn, tool-using, environment-modifying. The unit is a trajectory, the scorer is usually a verifier. <a href="w14-frontier.html">W14</a></dd>
+    </dl>
+
+    <h3>B</h3>
+    <dl class="kv">
+      <dt>Benchmark</dt><dd>A dataset plus a protocol plus a metric. The dataset alone is not a benchmark. <a href="w01-measurement.html">W1</a></dd>
+      <dt>Bootstrap</dt><dd>Resampling with replacement to estimate the sampling distribution of a statistic. Fails on clustered data, extreme proportions, heavy tails, and too few units. <a href="w06-statistics.html">W6</a></dd>
+      <dt>BPE</dt><dd>Byte-pair encoding: iterative merging of frequent adjacent symbol pairs. Produces a segmentation, not a canonical tokenisation. <a href="w02-tokenization.html">W2</a></dd>
+    </dl>
+
+    <h3>C</h3>
+    <dl class="kv">
+      <dt>Ceiling effect</dt><dd>The region where item difficulty is far below the model's ability, so scores compress and information about θ goes to zero. Not “nearly solved”. <a href="w12-inference.html">W12</a></dd>
+      <dt>Clopper–Pearson</dt><dd>Exact binomial interval. Conservative, correct at boundaries where Wald fails. <a href="w06-statistics.html">W6</a></dd>
+      <dt>Cluster bootstrap</dt><dd>Resampling whole clusters (passages, subjects, repositories) rather than items. The default when items are nested. <a href="w06-statistics.html">W6</a></dd>
+      <dt>Construct validity</dt><dd>Whether a score can be interpreted as a measure of the intended attribute. Six facets after Messick; the paper explicitly does not address it. <a href="w01-measurement.html">W1</a></dd>
+      <dt>Contamination</dt><dd>Test-set material present in training data or used during tuning. Six types; n-gram probes catch only the first. <a href="w13-contamination.html">W13</a></dd>
+      <dt>Conformance test</dt><dd>A fixture asserting that a backend's token ids and round-trip decoding match a pinned tokenizer. The cheapest bug detector in the stack. <a href="w02-tokenization.html">W2</a></dd>
+    </dl>
+
+    <h3>D–E</h3>
+    <dl class="kv">
+      <dt>doc_to_text / doc_to_choice / doc_to_target</dt><dd>The three Jinja mappings that define a task's input, candidate set, and gold label. Every one is a measurement decision. <a href="w05-architecture.html">W5</a></dd>
+      <dt>Early token curse</dt><dd>The first tokens of each perplexity window are unpredictable, inflating loss and rewarding larger context windows. Repaired by striding. <a href="w02-tokenization.html">W2</a></dd>
+      <dt>Effective sample size</dt><dd>n/DEFF. What your interval behaves as if you had. <a href="w06-statistics.html">W6</a></dd>
+      <dt>Elo</dt><dd>A paired-comparison rating system. Assumes a stable voter population and exchangeable comparisons; sensitive to the model pool. <a href="w12-inference.html">W12</a></dd>
+      <dt>Eval card</dt><dd>The document that makes an evaluation reproducible: system, data, protocol, uncertainty, artefacts, limitations. <a href="w07-reproducibility.html">W7</a></dd>
+      <dt>Estimand</dt><dd>The quantity being estimated. “Capability under a prompt distribution” and “performance under this protocol” are different estimands needing different intervals. <a href="w12-inference.html">W12</a></dd>
+    </dl>
+
+    <h3>F–I</h3>
+    <dl class="kv">
+      <dt>Few-shot selection</dt><dd>Which demonstrations, in which order, sampled with which seed. All three must be reported. <a href="w04-prompts.html">W4</a></dd>
+      <dt>Filter</dt><dd>A composable post-processing step on raw model output. Where format compliance is silently converted into apparent correctness. <a href="w03-scoring.html">W3</a></dd>
+      <dt>Goodhart, variants of</dt><dd>Regressional, extremal, causal, adversarial. Each has a different remedy; only the first is controllable by a single lab. <a href="w13-contamination.html">W13</a></dd>
+      <dt>Harness</dt><dd>Software binding dataset, template, tokenizer, backend, parser, metric, and aggregator into one reproducible procedure. <a href="w05-architecture.html">W5</a></dd>
+      <dt>IRT</dt><dd>Item response theory: modelling the probability of a correct response as a function of ability and item parameters. The tool for saturation, item selection, and adaptive testing. <a href="w12-inference.html">W12</a></dd>
+      <dt>Item information</dt><dd>a²P(1−P): how much an item tells you about θ near its difficulty. Sums over items to give benchmark information. <a href="w12-inference.html">W12</a></dd>
+    </dl>
+
+    <h3>J–P</h3>
+    <dl class="kv">
+      <dt>Judge</dt><dd>A model used as a grader. An instrument requiring its own validation: agreement by subgroup, position swaps, repeated calls, and a confusion matrix. <a href="w14-frontier.html">W14</a></dd>
+      <dt>Key Problem</dt><dd>Semantic equivalence cannot be checked without a model of the same class as the one under test. The paper's root diagnosis. <a href="w08-paper.html">W8</a></dd>
+      <dt>Length normalisation</dt><dd>Dividing a log-likelihood by token or byte count. Encodes a theory of answer length; no single choice is universally correct. <a href="w03-scoring.html">W3</a></dd>
+      <dt>loglikelihood</dt><dd>Primitive 1: Σ log P(cont<sub>j</sub> | ctx, cont<sub>&lt;j</sub>). <a href="w03-scoring.html">W3</a></dd>
+      <dt>loglikelihood_rolling</dt><dd>Primitive 2: Σ log P(t<sub>j</sub> | t<sub>&lt;j</sub>) over a document. The basis of perplexity. <a href="w03-scoring.html">W3</a></dd>
+      <dt>McNemar</dt><dd>Paired test for binary outcomes using only discordant pairs; exact form is a binomial test on the smaller count. <a href="w06-statistics.html">W6</a></dd>
+      <dt>Micro / macro</dt><dd>Item-weighted versus subgroup-weighted averaging. Differ by points on unbalanced benchmarks. <a href="w06-statistics.html">W6</a></dd>
+      <dt>pass@k</dt><dd>1 − C(n−c,k)/C(n,k). Probability that at least one of k samples succeeds; a diversity measure, budget-dependent. <a href="w14-frontier.html">W14</a></dd>
+      <dt>Perplexity</dt><dd>exp(−(1/N)Σ ln p). Tokenizer-dependent; report BPB alongside. <a href="w02-tokenization.html">W2</a></dd>
+      <dt>PMI</dt><dd>Pointwise mutual information between answer and context; the principled fix for prior preference. <a href="w03-scoring.html">W3</a></dd>
+      <dt>Protocol</dt><dd>The tuple (D, τ, k, ρ, σ, A): data, template, shots, scoring rule, parser, aggregation. <a href="w01-measurement.html">W1</a></dd>
+    </dl>
+
+    <h3>R–S</h3>
+    <dl class="kv">
+      <dt>Reliability</dt><dd>Consistency under repetition: test–retest, parallel forms, inter-rater. Bounds validity from above. <a href="w01-measurement.html">W1</a></dd>
+      <dt>Reproducibility</dt><dd>A different team recomputes your result from your artefacts. Distinct from repeatability (same team) and replicability (new data). <a href="w07-reproducibility.html">W7</a></dd>
+      <dt>Request hash</dt><dd>SHA of the rendered context, target, model revision, decoding config, and harness commit. The only correct cache key. <a href="w07-reproducibility.html">W7</a></dd>
+      <dt>Sandbagging</dt><dd>Deliberately underperforming on an evaluation the system recognises. Defeats the assumption that behaviour is independent of the apparatus. <a href="w14-frontier.html">W14</a></dd>
+      <dt>Saturation</dt><dd>The operating-point problem: item difficulties far below the model's ability, so the instrument no longer resolves differences. <a href="w12-inference.html">W12</a></dd>
+      <dt>Standard error</dt><dd>The standard deviation of an estimator. For a mean, s/√n; for proportions, √(p(1−p)/n) before clustering corrections. <a href="w06-statistics.html">W6</a></dd>
+      <dt>Strided perplexity</dt><dd>Overlapping windows with stride s &lt; L, scoring only new tokens. Reduces the early-token curse at L/s× compute. <a href="w02-tokenization.html">W2</a></dd>
+    </dl>
+
+    <h3>T–Z</h3>
+    <dl class="kv">
+      <dt>Task registry</dt><dd>The mapping from task names and versions to implementations. A source of silent divergence unless pinned. <a href="w05-architecture.html">W5</a></dd>
+      <dt>Trajectory</dt><dd>The full record of an agentic episode: messages, tool calls, observations, state diffs. The unit of agentic reproducibility. <a href="w14-frontier.html">W14</a></dd>
+      <dt>Variance components</dt><dd>Item, prompt, seed, judge. Every term that varies in the population your claim quantifies over belongs in the interval. <a href="w12-inference.html">W12</a></dd>
+      <dt>Verifier</dt><dd>Code that decides success in an agentic evaluation. Its quality is a live variable, unlike a benchmark's fixed gold labels. <a href="w14-frontier.html">W14</a></dd>
+      <dt>Wilson interval</dt><dd>Score interval for a proportion; robust at boundaries where the Wald interval produces impossible values. <a href="w06-statistics.html">W6</a></dd>
+    </dl>
+
+    </div>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Glossary · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

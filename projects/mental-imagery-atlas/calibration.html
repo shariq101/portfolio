@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration — The Mental Imagery Atlas</title>
+<meta name="description" content="Simulation-based calibration of the atlas instrument.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="calibration">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html" class="active"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">05 · Calibration</p>
+  <h1>Before pointing an<br>instrument at a model</h1>
+  <p class="lede">You cannot validate a measurement on the thing it measures. These estimators were run against synthetic trajectories whose properties are set by construction.</p>
+</header>
+
+<div class="prov-banner measured">
+  <span class="dot measured"></span>
+  <span><b>MEASURED.</b> Five simulation studies, ~60 s on CPU. This is the page that decides how much any other page is worth.</span>
+</div>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">05.1</span><h2>Dimensionality</h2></div>
+  <p>Estimating how many dimensions a concept uses is the step most likely to be silently wrong. A rank-3 signal in 256 ambient noise dimensions returns a naive stable rank near 169, because the noise's summed variance dominates the ratio.</p>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURE 5.1</span><span class="tag muted">STABLE RANK RECOVERY · TRUE RANK = 3</span></div>
+    <div id="cal-rank"></div>
+    <p class="caption" id="cal-rank-note"></p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">05.2</span><h2>Probes</h2></div>
+  <p>On 3,584 dimensions an in-sample probe separates almost anything. The question is how many examples a held-out probe needs before a real but quiet property becomes visible.</p>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURE 5.2</span><span class="tag muted">PROBE SAMPLE COMPLEXITY · d = 3,584</span></div>
+    <div id="cal-probe"></div>
+    <p class="caption">Held-out AUC against training-set size, for a strongly and a weakly written step. Below the knee, a null result is a statement about the sample, not the model.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">05.3</span><h2>Intervals and detection</h2></div>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURES 5.3–5.4</span><span class="tag muted">COVERAGE AND DETECTION</span></div>
+    <div class="split">
+      <div id="cal-cover"></div>
+      <div id="cal-mirage"></div>
+    </div>
+    <p class="caption">Left: does a 95% bootstrap interval on Δaccuracy contain the true effect at the nominal rate? Right: can the Mirage score separate a step the model represents but does not use from one it uses?</p>
+  </div>
+
+  <p class="finding"><span class="tag">WHAT CALIBRATION BUYS</span> <span id="cal-verdict"></span></p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

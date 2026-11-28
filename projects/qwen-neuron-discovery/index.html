@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neuron Function Atlas — what does each MLP neuron do?</title>
+<meta name="description" content="A preregistered discovery cascade for the 396,288 MLP neurons of Qwen2.5-3B: cards, selectivity, causal attribution, dictionaries, descriptions, verification.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="overview">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 23 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">pilot · 0.5B</span>
+      <p>Target <code>Qwen/Qwen2.5-3B</code>. Instruct weights only for refusal rows and model diffing.</p>
+      <p>One T4. One seed. Degrees of freedom frozen before stage 1.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <header class="hero">
+        <div class="hero-grid" aria-hidden="true"></div>
+        <span class="status"><span class="dot ember"></span>Pilot complete · instrument validated · causal stage failed its own bar</span>
+        <h1>What does each MLP neuron <em>do</em>?</h1>
+        <p class="lede">A preregistered discovery cascade for Qwen2.5-3B. 396,288 neurons, four kinds of claim, forty-five experiments, one T4. It is built so that a confident description is the last thing it produces, not the first.</p>
+        <div class="hero-meta">
+          <span><b>Target</b> 36 layers × 11,008 neurons</span>
+          <span><b>Unit</b> the scalar entering <code>down_proj</code></span>
+          <span><b>Readout</b> tied embeddings, no <code>lm_head</code> bias</span>
+          <span><b>Status</b> stages 1–3 run at 0.5B</span>
+        </div>
+      </header>
+
+      <div class="stats">
+        <div class="stat"><span class="v">396,288</span><span class="k">neurons</span><div class="note">36 × 11,008 in the 3B</div></div>
+        <div class="stat"><span class="v">45</span><span class="k">experiments</span><div class="note">each with an n and a decision rule</div></div>
+        <div class="stat"><span class="v">14</span><span class="k">pinned forks</span><div class="note">threshold, position, grades, floors</div></div>
+        <div class="stat"><span class="v">1</span><span class="k">GPU</span><div class="note">T4, five weeks, serial</div></div>
+        <div class="stat"><span class="v">0.5B</span><span class="k">pilot</span><div class="note">5 of 24 layers, 64 prompts</div></div>
+      </div>
+
+      <h2>Function is four claims, not one label</h2>
+      <p>A neuron's “function” is not a single thing. Every record in this programme says which of four parts it speaks to, and a description that cannot be pinned to one of them is not a description.</p>
+      <div class="grid four">
+        <div class="cell">
+          <span class="idx">01 · input side</span>
+          <h3>What makes it fire</h3>
+          <p>Tokens, contexts, concepts, positions. Measured with top examples, quantile bands, controlled probes and counterfactual edits.</p>
+        </div>
+        <div class="cell">
+          <span class="idx">02 · output side</span>
+          <h3>What it writes</h3>
+          <p>The down-projection direction, its logit-lens readout, and which later neurons and heads can read it.</p>
+        </div>
+        <div class="cell">
+          <span class="idx">03 · causal role</span>
+          <h3>What changes when it does</h3>
+          <p>Ablation, clamping, patching and group ablation on a task battery — with a noise floor per task.</p>
+        </div>
+        <div class="cell">
+          <span class="idx">04 · reliability</span>
+          <h3>How well the claim predicts</h3>
+          <p>Held-out simulation, detection against matched negatives, and a numeric grade with preregistered cut-offs.</p>
+        </div>
+      </div>
+      <div class="note-box blue">
+        <div class="h">The polysemy constraint</div>
+        <p>Models represent more features than they have neurons. One label per neuron is often the wrong target, so the honest output is a small set of sub-functions with weights and support scores — and a neuron with one strong association is reported as exactly that, not forced into polysemy.</p>
+      </div>
+
+      <h2>Two programmes, and they check each other</h2>
+      <div class="split">
+        <div>
+          <h3>Programme A — normal science on the network</h3>
+          <p>Look at the original units, propose explanations, and falsify them with interventions. The unit is the neuron, the circuit, the head. This is the only programme that can establish that the model <em>uses</em> something.</p>
+          <p class="small dim">Cards → selectivity → attribution → confirmatory patching → group ablation → clamp dose-response.</p>
+        </div>
+        <div>
+          <h3>Programme B — extract a hypothesised feature list</h3>
+          <p>Assume the activations are a sparse combination of features, learn a dictionary, and use it to split a polysemantic neuron. A dictionary can reconstruct well and still carve the space differently from the model, so its output is a hypothesis, not a result.</p>
+          <p class="small dim">Transcoders → reconstruction gates → absorption → feature↔neuron links → spliced loss.</p>
+        </div>
+      </div>
+      <p>The pipeline is arranged so Programme B proposes and Programme A tests. A feature that never enters a causal test stays a hypothesis in the record.</p>
+
+      <h2>The cascade</h2>
+      <p>Ten stages, each with a gate that can stop the run. The gates matter more than the stages: they are the places where a plausible-looking result is refused.</p>
+      <div class="cascade">
+        <div class="stage-row"><div class="stage-id">S0</div><div class="stage-body"><div><h3>Frame</h3><p class="q">Fix the instrument, corpus and every hidden fork.</p></div><div class="gate"><b>gate</b>A known GPT-2 circuit is recovered, or nothing downstream runs.</div></div></div>
+        <div class="stage-row"><div class="stage-id">S1</div><div class="stage-body"><div><h3>Cards</h3><p class="q">What makes this neuron fire?</p></div><div class="gate"><b>gate</b>99% of neurons have at least five de-duplicated examples.</div></div></div>
+        <div class="stage-row"><div class="stage-id">S2</div><div class="stage-body"><div><h3>Selectivity</h3><p class="q">Which inputs does it prefer, and does that survive a change of carrier?</p></div><div class="gate"><b>gate</b>Permutation null ≤ 0.55 and replication ratio &gt; 1, or domain claims are withdrawn.</div></div></div>
+        <div class="stage-row"><div class="stage-id">S3</div><div class="stage-body"><div><h3>Attribution</h3><p class="q">How much does behaviour change when it changes?</p></div><div class="gate"><b>gate</b>ρ ≥ 0.5 against real patching and ≥ 3× a random control.</div></div></div>
+        <div class="stage-row"><div class="stage-id">S4</div><div class="stage-body"><div><h3>Dictionary</h3><p class="q">Can a sparse dictionary split a neuron into parts the model uses?</p></div><div class="gate"><b>gate</b>FVE ≥ 85%, L0 20–40, spliced KL ≤ 10% of whole-MLP ablation.</div></div></div>
+        <div class="stage-row"><div class="stage-id">S5</div><div class="stage-body"><div><h3>Description</h3><p class="q">Can another family write a checkable description from the card?</p></div><div class="gate"><b>gate</b>Beats random, shuffled, top-3-only and lexical baselines.</div></div></div>
+        <div class="stage-row"><div class="stage-id">S6</div><div class="stage-body"><div><h3>Verification</h3><p class="q">Does a directional prediction survive a dose–response test?</p></div><div class="gate"><b>gate</b>Sign confirmed on ≥ 2 independent tests; otherwise the grade is capped.</div></div></div>
+        <div class="stage-row"><div class="stage-id">S7</div><div class="stage-body"><div><h3>Diffing</h3><p class="q">What does fine-tuning add, neuron by neuron?</p></div><div class="gate"><b>gate</b>A diff feature cannot be explained by a norm gain alone.</div></div></div>
+        <div class="stage-row"><div class="stage-id">S8</div><div class="stage-body"><div><h3>Utility</h3><p class="q">Do the records capture function rather than correlation?</p></div><div class="gate"><b>gate</b>Every utility result beats a norm-matched random control.</div></div></div>
+        <div class="stage-row"><div class="stage-id">S9</div><div class="stage-body"><div><h3>Release</h3><p class="q">Can someone else regenerate and audit it?</p></div><div class="gate"><b>gate</b>Every headline number traces to a run id, commit, corpus hash and n.</div></div></div>
+      </div>
+      <p class="small"><a href="pipeline.html">Stage inputs, outputs and the full gate text →</a></p>
+
+      <h2>What v2 changed</h2>
+      <p>The first draft was a good list of techniques. Review found the things that silently invalidate a comparison, and twelve experiment categories that were missing. Both are now in the register rather than in a caveat.</p>
+      <div class="grid two">
+        <div class="cell">
+          <span class="idx">A · the silent forks</span>
+          <h3>Fourteen degrees of freedom, pinned</h3>
+          <p>Firing threshold, sink exclusion, de-duplication, patch position, attribution estimator, task noise floor, shortlist sizes, ablation mode, group size, fingerprint normalisation, grade cut-offs, clamp grid, FDR family, seed. Each has one value plus a stated sensitivity check — and a headline that flips under an alternative is demoted, not footnoted.</p>
+        </div>
+        <div class="cell">
+          <span class="idx">B · the missing categories</span>
+          <h3>Groups, heads, keys, memory</h3>
+          <p>Co-activation teams and group ablation; an attention-head battery so a null neuron result is interpretable; a key→value consistency check; memorisation and PII neurons; circular features where a linear dictionary should lose.</p>
+        </div>
+        <div class="cell">
+          <span class="idx">C · closing the loop</span>
+          <h3>A free model pair, and a utility proof</h3>
+          <p>Base↔Instruct diffing and a crosscoder; steering, minimal-side-effect unlearning and 30% pruning. Without a utility demonstration, the records only show correlation.</p>
+        </div>
+        <div class="cell">
+          <span class="idx">D · audit</span>
+          <h3>Provenance, absorption, publication</h3>
+          <p>Commit, hashes, dtype, seed, DOF snapshot, n and CI method on every record; absorption measured rather than mentioned; the dictionary published, because no public Qwen2.5 SAE suite was found.</p>
+        </div>
+      </div>
+
+      <h2>Pilot, in one line each</h2>
+      <p>The 0.5B instrument has been run end to end through stage 3. It is a calibration of the method, not evidence about 3B.</p>
+      <div id="r-headline"></div>
+      <div class="note-box">
+        <div class="h">Read this before the numbers</div>
+        <p>Every hypothesis is now either missed or inconclusive. H2–H5 and H7 fail their bars; H6 lands at 45% against a 50% target with an explainer too degenerate to credit; H1 passes on average but collapses at the final layer. The pilot located the failures in the corpus, in single-neuron effect sizes, in a patch-sign anomaly, and in a dictionary trained far below the protocol's width. The instrument's identity, wipe and patch checks all pass — which is what makes the anomalies worth chasing rather than dismissing.</p>
+        <p><a href="results.html">The full pilot, including the three infrastructure failures that shaped the run →</a></p>
+      </div>
+
+      <footer class="pfoot">
+        <span>Neuron Function Atlas · protocol v2 · 23 November 2026</span>
+        <span><code>docs/EXPERIMENTS.md</code> · <code>docs/RESULTS.md</code> · generated by <code>experiments/build.py</code></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

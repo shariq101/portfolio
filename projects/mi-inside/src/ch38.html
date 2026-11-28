@@ -1,0 +1,97 @@
+<div class="ch-body">
+
+<p class="epigraph">Standardised benchmarks with hidden ground truth, causal abstraction as a default, stable dictionaries, inference-time monitors, and a theory of when a mechanism is enough.</p>
+
+<p>The limits of Chapter 37 are not all equal. Some are methodological and could be fixed within a research cycle; some are structural and should change what the field promises. This chapter orders the open problems by how much they block, and states what progress would look like for each.</p>
+
+<div class="para" id="p38-1">
+  <div class="src">
+    <p class="pn">¶ 38.1 · Evaluation with hidden ground truth</p>
+    <p class="quote">Challenges in evaluation and benchmarking: there is no standard task on which mechanistic methods can be scored against a known mechanism.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The field needs a benchmark where the mechanism is known but not published: synthetic tasks with planted circuits, models with injected features, and held-out architectures. Then methods can be scored on precision, recall and calibration rather than on plausibility.</p>
+      <p>The design constraint is that the benchmark must not become a target. A rotating private test set, like a held-out exam, is the obvious structure.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the highest-leverage fix available. It changes the incentive for every method paper, and it is cheap relative to training frontier models.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p38-2">
+  <div class="src">
+    <p class="pn">¶ 38.2 · Causal abstraction by default</p>
+    <p class="quote">Interchange intervention testing and training offer a route to validating proxy models and feature claims.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If every circuit and dictionary paper reported an IIA score on a counterfactual set, the field would have a common currency for causal validity. The infrastructure cost is a dataset per task — significant, and reusable.</p>
+      <p>The obstacle is cultural rather than technical: IIA is harder than reporting sufficiency, and the field rewards the easier number.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p38-3">
+  <div class="src">
+    <p class="pn">¶ 38.3 · Stable dictionaries</p>
+    <p class="quote">Identifiability and stability remain the main theoretical concerns for sparse dictionary learning.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three routes. <b>Constraints</b>: architectural sparsity that makes the dictionary identifiable by construction. <b>Anchoring</b>: train dictionaries with a small supervised signal for a subset of known features, then propagate. <b>Ensembling</b>: report features that replicate across seeds as the dictionary, and treat the rest as noise.</p>
+      <p>The third is available now and rarely done. It would not make dictionaries identifiable, but it would make their claims honest.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p38-4">
+  <div class="src">
+    <p class="pn">¶ 38.4 · Inference-time monitors</p>
+    <p class="quote">Mechanistic monitoring must run during generation to be useful for deployment.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A monitor that requires a backward pass or a full-dictionary encode per token is not deployable at scale. The engineering target is a cheap linear probe or a small set of feature thresholds, calibrated on the deployment distribution, with a measured false-positive cost.</p>
+      <p>The research target is a monitor that is robust to fine-tuning and to representation drift — which is Chapter 37's adversarial limit, and the hardest open problem in the list.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p38-5">
+  <div class="src">
+    <p class="pn">¶ 38.5 · A theory of sufficiency</p>
+    <p class="quote">When is mechanistic understanding necessary, and when is it sufficient for a safety decision?</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The field has no criterion for "this mechanism is understood well enough". A candidate: a mechanism is sufficient for a decision when the decision is invariant to every intervention the mechanism fails to predict — a robustness statement, not a completeness statement.</p>
+      <p>That reframing is useful because it replaces an unattainable completeness goal with a testable invariance goal.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>It also aligns with how safety engineering works elsewhere: you do not need a complete model of a system to certify a property, you need a conservative bound and a set of tests.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The ordering</span>
+  <p>1. Hidden-ground-truth benchmarks (unblocks evaluation). 2. IIA as a default (unblocks causal claims). 3. Stability reporting (unblocks dictionary claims). 4. Inference-time monitors (unblocks deployment). 5. A sufficiency theory (unblocks safety cases). Each depends on the ones before it.</p>
+</div>
+
+<h2><span class="s">38.6</span> What would count as progress</h2>
+
+<p>For each item, a concrete milestone. Benchmarks: a private suite where the best method reaches 0.8 precision at 0.5 recall. IIA: 50% of circuit papers reporting a commutation score within two years. Stability: dictionaries reporting seed replication as standard. Monitors: a probe that survives 1,000 fine-tuning steps at 90% AUROC. Theory: a published criterion that a safety team uses in a deployment decision.</p>
+
+<p>None of these is a moonshot. Together they would change the field's claims from "we can describe" to "we can rely on, within stated bounds". That is the difference between a science of mechanisms and a safety technology.</p>
+
+<h2><span class="s">38.7</span> Exercises</h2>
+<ol>
+  <li><b>Benchmark design.</b> Design a hidden-ground-truth benchmark with ten planted mechanisms. How would you prevent leakage?</li>
+  <li><b>IIA infrastructure.</b> Build a counterfactual dataset for one task. What is the minimum size for a meaningful score?</li>
+  <li><b>Monitor budget.</b> Specify a monitor that adds less than 5% latency. What accuracy is achievable?</li>
+  <li><b>Sufficiency.</b> Write a decision rule that uses a mechanism claim and states the invariance it requires.</li>
+</ol>
+
+</div>

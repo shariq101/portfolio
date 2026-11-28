@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods — Style Vectors</title>
+<meta name="description" content="Architecture, training, the six board attributes, compute ledger and reproduction commands.">
+<link rel="stylesheet" href="assets/style.css?v=15">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="glyph"></span> Style Vectors</a>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="theory.html">Theory</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="results.html">Results</a>
+      <a href="methods.html" aria-current="page">Methods</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main>
+
+<section id="methods">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">11 · Methods &amp; materials</div>
+      <h2>Exactly what was run.</h2>
+
+      <h3>Data</h3>
+      <p>
+        Chess.com public API, blitz only, standard chess, two most recent monthly
+        archives at fetch time. Players were drawn from the live blitz, bullet and rapid
+        leaderboards and from the GM/IM/FM lists, then filtered to rating ≥ 2,300 and a
+        blitz game within 150 days. Up to 60 games per player, most recent first. PGNs
+        parsed with <span class="mono">python-chess</span>; illegal or variant games
+        dropped. Positions sampled every third ply from ply 8, capped at 40 per game and
+        1,200 per player. Splits by game: 70/15/15.
+      </p>
+
+      <h3>Model and training</h3>
+      <p>
+        Input: 18 binary planes (12 pieces, side, four castling rights, en passant).
+        Trunk: 3×3 stem to <span data-fill="config.channels">—</span> channels,
+        <span data-fill="config.blocks">—</span> SE residual blocks, policy head to 4,096
+        from–to logits plus 5 promotion logits. Base training: AdamW, OneCycle, batch
+        256, <span data-fill="config.base_epochs">—</span> epochs, cross-entropy with
+        promotion loss weighted 0.2. MHR fine-tuning: base frozen, rank
+        <span data-fill="config.rank">—</span>, inventory
+        <span data-fill="config.inventory">—</span>, heads
+        <span data-fill="config.heads">—</span>, two-speed AdamW (adapters
+        <span class="mono">1.2e-3</span>, routing <span class="mono">3e-2</span>), one
+        player per batch, <span data-fill="config.mhr_steps">—</span> steps. Everything
+        ran on <span data-fill="meta.hardware">one device</span> with PyTorch, in a single
+        session (device: <span data-fill="meta.device">—</span>).
+      </p>
+      <p class="small" style="color:var(--muted)">
+        Reproducibility: the pipeline is five scripts (prepare, train base, train MHR,
+        evaluate, analyse) plus an exporter. The Kaggle kit in <span class="mono">kaggle/</span>
+        packages the prepared corpus as a private dataset, embeds the code in the kernel
+        notebook, runs every stage resumably on one GPU session, and returns a single
+        <span class="mono">data.json</span>. This page reads only that file.
+      </p>
+
+      <h3>Evaluation</h3>
+      <p>
+        Exact-move accuracy with illegal moves masked, promotions matched exactly.
+        Stylometry: query vectors fit by routing-only fine-tuning (55 Adam steps, batch
+        64, lr 0.09, EMA 0.9) on held-out games, then cosine-matched to the bank. Few-shot:
+        reference vectors fit on the first <span class="mono">k</span> training positions.
+        Geometry: four disjoint splits per player, <span data-fill="geometry.n_players">—</span> players. Steering: delta vectors
+        from the top-k players above 1.5 std on each attribute; 40 held-out players; β
+        swept over 0.5, 1, 2. Self-play: 10 weak/strong pairs, λ ∈ {0, .25, .5, .75, 1},
+        6 games per point, 140-ply cap, material adjudication.
+      </p>
+
+      <h3>Reproduction</h3>
+      <p class="small">
+        Everything is in <span class="mono">experiments/</span>. The pipeline is
+        <span class="mono">fetch_corpus.py → prepare.py → train.py base → train.py mhr →
+        evaluate.py → analyze.py → export_bundle.py</span>. Fixed seeds are recorded in
+        each log; raw PGNs are cached locally and are not redistributed.
+      </p>
+
+      <h3>References</h3>
+      <ol class="refs">
+        <li>N. Omi, L. Caccia, A. Sarkar, J. T. Ash, S. Sen. <i>Generative Modeling of
+          Individual Behavior at Scale.</i> arXiv:2502.14998, 2025.</li>
+        <li>R. McIlroy-Young, R. Wang, S. Sen, J. Kleinberg, A. Anderson. <i>Learning
+          Models of Individual Behavior in Chess.</i> KDD, 2022.</li>
+        <li>R. McIlroy-Young, Y. Wang, S. Sen, J. Kleinberg, A. Anderson. <i>Detecting
+          Individual Chess Players from their Opening Moves.</i> 2021.</li>
+        <li>E. Ponti, I. Vulić, R. Cotterell, M. Henderson, A. Ruder, L. Glavaš.
+          <i>Parameter-Efficient Mixture-of-Experts Architecture for Pre-trained Language
+          Models.</i> COLING, 2022.</li>
+        <li>L. Caccia, E. Ponti, Z. Su, M. Ostendorf, A. Sordoni. <i>Multi-Head Adapter
+          Routing.</i> ICLR, 2023.</li>
+        <li>E. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, W. Chen.
+          <i>LoRA: Low-Rank Adaptation of Large Language Models.</i> ICLR, 2022.</li>
+        <li>T. McGrath et al. <i>Acquisition of Chess Knowledge in AlphaZero.</i> PNAS,
+          2022.</li>
+        <li>Goodfire. <i>Neural Networks Are Already Clean</i>; <i>Uncovering Neural
+          Geometry in Vision Models With Block-Sparse Featurizers.</i> Design and
+          expositional grammar for this page.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section id="scope">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">10 · Scope</div>
+      <h2>What this cannot say.</h2>
+      <p class="small" style="color:var(--muted);max-width:64ch">
+        A critic would write the following list, so we write it first.
+      </p>
+    </div>
+
+    <ul class="scope">
+      <li><b>Not a scale result.</b> <span data-fill="meta.n_players">—</span> players is
+        <span data-fill="meta.scale_fraction">—</span> of the paper’s chess population.
+        Our stylometry numbers cannot confirm or refute its 94.4% at 47,864 players.</li>
+      <li><b>Not the paper’s architecture.</b> We use a 6-block SE-ResNet with a
+        factorised from–to policy, not the paper’s 12-block, 1,858-way Maia head, and we
+        attach adapters to convolutions rather than the SE MLPs. Absolute accuracies are
+        therefore lower and not comparable.</li>
+      <li><b>One seed.</b> Every number is from a single training run. We report
+        bootstrap intervals over players, which capture sampling variability but not
+        training variability.</li>
+      <li><b>Policy only.</b> We dropped the value head to isolate move-level style.
+        The paper’s models have one; nothing here tests value-based style.</li>
+      <li><b>Transparent but crude attributes.</b> Six hand-written evaluators are not
+        Stockfish’s 15+ hand-coded terms. They are published in the code, and they are
+        weaker instruments.</li>
+      <li><b>Self-play is a proxy for strength.</b> Interpolated win rates come from
+        short, sampled games between two policy networks, adjudicated by material at the
+        ply cap. They measure relative policy strength under this simulator, not
+        chess strength.</li>
+      <li><b>Public, pseudonymised data.</b> Games are public; usernames are replaced by
+        stable hashes in this artefact. No attempt is made to infer anything about a
+        named person, and the page deliberately does not show handles.</li>
+      <li><b>Attribution, not mechanism.</b> A style vector that steers king pressure
+        does not prove the network has a “king pressure” circuit. Steering is causal on
+        behaviour; the internal story remains open.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="repro">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">Methods · 03</div>
+      <h2>Reproducing it.</h2>
+      <p>
+        The pipeline is five scripts and an exporter. The Kaggle kit packages the prepared
+        corpus as a private dataset, embeds the code in the kernel notebook, runs every stage
+        resumably on one GPU session, and returns a single <span class="mono">data.json</span>.
+        These pages read only that file, so a figure that looks wrong is a measurement, not a
+        rendering choice.
+      </p>
+      <div class="code">
+        <pre>python experiments/prepare.py            # corpus → tensors, by-game splits
+python experiments/train.py base         # behavioural cloning
+python experiments/train.py mhr          # one routing row per person
+python experiments/evaluate.py all       # stylometry, few-shot, geometry, openings
+python experiments/analyze.py all        # profiles, steering, interpolation, probes
+python experiments/scaling.py            # identification vs. population size
+python experiments/export_bundle.py      # → site/assets/data.json</pre>
+      </div>
+      <p class="small" style="color:var(--muted)">
+        One seed. Bootstrap intervals cover player sampling, not training variance. The corpus is
+        public and pseudonymised; nothing here is a claim about a named individual.
+      </p>
+    </div>
+    
+<nav class="pager" aria-label="Page">
+  <a href="results.html"><span>Previous</span>Results</a>
+  <a href="index.html" style="text-align:right"><span>Next</span>Overview</a>
+</nav>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand" style="margin-bottom:8px"><span class="glyph"></span> Style Vectors</div>
+      <div>A scaled replication of arXiv:2502.14998 · built <span data-build-date>2026</span></div>
+    </div>
+    <div style="max-width:38ch">
+      Every figure is drawn from one JSON bundle written by the experiment pipeline.
+      No number on these pages is hand-entered.
+    </div>
+  </div>
+</footer>
+
+<div class="hovercard" id="hovercard" role="status" aria-live="polite"></div>
+
+<dialog class="lightbox" id="lightbox">
+  <button class="lb-close" aria-label="Close">×</button>
+  <div class="lb-body" id="lb-body"></div>
+</dialog>
+
+<script src="assets/app.js?v=15"></script>
+</body>
+</html>

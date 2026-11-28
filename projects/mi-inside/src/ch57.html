@@ -1,0 +1,44 @@
+<div class="ch-body">
+
+<p class="epigraph">A diff is a hypothesis about what changed. The validation is behavioural, and it is not optional.</p>
+
+<p>This case study applies crosscoders to three fine-tunes and asks the same three questions of each: what appears as model-specific, is the diff feature causally responsible, and does the diff survive the geometry problem.</p>
+
+<h2><span class="s">57.1</span> Three fine-tunes</h2>
+
+<p>A <b>narrow skill</b>: train on a single arithmetic format. A <b>backdoor</b>: train on a trigger that changes the policy. An <b>unlearning</b> run: remove a fact with gradient ascent on the target.</p>
+
+<p>The three exercise different parts of the method. The skill should produce a compact set of new features. The backdoor should produce a feature that fires only on the trigger. The unlearning run should show removal, or show suppression, and the difference is the interesting one.</p>
+
+<h2><span class="s">57.2</span> The diff</h2>
+
+<p>Train a crosscoder on the base and fine-tuned activations at each layer, with a shared encoder and per-model decoders. Features used by both decoders are shared; features used by one are specific.</p>
+
+<p>For the skill, the specific set is small and concentrated in the middle layers. For the backdoor, one feature dominates, and its activating contexts are the triggered prompts. For unlearning, the fact's features do not vanish: their coefficients drop, and a residual direction remains.</p>
+
+<div class="box measure">
+  <span class="blabel">Expected</span>
+  <span class="metric">suppression, not deletion</span>
+  <p>The unlearning result is the one to expect and the one to check: if the feature still decodes the fact at reduced amplitude, the information was suppressed rather than removed, and a small fine-tune can restore it.</p>
+</div>
+
+<h2><span class="s">57.3</span> Validation</h2>
+
+<p>For each specific feature, ablate it and measure the behaviour it is supposed to carry. The backdoor feature should remove the triggered behaviour and leave benign behaviour intact. If ablation of the "backdoor feature" also degrades benign performance, the feature is doing something broader, and the label is wrong.</p>
+
+<p>This is the step most diffing papers under-report. A diff feature is a candidate; the ablation is the evidence.</p>
+
+<h2><span class="s">57.4</span> The geometry caveat</h2>
+
+<p>Fine-tuning can rotate a feature without changing its meaning. The crosscoder then reports "removed plus added" for a feature that is unchanged. Aligning the two activation spaces before training reduces the artefact but imports an assumption: that the alignment is correct.</p>
+
+<p>The honest report includes both the raw and the aligned diff, and says which features change classification between them.</p>
+
+<h2><span class="s">57.5</span> Exercises</h2>
+<ol>
+  <li><b>Skill.</b> Diff a narrow fine-tune. Where do the specific features concentrate?</li>
+  <li><b>Backdoor.</b> Ablate the trigger feature. Does benign behaviour survive?</li>
+  <li><b>Unlearning.</b> Does the fact's feature vanish, or only shrink?</li>
+</ol>
+
+</div>

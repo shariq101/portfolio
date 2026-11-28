@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-rung · VisionAtlas DINOv2 ViT-L/14</title>
+<meta name="description" content="D2 three-pole comparison: DINOv2 ViT-L/14 against CLIP ViT-L/14 and supervised ViT-B/16 on role structure, register behaviour and block profiles.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="crossrung">
+<nav data-va-nav></nav>
+<main>
+<header class="hero wrap" style="padding-bottom:28px">
+  <div class="kicker"><span class="dot"></span>D2 · three objectives, one profile</div>
+  <h1>Same shape, <em>different job</em>.</h1>
+  <p class="sub">CLIP ViT-L/14 and DINOv2 ViT-L/14 share depth, width, head count and token grammar; the training signal is the difference. Supervised ViT-B/16 is block-matched and always flagged as an approximation. This page compares role structure, never individual unit identity.</p>
+  <div class="hero-meta"><span><b>clean pair</b> CLIP-L vs DINOv2-L</span><span><b>approximation</b> ViT-B/16 block-matched</span><span><b>images</b> <span id="d2-n">—</span></span></div>
+</header>
+
+<section class="wrap" style="padding-bottom:20px"><div class="kpi-row" id="d2-kpis"></div></section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">The poles</div><h2>What is actually comparable.</h2></div><div class="aside" id="d2-note"></div></div>
+    <div class="grid g3" id="poles"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Block profiles</div><h2>Seven curves, no merged score.</h2></div><div class="aside">The curves are kept separate because merging them into one “interpretability score” would hide the trade-offs the experiment exists to show.</div></div>
+    <div class="grid g2" id="profiles"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Role distribution</div><h2>Clusters are descriptive, not names.</h2></div><div class="aside">Heads and neurons are clustered separately inside each pole, so cluster numbering is arbitrary and a head cluster is never compared with a neuron cluster. No role is called “object” or “texture” without a separate probe.</div></div>
+    <div class="panel"><div id="roles"></div></div>
+    <div class="callout amber" style="margin-top:16px"><b>The v7 clustering collapsed, and the cause was a bug — now fixed.</b><br>Every unit of every pole landed in cluster 0 and the pairwise JS read 0.000 because two role features were entirely NaN: an attention neighbour-shift slice made <code>head_local</code> NaN, and an entropy taken over signed GELU output made <code>neuron_entropy</code> NaN. scipy rejects a NaN matrix, the fallback branch's <code>argmin</code> then returned 0 for every row, and the partition degenerated. Both bugs are fixed; the clustering is now per population, drops NaN or constant columns instead of imputing them silently, reseeds empty clusters, and reports its own reproducibility. The DINOv2 histograms below were recomputed locally from the cached activations. The CLIP and ViT-B/16 unit tables were never exported, so their histograms and the cross-model JS stay empty until the next run — they are not reported as 0.000.</div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Pairwise</div><h2>Correlation is not orthology.</h2></div><div class="aside">A profile correlation says two poles allocate depth similarly on one measured statistic. It does not match units across models.</div></div>
+    <div class="tbl-wrap"><table class="tbl" id="pairs"><thead><tr><th>pair</th><th>note</th><th class="num">role JS</th><th class="num">neuron active ρ</th><th class="num">head entropy ρ</th><th class="num">CLS mass ρ</th></tr></thead><tbody></tbody></table></div>
+    <div class="callout amber" style="margin-top:16px" id="missing"></div>
+  </div>
+</section>
+</main>
+<footer data-va-foot></footer>
+<script src="assets/common.js"></script>
+<script src="assets/crossrung.js"></script>
+</body>
+</html>

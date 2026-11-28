@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What was replaced, on what grounds, and against which nulls · DeepSeek Cartography</title>
+<meta name="description" content="The technique translation from a dense map to a mixture of experts, the controls each claim depends on, and the limits of the design.">
+<link rel="stylesheet" href="assets/styles.css?v=9">
+</head><body>
+<div id="banner" class="banner"></div>
+<header class="masthead">
+  <a class="brand" href="index.html">DeepSeek <span>Cartography</span></a>
+  <nav><a href="index.html" class="">Overview</a>
+<a href="census.html" class="">Census</a>
+<a href="topics.html" class="">Topics</a>
+<a href="communities.html" class="">Communities</a>
+<a href="compare.html" class="">Compare</a>
+<a href="layers.html" class="">Layers</a>
+<a href="causal.html" class="">Intervention</a>
+<a href="mining.html" class="">Mining</a>
+<a href="polysemy.html" class="">Polysemy</a>
+<a href="method.html" class="on">Method</a>
+<a href="runs.html" class="">Runs</a></nav>
+</header>
+<div class="hero">
+  <div class="kicker">07 · method</div>
+  <h1>What was replaced, on what grounds, and against which nulls</h1>
+  <p class="dek">The technique translation from a dense map to a mixture of experts, the controls each claim depends on, and the limits of the design.</p>
+</div>
+<main>
+
+<section>
+  <div class="secno">01 · translation</div>
+  <h2>Which dense technique does not transfer, and why</h2>
+  <p>The dense map's stages are not portable as written. Each row is a stage that had
+  to change, the reason, and what replaced it.</p>
+  <table class="wide">
+    <thead><tr><th>Dense map (Qwen2.5-0.5B)</th><th>Why it fails on a MoE</th><th>DeepSeek version</th></tr></thead>
+    <tbody>
+      <tr><td>Unit = one MLP neuron</td><td>A unit is addressable only when its expert is routed</td><td>Unit = (layer, expert, neuron); shared block separate</td></tr>
+      <tr><td>share = |a|·‖w‖ / median MLP write</td><td>Gated write, and 90.6% of units are not addressed</td><td>share includes the gate weight; normalised by the median <i>routed</i> write; conditional on reach</td></tr>
+      <tr><td>dark = never exceeded τ</td><td>Conflates routing with selectivity</td><td>unreached / starved / material, counted separately</td></tr>
+      <tr><td>Welch inside vs outside domain</td><td>Expert domain preference leaks into every unit</td><td>Welch on routed prompts only; BH inside (layer, expert)</td></tr>
+      <tr><td>Probe on the unit map</td><td>Routing alone may carry the domain</td><td>Routing-only baseline measured beside it</td></tr>
+      <tr><td>Co-recruitment graph</td><td>Two units in a busy expert look coupled</td><td>Expert co-routing graph + routing-conditioned unit graph</td></tr>
+      <tr><td>Necessity / sufficiency</td><td>Ablation reroutes downstream layers</td><td>Free vs frozen routing; reach-conditioned; direct vs rerouted</td></tr>
+      <tr><td>Dark-neuron prompt search</td><td>Most unreached units sit in experts that never route</td><td>Two-term objective; report which term bound</td></tr>
+      <tr><td>SAE on MLP outputs</td><td>Output space is shared by 64 experts</td><td>Per-expert transcoder on routed token positions</td></tr>
+    </tbody>
+  </table>
+</section>
+<section>
+  <div class="secno">02 · controls</div>
+  <h2>Nulls and gates</h2>
+  <ul>
+    <li><b>Self-test before measurement.</b> Identity, repeat-pass noise, and
+    zero-a-unit against deletion of its down column. A run stops if any of these
+    fails.</li>
+    <li><b>Coverage null.</b> τ is swept from 0.2% to 5% and the whole curve is
+    retained.</li>
+    <li><b>Association null.</b> Label permutation for replication.</li>
+    <li><b>Graph nulls.</b> Same-size random sets for coherence; weight shuffling
+    for modularity.</li>
+    <li><b>Intervention controls.</b> Random same-size sets drawn from the same
+    experts, and fire-count-matched sets, both with and without frozen routing.</li>
+    <li><b>Dose-response.</b> 25/50/75/100% of a community.</li>
+    <li><b>Known-answer control.</b> On a synthetic MoE with planted structure, the
+    map's precision and recall against the planted units.</li>
+  </ul>
+</section>
+<section>
+  <div class="secno">03 · limits</div>
+  <h2>Threats to validity</h2>
+  <ul>
+    <li>One model, one seed, one prompt bank. All intervals are prompt-level.</li>
+    <li>The bank is constructed and controlled; it is not natural text.</li>
+    <li>The unit census covers a panel of eight MoE layers, not all 26. Routing
+    covers all 26.</li>
+    <li>Routing is read at the prediction position; other token positions are not
+    weighted by attention.</li>
+    <li>KL at the prediction position is a narrow behavioural read-out.</li>
+    <li>Communities are co-recruitment, not connectivity.</li>
+    <li>“Not detected” is never “no function”.</li>
+  </ul>
+</section>
+<section>
+  <div class="secno">04 · reproduction</div>
+  <h2>Commands</h2>
+<pre><code>python -m dcarto.cli --stage all --model tiny --results results
+python tools/build_site.py
+python3 -m http.server 8791 --directory site</code></pre>
+  <p>On Kaggle:
+  <code>python -m dcarto.cli --stage all --model deepseek --panel 2,5,8,11,14,17,20,23</code>.
+  See <code>docs/KAGGLE.md</code>.</p>
+</section>
+
+</main>
+<footer>
+  <p>DeepSeek Cartography · all values are queries over <span class="mono">site/data/bundle.json</span>,
+  assembled from the measurement artifacts in <span class="mono">results/</span>. No number is typed in.</p>
+</footer>
+<script src="assets/app.js?v=17"></script>
+</body></html>

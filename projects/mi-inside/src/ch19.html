@@ -1,0 +1,97 @@
+<div class="ch-body">
+
+<p class="epigraph">ACDC asks which edges can be removed without changing the answer. EAP asks the same question with gradients. Both produce a subgraph; neither produces a mechanism until you check it.</p>
+
+<p>Circuit discovery is a search over an exponentially large space of subgraphs, made tractable by a simple idea: score every edge by how much the behaviour depends on it, then keep the top ones and re-check. This chapter covers the two canonical methods, the approximation each makes, and the failure modes that show up when you compare them.</p>
+
+<div class="para" id="p19-1">
+  <div class="src">
+    <p class="pn">¶ 19.1 · The search problem</p>
+    <p class="quote">Circuit discovery methods identify fine-grained computational graphs responsible for particular model behaviours.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>For a model with <span class="term">L</span> layers and <span class="term">H</span> heads, the number of subgraphs is exponential. Exhaustive search is impossible, so every method is a heuristic with a scoring function. The claim "this is the circuit" is therefore always relative to a search procedure, and the procedure's bias is part of the result.</p>
+      <p>Two scoring families dominate: <b>ablation</b>, which measures the effect of removing an edge, and <b>attribution</b>, which estimates the same effect with gradients.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p19-2">
+  <div class="src">
+    <p class="pn">¶ 19.2 · ACDC</p>
+    <p class="quote">ACDC iteratively prunes edges whose removal does not change the output, using ablation as the test.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Start with the full graph, score every edge by the KL divergence between the model's output and the output with that edge ablated, remove the lowest-scoring edges, and repeat on the pruned graph. The iteration matters because edges interact: an edge that looks useless alone may matter once its neighbour is gone.</p>
+      <p>The output is a subgraph that preserves the behaviour on a task dataset. The procedure is greedy, so it is not guaranteed to find the smallest such subgraph.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Cost is the issue: each edge score is a forward pass on the dataset, and the number of edges is <span class="term">O(L²H²)</span>. For a 12-layer model that is thousands of forward passes per pruning round. ACDC is the gold standard and the reason most papers use a cheaper approximation.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p19-3">
+  <div class="src">
+    <p class="pn">¶ 19.3 · EAP and attribution patching</p>
+    <p class="quote">Attribution patching estimates the effect of an intervention with a first-order Taylor expansion, making circuit discovery cheap.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>For an edge activation <span class="term">z</span> and a metric <span class="term">M</span>, the effect of ablating <span class="term">z</span> is approximated by <span class="term">(z<sub>clean</sub> − z<sub>corrupt</sub>)<sup>⊤</sup> ∇<sub>z</sub>M</span>. One forward and one backward pass give scores for all edges at once, instead of one forward pass per edge. That is the difference between hours and seconds.</p>
+      <p>The approximation is first-order: it fails when the intervention is large relative to the curvature, which is exactly the case for zero ablation.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>EAP is best used as a screening step: rank edges cheaply, then verify the top candidates with real ablations. Papers that report EAP scores as if they were ablation effects are reporting a linearisation, not a measurement.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p19-4">
+  <div class="src">
+    <p class="pn">¶ 19.4 · What the methods disagree about</p>
+    <p class="quote">Different circuit discovery methods can produce different circuits for the same behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three sources of disagreement. <b>Intervention semantics</b>: zero ablation removes a component's mean contribution and can push activations off-distribution; mean ablation preserves the average and removes the variation. They answer different counterfactuals.</p>
+      <p><b>Metric</b>: logit difference, KL divergence and accuracy rank edges differently. <b>Search order</b>: greedy pruning depends on the order of removal, and ties are broken arbitrarily.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The disagreements are not noise to be averaged away; they are information about which counterfactual you care about. A safety engineer asking "can this component be removed without the model noticing?" wants mean ablation; one asking "is this component necessary for any behaviour?" wants a harsher intervention.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p19-5">
+  <div class="src">
+    <p class="pn">¶ 19.5 · Scoring a circuit</p>
+    <p class="quote">A discovered circuit is considered successful if it recovers the model's performance on the dataset.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two numbers, and you need both. <b>Sufficiency</b>: running only the circuit reproduces the behaviour (high accuracy). <b>Comprehensiveness</b>: removing the circuit destroys the behaviour. A circuit that is sufficient but not necessary is a redundant path; one that is necessary but not sufficient is a fragment.</p>
+      <p>Report both against a control subgraph of the same size, otherwise "5% of edges suffice" is indistinguishable from "5% of edges are enough to get lucky".</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This pair is the circuit analogue of precision and recall, and most papers report only sufficiency. Chapter 22's completeness dimension is the systematic version.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 16</span>
+  <p>On a synthetic task in a 4-layer model, ACDC and EAP recover overlapping but non-identical circuits: the top-10 edges agree on 6, and the sufficiency of the EAP circuit is 8 points lower at matched size. The gap is the price of the first-order approximation, and it is cheap to measure.</p>
+</div>
+
+<h2><span class="s">19.6</span> Exercises</h2>
+<ol>
+  <li><b>Edge count.</b> For a 12-layer, 12-head model, how many head-to-head edges are there? How many forward passes does one ACDC round need?</li>
+  <li><b>Taylor check.</b> Compare EAP's predicted effect with the measured effect for the top 20 edges. Plot predicted against actual.</li>
+  <li><b>Intervention semantics.</b> Run the same discovery with zero and mean ablation. How much does the circuit change?</li>
+  <li><b>Control subgraph.</b> Score a random subgraph of the same size as your circuit. How much of the behaviour does it preserve?</li>
+</ol>
+
+</div>

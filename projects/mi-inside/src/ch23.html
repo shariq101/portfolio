@@ -1,0 +1,84 @@
+<div class="ch-body">
+
+<p class="epigraph">Apply the unembedding to an intermediate layer and you get the model's current guess. It works surprisingly often, fails predictably, and measures a disposition rather than a content.</p>
+
+<p>The logit lens is the cheapest interpretability method in existence: one matrix multiply per layer. This chapter explains why it works, where it breaks, how the tuned lens fixes part of the breakage, and what the resulting curves actually license.</p>
+
+<div class="para" id="p23-1">
+  <div class="src">
+    <p class="pn">¶ 23.1 · The method</p>
+    <p class="quote">The logit lens decodes intermediate residual states by applying the model's unembedding to each layer.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>At layer <span class="term">ℓ</span>, compute <span class="term">logits<sub>ℓ</sub> = W<sub>U</sub> LN(h<sub>ℓ</sub>)</span> and read off the top token. The unembedding was trained for the final layer, so applying it earlier is an extrapolation: it assumes the intermediate state is already in the output basis.</p>
+      <p>The assumption is not crazy. Because the residual stream is additive, the final state is the intermediate state plus later writes; if the later writes are small, the early decode is close. That is also exactly when it fails.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In the induction reproduction, the logit lens gives 50% top-1 accuracy after layer 1 and 100% after layer 2 — the second layer does most of the work, and the lens shows it. That is the intended use: a coarse profile of when a prediction forms.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p23-2">
+  <div class="src">
+    <p class="pn">¶ 23.2 · Where it breaks</p>
+    <p class="quote">Predictions may not be readable at intermediate layers because the model has not yet committed to an output basis.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three failure modes. <b>Basis mismatch</b>: the intermediate state is in a different basis and the unembedding is a random projection. <b>Cancellation</b>: an early layer writes a large positive contribution that a later layer cancels, so the lens sees a confident wrong answer. <b>Formatting</b>: the model knows the answer but has not yet written it in the output format.</p>
+      <p>Each produces the same symptom — a plateau of low-confidence or wrong tokens — and they are hard to distinguish from the lens alone.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Early layers are the worst: their states are dominated by token identity and position, so the lens mostly recovers the current token. Late layers are the best, which makes the lens least informative exactly where the most interesting computation happens.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p23-3">
+  <div class="src">
+    <p class="pn">¶ 23.3 · The tuned lens</p>
+    <p class="quote">The tuned lens learns a per-layer affine transform that maps intermediate states to the final logits.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>For each layer, fit <span class="term">A<sub>ℓ</sub>, b<sub>ℓ</sub></span> to minimise the divergence between <span class="term">softmax(A<sub>ℓ</sub>h<sub>ℓ</sub> + b<sub>ℓ</sub>)</span> and the model's final distribution. The transform absorbs the basis mismatch and the systematic part of the later computation.</p>
+      <p>The tuned lens is a probe for the output distribution. It is more accurate and less faithful: a high-accuracy lens can be reading information the model does not use, which is the probe/use gap in a new outfit.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The comparison is informative. Where the two lenses agree, the intermediate state is genuinely close to the output. Where the tuned lens is confident and the logit lens is not, the gap is the later computation the lens has learned to anticipate.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p23-4">
+  <div class="src">
+    <p class="pn">¶ 23.4 · What lens curves mean</p>
+    <p class="quote">Lenses examine what a representation contains, not how it is computed.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A curve of top-1 accuracy by layer is a statement about <b>readability</b>, not about computation. A jump at layer 6 says the state at layer 6 decodes to the right answer; it does not say layer 6 computed it. The information could have been present earlier and only become legible as later writes rotated it into the output basis.</p>
+      <p>This is why lens curves are excellent for hypothesis generation and poor for localisation.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The same caveat applies to the "answer forms early, model deliberates later" narrative. The lens shows legibility forming; the computation may have happened earlier, or be distributed across the whole depth.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 20</span>
+  <p>On the copy task, layer 1 reaches 50% top-1 and layer 2 reaches 100%. A tuned lens fitted on the same activations reaches 78% at layer 1 — it recovers half the gap by learning the basis change, and the remaining gap is the computation layer 2 actually performs.</p>
+</div>
+
+<h2><span class="s">23.5</span> Exercises</h2>
+<ol>
+  <li><b>Lens profile.</b> Plot top-1 accuracy by layer for three tasks. Does the profile shape depend on the task?</li>
+  <li><b>Tuned lens.</b> Fit a tuned lens and compare its layer-1 accuracy with the logit lens. How much of the gap is basis change?</li>
+  <li><b>Cancellation.</b> Construct a two-layer model where layer 1 writes a confident wrong answer that layer 2 cancels. What does each lens show?</li>
+  <li><b>Faithfulness.</b> Ablate the direction the lens relies on at layer 3. Does the final prediction change? What does that tell you about the lens?</li>
+</ol>
+
+</div>

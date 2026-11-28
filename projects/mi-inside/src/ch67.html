@@ -1,0 +1,44 @@
+<div class="ch-body">
+
+<p class="epigraph">Two patches, one binding, and a substrate that punishes every assumption the language tools make.</p>
+
+<p>This case study replicates a binding circuit in a small vision transformer: the model must report the colour of a named shape, which requires attending to the shape's patch and reading its colour. It is the vision analogue of IOI, and it exposes which instruments transfer.</p>
+
+<h2><span class="s">67.1</span> The task</h2>
+
+<p>Generate images with three shapes, each a random colour from a fixed palette, at random positions. The prompt names a shape; the model must output its colour. The behaviour is measurable as the logit of the correct colour, and the ground truth is known by construction.</p>
+
+<p>That last property is the reason to do this in vision: the dataset generator knows the answer, so a circuit claim can be scored rather than judged.</p>
+
+<h2><span class="s">67.2</span> The circuit</h2>
+
+<p>A <b>shape-selection</b> head attends from the class token to patches matching the named shape. A <b>colour-readout</b> head attends to the selected patch and copies its colour representation. An MLP combines the two into the answer.</p>
+
+<p>The structure is identical to IOI: a selector, a copier, and a readout. The names change; the circuit does not.</p>
+
+<h2><span class="s">67.3</span> What transfers</h2>
+
+<p>Ablation transfers: removing the selection head drops accuracy, and a matched random head does not. Patching transfers: swapping the selected patch's activation moves the answer. The logit lens partially transfers: the colour becomes decodable at the readout layer, but earlier layers decode positional information rather than colour, because the position embedding dominates.</p>
+
+<div class="box measure">
+  <span class="blabel">Expected</span>
+  <span class="metric">selection → copy → readout</span>
+  <p>The three-stage structure is what a replication should find. If it does not, the task is not exercising binding and the dataset needs another axis of variation.</p>
+</div>
+
+<h2><span class="s">67.4</span> What does not</h2>
+
+<p>Dictionaries need re-tuning: patch redundancy means features duplicate across positions, and a dictionary at language-model width learns many near-copies of the same detector. Positional features are unstable under the interpolation used at test time. And the "final token" collection point has no analogue: the class token is a single position, so the choice of readout location is a design decision, not a convention.</p>
+
+<h2><span class="s">67.5</span> Why it belongs in this book</h2>
+
+<p>Because it is the cheapest way to test whether an instrument measures computation or measures transformers. If the same three-stage circuit appears in a vision model, a language model and an SSM, the account is about the task. If it appears only in transformers, the account is about the architecture — and that is a finding, not a failure.</p>
+
+<h2><span class="s">67.6</span> Exercises</h2>
+<ol>
+  <li><b>Generate.</b> Build the dataset with known colours and positions.</li>
+  <li><b>Localise.</b> Find the selection and readout heads by ablation.</li>
+  <li><b>Transfer.</b> Run the same analysis on a language model's binding task. Same structure?</li>
+</ol>
+
+</div>

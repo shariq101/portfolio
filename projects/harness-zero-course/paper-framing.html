@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 7 — The framing, paragraph by paragraph</title>
+<meta name="description" content="Abstract and introduction of Harness-Zero read paragraph by paragraph: what each paragraph establishes, the terms it introduces, and the claims it deliberately does not make.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="p1">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 07</span><span class="dot"></span><span>Part II · The Paper</span><span class="dot"></span><span>Abstract · §1 · §2</span></div>
+    <h1>The framing, paragraph by paragraph</h1>
+    <p class="dek">A paper's introduction is an argument with the reader about what problem
+    exists. Before we accept the method, we should see how the problem was built — and which
+    door was left open.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 06 — the reviewer's edit distance, answered</summary>
+      <div class="ans">
+        The distribution comes out bimodal for a structural reason. The low mode (≈0–15% of
+        tokens changed) is the <b>local repair</b>: a command gets a flag, a finish gets a check,
+        a path gets corrected. This is the mode you want, and it is what "smallest coherent
+        correction" means. The high mode (≈60–90%) is the <b>substitution</b>: the reviewer
+        rewrote the step because the student was heading somewhere unrecoverable. Training on
+        substitutions is how a distillation dataset silently becomes a teacher-distillation
+        dataset — the student learns an expert policy it cannot reach.
+        <br><br>
+        A defensible threshold is one that preserves the local mode and discards the substitution
+        mode, with the discarded turns logged rather than deleted. In the paper's terms, a
+        substitution should be a signal that the <em>student</em> was not ready, and the honest
+        response is to fix the harness's guidance or drop the trajectory — not to train on a
+        policy the student cannot execute. Note that the paper does not report an edit-distance
+        distribution, so this is instrumentation you would be adding.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this page</p><ol>
+      <li><a href="#abs">The abstract, six paragraphs</a></li>
+      <li><a href="#intro">The introduction, seven moves</a></li>
+      <li><a href="#related">Related work: the argument by citation</a></li>
+      <li><a href="#map">Instrument: claim–evidence map</a></li>
+      <li><a href="#defend">Numbers to defend · Problems</a></li>
+    </ol></div>
+
+    <div class="callout">
+      <span class="lbl">How to read these pages</span>
+      <p>Each block quotes or closely paraphrases one paragraph, then glosses it: <b>what work
+      it does</b>, <b>the terms it fixes</b>, <b>what it does not claim</b>, and <b>a question to
+      hold</b>. Quotation marks mark the paper's own words; everything else is our reading.
+      Page references are to arXiv:2609.24974v1.</p>
+    </div>
+
+    <h2 id="abs">1 · The abstract, six paragraphs</h2>
+    <p>
+      Abstracts are compressed arguments, and this one is unusually well-built: it states a
+      phenomenon, a dilemma, a proposal, an obstacle, a mechanism, and three results — in that
+      order. Read it as a proof sketch.
+    </p>
+
+    <div class="para" id="a1">
+      <div class="para-n">¶ A1</div>
+      <div class="para-body">
+        <p class="src">Agent harnesses — the external systems that mediate model–environment
+        interaction — "can substantially improve agent performance, but their gains remain tied
+        to the harness at deployment."</p>
+        <div class="gloss">
+          <p><b>What it does:</b> establishes the value and the ephemerality in one sentence.
+          The clause after "but" is the entire motivation; everything that follows is a
+          consequence of it.</p>
+          <p><b>Terms fixed:</b> a harness <em>mediates</em> interaction. It is not a prompt and
+          not a tool; it is the mediating layer, which by Week 1's definition includes the action
+          space, observations, context policy and control flow.</p>
+          <p><b>What it does not claim:</b> that harness gains are illusory, or that models are
+          secretly stronger. The claim is economic: the gains do not travel.</p>
+          <p><b>Hold this question:</b> "tied to the harness at deployment" — tied how tightly?
+          If a harness were a thin re-formatting layer, the gains would be portable by
+          re-formatting. The paper needs the tie to be <em>behavioural</em>, which is a stronger
+          and less obvious claim.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="a2">
+      <div class="para-n">¶ A2</div>
+      <div class="para-body">
+        <p class="src">Because the best harness varies across domains, instances, and models,
+        a general-purpose agent must either "settle for a suboptimal shared harness or route
+        among an ever-growing set of specialized ones."</p>
+        <div class="gloss">
+          <p><b>What it does:</b> turns a fact into a dilemma. The two horns are deliberately
+          both unattractive: a compromise or a combinatorial routing problem.</p>
+          <p><b>The three axes matter:</b> domain (spreadsheets vs chemistry), instance (this task
+          vs that one), and <em>model</em>. The third is the one practitioners underestimate — a
+          harness tuned for GPT-5.6 may underperform on a 9B model, which is exactly what Table 2
+          shows with Claude Code at 15.9.</p>
+          <p><b>What it does not claim:</b> that routing is impossible, or that anyone has
+          measured its cost. Routing is asserted to be unattractive, not shown to fail. That is a
+          rhetorical choice, and a fair reviewer would ask for a routing baseline.</p>
+          <p><b>Hold this question:</b> if a router with perfect domain knowledge existed, what
+          would it score? The paper never reports one. This is the strongest missing baseline in
+          the paper, and we return to it in Week 12.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="a3">
+      <div class="para-n">¶ A3</div>
+      <div class="para-body">
+        <p class="src">"We therefore study agent harness distillation: using a domain- or
+        instance-optimized harness as training-time guidance and transferring the behaviors it
+        induces into model weights, so that its gains survive under a single fixed target
+        harness."</p>
+        <div class="gloss">
+          <p><b>What it does:</b> names the problem. Naming is a contribution here, and the
+          sentence is carefully scoped: the harness is <em>training-time</em> guidance, the target
+          is <em>fixed</em>, and what transfers is <em>behaviour</em>.</p>
+          <p><b>Three commitments hidden in one sentence:</b> (i) the deployed harness is fixed in
+          advance, (ii) what is distilled is behaviour rather than knowledge, (iii) success means
+          gains <em>survive</em>, not that the model matches the teacher.</p>
+          <p><b>What it does not claim:</b> that the distilled model is better than the harnessed
+          one in general, or that the procedure works for arbitrary harness pairs. The target
+          harness here is minimal by construction — one bash tool — which makes "survive" easier
+          to demonstrate than it would be for a rich target.</p>
+          <p><b>Hold this question:</b> why is a <em>minimal</em> target harness the interesting
+          case? (Answer, developed in Week 9: because a minimal target maximises the distance
+          between source and target, so any surviving gain is impressive — and because it is what
+          you get when you ship a model rather than a system.)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="a4">
+      <div class="para-n">¶ A4</div>
+      <div class="para-body">
+        <p class="src">The obstacle: "the two harnesses differ in action space and available
+        information, so guidance from the optimized harness cannot serve directly as supervision
+        for the target one."</p>
+        <div class="gloss">
+          <p><b>What it does:</b> states the technical difficulty precisely, and it is not the
+          difficulty a casual reader expects. It is not "the student is too small" or "the data is
+          noisy". It is a <em>type mismatch</em> between two supervision spaces.</p>
+          <p><b>Two mismatches, not one:</b> action space (what can be emitted) and available
+          information (what can be known). Week 2 handled the first; Week 3 handled the second.
+          The method has to solve both at once, which is why a simple adapter is insufficient.</p>
+          <p><b>What it does not claim:</b> that the mismatch is unbridgeable. The abstract
+          immediately proposes agent-as-harness as the bridge.</p>
+          <p><b>Hold this question:</b> if information differs, who is allowed to know what? This
+          is the design constraint that becomes §3.2's privacy rules — the reviewer reads
+          <span class="mono">𝒦</span> but cannot see hidden solutions or the verifier.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="a5">
+      <div class="para-n">¶ A5</div>
+      <div class="para-body">
+        <p class="src">"Guided by the optimized harness, a harnessing agent corrects student
+        responses before execution in the target harness's action space, turning harness guidance
+        into training demonstrations."</p>
+        <div class="gloss">
+          <p><b>What it does:</b> states the mechanism in one sentence, and the key phrase is
+          "before execution". The correction is a <em>pre-execution interception</em> at the
+          response boundary. That single positional choice is what makes the trajectories
+          executable and therefore learnable.</p>
+          <p><b>Why it is elegant:</b> the reviewer never acts on the environment. Every effect it
+          has must pass through a student-native action, which means every intervention produces
+          evidence in the student's own observation stream. The guidance is thus <em>grounded by
+          construction</em>.</p>
+          <p><b>What it does not claim:</b> that the reviewer is right. It claims the reviewer's
+          corrections are <em>representable</em>. Correctness is checked later by the verifier and
+          by the ablation.</p>
+          <p><b>Hold this question:</b> what happens when the reviewer and the student disagree
+          and the reviewer is wrong? The paper's answer is structural (a replace budget, minimal
+          edits) rather than epistemic. This is a real gap.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="a6">
+      <div class="para-n">¶ A6</div>
+      <div class="para-body">
+        <p class="src">Three results: agent-as-harness beats code-as-harness for frontier models
+        under the same evolved harness; with the harness removed, macro-average success rises
+        from 23.3% to 44.3%, exceeding the 41.7% reached with the harness attached; and 82.3%
+        of harness-induced behaviours are recovered across 28 patterns in three domains.</p>
+        <div class="gloss">
+          <p><b>What it does:</b> gives three claims of deliberately different kinds — a
+          <em>comparison</em> (81.1 vs 78.1), a <em>causal intervention</em> (remove the harness,
+          score stays up), and a <em>mechanism check</em> (the behaviours came back). That triad is
+          the paper's actual contribution: not one number, but three mutually supporting kinds of
+          evidence.</p>
+          <p><b>Read the second result carefully:</b> 44.3 &gt; 41.7 is a 2.6-point gap. It is the
+          paper's most quoted number and its least statistically supported — single run, no
+          confidence interval, n=100 for two of three benchmarks. We do the power analysis in
+          Week 12.</p>
+          <p><b>What it does not claim:</b> that the student <em>understands</em> the harness. It
+          claims behaviour is recovered at a measured rate, with the baseline set to zero by
+          construction.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="intro">2 · The introduction, seven moves</h2>
+    <p>
+      The introduction does something a methods paper rarely does: it spends three paragraphs
+      establishing that harness engineering is a <em>serious</em> research area before it argues
+      that harness gains should be moved into weights. That ordering is a tell — the authors are
+      writing for a reader who might reasonably reply "just use a better harness".
+    </p>
+
+    <div class="para" id="i1">
+      <div class="para-n">¶ 1</div>
+      <div class="para-body">
+        <p class="src">An agent's capability depends on both model and harness. Harness
+        engineering "has become a central lever for improving agent performance."</p>
+        <div class="gloss">
+          <p><b>What it does:</b> sets the two-factor model of agent capability. Everything later
+          depends on the reader accepting that these are separable factors, not one thing.</p>
+          <p><b>Rhetorical function:</b> it grants the harness its importance <em>before</em>
+          arguing that its importance should be relocated. A weaker paper would have disparaged
+          harnesses; this one elevates them, then proposes to compile them.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="i2">
+      <div class="para-n">¶ 2</div>
+      <div class="para-body">
+        <p class="src">Concrete harness families: coding-agent harnesses "combine shell access,
+        file systems for persistent memory, subagents, and background jobs"; research-agent
+        harnesses organise hypothesis generation, experimentation and evidence collection;
+        context management and experience reuse support long-horizon execution.</p>
+        <div class="gloss">
+          <p><b>What it does:</b> makes "harness" concrete enough to be falsifiable. Each listed
+          feature is a component that could, in principle, be distilled — or could be a pure
+          capability supply.</p>
+          <p><b>Notice the taxonomy:</b> tools (shell), memory (filesystem), orchestration
+          (subagents, background jobs), workflow (hypothesis → experiment → evidence), and context
+          management. That is exactly the four-carrier structure of Week 3, plus orchestration.</p>
+          <p><b>What it does not claim:</b> that these components are equally valuable or equally
+          distillable. The paper's own results show they are not.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="i3">
+      <div class="para-n">¶ 3</div>
+      <div class="para-body">
+        <p class="src">"Recent methods such as Meta-Harness automate this engineering process by
+        optimizing harness code."</p>
+        <div class="gloss">
+          <p><b>What it does:</b> establishes that the <em>source</em> of <span class="mono">h*</span>
+          is not hand-crafted. This matters for the method's generality: if <span class="mono">h*</span>
+          came from an automated optimiser, the pipeline is end-to-end automatable — evolve,
+          adapt, review, train.</p>
+          <p><b>What it does not claim:</b> that Meta-Harness is the only option. §3.1 explicitly
+          says this step "can use existing automated harness-optimization methods" and lists
+          three. The paper's own implementation is a simpler skill-guided loop (Appendix A).</p>
+          <p><b>Hold this question:</b> if the harness optimizer and the distillation are both
+          automated, what stops the whole loop from being run recursively? The conclusion raises
+          exactly this ("recursive self-improvement") without resolving it. Week 13 takes it up.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="i4">
+      <div class="para-n">¶ 4</div>
+      <div class="para-body">
+        <p class="src">"Harness optimization, however, improves the agent's external scaffolding
+        rather than the model itself, so its gains remain tied to that harness at deployment.
+        Because the best harness varies across domains, instances, and base models, a
+        general-purpose agent must choose between a shared harness and a collection of
+        specialized ones."</p>
+        <div class="gloss">
+          <p><b>What it does:</b> the pivot. Identifies the cost of the thing just praised, then
+          restates the dilemma from the abstract with more precision ("base models" is now
+          explicit).</p>
+          <p><b>The word "external" is doing the work.</b> If harness gains were external, they
+          would be recoverable by shipping the harness. The paper's claim is that they are
+          external <em>and non-portable</em> — a stronger, costlier claim.</p>
+          <p><b>What it does not claim:</b> that shipping many harnesses is infeasible, only that
+          it is undesirable. No cost model is given for routing.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="i5">
+      <div class="para-n">¶ 5</div>
+      <div class="para-body">
+        <p class="src">The framing is completed by treating the evolved harness as a
+        <em>teacher</em>: its value is "training-time guidance", and the deployment artefact is a
+        model under one fixed harness.</p>
+        <div class="gloss">
+          <p><b>What it does:</b> performs the conceptual substitution that makes the paper
+          possible — harness as curriculum, not as organ. Once you accept that framing, the
+          research question becomes "how do you teach with a harness you will throw away?"</p>
+          <p><b>Why this is a genuine reframing:</b> prior work treats harness and model as a
+          system to be co-optimised. Here the harness is a <em>transient</em> artefact whose only
+          job is to make good trajectories exist.</p>
+          <p><b>What it does not claim:</b> that the harness has no residual value after
+          distillation. The paper's own numbers show it still helps on USPTO (38.0 vs 30.0).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="i6">
+      <div class="para-n">¶ 6</div>
+      <div class="para-body">
+        <p class="src">"The distillation target in Harness-Zero spans specialized tool use
+        expressed in the student's native action space, behavioral patterns enforced by middleware
+        code, and accumulated knowledge and reusable experience supplied by skills and memory."
+        The source and target harnesses differ in action space and information, so trajectories
+        from the source are unsuitable for direct imitation. The solution is agent-as-harness,
+        which "wraps the student agent with a harnessing agent at its response boundary."</p>
+        <div class="gloss">
+          <p><b>What it does:</b> defines the target of distillation as a triple — tool use,
+          behavioural patterns, and accumulated knowledge — and then names the wrapper position.
+          This is the most information-dense paragraph in the introduction.</p>
+          <p><b>The triple is a promise the results partly break.</b> Tool use transfers where the
+          action is expressible (canonicalise: 100% recovery); behavioural patterns transfer well
+          (guards: 83–100%); accumulated knowledge transfers poorly (chemistry reasoning: 30% vs
+          38%). Observation ❸ is the paper admitting this, later and more quietly.</p>
+          <p><b>Notation introduced:</b> <span class="mono">h</span> (fixed target),
+          <span class="mono">h*</span> (evolved student-side), <span class="mono">𝒦</span>
+          (private reference adapted for the harnessing agent). Keep these three straight; §3.2
+          depends on it.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="para" id="i7">
+      <div class="para-n">¶ 7</div>
+      <div class="para-body">
+        <p class="src">Three contributions: ❶ formulate agent harness distillation; ❷ introduce
+        agent-as-harness, which translates guidance across differing action spaces; ❸ show that
+        agent-as-harness beats code-as-harness, that gains survive removal, and that induced
+        behaviours are recovered.</p>
+        <div class="gloss">
+          <p><b>What it does:</b> maps claims to evidence. ❶ is definitional, ❷ is mechanistic,
+          ❸ is empirical. This is a clean contribution structure, and it is what you should
+          imitate in your own proposals.</p>
+          <p><b>Ordering as argument:</b> the empirical claim is third, not first. The authors
+          know the numbers are modest in places; the framing and the mechanism are the durable
+          contributions.</p>
+          <p><b>What it does not claim:</b> a new model, a new benchmark, or a scaling law. All
+          three are absent by design.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="related">3 · Related work: the argument by citation</h2>
+    <p>§2 has three subsections, and each is positioning rather than summary.</p>
+
+    <div class="grid3">
+      <div class="card"><span class="tag">§2 · Code-as-harness</span><h3>The view being opposed</h3>
+        <p>Harnesses as code that wraps the model, optimised by search. Includes test-time
+        strong-to-weak transfer, where a stronger model builds an inference-time harness for a
+        fixed weaker one.</p>
+        <p class="dimmer">The paper's move: "can outperform code-as-harness for frontier models
+        <em>and</em> supports distilling". Two claims, not one — the second is the novel one.</p></div>
+      <div class="card"><span class="tag">§2 · Co-evolution</span><h3>The rival programme</h3>
+        <p>Optimise model and harness jointly, treating compatibility as the objective. Includes
+        HarnessForge, HarnessX, Co-harness, and a controlled study finding that changing the
+        evaluation harness moved performance more than the training method did.</p>
+        <p class="dimmer">The paper's objection: "the resulting gains may remain coupled to the
+        harness." That is a hypothesis about their work, not a result of it.</p></div>
+      <div class="card"><span class="tag">§2 · Privileged guidance</span><h3>The precedent</h3>
+        <p>EvoHarness-RL (ALFWorld) and OPHSD (draft–verify, plan–solve). Early evidence that
+        models can absorb harness-induced behaviour.</p>
+        <p class="dimmer">The gap claimed: each covers "only an individual mechanism rather than a
+        complete tool-using agent harness". EvoHarness-RL keeps the workspace at deployment;
+        OPHSD has no interactive loop.</p></div>
+    </div>
+
+    <p>
+      The citation strategy is worth naming because it is a model of good positioning: each
+      subsection concedes the neighbour's result, then locates the specific thing it does not
+      cover. No straw men. The closest intellectual competitor — co-evolution — is dispatched
+      with one sentence of concern and one supporting citation, which is the weakest link in the
+      section. A reviewer would press there.
+    </p>
+
+    <h2 id="map">4 · Instrument: claim–evidence map</h2>
+    <p>
+      Every claim in the abstract and introduction, with the section that actually supports it
+      and the strength of that support. Click a claim to see what would falsify it.
+    </p>
+
+    <div class="widget" id="claim-widget">
+      <div class="widget-head"><h4>CLAIM–EVIDENCE MAP</h4><span class="whisper">7 claims · 4 evidence types</span></div>
+      <div class="controls" id="claim-btns"></div>
+      <div id="claim-out"></div>
+    </div>
+
+    <h2 id="defend">5 · Numbers to defend, and this week's problems</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Number</th><th>Where</th><th>What it is not</th></tr></thead>
+        <tbody>
+          <tr><td class="n">81.1 vs 78.1</td><td>Abstract, §4.2</td><td>Not a comparison at matched cost — agent-as-harness uses two model calls per step.</td></tr>
+          <tr><td class="n">23.3 → 44.3</td><td>Abstract, Table 2</td><td>Not a per-benchmark claim; the macro-average hides 44.0 / 58.9 / 30.0.</td></tr>
+          <tr><td class="n">41.7</td><td>Table 2</td><td>Not a ceiling — the harness is still attached, so it is the fair comparator, not the maximum.</td></tr>
+          <tr><td class="n">82.3%</td><td>Abstract, §4.5</td><td>Not a pooled rate; it is the mean of 28 per-pattern rates. Pooled is 80.4%.</td></tr>
+          <tr><td class="n">28 patterns</td><td>Table 4</td><td>Not a random sample of behaviours — only ones the base model <em>can</em> exhibit under h*.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Annotation 1 (assessed)</h3>
+    <div class="problem">
+      <div class="ph"><span>ANNOTATION 01</span><span>·</span><span>600 words</span></div>
+      <h3>Find the load-bearing sentence</h3>
+      <p>Choose the one sentence in the abstract or introduction without which the paper's
+      contribution collapses. Quote it, then write three paragraphs: (a) what the sentence
+      asserts, (b) the evidence that would be required to support it, (c) the evidence actually
+      offered, and where.</p>
+      <p>Then name one sentence that is doing rhetorical work but no evidential work, and say why
+      it is nevertheless legitimate.</p>
+      <div class="meta">The best answers usually pick A4 ("differ in action space and available
+      information") — because without the mismatch there is no problem, and without the problem
+      there is no method.</div>
+    </div>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 07</span><span>·</span><span>answered in Week 8</span></div>
+      <h3>Build the missing routing baseline</h3>
+      <p>The paper dismisses routing without measuring it. Build a cheap oracle router: given a
+      task and three harnesses, pick the harness with the highest training-split success for that
+      task family. Estimate its test performance from the per-domain numbers already in Table 2
+      and Table 1. Then estimate the <em>cost</em> of routing (you must ship and maintain three
+      harnesses, classify each instance, and handle misroutes).</p>
+      <p>Report the number the paper would have had to beat. If it is below 44.3, say so — that
+      strengthens the paper; if above, the paper has a baseline problem.</p>
+      <div class="meta">Be explicit about what the router is allowed to know at test time. That
+      assumption decides the answer.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var claims = [
+    {c:"Harness gains are substantial.", ev:"Table 1, Table 2", type:"Direct measurement",
+     strength:"Strong for these three domains; ±29 points across harnesses on USPTO.",
+     falsifier:"A domain where harness choice moves success by less than a few points.", note:"Supported by six model–benchmark pairs. Note the benchmarks were chosen by the authors."},
+    {c:"Harness gains are non-portable.", ev:"§4.3, Table 2", type:"Intervention",
+     strength:"Strong directionally: removing h* drops the harnessed score; the distilled model keeps part of it.",
+     falsifier:"A model that retains harness gains with no distillation, or a harness whose removal costs nothing.", note:"The claim is comparative, not absolute: 44.3 vs 41.7 is a 2.6-point difference."},
+    {c:"The obstacle is action-space and information mismatch.", ev:"§3.2, §4.4, App. B", type:"Mechanism + ablation",
+     strength:"The 62%→3% result is the sharpest evidence in the paper.",
+     falsifier:"A transplant that succeeds without adaptation, showing mismatch is not the binding constraint.", note:"Two mechanisms are bundled; the paper does not separate their contributions."},
+    {c:"Agent-as-harness beats code-as-harness.", ev:"Table 1", type:"Comparison",
+     strength:"+3.0 macro on frontier models; wins 4 of 6 settings, ties 1, loses 1.",
+     falsifier:"A frontier model where the K-review condition underperforms h* by a clear margin.", note:"GPT-5.6 on AppWorld ties exactly (96.4 both), and h* is worse than h there."},
+    {c:"Distillation internalises harness behaviour.", ev:"Table 2, Table 4", type:"Intervention + behavioural audit",
+     strength:"82.3% mean recovery over 28 patterns with support-set construction.",
+     falsifier:"Recovery at chance on patterns whose support was not used in training.", note:"Baseline is 0% by construction, so the metric cannot show partial pre-existing behaviour."},
+    {c:"Procedural behaviour transfers better than domain knowledge.", ev:"§4.3 Obs. ❸, Table 2", type:"Post-hoc comparison",
+     strength:"Consistent with the pattern: SB +13.0 over h, AW +32.1, USPTO +18.0 but below h*.",
+     falsifier:"A knowledge-heavy domain where distillation exceeds the harness.", note:"Three domains, one observation. This is a hypothesis, not a finding."},
+    {c:"Routing is the unattractive alternative.", ev:"§1 only", type:"Assertion",
+     strength:"No measurement, no cost model, no router baseline.",
+     falsifier:"A router that beats 44.3 at acceptable cost.", note:"The weakest evidential link in the paper, and the one a reviewer should press hardest."}
+  ];
+  var sel = 0;
+  var btns = document.getElementById("claim-btns");
+  var out = document.getElementById("claim-out");
+  var short = ["Substantial gains","Non-portable","Mismatch","Beats code-as-harness","Internalises","Procedure > knowledge","Routing"];
+  claims.forEach(function(c,i){
+    var b = document.createElement("button");
+    b.className = "btn" + (i===0?" on":"");
+    b.textContent = short[i];
+    b.addEventListener("click", function(){
+      sel = i; Array.prototype.forEach.call(btns.children, function(x){x.classList.remove("on");});
+      b.classList.add("on"); render();
+    });
+    btns.appendChild(b);
+  });
+  function render(){
+    var c = claims[sel];
+    var col = c.type === "Assertion" ? "var(--rose)" : (c.type.indexOf("Intervention")>=0 ? "var(--teal)" : "var(--amber)");
+    out.innerHTML =
+      '<p style="font-family:var(--serif);font-size:18px;color:#ece8de;margin:0 0 14px">“'+c.c+'”</p>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="small">'
+      + '<div><div class="mono" style="color:var(--dimmer);font-size:9px;letter-spacing:.1em">EVIDENCE</div><div style="color:#cfcabc;margin-top:4px">'+c.ev+'</div>'
+      + '<div class="mono" style="color:var(--dimmer);font-size:9px;letter-spacing:.1em;margin-top:12px">TYPE</div><div style="color:'+col+';margin-top:4px">'+c.type+'</div></div>'
+      + '<div><div class="mono" style="color:var(--dimmer);font-size:9px;letter-spacing:.1em">WHAT WOULD FALSIFY IT</div><div style="color:#cfcabc;margin-top:4px">'+c.falsifier+'</div></div>'
+      + '</div>'
+      + '<div class="small" style="margin-top:14px;color:#b9b4a7;border-top:1px solid var(--line);padding-top:12px;line-height:1.55">'+c.strength+'<br><span style="color:var(--dimmer)">'+c.note+'</span></div>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>

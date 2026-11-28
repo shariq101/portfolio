@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocol — The Mental Imagery Atlas</title>
+<meta name="description" content="Pre-registered hypotheses and the runbook.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="protocol">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html" class="active"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">07 · Protocol</p>
+  <h1>Predictions,<br>and how to break them</h1>
+  <p class="lede">Six hypotheses, each with the observation that would refute it, and the run that produces that observation.</p>
+</header>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">07.1</span><h2>Pre-registration</h2></div>
+  <div class="table-wrap"><table id="hyp-table"></table></div>
+  <p class="caption">Written before the checkpoint run. The point of writing it down first is that the predictions can fail, and that a failure is still a result.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">07.2</span><h2>What is measured, and what is not</h2></div>
+  <div class="table-wrap"><table id="status-table"></table></div>
+
+  <div class="prov-banner pending">
+    <span class="dot pending"></span>
+    <span><b>CHECKPOINT PENDING.</b> The 7B run is staged as six resumable Kaggle notebooks. Nothing on this site is presented as a Mirage result until that run completes; the organism is a separate, smaller model and is labelled as such everywhere it appears.</span>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">07.3</span><h2>Run it</h2></div>
+  <pre class="code"><code># local — validate the instrument, train the organism, rebuild the site
+python3 -u scripts/run_calibration.py     # ~60 s
+python3 -u scripts/run_organism.py        # ~9 min, CPU
+python3 scripts/build_site_data.py
+python3 scripts/build_site.py
+
+# kaggle — six staged notebooks, ~1 GPU-hour for the sweep
+notebooks/00_setup.ipynb        # checkpoint + hook smoke test
+notebooks/01_capture.ipynb      # latents + log-probs, resumable shards
+notebooks/02_probe_geometry.ipynb
+notebooks/03_intervene.ipynb    # zero / mean / swap / restore
+notebooks/04_export.ipynb       # atlas.json + contact sheet
+notebooks/05_sanity_check.ipynb # reproduce the paper's accuracy first</code></pre>
+
+  <p>Notebook 05 is not optional. The released VSP scorer is a simulated rollout against the predicted path, not a string match — so a wrong prompt template produces plausible-looking output that scores zero. Reproduce the reported accuracy before believing anything else.</p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

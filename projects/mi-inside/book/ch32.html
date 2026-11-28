@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automated interpretability and agents · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html" class="on"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch32">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p8.html">Part VIII · Orientations</a></p>
+    <p class="ch-num" aria-hidden="true">32</p>
+    <h1>Automated interpretability and agents</h1>
+    <p class="lede">An agent can propose hypotheses, run interventions and write reports faster than a human. It can also produce confident, well-formatted nonsense at scale. The guardrails are an interpretability problem in their own right.</p>
+    <p class="ch-meta">
+      <span>511 words</span><span>≈2 pages</span><span>3 annotated paragraphs</span>
+      <span><a href="../labs/lab27.html">Lab 27</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch32"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Automated interpretability</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Automated labelling pipeline and its validation" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch32" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridfl32)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">AUTOMATED INTERPRETABILITY</text><text x="856" y="26" class="d-mono" text-anchor="end">SEQUENCE</text><rect x="24" y="92" width="832" height="76" rx="6" class="d-plot"/><text x="28.0" y="86" class="d-mono" text-anchor="start">01</text><rect x="28.0" y="102" width="191.0" height="56" rx="4" class="d-block"/><text x="123.5" y="134.0" class="d-node-label" text-anchor="middle">mine</text><text x="123.5" y="147.0" class="d-sub" text-anchor="middle" font-size="9">top activations</text><path d="M219.0 130 L239.0 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch32)"/><text x="239.0" y="86" class="d-mono" text-anchor="start">02</text><rect x="239.0" y="102" width="191.0" height="56" rx="4" class="d-block"/><text x="334.5" y="134.0" class="d-node-label" text-anchor="middle">label</text><text x="334.5" y="147.0" class="d-sub" text-anchor="middle" font-size="9">an agent names it</text><path d="M430.0 130 L450.0 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch32)"/><text x="450.0" y="86" class="d-mono" text-anchor="start">03</text><rect x="450.0" y="102" width="191.0" height="56" rx="4" class="d-block"/><text x="545.5" y="134.0" class="d-node-label" text-anchor="middle">score</text><text x="545.5" y="147.0" class="d-sub" text-anchor="middle" font-size="9">held-out contexts</text><path d="M641.0 130 L661.0 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch32)"/><text x="661.0" y="86" class="d-mono" text-anchor="start">04</text><rect x="661.0" y="102" width="191.0" height="56" rx="4" class="d-node-acc"/><text x="756.5" y="134.0" class="d-node-label" text-anchor="middle">validate</text><text x="756.5" y="147.0" class="d-sub" text-anchor="middle" font-size="9">ablate it</text><line x1="24" y1="188" x2="856" y2="188" class="d-rule-faint"/><text x="24" y="210" class="d-mono" text-anchor="start">ORDER OF OPERATIONS</text><text x="24" y="238" class="d-caption-2" text-anchor="start">Agreement between two models is consistency, not truth.</text></svg></div><figcaption>The causal check is the only one that separates a caption from an explanation.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">An agent can propose hypotheses, run interventions and write reports faster than a human. It can also produce confident, well-formatted nonsense at scale.</p>
+
+<p>Automated interpretability is the field's answer to the cost problem: if a human cannot inspect a million features, build a system that can. This chapter covers the pipeline, the evaluation problem, and the governance questions that come with delegating explanation to a model.</p>
+
+<div class="para" id="p32-1">
+  <div class="src">
+    <p class="pn">¶ 32.1 · The pipeline</p>
+    <p class="quote">Automated interpretability pipelines use language models to generate natural-language feature explanations and to propose and validate mechanistic hypotheses.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A typical loop: sample activating contexts, ask a model to describe the pattern, generate a test (a prompt that should activate the feature), run the test, and revise. The model is both hypothesis generator and experimental designer.</p>
+      <p>The loop's quality depends on the test being independent of the description — otherwise the agent grades its own homework.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>At million-feature scale this is the only feasible approach, and it has produced genuinely useful catalogues. It has also produced labels for features that turn out to be incoherent when a human looks closely.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p32-2">
+  <div class="src">
+    <p class="pn">¶ 32.2 · The evaluation problem</p>
+    <p class="quote">Explanations must be scored against held-out ground truth; agreement between an agent and a human is not evidence of correctness.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>You need a task with a known answer: a synthetic feature model where the true feature is known, or a circuit with a validated mechanism. Then measure precision (are the explanations right?), recall (are the real features found?) and calibration (does confidence track correctness?).</p>
+      <p>Without ground truth, evaluation degenerates into plausibility, and plausibility is what language models are optimised for.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Lab 27 builds a synthetic feature model with known ground truth and scores an agent on it. The result is usually humbling: precision is high on frequent features and low on rare ones, with confidence roughly constant.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p32-3">
+  <div class="src">
+    <p class="pn">¶ 32.3 · Governance</p>
+    <p class="quote">Automated interpretability raises governance concerns: who audits the auditor, and what happens when explanations are generated by the system being explained?</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three risks. <b>Self-serving explanation</b>: a model explaining itself has an incentive to be exculpatory. <b>Scale without verification</b>: a million labels cannot be checked, so errors propagate. <b>False assurance</b>: a confident report is treated as an audit.</p>
+      <p>The mitigations are structural: independent ground truth, human spot-checks, and a rule that automated explanations are inputs to a decision, not the decision.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey proposes guardrails for automated interpretability, and they are essentially the same controls as Chapter 22's framework applied to an agent instead of a circuit.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box caveat">
+  <span class="blabel">The honest summary</span>
+  <p>Automation solves the throughput problem and not the validity problem. It makes the field's claims cheaper to produce and no easier to check, which shifts the bottleneck from discovery to verification — and verification is where the field was already weakest.</p>
+</div>
+
+</div><figure class="fig" data-fig="monitor"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>A monitor is a decision</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 340" role="img" aria-label="ROC curves and precision at three base rates" preserveAspectRatio="xMidYMid meet"><defs><marker id="armonitor" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aamonitor" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abmonitor" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridmonitor" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="340" fill="url(#gridroc)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">A MONITOR IS A DECISION, NOT A CURVE</text><rect x="80" y="60" width="220" height="220" class="d-plot"/><line x1="80" y1="280" x2="300" y2="280" class="d-axis"/><line x1="80" y1="280" x2="80" y2="60" class="d-axis"/><text x="300" y="302" class="d-mono" text-anchor="end" font-size="8">false positive rate</text><text x="72" y="52" class="d-mono" text-anchor="start" font-size="8">true positive</text><path d="M80 280 L91 129 L102 115 L113 106 L124 100 L135 95 L146 91 L157 87 L168 84 L179 81 L190 78 L201 76 L212 74 L223 72 L234 70 L245 68 L256 66 L267 64 L278 63 L289 61 L300 60" class="d-curve-acc"/><path d="M80 280 L91 224 L102 203 L113 187 L124 174 L135 163 L146 153 L157 143 L168 135 L179 127 L190 119 L201 112 L212 106 L223 99 L234 93 L245 87 L256 81 L267 76 L278 70 L289 65 L300 60" class="d-curve-dim"/><text x="120" y="94" class="d-label-acc" text-anchor="start" font-size="9">fitted probe 0.99</text><text x="190" y="152" class="d-label" text-anchor="start" font-size="9">after fine-tuning 0.74</text><text x="380" y="66" class="d-mono" text-anchor="start">PRECISION AT PREVALENCE</text><text x="380" y="110" class="d-label" text-anchor="start">10%</text><rect x="440" y="96" width="240" height="20" rx="3" class="d-track"/><rect x="440" y="96" width="221" height="20" rx="3" class="d-bar-acc"/><text x="690" y="111" class="d-mono" text-anchor="start" font-size="10">92%</text><text x="380" y="172" class="d-label" text-anchor="start">1%</text><rect x="440" y="158" width="240" height="20" rx="3" class="d-track"/><rect x="440" y="158" width="120" height="20" rx="3" class="d-bar-warn"/><text x="690" y="173" class="d-mono" text-anchor="start" font-size="10">50%</text><text x="380" y="234" class="d-label" text-anchor="start">0.1%</text><rect x="440" y="220" width="240" height="20" rx="3" class="d-track"/><rect x="440" y="220" width="22" height="20" rx="3" class="d-bar-warn"/><text x="690" y="235" class="d-mono" text-anchor="start" font-size="10">9%</text><text x="380" y="300" class="d-caption-2" text-anchor="start">Same probe. The base rate decides whether it is a safeguard or a queue.</text><text x="380" y="322" class="d-caption-2" text-anchor="start">Report precision at deployment prevalence, not AUROC.</text></svg></div><figcaption>The same probe is a safeguard at 10% prevalence and a queue at 0.1%.</figcaption></figure><div class="ch-body"><h2><span class="s">32.4</span> Exercises</h2>
+<ol>
+  <li><b>Ground truth.</b> Build a synthetic feature model with 20 known features. Score an agent's explanations.</li>
+  <li><b>Calibration.</b> Ask the agent for confidence. Does it track accuracy?</li>
+  <li><b>Independent test.</b> Design a test the agent cannot influence. Does its explanation predict the test?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch31.html"><span>Previous</span><b>31 · Six orientations</b></a><a class="next" href="ch33.html"><span>Next</span><b>33 · Choosing an orientation</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

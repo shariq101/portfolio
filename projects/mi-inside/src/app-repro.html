@@ -1,0 +1,36 @@
+<p>This edition's measured numbers come from four experiments that run on one machine in under ten minutes. This appendix records the environment, the seeds, and the commands, so that a reader can reproduce or contradict them.</p>
+
+<h2><span class="s">D.1</span> What was actually run</h2>
+<table>
+  <thead><tr><th>Experiment</th><th>What it measures</th><th>Runtime</th><th>Result file</th></tr></thead>
+  <tbody>
+    <tr><td>superposition</td><td>Toy model packing vs sparsity</td><td>&lt; 1 min</td><td><span class="mono">results/superposition.json</span></td></tr>
+    <tr><td>sae</td><td>Dictionary recovery on superposed activations</td><td>&lt; 2 min</td><td><span class="mono">results/sae.json</span></td></tr>
+    <tr><td>probe</td><td>Decodable-but-unused feature</td><td>&lt; 1 min</td><td><span class="mono">results/probe_vs_use.json</span></td></tr>
+    <tr><td>induction</td><td>Formation, ablation, logit lens</td><td>~4 min</td><td><span class="mono">results/induction.json</span></td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">D.2</span> Environment</h2>
+<pre><code>python 3.14
+torch 2.11 (CPU; no MPS kernels required)
+numpy, scikit-learn
+seed: torch.manual_seed(0), random.seed(0)
+device: cpu</code></pre>
+
+<h2><span class="s">D.3</span> Commands</h2>
+<pre><code># from the project root
+python3 -m venv .venv && .venv/bin/pip install torch numpy scikit-learn
+cd mi-inside
+../.venv/bin/python experiments.py            # all four
+../.venv/bin/python experiments.py induction  # one
+python3 build.py --stats                     # rebuild pages, print word counts</code></pre>
+
+<h2><span class="s">D.4</span> Seeds and determinism</h2>
+<p>Every experiment sets a global seed before constructing parameters. The induction experiment is the least deterministic because cuDNN-free CPU kernels still vary in summation order; the copy accuracy transition moves by at most one checkpoint across runs. Where a number in the book is a single seed, the text says so.</p>
+
+<h2><span class="s">D.5</span> What is not reproduced</h2>
+<p>Numbers attributed to the survey's cited papers are theirs, not ours, and are marked with the paper in the text. The fidelity figures for cross-layer transcoders (≈50% top-1 agreement), the sleeper-agent result, and the >99% AUROC backdoor probe are literature values. This edition did not re-run them, and the labs specify how a reader could.</p>
+
+<h2><span class="s">D.6</span> Compute budget for the labs</h2>
+<p>Each lab is specified for a free Kaggle notebook: 2 CPU cores, 16 GB RAM, 30 GPU-hours per week, 20 GB disk. The four measured experiments fit in the CPU tier. Labs 10, 12, 17 and 25 are the only ones that want a GPU for a comfortable run; each has a CPU-scale reduction in its protocol.</p>

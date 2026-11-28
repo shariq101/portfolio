@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratory manual — The Measurement Engine</title>
+<meta name="description" content="Fourteen labs with runnable skeletons, broken baselines, and deliverables. Includes the shared harness, environment setup, and grading rubric.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="labs">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Part IV <em>·</em> Practice</p>
+    <h1>Laboratory manual
+      <span class="sub">Fourteen labs. Every one has a skeleton, a deliberately broken baseline, and a number you must explain.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Language</dt><dd>Python 3.10+</dd></div>
+      <div><dt>Hard deps</dt><dd>stdlib only for weeks 1–7 (one small model optional)</dd></div>
+      <div><dt>Grading</dt><dd>Explanation, not output</dd></div>
+      <div><dt>Submission</dt><dd>Repo + 200–400 word note per lab</dd></div>
+    </div>
+
+    <p class="lead">
+      The labs are the course. Everything else is scaffolding for them. Each lab is designed so
+      that the naive implementation produces a plausible but wrong answer, and the deliverable is
+      the diagnosis. If you finish a lab and your number looks right, you have probably not done
+      the lab.
+    </p>
+
+    <h2>Setup</h2>
+    <p>
+      Weeks 1–7 need no model at all: the exercises operate on record files and small synthetic
+      data, which is deliberate. You should be able to run the entire measurement pipeline against
+      a <em>fake</em> backend that returns deterministic log-probs, and only then swap in a real
+      one. This is how you debug a harness without burning compute.
+    </p>
+    <pre><code><span class="c"># repository layout the labs assume</span>
+.
+├── harness/
+│   ├── __init__.py
+│   ├── task.py          <span class="c"># Task, Item, Record</span>
+│   ├── backends.py      <span class="c"># FakeBackend, HFBackend, APIBackend</span>
+│   ├── metrics.py       <span class="c"># acc, acc_norm, pmi, em, f1</span>
+│   ├── stats.py         <span class="c"># bootstrap, cluster_bootstrap, mcnemar</span>
+│   ├── cache.py         <span class="c"># request-hash cache</span>
+│   └── report.py        <span class="c"># table + eval card rendering</span>
+├── tasks/               <span class="c"># yaml + jinja</span>
+├── samples/             <span class="c"># per-item jsonl, one file per run</span>
+├── labs/
+│   ├── lab01/ ... lab14/
+└── Makefile
+</code></pre>
+
+    <h3>The fake backend</h3>
+    <p>
+      Start here. A backend that hashes the context to a seed and returns reproducible log-probs
+      lets you test every piece of logic before touching a model. It also makes the labs runnable
+      on a laptop with no GPU, which is a hard requirement for a course like this.
+    </p>
+    <pre><code><span class="k">import</span> hashlib, math
+
+<span class="k">class</span> FakeBackend:
+    <span class="s">"""Deterministic, absurdly fast, wrong in an instructive way."""</span>
+    <span class="k">def</span> __init__(self, seed=<span class="n">0</span>, bias=<span class="n">0.0</span>):
+        self.seed, self.bias = seed, bias
+
+    <span class="k">def</span> _u(self, s):
+        h = hashlib.sha256(f<span class="s">"{self.seed}:{s}"</span>.encode()).digest()
+        <span class="k">return</span> int.from_bytes(h[:8], <span class="s">"big"</span>) / <span class="n">2</span>**<span class="n">64</span>
+
+    <span class="k">def</span> loglikelihood(self, ctx, cont):
+        <span class="c"># deterministic pseudo-logprob, length-sensitive on purpose</span>
+        n_tok = <span class="k">max</span>(<span class="n">1</span>, <span class="k">len</span>(cont.split()))
+        base = -<span class="n">2.0</span> * self._u(ctx + <span class="s">"|"</span> + cont) + self.bias
+        <span class="k">return</span> n_tok * base, base &gt; -<span class="n">1.0</span>
+</code></pre>
+
+    <h2>The fourteen labs</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Wk</th><th>Lab</th><th>Broken baseline</th><th>Deliverable</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>Score by hand, twice</td><td>Option order rotated; 17% of answers flip</td><td>The two protocols and which you would publish</td></tr>
+          <tr><td>02</td><td>Log-probability arithmetic</td><td>Context and continuation encoded separately</td><td>Conformance test + the discrepancy histogram</td></tr>
+          <tr><td>03</td><td>Four metrics</td><td>Raw-sum scoring that prefers short distractors</td><td>Metric disagreement matrix</td></tr>
+          <tr><td>04</td><td>Order sweep</td><td>One shot order reported as “5-shot”</td><td>Distribution over 24 permutations</td></tr>
+          <tr><td>05</td><td>Your own harness</td><td>Cache keyed on task name</td><td>Re-score from logs, byte-identical</td></tr>
+          <tr><td>06</td><td>Intervals that survive</td><td>Marginal CIs used for a paired claim</td><td>Four intervals + DEFF + McNemar</td></tr>
+          <tr><td>07</td><td>Reproduce a table</td><td>Template differs by one space</td><td>Eval card + post-mortem</td></tr>
+          <tr><td>08</td><td>Re-derive Table 1</td><td>Ranking under one format assumed invariant</td><td>Two rankings + paired analysis + caption</td></tr>
+          <tr><td>09</td><td>Break the ten tropes</td><td>Following a trope makes the decision worse</td><td>Ten manipulations, two of which you build</td></tr>
+          <tr><td>10</td><td>Write the rejection</td><td>Review attacks claims the paper never made</td><td>Review + author response</td></tr>
+          <tr><td>11</td><td>Port a task</td><td>Answer space differs between harnesses</td><td>Divergence table + porting note</td></tr>
+          <tr><td>12</td><td>Fit the items</td><td>Negative-discrimination items left in</td><td>Information curve + re-ranking</td></tr>
+          <tr><td>13</td><td>Contaminate and detect</td><td>n-gram probe on paraphrased items</td><td>Two ROCs + the honest paragraph</td></tr>
+          <tr><td>14</td><td>Sandbox an agent</td><td>Verifier editable by the model</td><td>Four metrics + reward-hacking rate</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Two labs in full</h2>
+    <p>
+      The weekly pages carry the full instructions for each lab. Here are two in complete form, so
+      you can see the expected shape of the work.
+    </p>
+
+    <h3>Lab 5 · A harness you would defend</h3>
+    <pre><code><span class="c"># labs/lab05/run.py — the skeleton you are given</span>
+<span class="k">from</span> harness.task <span class="k">import</span> load_task
+<span class="k">from</span> harness.backends <span class="k">import</span> FakeBackend
+<span class="k">from</span> harness.report <span class="k">import</span> score, write_samples
+
+task = load_task(<span class="s">"tasks/arc_challenge.yaml"</span>, limit=<span class="n">500</span>)
+backend = FakeBackend(seed=<span class="n">7</span>, bias=<span class="n">0.35</span>)
+
+result = score(task, backend, metric=<span class="s">"acc_norm"</span>)
+write_samples(result, <span class="s">"samples/lab05.jsonl"</span>)
+<span class="k">print</span>(result.summary())     <span class="c"># -> score, n, se, ci95</span>
+</code></pre>
+    <p class="small">
+      <strong>What is broken.</strong> The provided <code>cache.py</code> keys on
+      <code>(task.name, doc_id, model_id)</code>. Change the template by one space, rerun, and the
+      score does not move — because the cache hits. Your job: prove the bug, fix the key, and
+      demonstrate the score change with a diff of the rendered contexts.
+    </p>
+    <p class="small">
+      <strong>What is graded.</strong> The per-sample record schema, the cache key design, and the
+      re-scoring test. Not the score.
+    </p>
+
+    <h3>Lab 9 · Break each recommendation</h3>
+    <p class="small">
+      For each trope, construct the smallest experiment where compliance is worse than
+      non-compliance. Two worked examples are given in the lab README; you must build three
+      yourself and explain why the remaining five are hard to break (or break them too). The
+      deliverable is a table with columns: trope, manipulation, compliant score, non-compliant
+      score, mechanism, and the decision that flips.
+    </p>
+    <p class="small muted">
+      This lab has no single right answer and is graded on the sharpness of the manipulations. A
+      manipulation that changes three things at once is worthless; one that changes exactly one
+      and flips a decision is full marks.
+    </p>
+
+    <h2>Grading rubric</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Band</th><th>Code</th><th>Explanation</th><th>Diagnosis</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Distinction</strong></td><td>Runs, reproducible, per-item logs</td><td>Names the mechanism, not the symptom</td><td>Predicts the result before running, then reconciles</td></tr>
+          <tr><td><strong>Pass</strong></td><td>Runs, mostly reproducible</td><td>Correct description of what happened</td><td>Finds the discrepancy after running</td></tr>
+          <tr><td><strong>Marginal</strong></td><td>Runs with manual steps</td><td>Describes the output</td><td>Cannot explain a discrepancy</td></tr>
+          <tr><td><strong>Fail</strong></td><td>Does not run</td><td>Restates the instructions</td><td>Claims a match that is not there</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box lab">
+      <span class="label">The one rule</span>
+      <p>
+        No lab is accepted without the samples file. If your result cannot be recomputed from
+        artefacts without your code running the model again, it is not a result — it is a
+        screenshot. This rule is enforced mechanically: the grader will delete your model cache and
+        attempt a re-score.
+      </p>
+    </div>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Laboratory manual · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

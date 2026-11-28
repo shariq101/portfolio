@@ -1,0 +1,78 @@
+<div class="ch-body">
+
+<p class="epigraph">Verbatim matching finds memorised spans. Influence functions estimate the derivative of a prediction with respect to a training example. Both answer “why this output?”, at very different cost.</p>
+
+<p>Training data attribution closes the loop from behaviour back to the corpus. This chapter covers the two families — verbatim and gradient-based — their costs, and the reason neither is yet a reliable audit tool at frontier scale.</p>
+
+<div class="para" id="p29-1">
+  <div class="src">
+    <p class="pn">¶ 29.1 · Verbatim attribution</p>
+    <p class="quote">OLMoTrace identifies memorised spans by finding maximal matching substrings between an output and the training corpus.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Build a suffix automaton or a suffix array over the corpus, then find the longest common substrings between a generation and the index. A long exact match is evidence of memorisation; a short one is not, because short spans recur by chance.</p>
+      <p>The method is exact and cheap at query time, and it costs a corpus index that must be rebuilt as the corpus changes.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Verbatim attribution is the only TDA method that has been deployed at scale, because it answers a question with a legal answer: was this text in the training data? It cannot answer "did this example cause this behaviour".</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p29-2">
+  <div class="src">
+    <p class="pn">¶ 29.2 · Influence functions</p>
+    <p class="quote">Gradient-based attribution estimates the contribution of individual training samples to a prediction via the parameter response to removing a sample.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The influence of training point <span class="term">z</span> on a test loss is <span class="term">−∇L(z)<sup>⊤</sup>H<sup>−1</sup>∇L(test)</span>, where <span class="term">H</span> is the Hessian of the empirical risk. It is the infinitesimal version of "remove the point and retrain".</p>
+      <p>The inverse Hessian is the expensive part: <span class="term">d × d</span> for <span class="term">d</span> parameters. Approximations (diagonal, low-rank, K-FAC) make it tractable and change the answer.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In practice influence estimates are noisy, sensitive to the Hessian approximation, and unreliable for deep networks — the convexity assumptions behind the derivation fail. They are useful for ranking candidates, not for causal claims.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p29-3">
+  <div class="src">
+    <p class="pn">¶ 29.3 · TRAK and TracIn</p>
+    <p class="quote">Retraining-based approaches such as datamodels and TRAK estimate influence by training many models or by using training trajectories.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p><b>TracIn</b> accumulates the gradient dot product between a training example and a test example across checkpoints: <span class="term">Σ<sub>t</sub> η<sub>t</sub> ∇L(z; θ<sub>t</sub>)·∇L(test; θ<sub>t</sub>)</span>. It needs no Hessian and is cheap if you saved checkpoints.</p>
+      <p><b>TRAK</b> approximates the retraining effect with random projections and an ensemble of models, trading compute for a better-behaved estimator.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>TracIn's implicit assumption is that the loss landscape is smooth enough for gradient alignment to approximate removal. That assumption is false near memorisation, which is exactly where you want the method to work.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p29-4">
+  <div class="src">
+    <p class="pn">¶ 29.4 · The scale problem</p>
+    <p class="quote">These approaches remain limited at scale, and recent work has begun linking data attribution to internal features and mechanisms.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two bottlenecks. <b>Compute</b>: influence over a trillion tokens is a trillion dot products, and the Hessian is out of reach. <b>Identifiability</b>: many training examples contribute to any output, and the attribution is a share among them, not a cause.</p>
+      <p>The promising direction is to attribute to <em>features</em> rather than examples: which dictionary feature carries the memorised span, and which data trained it? That composes TDA with dictionaries and is an open problem.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>For safety, the use case is provenance and copyright, where verbatim matching is enough, and unlearning, where influence is the natural target. Unlearning by influence is not yet reliable: the removed fact often returns under paraphrase.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">29.5</span> Exercises</h2>
+<ol>
+  <li><b>Plant a duplicate.</b> Insert a unique sentence 100 times into a corpus, train, and check whether verbatim matching finds it.</li>
+  <li><b>TracIn.</b> Compute TracIn scores for 1,000 training examples. Do the planted ones rank at the top?</li>
+  <li><b>Hessian approximation.</b> Compare diagonal and low-rank influence estimates on a small model. How much do the rankings differ?</li>
+</ol>
+
+</div>

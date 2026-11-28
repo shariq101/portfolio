@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter I · The MU-puzzle — The Formal Systems Course</title>
+<meta name="description" content="An animated lesson on Chapter I of Gödel, Escher, Bach: the MIU-system, its four rules, the I-count invariant, and why a decision procedure cannot just wait for MU.">
+<link rel="stylesheet" href="course.css">
+<script>document.documentElement.classList.add("js");</script>
+<noscript><style>
+  body{overflow:auto} .deck{position:static} .slide{position:static;opacity:1;visibility:visible;
+  transform:none;display:block;margin:0 0 48px;padding:24px} .controls{display:none}
+  .slide-inner{grid-template-columns:1fr}
+</style></noscript>
+</head>
+<body data-deck="ch1">
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="glyph">MIU</span> <span class="full">Formal Systems Course</span></a>
+  <span class="chapter-tag">Chapter I · The MU-puzzle</span>
+  <span class="count"><b data-count>1</b><span> / <span data-total>19</span></span></span>
+</header>
+<div class="progress"><i data-progress></i></div>
+
+<main class="deck">
+  <!-- 1 ------------------------------------------------------------- cover -->
+  <section class="slide slide--cover is-active">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Chapter I · printed pages 41–49 · six sections</p>
+        <p class="chapter-no anim" style="--d:1">I</p>
+        <h1 class="anim" style="--d:2">Can you turn<br>MI into MU?</h1>
+        <p class="lead anim" style="--d:3">Four rules, one axiom, three symbols. The question sounds
+        like a game with a trick. It is a lesson about what a rule is allowed to notice — and about
+        the difference between a machine that can say <em>yes</em> and one that can also say
+        <em>no</em>.</p>
+        <p class="small anim" style="--d:4">Use <b>→</b> or the Next button. Derivations build one
+        line at a time; the last button on each act is a question.</p>
+        <p class="tiny anim" style="--d:5">Chapter map: Formal Systems · Theorems, Axioms, Rules ·
+        Inside and Outside the System · Jumping out of the System · M-Mode, I-Mode, U-Mode ·
+        Decision Procedures.</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">The target</p>
+        <div class="cover-strings" style="font-size:clamp(1.3rem,3.2vw,1.9rem);gap:14px">
+          <span>MI</span>
+          <span style="color:var(--muted);font-size:.6em;letter-spacing:.2em">↓ &nbsp; the four rules</span>
+          <span style="color:var(--muted);font-size:.6em;letter-spacing:.2em">?</span>
+          <span class="q" style="color:var(--crimson)">MU</span>
+        </div>
+        <p class="stage-note">The rules are on the next slides. Take them literally: they are not
+        advice about strings, they are licences to write one.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 --------------------------------------------------------------- act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act one of three</p>
+      <p class="act-no anim" style="--d:0">01</p>
+      <h2 class="anim" style="--d:1">The system</h2>
+      <p class="anim" style="--d:2">Before the question can be answered, the rules have to be
+      stated with no interpretation smuggled in. This is the chapter's whole opening move.</p>
+    </div>
+  </section>
+
+  <!-- 3 ------------------------------------------------------- the alphabet -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The alphabet</p>
+        <h2 class="anim" style="--d:1">Three symbols, and one string given for free</h2>
+        <p class="lead anim" style="--d:2">The MIU-system uses exactly three symbols. A
+        <b>string</b> is any finite row of them. One string is handed to you: <span class="str">MI</span>.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>M</b>, <b>I</b> and <b>U</b> mean nothing here. Not
+          zero, one, two; not move, increase, undo. They are shapes.</li>
+          <li class="anim" style="--d:4"><b>MI is an axiom.</b> It is a theorem because it was given,
+          not because anything was proved.</li>
+          <li class="anim" style="--d:5">The question — <em>is MU a theorem?</em> — asks whether
+          there is a finite derivation from MI to MU. It does not ask whether MU is true, because
+          nothing has been said about what MU would mean.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The system begins with form and no
+        content. Every later claim about it must be earned from the three symbols and the rules.</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">The pieces</p>
+        <div class="triad" style="margin-bottom:14px">
+          <div class="panel"><span class="str">M</span><p>a symbol</p></div>
+          <div class="panel"><span class="str">I</span><p>a symbol</p></div>
+          <div class="panel"><span class="str">U</span><p>a symbol</p></div>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>Axiom</h4>
+          <p style="font-family:var(--mono);font-size:1.3rem;letter-spacing:.14em;color:var(--lapis-dk)">MI</p>
+        </div>
+        <p class="stage-note">Strings can be any length. New ones are made only by the four rules
+        on the next slide.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4 ---------------------------------------------------------- the rules -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The rules</p>
+        <h2 class="anim" style="--d:1">Four licences to write</h2>
+        <p class="lead anim" style="--d:2">The letter <b>x</b> and <b>y</b> stand for any string,
+        including the empty one. That is all the machinery there is — no arithmetic, no meaning, no
+        counting.</p>
+        <p class="cement anim" style="--d:3"><b>Read the shapes, not the letters</b>Rule I appends;
+        rule II copies everything after M; rule III replaces a block of three I's with a U; rule IV
+        deletes a block of two U's.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The complete rule book</p>
+        <div class="rules">
+          <div class="rule">
+            <div class="rn">Rule I</div>
+            <div class="rf">x<span class="i">I</span> <span class="arrow">→</span> x<span class="i">I</span><span class="new">U</span></div>
+          </div>
+          <div class="rule">
+            <div class="rn">Rule II</div>
+            <div class="rf"><span class="m">M</span>x <span class="arrow">→</span> <span class="m">M</span>xx</div>
+          </div>
+          <div class="rule">
+            <div class="rn">Rule III</div>
+            <div class="rf">x<span class="i">III</span>y <span class="arrow">→</span> x<span class="new">U</span>y</div>
+          </div>
+          <div class="rule">
+            <div class="rn">Rule IV</div>
+            <div class="rf">x<span class="u">UU</span>y <span class="arrow">→</span> xy</div>
+          </div>
+        </div>
+        <p class="stage-note">Rule II is the dramatic one: it doubles the whole tail. Rule III is
+        the only rule that shortens a string, and rule IV is the only one that removes symbols
+        outright.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5 ---------------------------------------------------------- one-way -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">One-way</p>
+        <h2 class="anim" style="--d:1">A rule is not an equation</h2>
+        <p class="lead anim" style="--d:2">From <span class="str">MII</span>, rule II gives
+        <span class="str">MIIII</span>. The reverse is not a move. Rules are read left to right,
+        and they apply to the <em>whole</em> string that matches their pattern.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">From <span class="str">MIIII</span> you can still get
+          <span class="str">MIIIIU</span> by rule I — but you cannot get back to <span class="str">MI</span>.</li>
+          <li class="anim" style="--d:4">Rule III may replace <em>any</em> block of three I's, not
+          only one at the end.</li>
+          <li class="anim" style="--d:5">The rules never tell you which move to make. They say what
+          <em>may</em> be written next, never what <em>must</em>.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>“Rules are one-way” is the chapter's
+        first warning against reading a derivation backwards as if it were algebra.</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">The move, and the move that does not exist</p>
+        <div class="arrowline"><span class="str">MII</span><span class="line"></span><span class="str">MIIII</span></div>
+        <p class="tiny" style="margin:6px 0 16px">rule II, read forwards</p>
+        <div class="arrowline back"><span class="str">MIIII</span><span class="line"></span><span class="str">MII</span></div>
+        <p class="tiny" style="margin:6px 0 0">no rule licenses this — the pattern does not match
+        right-to-left</p>
+        <div style="margin-top:18px"><span class="stamp">Not a move</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6 ------------------------------------------------------- derivation -->
+  <section class="slide" data-steps-closed>
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">A derivation</p>
+        <h2 class="anim" style="--d:1">Six lines, each with a licence</h2>
+        <p class="lead anim" style="--d:2">A derivation is a sequence, not a set: every line is
+        written because a rule applied to a line above it. Press <b>Next</b> to build it.</p>
+        <p class="cement anim" style="--d:3"><b>Cement this</b>The string at the bottom is a
+        theorem <em>because</em> this list exists. A theorem is a string with a history.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">MI → … → MIIIIUIIIIUU</p>
+        <ol class="deriv">
+          <li class="step"><span class="str">MI</span><span class="why">axiom</span></li>
+          <li class="step"><span class="str">MII</span><span class="why">rule II</span></li>
+          <li class="step"><span class="str">MIIII</span><span class="why">rule II</span></li>
+          <li class="step"><span class="str">MIIIIU</span><span class="why">rule I</span></li>
+          <li class="step"><span class="str">MIIIIUIIIIU</span><span class="why">rule II</span></li>
+          <li class="step"><span class="str">MIIIIUIIIIUU</span><span class="why">rule I</span></li>
+        </ol>
+        <p class="steps-note"><b>Next</b> reveals a line; <b>Back</b> takes one away.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7 --------------------------------------------------------- vocabulary -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Vocabulary</p>
+        <h2 class="anim" style="--d:1">Four words that will be used for 700 pages</h2>
+        <p class="lead anim" style="--d:2">None of them is a compliment. Each names a role inside
+        the system, and the roles are defined by the rules rather than by what the strings say.</p>
+        <p class="cement anim" style="--d:3"><b>Cement this</b>“Theorem” in a formal system does
+        not mean “true”. It means “reachable”. Truth needs an interpretation, and this chapter has
+        not supplied one.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The vocabulary of a formal system</p>
+        <table class="truth-table">
+          <thead><tr><th>Word</th><th>What it names</th></tr></thead>
+          <tbody>
+            <tr><td>string</td><td>Any finite row of symbols from the alphabet.</td></tr>
+            <tr><td>axiom</td><td>A theorem given at the start, owing nothing to a rule.</td></tr>
+            <tr><td>rule</td><td>A licence: if a string matches this pattern, that string may be written.</td></tr>
+            <tr><td>derivation</td><td>A finite list of strings, each an axiom or licensed by a rule from an earlier line.</td></tr>
+            <tr><td>theorem</td><td>Any string that has a derivation.</td></tr>
+          </tbody>
+        </table>
+        <p class="stage-note">The five terms are mutually defined, and that is deliberate: the
+        system is a closed economy of marks.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8 -------------------------------------------------------- bag of letters -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">A warning</p>
+        <h2 class="anim" style="--d:1">A string is not a bag of letters</h2>
+        <p class="lead anim" style="--d:2">Rule III does not “find a U anywhere and swap things
+        around”. It matches three I's <em>in a row</em>, with anything before and after. Rule IV
+        matches two U's in a row. Order is the whole substance.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">No rule can move a symbol, insert one in the middle, or
+          count how many there are.</li>
+          <li class="anim" style="--d:4">The same symbols in a different order are a different
+          string, and may have a different history.</li>
+          <li class="anim" style="--d:5">This is the <b>Requirement of Formality</b>: a rule may
+          look at the shapes and their order, and at nothing else.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Formality is not a denial that
+        strings mean something. It is a restriction on what a rule is allowed to consult.</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">Same symbols, different objects</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>a string</h4>
+          <p class="str" style="font-size:1.35rem">MIIUIIU</p>
+          <p class="tiny" style="margin:6px 0 0">one row, read left to right; rule III sees
+          <span class="str" style="font-size:.95em">III</span> nowhere here</p>
+        </div>
+        <div class="panel">
+          <h4>a bag of letters</h4>
+          <p class="str" style="font-size:1.35rem;letter-spacing:.5em">M I I U I I U</p>
+          <p class="tiny" style="margin:6px 0 0">the same inventory, no order — no rule applies to
+          this, because it is not a string</p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 9 --------------------------------------------------------------- act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act two of three</p>
+      <p class="act-no anim" style="--d:0">02</p>
+      <h2 class="anim" style="--d:1">Two ways of looking</h2>
+      <p class="anim" style="--d:2">A clerk can run the rules without understanding them. A
+      mathematician can understand them without running them. The chapter needs both, and gives
+      them names.</p>
+    </div>
+  </section>
+
+  <!-- 10 -------------------------------------------------------------- modes -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">M-mode, I-mode, U-mode</p>
+        <h2 class="anim" style="--d:1">One string, three readers</h2>
+        <p class="lead anim" style="--d:2">These are not three philosophies. They are three
+        positions a person can take toward the same marks, and the chapter will keep switching
+        between them.</p>
+        <p class="cement anim" style="--d:3"><b>Cement this</b>M-mode follows rules; I-mode asks
+        why they are the rules; U-mode asks what is true of <em>every</em> string the rules can
+        produce. The invariant lives in U-mode.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="modes">
+        <p class="stage-label">Choose a reader</p>
+        <div class="modes">
+          <button class="is-on" data-mode="M" data-reading="MIIIIU"
+            data-sub="A legal string. The clerk checks the pattern and writes the next line; the meaning of M, I and U never comes up.">
+            <b>M-mode</b>mechanical</button>
+          <button data-mode="I" data-reading="MI → MII → MIIII → MIIIIU"
+            data-sub="A short derivation. The mathematician sees why each rule was applied, and can explain the move without consulting a table.">
+            <b>I-mode</b>intelligent</button>
+          <button data-mode="U" data-reading="I-count 4 ≡ 1 (mod 3)"
+            data-sub="A statement about all theorems at once. Nobody derived it from a single string; it is a fact about the system.">
+            <b>U-mode</b>ultra</button>
+        </div>
+        <div class="mode-read">
+          <div class="reading">MIIIIU</div>
+          <div class="sub">A legal string. The clerk checks the pattern and writes the next line;
+          the meaning of M, I and U never comes up.</div>
+        </div>
+        <p class="stage-note">The three readings are of the same object. None of them is the
+        “real” one.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 11 ------------------------------------------------------- inside/outside -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Inside and outside</p>
+        <h2 class="anim" style="--d:1">The rules cannot see their own shadow</h2>
+        <p class="lead anim" style="--d:2">Inside the system, every question is answered by
+        deriving a string. Outside it, you can make a claim about the set of all derivable
+        strings — and that is a different kind of claim.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>Inside:</b> “MIIIIU is a theorem” has a proof you can
+          write: six lines.</li>
+          <li class="anim" style="--d:4"><b>Outside:</b> “no theorem has an I-count divisible by
+          three” has no derivation inside the system at all.</li>
+          <li class="anim" style="--d:5">The chapter's answer to the MU-puzzle is an outside
+          statement. That is why it cannot be found by trying rules harder.</li>
+        </ul>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Two storeys</p>
+        <svg class="diagram" viewBox="0 0 440 270" role="img" aria-label="A box of derivations, and an observer outside it">
+          <rect x="58" y="78" width="250" height="150" rx="9" fill="#fbf7ec" stroke="#1d3f77" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <text x="76" y="102" class="lbl" fill="#1d3f77">Inside the system</text>
+          <text x="76" y="130" class="mono-lbl">MI</text>
+          <text x="76" y="152" class="mono-lbl">MII</text>
+          <text x="76" y="174" class="mono-lbl">MIIII</text>
+          <text x="76" y="196" class="mono-lbl">MIIIIU</text>
+          <text x="76" y="218" font-size="10" fill="#6d6355">each line licensed by a rule</text>
+          <circle cx="360" cy="96" r="17" fill="#f2e6c9" stroke="#a8792a" stroke-width="1.5"/>
+          <circle cx="360" cy="96" r="5" fill="#132b52"/>
+          <text x="386" y="94" class="lbl" fill="#a8792a">Outside</text>
+          <text x="386" y="110" font-size="10" fill="#6d6355">the observer</text>
+          <path class="link" d="M346 104 L318 128" />
+          <path class="link" d="M350 112 L312 160" />
+          <path class="link" d="M354 120 L312 194" />
+          <text x="318" y="248" font-size="11" fill="#a8792a">“no theorem has I-count ≡ 0”</text>
+        </svg>
+        <p class="stage-note">The dashed line is not a wall in the mathematics; it is the
+        difference between using the rules and talking about all their uses.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 12 ------------------------------------------------------------ I-count -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The invariant, part one</p>
+        <h2 class="anim" style="--d:1">Count the I's</h2>
+        <p class="lead anim" style="--d:2">To see what the rules preserve, watch one quantity:
+        the number of I's in a string. Write it <b>#I</b>. Each rule changes it in a fixed way.</p>
+        <p class="cement anim" style="--d:3"><b>Cement this</b>The rules look local — append here,
+        copy there — but their effect on #I is global and exact. That gap is where the proof will
+        live.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">What each rule does to #I</p>
+        <table class="truth-table">
+          <thead><tr><th>Rule</th><th>Shape of the move</th><th>#I becomes</th></tr></thead>
+          <tbody>
+            <tr><td>I</td><td>append a U</td><td>#I &nbsp;(unchanged)</td></tr>
+            <tr><td>II</td><td>duplicate the tail</td><td>2 × #I</td></tr>
+            <tr><td>III</td><td>III → U</td><td>#I − 3</td></tr>
+            <tr><td>IV</td><td>UU → nothing</td><td>#I &nbsp;(unchanged)</td></tr>
+          </tbody>
+        </table>
+        <p class="stage-note">Two rules leave the count alone, one doubles it, one subtracts
+        exactly three. Nothing here can add a single I.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 13 ---------------------------------------------------------- invariant -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The invariant, part two</p>
+        <h2 class="anim" style="--d:1">A residue that never moves</h2>
+        <p class="lead anim" style="--d:2">Start at <span class="str">MI</span>: #I = 1. Rule II
+        doubles it, rule III subtracts 3, rules I and IV do nothing. So #I is always
+        <b>1 or 2 mod 3</b> — never 0.</p>
+        <p class="anim" style="--d:3">And <span class="str">MU</span> has #I = 0. That is the whole
+        answer: no derivation reaches it, because every derivation is a chain of moves that keeps
+        the count off the multiples of three.</p>
+        <p class="cement anim" style="--d:4"><b>Cement this</b>The proof is not “I tried and
+        failed”. It is a property preserved by every rule, checked once, that the target violates.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The chain, in residues</p>
+        <div class="stats" style="margin-bottom:12px">
+          <div class="stat anim" style="--d:3"><div class="v">MI</div><div class="k">#I 1 · ≡ 1</div></div>
+          <div class="stat anim" style="--d:4"><div class="v">MII</div><div class="k">#I 2 · ≡ 2</div></div>
+          <div class="stat anim" style="--d:5"><div class="v">MIIII</div><div class="k">#I 4 · ≡ 1</div></div>
+          <div class="stat anim" style="--d:6"><div class="v">MIIIIU</div><div class="k">#I 4 · ≡ 1</div></div>
+          <div class="stat stat--red anim" style="--d:7"><div class="v">MU</div><div class="k">#I 0 · ≡ 0</div></div>
+        </div>
+        <div class="big-eq" style="font-size:1.05rem">every theorem <span class="op">≡</span> 1 or 2
+          <span class="op">(mod 3)</span></div>
+        <p class="stage-note">The engine generates every theorem through level 9 —
+        <span class="n" data-fact="theorems_total">210,105</span> strings — and finds
+        <span class="n" data-fact="icount_residues.0">0</span> of them with #I ≡ 0. That is a
+        measurement of the invariant, not a substitute for the proof.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 14 ------------------------------------------------------------- tree -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The tree, by level</p>
+        <h2 class="anim" style="--d:1">Generation does not grow evenly</h2>
+        <p class="lead anim" style="--d:2">The engine builds breadth-first: level 0 is the axiom,
+        level 1 the theorems one move away, and so on. Most levels add a handful of strings. The
+        last ones add hundreds of thousands.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">The first four levels hold 1, 2, 3 and 5 strings. By level
+          9 the tree holds <span class="n" data-fact="theorems_total">210,105</span>.</li>
+          <li class="anim" style="--d:4">The growth is why “try every derivation” is not a decision
+          procedure: the search is finite at every stage and unbounded overall.</li>
+          <li class="anim" style="--d:5">Through every level, the count of theorems with #I ≡ 0 is
+          <span class="n" data-fact="icount_residues.0">0</span>. The invariant is not a property of
+          the early levels; it is a property of the rules.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A finite picture of an infinite
+        process can still show a law. It cannot show the law's necessity; the rules do that.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Drag through the levels</p>
+        <div class="levels" data-demo="levels">
+          <input class="slider" type="range" min="0" max="9" value="3" aria-label="Generation level" data-levels>
+          <div class="levels-bars" data-bars aria-hidden="true"></div>
+          <div class="levels-read">
+            level <b data-level>3</b>
+            <span>new here <b data-size>5</b></span>
+            <span>all strings so far <b data-cum>11</b></span>
+          </div>
+          <p class="slider-note">The bar heights are square-root scaled; the counts above are exact.
+          The engine's cap at level 9 is an editorial bound, not a rule.</p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 15 ------------------------------------------------------------ machine -->
+  <section class="slide">
+    <div class="slide-inner flip-cols">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Try it</p>
+        <h2 class="anim" style="--d:1">Now go looking for MU</h2>
+        <p class="lead anim" style="--d:2">This machine applies the four rules literally and does
+        no arithmetic. The readout counts the I's for you. Play until the count feels like a wall.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">Rule II can make the string explode in length; the
+          I-count still cannot leave its two residues.</li>
+          <li class="anim" style="--d:4">Rule III is the only move that lowers the count, and it
+          lowers it by exactly three.</li>
+          <li class="anim" style="--d:5">No sequence of legal moves will ever show #I = 0.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A proof by invariant is stronger
+        than any amount of searching: it covers the infinite tree of derivations at once.</p>
+      </div>
+      <figure class="stage anim" style="--d:3" data-demo="miu">
+        <p class="stage-label">The MIU machine</p>
+        <div class="miu">
+          <div class="tape" aria-live="polite"></div>
+          <div class="btns">
+            <button data-rule="I"><b>Rule I</b>append U</button>
+            <button data-rule="II"><b>Rule II</b>double after M</button>
+            <button data-rule="III"><b>Rule III</b>III → U</button>
+            <button data-rule="IV"><b>Rule IV</b>drop UU</button>
+          </div>
+          <div class="readout">
+            <span>count <b>MI · 1</b></span>
+            <span>moves <b data-moves>0</b></span>
+          </div>
+          <button class="btn btn--ghost" data-reset>Reset to MI</button>
+        </div>
+        <p class="stage-note">The readout is the invariant, live. The rules never mention it.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 15 ---------------------------------------------------------- decision -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The genie</p>
+        <h2 class="anim" style="--d:1">A machine that can only say yes</h2>
+        <p class="lead anim" style="--d:2">The chapter's genie lists theorems in order. If you
+        name a theorem, it eventually prints it and stops. If you name a string that is not a
+        theorem, it prints forever and never says so.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">That is a <b>semi-decision procedure</b>: correct yeses,
+          no verdicts.</li>
+          <li class="anim" style="--d:4">A <b>decision procedure</b> must halt on every input with
+          <em>yes</em> or <em>no</em>. Listing is not deciding.</li>
+          <li class="anim" style="--d:5">For this string the difference is everything: “MU is not a
+          theorem” is a negative fact about the whole infinite list.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>“I have not found it yet” and “it
+        cannot be found” are different claims, and only one of them is a theorem.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The genie's output</p>
+        <div class="genie">
+          <span>MI</span><span>MII</span><span>MIIII</span><span>MIIIIU</span>
+          <span>MIIIIUIIIIU</span><span>MIIIIUIIIIUU</span><span>MIIIIIIIIU</span>
+          <span class="miss">… MU has not appeared …</span>
+          <span class="clock">searching: <span class="n" data-fact="theorems_total">210,105</span> theorems listed</span>
+        </div>
+        <div class="panel" style="margin-top:14px">
+          <h4>The question</h4>
+          <p>Does the genie ever stop and say <em>“MU is not a theorem”</em>?</p>
+        </div>
+        <p class="stage-note">The list is infinite. Silence after any finite number of lines is
+        not an answer — which is why the chapter needs an argument from outside the machine.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 16 -------------------------------------------------------- first letter -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Cheap tests, and why they fail</p>
+        <h2 class="anim" style="--d:1">The first letter tells you nothing</h2>
+        <p class="lead anim" style="--d:2">Every theorem begins with M, and MU begins with M. So
+        “starts with M” lets MU through. “Ends with U” is no better: the engine finds
+        <span class="n" data-fact="theorems_ending_in_U">55,881</span> theorems that end in U.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">A test that only rejects some non-theorems is a filter,
+          not a decision procedure.</li>
+          <li class="anim" style="--d:4">The invariant is different in kind: it is preserved by
+          every rule, so it needs no search.</li>
+          <li class="anim" style="--d:5">The chapter ends with the question still open on purpose.
+          The proof is saved for the book's later machinery — and the waiting is part of the
+          lesson.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Finding a property shared by all
+        theorems is easy. Finding one the target violates is the work.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Two tests, both useless here</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Test: begins with M?</h4>
+          <p class="str" style="font-size:1rem">all theorems ✓ &nbsp; MU ✓</p>
+          <p class="tiny" style="margin:6px 0 0"><span class="stamp" style="font-size:9px">passes everything</span></p>
+        </div>
+        <div class="panel">
+          <h4>Test: ends with U?</h4>
+          <p class="str" style="font-size:1rem"><span class="n" data-fact="theorems_ending_in_U">55,881</span> theorems ✓ &nbsp; MU ✓</p>
+          <p class="tiny" style="margin:6px 0 0">even if it were exact for theorems, MU still slips
+          through</p>
+        </div>
+        <p class="stage-note">The working test is not about a symbol. It is about a quantity.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 17 -------------------------------------------------------------- quiz -->
+  <section class="slide">
+    <div class="slide-inner single">
+      <div>
+        <p class="eyebrow anim" style="--d:0">Check yourself</p>
+        <h2 class="anim" style="--d:1">Three questions, no scoring</h2>
+        <div class="quiz anim" style="--d:2;margin-bottom:12px">
+          <p class="q">Which string is a theorem of the MIU-system?</p>
+          <div class="opts">
+            <button data-quiz-ok="0">MU<span class="why">It can never be derived: #I = 0, and every theorem has #I ≡ 1 or 2 mod 3.</span></button>
+            <button data-quiz-ok="1">MII<span class="why">MI → MII by rule II. One move, and it is legal.</span></button>
+            <button data-quiz-ok="0">IIII<span class="why">No theorem omits the leading M: no rule can delete it, and the axiom starts with it.</span></button>
+            <button data-quiz-ok="0">MIUI<span class="why">Rules only append, double, replace III, or delete UU. No rule inserts a U in the middle — though MIU itself is legal.</span></button>
+          </div>
+        </div>
+
+        <div class="quiz anim" style="--d:3;margin-bottom:12px">
+          <p class="q">Why is MU unreachable?</p>
+          <div class="opts">
+            <button data-quiz-ok="0">It is not a well-formed string.<span class="why">It is perfectly well formed: two symbols from the alphabet.</span></button>
+            <button data-quiz-ok="1">Every rule preserves #I ≠ 0 (mod 3); MU has #I = 0.<span class="why">That is the invariant, and it covers every derivation at once.</span></button>
+            <button data-quiz-ok="0">The rules are one-way.<span class="why">True, but one-way rules do not by themselves rule out a path forward. The count does.</span></button>
+            <button data-quiz-ok="0">M can never be removed.<span class="why">Also true, and also not enough: M staying put does not stop the I's reaching zero.</span></button>
+          </div>
+        </div>
+
+        <div class="quiz anim" style="--d:4">
+          <p class="q">What does a decision procedure owe you that the genie cannot supply?</p>
+          <div class="opts">
+            <button data-quiz-ok="0">It must list theorems faster.<span class="why">Speed is not the issue. Any finite list can be outrun.</span></button>
+            <button data-quiz-ok="1">It must halt with yes or no on every input.<span class="why">That is the definition. The genie halts only on the yeses.</span></button>
+            <button data-quiz-ok="0">It must check the first letter.<span class="why">A filter, not a decision procedure — and it passes MU.</span></button>
+            <button data-quiz-ok="0">It must prove the invariant.<span class="why">That is a human proof, not an algorithm. The question is what a machine can be made to do.</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18 ------------------------------------------------------------- recap -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Recap · Chapter I</p>
+        <h2 class="anim" style="--d:1">What to carry into Chapter II</h2>
+        <ul class="points">
+          <li class="anim" style="--d:2"><b>Syntax first.</b> Strings, axioms, rules, derivations,
+          theorems — five roles defined without a single meaning.</li>
+          <li class="anim" style="--d:3"><b>Rules are one-way.</b> A derivation is a history, not
+          an equation, and the rules apply to whole strings.</li>
+          <li class="anim" style="--d:4"><b>Three stances.</b> M-mode runs the rules, I-mode
+          understands them, U-mode makes claims about all their results.</li>
+          <li class="anim" style="--d:5"><b>Invariants decide.</b> #I stays off multiples of three;
+          MU needs a multiple of three. The proof is outside the system.</li>
+          <li class="anim" style="--d:6"><b>Generation is not decision.</b> A machine that lists
+          theorems can confirm yeses forever and never earn a no.</li>
+        </ul>
+        <p class="cement anim" style="--d:7"><b>Next</b>Chapter II gives the marks a meaning. The
+        question becomes: what exactly have you added when you say <span class="str">--p---q-----</span>
+        means <em>two plus three equals five</em>?</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">The chapter in one picture</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Inside</h4>
+          <p class="str">MI → MII → MIIII → …</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>Outside</h4>
+          <p style="font-size:.95rem">No theorem has #I ≡ 0 (mod 3).<br>Therefore MU is not a
+          theorem.</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <a class="btn btn--primary" href="index.html">Course home</a>
+          <a class="btn" href="ch2.html">Chapter II →</a>
+        </div>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<nav class="controls" aria-label="Lesson navigation">
+  <button class="btn" data-prev>← <span>Back</span></button>
+  <div class="ticks" aria-label="Slides"></div>
+  <span class="hint">→ next · space</span>
+  <button class="btn btn--primary" data-next><span data-next-label>Next</span> →</button>
+</nav>
+<script src="course.js"></script>
+</body>
+</html>

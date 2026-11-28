@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilot results — Neuron Function Atlas</title>
+<meta name="description" content="The 0.5B pilot: instrument validation, coverage, selectivity, mutual information, task attribution and the numbers that failed.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="results">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 23 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">pilot · 0.5B</span>
+      <p>Target <code>Qwen/Qwen2.5-3B</code>. Instruct weights only for refusal rows and model diffing.</p>
+      <p>One T4. One seed. Degrees of freedom frozen before stage 1.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">05 · pilot</p>
+      <h1>A pilot that failed its own bars, and was useful because of it.</h1>
+      <p class="lede">Qwen2.5-0.5B, five of twenty-four layers, 64 capture prompts, 40 probe examples per label per split. Every number below is read from an artifact by <code>experiments/build.py</code>; none is transcribed.</p>
+
+      <div class="note-box">
+        <div class="h">Scope</div>
+        <p>This is a calibration of the instrument and a sizing run for 3B. It is one model, one seed, a labelled bank rather than natural text. Every hypothesis is now exercised at least once; stages 7–8 (base↔instruct diffing, utility) were not run. Nothing here is pooled with 3B numbers, now or later.</p>
+      </div>
+
+      <div id="r-headline"></div>
+
+      <h2>What ran</h2>
+      <div id="r-facts"></div>
+
+      <h2>Instrument validation</h2>
+      <p>Four checks, each of which has caught a real bug in an earlier project: an empty intervention, a whole-layer wipe, a clean-into-clean patch, and one neuron. The layer wipe is the one that proves interventions reach the output; the single neuron is the one that predicts how hard stage 3 will be.</p>
+      <div id="r-selftest"></div>
+
+      <h2>Coverage (H1)</h2>
+      <p>A neuron is material at τ = 1% when its largest write, measured as a share of the layer's median MLP output norm, exceeds one percent. This normalises inside the layer, so a loud layer and a quiet one are comparable.</p>
+      <div id="r-coverage"></div>
+      <p>The mean meets the 0.85 bar and the last layer does not. Writing that as “H1 passes” would hide the only structure in the table: materiality is a property of depth, and the final layer is a different regime.</p>
+
+      <h2>Selectivity (H2)</h2>
+      <div id="r-probes"></div>
+      <p>Domain association requires AUC ≥ 0.75 in discovery with BH q &lt; 0.05, and AUC ≥ 0.65 on held-out carrier phrasings. Replication is high. So is the base rate.</p>
+      <div class="split">
+        <div><div id="r-labels"></div><p class="caption">Best discovery AUC per label, across the five sampled layers.</p></div>
+        <div><div id="r-label-table"></div></div>
+      </div>
+      <div class="note-box ember">
+        <div class="h">The finding is about the corpus</div>
+        <p>Up to 89% of neurons carry at least one replicated domain association (78% at the first sampled layer), against a predicted 10–35%. When labels differ in script, formatting and length, almost every neuron looks selective. That is why v2 adds out-of-domain probes, carrier matching and a lexical baseline — the v1 design could not have told a language detector from a template detector.</p>
+      </div>
+
+      <h2>Token statistics</h2>
+      <p>MI between firing and token identity, previous token, and position decile. The shuffle null permutes tokens inside prompts, which preserves position and length while destroying the token association.</p>
+      <div id="r-mi"></div>
+      <p>Excess bits over the null are about 0.04 while the raw MI is inflated by roughly 0.16 bits at this sample size. The correction the review asked for is larger than the effect it is correcting. Position MI is essentially zero.</p>
+
+      <h2>Task battery (H3, H4)</h2>
+      <p>Nine of ten tasks pass the clean/corrupt filter; the antonym task does not, and is not reported. Each task keeps the first 32 pairs, then attribution shortlists 40 neurons and exact patching measures restoration against a size-matched random control.</p>
+      <div id="r-tasks"></div>
+
+      <h3>Does attribution rank the right neurons?</h3>
+      <div id="r-rho"></div>
+
+      <h3>Does exact patching beat a random control?</h3>
+      <div id="r-ratio"></div>
+
+      <div class="note-box blue">
+        <div class="h">Why the patch ratio fails</div>
+        <p>At layer 12 the whole-layer IOI restoration is +2.02 logits. The best single neuron restores 0.007. Across the nine valid tasks the ratio ranges from −34.9 to +605.5 with a median of −3.1, and the top neuron's restoration is negative on eight of nine. A ratio whose denominator scatters around zero is not a measurement; and a systematically negative sign is either a defect in the patch path or a real off-distribution effect at the corrupt prompt.</p>
+        <p>The pilot cannot tell those two apart. That is exactly why the GPT-2 harness proof is now a blocker: a known circuit would separate a sign error from a tiny effect in one afternoon.</p>
+      </div>
+
+      <h2>Polysemy (H5)</h2>
+      <div id="r-polysemy"></div>
+
+      <h2>Dictionary (H7)</h2>
+      <p>A dictionary is judged on whether the model still behaves the same when its reconstruction is spliced back in, not on reconstruction alone. The pilot trained a TopK SAE on the <code>down_proj</code> input at width 1×, 180 steps — far below the protocol's width and token budget, so a gate failure is the expected result.</p>
+      <div id="r-sae"></div>
+      <div class="note-box" id="r-sae-note"></div>
+
+      <h2>Descriptions (H6)</h2>
+      <p>An explainer reads the card and writes a directional description; a second pass scores it on held-out tokens and against matched snippets. The pilot used the checkpoint as its own explainer, which is a caveat on every number here.</p>
+      <div id="r-explain"></div>
+
+      <h2>Causal verification</h2>
+      <p>Mean ablation tests necessity, a ±3 sd clamp tests sufficiency. A pass needs the paired bootstrap interval to exclude zero and the sign to match the attribution.</p>
+      <div id="r-causal"></div>
+
+      <h2>Group ablation (E3.5)</h2>
+      <p>Five neurons ablated together, against the sum of their single effects and against five size-matched random groups. This is the test the pilot's single-neuron patching could not run.</p>
+      <div id="r-groups"></div>
+
+      <h2>What the pilot changed in the protocol</h2>
+      <div class="grid two">
+        <div class="cell"><span class="idx">before stage 1</span><h3>A known circuit is now a blocker</h3><p>The pilot could not distinguish a broken patch path from a tiny effect. v2 adds the GPT-2 induction/IOI recovery as a full day before any battery number is trusted.</p></div>
+        <div class="cell"><span class="idx">stage 2</span><h3>Selectivity needs a base rate</h3><p>Reporting 78% selective is meaningless without the 10–35% prediction and the lexical baseline. Out-of-domain scoring is now mandatory, not optional.</p></div>
+        <div class="cell"><span class="idx">stage 3</span><h3>Single neurons are the wrong unit</h3><p>Group ablation moved from a pitfall note to a first-class stage, and attention heads entered the same battery so “no neuron effect” can be interpreted.</p></div>
+        <div class="cell"><span class="idx">stage 6</span><h3>One clamp is not a test</h3><p>The dose–response grid replaced the single-clamp plan after seeing how easily a tiny effect can look directional at one dose.</p></div>
+        <div class="cell"><span class="idx">stage 3 · new</span><h3>The group is the unit that works</h3><p>Five-way mean ablation moves every task metric by orders of magnitude more than single-neuron patching, and beats size-matched random groups. Group ablation is now a stage of its own, not a footnote.</p></div>
+        <div class="cell"><span class="idx">stages 4–5</span><h3>Do not explain with the model being explained</h3><p>The local explainer echoed the card back (“&lt;token&gt; at position N”) and scored below chance on detection. The 3B run needs a different model family and the hosted backend the protocol specifies.</p></div>
+      </div>
+
+      <h2>3B · session 1 (Kaggle T4)</h2>
+      <p>The first 3B session ran the card build and the probe battery on one T4: 400 prompts across 36 layers, 12 labels at 40 examples each. It is a corpus and selectivity measurement, not a causal one — attribution is the next session.</p>
+      <div id="r-run1"></div>
+
+      <h2>3B · session 2 (attribution, patching, groups)</h2>
+      <p>Session 2 rebuilt the 500-pair battery and ran attribution patching on all 36 layers, then exact patching on the 150-neuron shortlist and 2-/5-way group ablation. This is the first 3B result that speaks to <em>function</em> rather than corpus structure.</p>
+      <div id="r-run2"></div>
+      <p><a href="census.html">Open the session-1 census — 36 × 12 domain landscape, materiality, labels per neuron, shortlists scored against the probes →</a></p>
+
+      <h2>3B · session 3 (dictionary, descriptions, causal)</h2>
+      <p>A TopK dictionary on the <code>down_proj</code> input at L4 and L12 (1× width, 11,008 features), 100 descriptions scored on held-out text, and 110 causal clamp/ablate tests. H7 is missed on both clauses, the description gate is missed, and H6 lands exactly on its 50% bar with an interval that straddles it.</p>
+      <h2>3B · session 5 (utility)</h2>
+      <p>Steering from five verified neurons beats a norm-matched random neuron on <b>4 of 5</b> but the lens-matched neuron on only <b>1 of 5</b>. Ablating a fact's top five neurons removes <b>0.6%</b> of its margin — a miss against the 80% rule. Pruning 30% by score costs <b>44.6%</b> more held-out loss, against 63.7% for random and 302% for magnitude pruning: the ranking works, and write norm alone is a bad importance measure.</p>
+      <p><a href="utility.html">Open the session-5 page — steering curves against both controls, the unlearning table and the pruning arms →</a></p>
+
+      <h2>3B · session 4 (base vs Instruct)</h2>
+      <p>The same 1,100 prompts through <code>Qwen2.5-3B</code> and <code>Qwen2.5-3B-Instruct</code>. 96,405 neurons (24.3%) move their firing density by at least two points and survive a paired permutation null and a split-half check; only 27% of those are not explained by a layer-norm gain change, so the E7.1 gate is reported as <b>weak</b>, not passed.</p>
+      <p><a href="diff.html">Open the session-4 page — per-layer shift, the largest neurons with their prompts, and the task-conditional shift →</a></p>
+
+      <h2>3B · session 6 (provenance)</h2>
+      <p>The ledger derives a run id from each run's own status, manifest, timings and artifact hashes, inventories all <b>298</b> files (245 MB), and audits every headline number on this site against a JSON pointer in the artifact that produced it: <b>15 of 15</b> match. The field check is less flattering — <b>41 of 65</b> schema slots are fully recorded, because no run ever wrote a digest of the model weights.</p>
+      <p><a href="provenance.html">Open the provenance page — field matrix, artifact hashes and the pointer-level audit →</a></p>
+
+      <p><a href="dictionary.html">Open the session-3 page — SAE gates, the features-for-half spectrum, the description scatter and the causal tests →</a></p>
+      <p><a href="atlas.html">Open the interactive atlas — layer heatmap, per-layer drill-down, ρ/effect scatter, group intervals and cross-task overlap →</a></p>
+
+      <h2>What this pilot does not show</h2>
+      <ul class="small" style="max-width:78ch">
+        <li>Nothing causal about 3B — its session 1 measured cards and selectivity only.</li>
+        <li>Nothing about natural text — the corpus is a labelled bank, and the selectivity base rate says the labels do too much work.</li>
+        <li>Nothing conclusive about dictionaries or description quality — the dictionary is width 1× trained for 180 steps against the protocol's 32k width and 50M tokens, and the explainer is the model explaining itself.</li>
+        <li>Nothing conclusive about base↔instruct diffing or utility: E7.1 and E8.1–E8.3 ran, but E7.2 and the SAE unlearning arm did not, and the diff corpus is 37k tokens against a 3M design.</li>
+        <li>No confidence intervals on headline counts; one seed, prompt-level bootstrap only.</li>
+        <li>The local disk had 2.1 GB free, so bands, input-side and link artifacts were disabled with <code>--save-optional 0</code>. That is a documented deviation, not a design choice.</li>
+      </ul>
+
+      <footer class="pfoot">
+        <span>Artifacts in <code>results/pilot2</code> · summary written by <code>nq/evaluate.py</code></span>
+        <span><a href="ledger.html">Run ledger and deviations →</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

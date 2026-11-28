@@ -1,0 +1,79 @@
+<div class="ch-body">
+
+<p class="epigraph">Compare two models to find what changed; localise a fact; add a direction to change a behaviour. These are the three operations safety actually uses.</p>
+
+<p>This chapter covers model diffing, knowledge localisation and steering — the applied half of representation analysis. Each has a characteristic failure, and each is more fragile than its demonstrations suggest.</p>
+
+<div class="para" id="p27-1">
+  <div class="src">
+    <p class="pn">¶ 27.1 · Model diffing</p>
+    <p class="quote">Model diffing examines representation differences across models, for example between a base model and a fine-tuned variant.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two methods. <b>Weight diffing</b>: subtract the fine-tuned weights and look for low-rank structure — the update often has a small effective rank. <b>Activation diffing</b>: compare representations on the same inputs, using crosscoders or aligned dictionaries, and look for features whose decoder norm changed.</p>
+      <p>The first tells you where the change is; the second tells you what it means. Neither tells you whether it is the cause of the new behaviour without an intervention.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Diffing has been used to find safety-relevant changes after fine-tuning: a persona, a refusal style, a backdoor. The compelling case studies are also the ones where the change was planted, which is a selection effect.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p27-2">
+  <div class="src">
+    <p class="pn">¶ 27.2 · Knowledge localisation</p>
+    <p class="quote">Knowledge localisation pinpoints where information or behaviours are causally localised, typically via causal tracing.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Causal tracing corrupts the input (adds noise to embeddings), restores one activation at a time, and measures recovery of the correct answer. The layers and positions where restoration helps most are the localisation. In GPT-2-scale models, factual recall concentrates in mid-layer MLPs at the subject position.</p>
+      <p>The method is a clean causal intervention, and its resolution is coarse: it localises to a layer and position, not to a feature.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>ROME builds on this: having localised a fact to an MLP, it computes a rank-one edit to the weights that changes the fact. The edit works on the trained fact and generalises unevenly to paraphrases — the characteristic failure of localisation-based editing.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p27-3">
+  <div class="src">
+    <p class="pn">¶ 27.3 · Steering</p>
+    <p class="quote">Representation engineering extends the probing paradigm from observation to intervention, enabling targeted steering of model behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Find a direction (difference-in-means, probe normal, PCA), add <span class="term">α</span> times it to the residual stream, and measure the behaviour as a function of <span class="term">α</span>. The dose-response curve is the result: it should be monotonic over a range, and it should degrade somewhere.</p>
+      <p>Two controls are essential: a random direction of the same norm, and an orthogonal direction matched on probe accuracy. Without them, any perturbation looks like steering.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Steering works well for style, sentiment and refusal, and poorly for factual recall. The pattern is consistent with the linear hypothesis: concepts with a global direction steer; concepts that are compositional do not.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p27-4">
+  <div class="src">
+    <p class="pn">¶ 27.4 · The side effects</p>
+    <p class="quote">An intervention that steers one behaviour may degrade others; effectiveness, specificity and generalisability are separate properties.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A steering vector is a direction in a shared space, so it affects every computation that reads that direction. The result is a trade: the target behaviour moves, and off-target behaviours move too. Perplexity is the cheapest canary.</p>
+      <p>Specificity is therefore an empirical property of a direction, not a design guarantee. The paper that reports only the target effect is reporting half the dose-response.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Chapter 35 treats steering as a safety intervention and asks the obvious next question: what happens when the model is fine-tuned after the intervention, or when an adversary knows the direction?</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">27.5</span> Exercises</h2>
+<ol>
+  <li><b>Weight diff.</b> Fine-tune a small model on a format change and compute the SVD of the weight difference. What is the effective rank?</li>
+  <li><b>Causal tracing.</b> Localise a factual recall. Does the peak move with the subject position?</li>
+  <li><b>Dose-response.</b> Sweep a steering coefficient and plot target, off-target and perplexity. Where does it break?</li>
+  <li><b>Orthogonal control.</b> Steer with a direction orthogonal to the concept direction but equally decodable. Does the behaviour move?</li>
+</ol>
+
+</div>

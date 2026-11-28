@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labs — Harness-Zero course</title>
+<meta name="description" content="Fourteen labs, each producing one number: builds, measurements, audits, and planning exercises.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="labs">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Toolkit</span><span class="dot"></span><span>14 labs</span><span class="dot"></span><span>CPU-first</span></div>
+    <h1>Labs</h1>
+    <p class="dek">Every lab produces exactly one number and one sentence about what would change
+    it. Numbers without commands score zero — that rule is the course.</p>
+
+    <div class="callout">
+      <span class="lbl">Submission format</span>
+      <p><code>lab-NN/</code> with a <code>run.sh</code> that reproduces your headline number from a
+      clean checkout, a <code>results.json</code> with the number and its interval, and a
+      <code>REPORT.md</code> of ≤400 words. Pin dependencies. Record the commit hash.</p>
+    </div>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th class="n">#</th><th>Lab</th><th>Produces</th><th>Compute</th></tr></thead>
+        <tbody>
+          <tr><td class="n">01</td><td><a href="w01-agent-loop.html#lab">Loop from scratch, then truncate</a></td><td>Success vs observation budget curve; the cliff point</td><td>CPU · 90 min</td></tr>
+          <tr><td class="n">02</td><td><a href="w02-action-space.html#lab">Cross-harness transplant</a></td><td>Unavailable-call rate histogram; correlation with turn count</td><td>CPU · 2 h</td></tr>
+          <tr><td class="n">03</td><td><a href="w03-context.html#lab">Context ablation</a></td><td>Success and token cost for four context policies</td><td>CPU · 2 h</td></tr>
+          <tr><td class="n">04</td><td><a href="w04-harness-evolution.html#lab">Three-round evolution</a></td><td>Full-split vs failed-set rates; per-component ablation</td><td>CPU · 3 h</td></tr>
+          <tr><td class="n">05</td><td><a href="w05-sft.html#lab">Masked SFT</a></td><td>Masked vs unmasked adapter: success + detector table</td><td>1 GPU-hour</td></tr>
+          <tr><td class="n">06</td><td><a href="w06-distillation.html#lab">Seven signals</a></td><td>A 7×2 table; which inversions reproduce</td><td>CPU · 3 h</td></tr>
+          <tr><td class="n">07</td><td><a href="w12-shortcomings.html#lab">Pre-registration</a></td><td>A design with power, stopping rule, and cost</td><td>none</td></tr>
+          <tr><td class="n">08</td><td><a href="w13-frontier.html#lab">Recipe dry-run</a></td><td>Harness spec, verifier contract, 𝒦 plan, cost</td><td>none</td></tr>
+          <tr><td class="n">09</td><td><a href="paper-inference.html#lab">Power analysis</a></td><td>Detectable differences, paired vs unpaired</td><td>CPU · 45 min</td></tr>
+          <tr><td class="n">10</td><td><a href="paper-distill.html#lab">Rebuild the audit</a></td><td>Recovery under support thresholds 10 and 3</td><td>CPU · 2 h</td></tr>
+          <tr><td class="n">11</td><td><a href="w11-lineage.html#lab">Claim clustering</a></td><td>Four clusters + the two nearest neighbours</td><td>CPU · 1 h</td></tr>
+          <tr><td class="n">12</td><td><a href="w12-shortcomings.html#lab">Reviewer accuracy from logs</a></td><td>Precision estimate with interval and its assumption</td><td>CPU · 1 h</td></tr>
+          <tr><td class="n">13</td><td><a href="w13-frontier.html#lab">Recipe as code</a></td><td>A library whose refusal function refuses ≥3 components</td><td>CPU · 2 h</td></tr>
+          <tr><td class="n">14</td><td><a href="w14-capstone.html">Capstone</a></td><td>One claim, reproduced or refuted, defended</td><td>≤4 A100-h</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>What each lab is really teaching</h2>
+    <p>
+      The labs are ordered by a single pedagogical idea: you cannot audit a claim you have not
+      tried to break. Labs 1–3 build the system and break it in obvious ways. Labs 4–6 build the
+      training pipeline and break it in subtle ways. Labs 9–13 audit someone else's numbers. The
+      capstone is the first time you audit your own.
+    </p>
+
+    <details class="qa" style="margin-top:20px">
+      <summary><span class="qn">L1</span> The truncation cliff</summary>
+      <div class="ans">
+        <p><b>What you should find.</b> Success is flat from 4,000 down to about 1,000 tokens, then
+        falls sharply between 400 and 150. The cliff is not where information is lost — it is where
+        <em>structure</em> is lost: at 400 tokens a table still arrives, at 150 it arrives as an
+        elided string with no column alignment.</p>
+        <p><b>The sentence you must write.</b> "Success dropped from X to Y between budgets A and B;
+        the first task to flip was T, and the line cut was L." A lab report that says "truncation
+        hurt performance" has produced no number.</p>
+        <p><b>Gotcha.</b> Models compensate for truncation by re-running the command. If your turn
+        budget is generous, truncation looks free. Fix the budget before measuring.</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary><span class="qn">L2</span> The transplant</summary>
+      <div class="ans">
+        <p><b>What you should find.</b> Unavailable-call rate is bimodal across trajectories: most
+        are near zero, a few are above 40%. The high-rate ones are short, because they die at the
+        turn limit — so the correlation with turn count is <em>negative</em> until you condition on
+        survival, at which point it inverts. Report both.</p>
+        <p><b>Why it matters.</b> This is the mechanism behind Table 3's 62 → 3. If you also
+        fine-tune on the raw set, you will see the same collapse, usually within one epoch.</p>
+        <p><b>Gotcha.</b> Some "unavailable" calls are legal bash that happens to name a missing
+        binary. Those are recoverable; classify them separately or your rate is inflated.</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary><span class="qn">L5</span> Masked SFT</summary>
+      <div class="ans">
+        <p><b>What you should find.</b> The masked adapter wins on both success and detectors, but
+        the gap is small on success (a few points) and large on the detector set. That asymmetry is
+        the lesson: observations in the loss mostly damage <em>behavioural fidelity</em>, which
+        aggregate task scores barely see.</p>
+        <p><b>The artefact that matters.</b> Five generations from the unmasked model at a turn where
+        an observation would appear. If it invents plausible file contents, you have reproduced the
+        failure mode in one GPU-hour.</p>
+        <p><b>Gotcha.</b> Print your loss-bearing tokens before training. Almost every student who
+        reports "masking made no difference" has a masking bug, not a finding.</p>
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary><span class="qn">L9</span> Power</summary>
+      <div class="ans">
+        <p><b>What you should find.</b> At n=100, unpaired: ~18 points at a 31% baseline, ~13 at 12%,
+        ~20 at 50%. Paired (McNemar on the same tasks): roughly half that, depending on how
+        correlated the two systems are. AppWorld's effective n is 56 scenarios, not 168 tasks.</p>
+        <p><b>The conclusion to draw.</b> Three of the paper's per-cell differences are inside the
+        unpaired noise band; the macro-average gains are not. That is a defensible reading, and it
+        is the one to put in your annotation.</p>
+      </div>
+    </details>
+
+    <div class="callout warn">
+      <span class="lbl">On not faking it</span>
+      <p>If a lab does not run in your environment, submit the failure with the traceback and a
+      diagnosis. That is a full-credit outcome for Labs 1–6 and a partial-credit one for 9–13. What
+      is never acceptable is a number you did not produce.</p>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+</body>
+</html>

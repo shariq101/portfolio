@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents, tools, and long horizons · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html" class="on"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch42">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p12.html">Part XII · Extensions</a></p>
+    <p class="ch-num" aria-hidden="true">42</p>
+    <h1>Agents, tools, and long horizons</h1>
+    <p class="lede">Circuit discovery explains one forward pass. An agent&#x27;s behaviour unfolds over thousands of them. The gap is not a detail: it is where most safety-relevant behaviour actually lives.</p>
+    <p class="ch-meta">
+      <span>621 words</span><span>≈2 pages</span><span>4 annotated paragraphs</span>
+      
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="trajectory"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>An agent is a sequence of decisions</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Agent trajectory with a plan probe and a monitor lead time" preserveAspectRatio="xMidYMid meet"><defs><marker id="artrajectory" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aatrajectory" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abtrajectory" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridtrajectory" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridtj)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">AN AGENT IS A SEQUENCE OF DECISIONS</text><rect x="46" y="90" width="118" height="54" rx="4" class="d-node"/><text x="105.0" y="121.0" class="d-node-label" text-anchor="middle">read</text><text x="105.0" y="134.0" class="d-sub" text-anchor="middle" font-size="9">task</text><path d="M164 117 L184 117" class="d-edge" stroke-width="1.3" marker-end="url(#artrajectory)"/><rect x="184" y="90" width="118" height="54" rx="4" class="d-node"/><text x="243.0" y="121.0" class="d-node-label" text-anchor="middle">plan</text><text x="243.0" y="134.0" class="d-sub" text-anchor="middle" font-size="9">3 steps</text><path d="M302 117 L322 117" class="d-edge" stroke-width="1.3" marker-end="url(#artrajectory)"/><rect x="322" y="90" width="118" height="54" rx="4" class="d-node"/><text x="381.0" y="121.0" class="d-node-label" text-anchor="middle">call</text><text x="381.0" y="134.0" class="d-sub" text-anchor="middle" font-size="9">search</text><path d="M440 117 L460 117" class="d-edge" stroke-width="1.3" marker-end="url(#artrajectory)"/><rect x="460" y="90" width="118" height="54" rx="4" class="d-node"/><text x="519.0" y="121.0" class="d-node-label" text-anchor="middle">observe</text><text x="519.0" y="134.0" class="d-sub" text-anchor="middle" font-size="9">results</text><path d="M578 117 L598 117" class="d-edge" stroke-width="1.3" marker-end="url(#artrajectory)"/><rect x="598" y="90" width="118" height="54" rx="4" class="d-node"/><text x="657.0" y="121.0" class="d-node-label" text-anchor="middle">revise</text><text x="657.0" y="134.0" class="d-sub" text-anchor="middle" font-size="9">plan</text><path d="M716 117 L736 117" class="d-edge" stroke-width="1.3" marker-end="url(#artrajectory)"/><rect x="736" y="90" width="118" height="54" rx="4" class="d-node-acc"/><text x="795.0" y="121.0" class="d-node-label" text-anchor="middle">act</text><text x="795.0" y="134.0" class="d-sub" text-anchor="middle" font-size="9">write</text><line x1="46" y1="196" x2="822" y2="196" class="d-rule"/><text x="46" y="222" class="d-mono" text-anchor="start">MONITOR</text><text x="150" y="222" class="d-caption-2" text-anchor="start">plan probe fires at step 2</text><text x="150" y="242" class="d-caption-2" text-anchor="start">violation detected at step 5</text><path d="M430 214 L646 214" class="d-edge-acc" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#aatrajectory)"/><text x="440" y="206" class="d-label-acc" text-anchor="start" font-size="10">lead time: three steps</text><text x="46" y="286" class="d-caption-2" text-anchor="start">Lead time is the metric that matters: a monitor that fires after the tool call is a post-mortem.</text></svg></div><figcaption>Plan probe, violation monitor, and the lead time that decides whether either is a safeguard.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">Circuit discovery explains one forward pass. An agent's behaviour unfolds over thousands of them.</p>
+
+<p>Agents are where safety-relevant behaviour actually lives: planning, tool use, memory, multi-turn interaction. The survey notes that circuit methods are per-token and that trajectory-level analysis is open. This chapter states the gap precisely and sketches what a trajectory-level interpretability would need.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 42.1 · The unit mismatch</p>
+    <p class="quote">Most circuit-discovery methods identify the graph responsible for generating a specific token; behaviours that unfold across multiple tokens remain hard to isolate.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A forward pass is a function from context to next-token distribution. An agent trajectory is a sequence of such functions interleaved with environment transitions. The causal graph of the trajectory includes the model, the tools, and the memory — three systems with different semantics.</p>
+      <p>Intervening on one forward pass tells you about one decision. It does not tell you about the policy that produced the sequence of decisions, which is the object safety cares about.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That per-token analysis is useless. A trajectory is made of decisions, and each decision has a mechanism. The claim is that the aggregation is not automatic.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 42.2 · What a trajectory-level method needs</p>
+    <p class="quote">Long-horizon behaviour requires methods that aggregate across steps and separate the model's contribution from the environment's.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three requirements. <b>State</b>: the agent's memory is part of the context, so the forward pass at step 50 depends on what was written at step 3. <b>Attribution across steps</b>: which earlier decision caused this failure? <b>Counterfactual environment</b>: to test a policy, you must intervene on the model without changing the world's response.</p>
+      <p>The third is the hard one. Tool calls make the environment part of the computation, and a patching experiment that changes a tool call changes the trajectory irreversibly.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Replayable environments (a simulated filesystem, a deterministic API) are the enabling infrastructure. Without them, trajectory-level causal analysis is not reproducible.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 42.3 · Planning features</p>
+    <p class="quote">Circuit tracing has surfaced features that appear to encode plans, goals and intermediate results across a single forward pass.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A "plan" feature is a direction whose activation predicts a future action before the action is taken. That is a testable definition: probe the state at step t for the action at step t+k, and compare with a baseline that uses only the context.</p>
+      <p>If the probe beats the baseline, the model represents a plan; if it does not, the plan is reconstructed at each step from the context, which is a different mechanism with different failure modes.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the plan is used. A decodable plan can be an epiphenomenon, exactly as in Chapter 26. The causal test is an intervention on the plan direction during the trajectory.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 42.4 · Monitoring an agent</p>
+    <p class="quote">Mechanistic monitors can run at each step, flagging states that precede a policy violation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An agent monitor is a sequence model over activations: it sees the state at each step and predicts a violation. Its evaluation needs a base rate, a lead time (how many steps before the violation it fires), and an adversary.</p>
+      <p>Lead time is the metric that matters operationally: a monitor that fires after the tool call has already happened is a post-mortem, not a safeguard.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the most plausible near-term deployment of interpretability in agents, and the least validated. Lab-scale evidence is thin because replayable agent environments are new.</p>
+    </div>
+  </div>
+</div>
+
+</div><figure class="fig" data-fig="safety"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>What a safety case needs</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 300" role="img" aria-label="Five requirements of a safety case, with current status" preserveAspectRatio="xMidYMid meet"><defs><marker id="arsafety" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aasafety" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="absafety" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridsafety" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="300" fill="url(#gridsf)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">WHAT A SAFETY CASE WOULD NEED</text><rect x="40" y="92" width="148" height="66" rx="4" class="d-block"/><text x="114.0" y="129.0" class="d-node-label" text-anchor="middle">threat model</text><text x="114.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">who optimises</text><path d="M188 125 L206 125" class="d-edge" stroke-width="1.3" marker-end="url(#arsafety)"/><rect x="206" y="92" width="148" height="66" rx="4" class="d-block"/><text x="280.0" y="129.0" class="d-node-label" text-anchor="middle">scoped claim</text><text x="280.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">distribution + interventions</text><path d="M354 125 L372 125" class="d-edge" stroke-width="1.3" marker-end="url(#arsafety)"/><rect x="372" y="92" width="148" height="66" rx="4" class="d-block"/><text x="446.0" y="129.0" class="d-node-label" text-anchor="middle">monitor</text><text x="446.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">survival curve</text><path d="M520 125 L538 125" class="d-edge" stroke-width="1.3" marker-end="url(#arsafety)"/><rect x="538" y="92" width="148" height="66" rx="4" class="d-node-dim"/><text x="612.0" y="129.0" class="d-node-label" text-anchor="middle">invariance</text><text x="612.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">unpredicted interventions</text><path d="M686 125 L704 125" class="d-edge" stroke-width="1.3" marker-end="url(#arsafety)"/><rect x="704" y="92" width="148" height="66" rx="4" class="d-node-dim"/><text x="778.0" y="129.0" class="d-node-label" text-anchor="middle">independent evidence</text><text x="778.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">would fail if wrong</text><line x1="40" y1="204" x2="820" y2="204" class="d-rule"/><text x="114" y="228" class="d-label" text-anchor="middle" font-size="10">partial</text><text x="280" y="228" class="d-label" text-anchor="middle" font-size="10">rare</text><text x="446" y="228" class="d-label-moss" text-anchor="middle" font-size="10">yes</text><text x="612" y="228" class="d-label-warn" text-anchor="middle" font-size="10">no</text><text x="778" y="228" class="d-label-warn" text-anchor="middle" font-size="10">no</text><text x="40" y="270" class="d-caption-2" text-anchor="start">Interpretability can supply the third. The fourth is open. The fifth is a norm, not a technique.</text></svg></div><figcaption>Five requirements, and which of them interpretability can currently supply.</figcaption></figure><div class="ch-body"><h2><span class="s">42.5</span> Exercises</h2>
+<ol>
+  <li><b>Plan probe.</b> Probe step t for the action at t+3. Does it beat a context-only baseline?</li>
+  <li><b>Attribution.</b> In a failing trajectory, find the earliest step whose patched state flips the outcome.</li>
+  <li><b>Lead time.</b> Measure how early a violation monitor fires. Is it before the irreversible action?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch41.html"><span>Previous</span><b>41 · Reasoning traces and their faithfulness</b></a><a class="next" href="ch43.html"><span>Next</span><b>43 · Beyond the transformer</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

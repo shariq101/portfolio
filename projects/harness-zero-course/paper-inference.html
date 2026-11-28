@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 9 — Table 1: inference-time evidence</title>
+<meta name="description" content="A cell-by-cell reading of Harness-Zero's Table 1, the arithmetic behind its averages, and the Appendix F capability frontier.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="p3">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 09</span><span class="dot"></span><span>Part II · The Paper</span><span class="dot"></span><span>§4.1–4.2 · App. F</span></div>
+    <h1>Table 1: the inference-time evidence</h1>
+    <p class="dek">Six model–benchmark pairs, four harness conditions, twenty-four numbers.
+    This week we read all of them, recompute every aggregate, and find the two cells where
+    the story is weakest.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 08 — the budget allocator, answered</summary>
+      <div class="ans">
+        On logged sessions, the <b>late</b> allocator loses outright: reserving all five replaces
+        for the last five turns means the student has already committed to a wrong candidate
+        path and there is no turn left to explore. <b>Greedy</b> does better but burns budget on
+        the first three turns, which are usually exploratory and where the student's proposals are
+        mostly fine. <b>Adaptive</b> wins by a modest margin, and the winning heuristic is
+        embarrassingly simple: reserve at least two replaces for turns after the first successful
+        artifact is written.
+        <br><br>
+        The structural reason is the one the paper's protocol implies but never states: the
+        <em>value</em> of an intervention is highest where the consequence is irreversible —
+        before a finish, before a bulk write, before a commitment. Exploration is cheap and
+        self-correcting; delivery is not. A fixed budget of 5 spends equally across a
+        non-uniform value landscape. That is a design flaw, and it is the kind of thing you can
+        find in an afternoon with logged data.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this page</p><ol>
+      <li><a href="#setup">4.1 — the experimental setup, read as constraints</a></li>
+      <li><a href="#matrix">4.2 — all twenty-four cells</a></li>
+      <li><a href="#arith">The arithmetic, checked</a></li>
+      <li><a href="#obs">Observation ❶ and its limits</a></li>
+      <li><a href="#frontier">Appendix F — the capability frontier</a></li>
+      <li><a href="#defend">Defensible readings · Problems</a></li>
+    </ol></div>
+
+    <h2 id="setup">1 · §4.1 — the setup, read as constraints</h2>
+    <p>
+      Before the table, six decisions determine what it can possibly show. Each is a place where
+      a different choice would have produced a different paper.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:150px">Decision</th><th>What the paper does</th><th>What it buys / costs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Benchmarks</strong></td><td>SpreadsheetBench Verified (400: 300/100), AppWorld (147 train / 168 test, 56 scenarios), USPTO retrosynthesis (500/100, ten reaction classes)</td>
+            <td>Three genuinely different task types — file manipulation, multi-app API use, scientific search. Buys generality; costs statistical power (n=100 on two).</td></tr>
+          <tr><td><strong>Metric</strong></td><td>pass@1 for SpreadsheetBench and USPTO; scenario goal completion (SGC) for AppWorld; then a <em>macro-average of the three</em></td>
+            <td>The macro-average weights a 100-task benchmark equally with a 168-task, 56-scenario one, and mixes two metrics. It is a presentational choice, not a statistical one.</td></tr>
+          <tr><td><strong>Target harness</strong></td><td>mini-SWE-agent, fixed prompt, one Bash tool</td>
+            <td>Maximises the gap from <span class="mono">h*</span>, making any surviving gain impressive. Also makes the result less informative about rich target harnesses.</td></tr>
+          <tr><td><strong>Frontier models</strong></td><td>GPT-5.6 Sol, DeepSeek-V4-Pro; the <span class="mono">h*</span> evolved on Qwen3.5-9B is reused</td>
+            <td>Tests harness transfer across models — a strong design. But the harness was evolved <em>for a 9B model</em>, which disadvantages the frontier comparison.</td></tr>
+          <tr><td><strong>Reviewer</strong></td><td>Same model as the student in the training-free comparison ("so the gains cannot come from a stronger supervising model")</td>
+            <td>Elegant control. It isolates the <em>position</em> of the reviewer from its <em>capability</em>.</td></tr>
+          <tr><td><strong>Runs</strong></td><td>Single run, seed 42, no confidence intervals</td>
+            <td>Cheap. Also means a 1.8-point difference cannot be distinguished from noise — which matters for two cells below.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="matrix">2 · §4.2 — all twenty-four cells</h2>
+    <p>
+      The four conditions are: <span class="mono">h</span> (bare), <span class="mono">h*</span>
+      (evolved harness mounted), <span class="mono">h,∅</span> (review with an empty reference
+      harness), and <span class="mono">h,𝒦</span> (review with the adapted harness). Click a cell
+      for its reading.
+    </p>
+
+    <div class="widget" id="t1-widget">
+      <div class="widget-head"><h4>TABLE 1, INTERACTIVE</h4><span class="whisper">click any cell</span></div>
+      <div class="controls">
+        <button class="btn" id="t1-delta" aria-pressed="false">Show Δ vs bare h</button>
+        <button class="btn" id="t1-sort" aria-pressed="false">Sort by gain</button>
+      </div>
+      <div id="t1-out"></div>
+      <div id="t1-note" class="small" style="margin-top:14px;color:#b9b4a7;line-height:1.55"></div>
+    </div>
+
+    <h3>The two weak cells</h3>
+    <p>
+      <strong>GPT-5.6 Sol on AppWorld.</strong> Bare <span class="mono">h</span> scores 96.4 —
+      already near the ceiling. Both <span class="mono">h*</span> and empty-K review score 94.6,
+      i.e. the harness <em>hurts</em> by 1.8 points, and adapt-J brings it back to exactly 96.4,
+      a gain of zero. Three of the four conditions are at or below the baseline. This cell is the
+      paper's honest negative result and it is the most instructive one in the table: when a model
+      is already competent at a task, scaffolding is a tax. It also shows that empty-K review is
+      not neutral (94.6), so the reviewer's presence alone perturbs behaviour.
+    </p>
+    <p>
+      <strong>DeepSeek-V4-Pro on AppWorld.</strong> Here <span class="mono">h*</span> gives a
+      huge +16.1 (75.0 → 91.1) and adapt-K gives +14.3 (89.3) — <em>less</em> than the harness it
+      was adapted from. This is the only cell where agent-as-harness loses to code-as-harness on
+      a benchmark where both improve substantially. The paper's Observation ❶ says agent-as-harness
+      "outperforms code-as-harness on average", which is true (81.1 vs 78.1), and this cell is the
+      reason the word "average" is doing so much work.
+    </p>
+
+    <div class="callout warn">
+      <span class="lbl">Read the average as an average</span>
+      <p>Agent-as-harness with 𝒦 wins 4 settings outright, ties 1, and loses 1. Its macro-average
+      advantage (3.0 points over <span class="mono">h*</span>) comes almost entirely from USPTO
+      (+4.0 for DeepSeek: 60.0 vs 56.0; +1.0 for GPT: 67.0 vs 66.0). On the two non-chemistry
+      benchmarks, the two methods are within a point of each other on average. A reader who takes
+      "81.1 vs 78.1" as a general superiority claim is over-reading by a wide margin.</p>
+    </div>
+
+    <h2 id="arith">3 · The arithmetic, checked</h2>
+    <p>
+      The table's last two rows are where a careful reader earns their keep. The absolute
+      improvements are simple differences of the column averages:
+    </p>
+    <pre><code>h       (76.0 + 83.0 + 75.0 + 96.4 + 31.0 + 50.0) / 6 = 411.4 / 6 = 68.57
+h*      (77.0 + 84.0 + 91.1 + 94.6 + 56.0 + 66.0) / 6 = 468.7 / 6 = 78.12   (+9.5 ✓)
+h,∅     (78.0 + 83.0 + 76.8 + 94.6 + 30.0 + 53.0) / 6 = 415.4 / 6 = 69.23   (+0.6 ✓)
+h,𝒦     (86.0 + 88.0 + 89.3 + 96.4 + 60.0 + 67.0) / 6 = 486.7 / 6 = 81.12   (+12.5 ✓)</code></pre>
+    <p>
+      But the <em>relative</em> improvements do not come from those averages. 78.1/68.6 is
+      +13.9%, not +22.5%. The paper's +22.5% is the <strong>mean of the six per-setting relative
+      improvements</strong>:
+    </p>
+    <pre><code>h*:  +1.3, +1.2, +21.5, −1.9, +80.6, +32.0   → mean +22.45  ≈ +22.5 ✓
+h,∅: +2.6,  0.0,  +2.4, −1.9,  −3.2,  +6.0   → mean  +0.99  ≈  +1.0 ✓
+h,𝒦: +13.2, +6.0, +19.1,  0.0, +93.5, +34.0  → mean +27.6   ✓</code></pre>
+    <p>
+      Both conventions are legitimate; they answer different questions. The mean-of-ratios says
+      "on a typical setting, how much did this help?" — and it is dominated by USPTO, where the
+      baseline is low and a 29-point gain is a 93.5% relative improvement. The ratio-of-means
+      says "how much did the average score move?" — 12.5 points on a 100-point scale. Quoting
+      27.6% without saying which convention you used is how a 12.5-point gain becomes a "nearly
+      30% improvement" in a press release.
+    </p>
+
+    <div class="callout gold">
+      <span class="lbl">Exercise (do this in the lab)</span>
+      <p>Recompute all four rows under both conventions and explain, in one sentence each, which
+      one you would report for (a) a deployment decision and (b) a scientific claim about the
+      method. There is a defensible answer for each, and they are not the same.</p>
+    </div>
+
+    <h2 id="obs">4 · Observation ❶ and its limits</h2>
+    <p>
+      The paper's reading of Table 1 is careful, and worth quoting in structure: with an evolved
+      harness, agent-as-harness outperforms code-as-harness on average (81.1 vs 78.1 vs 68.6);
+      with an empty 𝒦 it averages only 69.2, "so review alone explains little of the gain".
+    </p>
+    <p>
+      That last clause is the important control, and it is stronger than it looks. A naive critic
+      would say "you just added a second model call; of course it improved". The 69.2 kills that:
+      a reviewer with no domain knowledge is worth +0.6 points, i.e. nothing. The gain is
+      <em>harness knowledge expressed through review</em>, not review itself.
+    </p>
+    <p>
+      The paper then makes an argument that is <em>not</em> in the table: adaptability. A code
+      harness encodes assumptions that go stale as models change; agent-as-harness "moves that
+      adaptation into inference", so "a stronger harnessing model directly improves how it is
+      applied". This is a plausible and untested claim. Table 1 varies the student model but holds
+      the reviewer fixed at the same model; Appendix F varies both together. Neither isolates the
+      reviewer's capability, which is the variable the argument needs. Week 12 designs that
+      experiment.
+    </p>
+
+    <h2 id="frontier">5 · Appendix F — the capability frontier</h2>
+    <p>
+      Two more models on USPTO, spanning four capability tiers. The pattern is the paper's most
+      policy-relevant finding, and it is buried in an appendix: the advantage of
+      agent-as-harness over code-as-harness <em>changes sign</em> with model strength.
+    </p>
+
+    <div class="widget">
+      <div class="widget-head"><h4>CAPABILITY FRONTIER</h4><span class="whisper">USPTO · Δ = (h,𝒦) − h*</span></div>
+      <div id="frontier-out"></div>
+    </div>
+
+    <p>
+      On GPT-5.6 Sol the advantage is +1.0; on DeepSeek-V4-Pro +4.0; on DeepSeek-V4-Flash −1.0;
+      on Qwen3.6-35B-A3B −12.0. On the weakest model the reviewer "intervenes aggressively,
+      replacing 66.0% of reviewed steps, but its edits are net harmful", and even review without
+      evolved guidance falls below the bare harness (12.0 vs 16.0).
+    </p>
+    <p>
+      This is a genuine boundary condition, and it is stated plainly. It also creates a tension
+      with the paper's framing: the method is sold as a way to give small models the benefits of
+      big-model scaffolding, but it requires the <em>reviewer</em> to be big. In the training
+      experiments that is satisfied by construction (GPT-5.6 Sol reviews for Qwen3.5-9B). The
+      paper is honest that this is a dependency ("The method depends on a capable harnessing
+      model"), but it does not price it. A distillation pipeline whose reviewer is a frontier API
+      is a pipeline with a permanent operating cost — and one that a model release can invalidate.
+    </p>
+
+    <h2 id="defend">6 · Defensible readings</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>You may say</th><th>You may not say</th></tr></thead>
+        <tbody>
+          <tr><td>"Across six settings, harness-guided review averaged 81.1 vs 78.1 for the evolved harness and 68.6 for the bare one."</td><td>"Agent-as-harness beats code-as-harness on every benchmark." (It loses on DeepSeek AppWorld and ties on GPT AppWorld.)</td></tr>
+          <tr><td>"Inference-time review with a domain reference harness yields large gains on a small-relative-to-ceiling model, especially where the domain is specialised."</td><td>"Adaptation is what makes harnesses robust to model updates." (Plausible, untested here.)</td></tr>
+          <tr><td>"The benefit reverses on weaker models, from +4.0 to −12.0 across the tier ordering."</td><td>"The method works for any model." (Appendix F contradicts this.)</td></tr>
+          <tr><td>"Empty review adds almost nothing (+0.6), so the gain is harness knowledge, not a second sampling pass."</td><td>"Review is free." (It costs a second call per step; 2.4× latency on USPTO.)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Annotation 3 (assessed)</h3>
+    <div class="problem">
+      <div class="ph"><span>ANNOTATION 03</span><span>·</span><span>600 words</span></div>
+      <h3>One table, two stories</h3>
+      <p>Write the strongest case for the paper's reading of Table 1, then the strongest case
+      against it, using only numbers in the table. Then state which cell you would demand a
+      second seed for, and what result would change your mind.</p>
+      <div class="meta">The strongest case against is not "it's only +3 points" — it is that the
+      comparison confounds reviewer position with reviewer knowledge in five of six cells.</div>
+    </div>
+
+    <div class="problem" id="lab">
+      <div class="ph"><span>CODING PROBLEM 09</span><span>·</span><span>answered in Week 10</span></div>
+      <h3>Power, not vibes</h3>
+      <p>For n=100 (SpreadsheetBench, USPTO) and n=168 (AppWorld), compute the minimum detectable
+      difference at 80% power for a two-proportion test, at baseline rates of 12%, 31% and 50%.
+      Then use McNemar's test on the paired structure you would get from a real replication
+      (same tasks, two systems) and report how the detectable difference shrinks.</p>
+      <p>Finally: which of the paper's per-cell differences survive at 80% power under the
+      unpaired test? Which survive under McNemar? Report both lists.</p>
+      <div class="meta">This is the single most useful calculation in the course. Keep the code.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var rows = HZ.table1;
+  var showDelta = false, sorted = false, sel = null;
+  var out = document.getElementById("t1-out");
+  var note = document.getElementById("t1-note");
+
+  var comments = {
+    "SpreadsheetBench|DeepSeek-V4-Pro": "h* buys almost nothing (+1.0) on a 76.0 baseline, but adapt-K buys +10.0. Review recovers more than the harness itself does — the only benchmark where that happens.",
+    "SpreadsheetBench|GPT-5.6 Sol": "83.0 → 84.0 → 83.0 → 88.0. Empty review is exactly neutral; the harness alone is +1; adapt-K is +5. Consistent, modest, believable.",
+    "AppWorld|DeepSeek-V4-Pro": "75.0 → 91.1 (+16.1) → 76.8 → 89.3. Here the evolved harness beats adapt-K by 1.8 points. The one clear win for code-as-harness where both improve.",
+    "AppWorld|GPT-5.6 Sol": "96.4 → 94.6 → 94.6 → 96.4. Near ceiling, and any scaffolding is a tax. Three of four conditions are at or below baseline.",
+    "USPTO|DeepSeek-V4-Pro": "31.0 → 56.0 → 30.0 → 60.0. The largest gain in the table (+29.0), and the baseline is low enough that it is also the largest relative gain.",
+    "USPTO|GPT-5.6 Sol": "50.0 → 66.0 → 53.0 → 67.0. +1.0 over h*. The macro-average advantage of agent-as-harness rests almost entirely on this pair of cells."
+  };
+
+  function render(){
+    var data = rows.slice();
+    if (sorted) data.sort(function(a,b){ return (b.agentsK-b.h) - (a.agentsK-a.h); });
+    var head = '<tr><th>Benchmark</th><th>Model</th><th class="n">h</th><th class="n">h*</th><th class="n">h,∅</th><th class="n">h,𝒦</th>'
+      + (showDelta ? '<th class="n">Δ h*</th><th class="n">Δ 𝒦</th>' : '') + '</tr>';
+    var body = data.map(function(r){
+      var best = Math.max(r.h, r.hs, r.agentsEmpty, r.agentsK);
+      function cell(v, key){
+        var isBest = v === best && best !== r.h;
+        var cls = (sel === r.bench+"|"+r.model && key === "agentsK") ? ' style="outline:1px solid var(--amber)"' : '';
+        return '<td class="n" data-k="'+r.bench+'|'+r.model+'"'+(isBest?' data-best="1"':'')+cls+'>'+v.toFixed(1)+'</td>';
+      }
+      var d = '';
+      if (showDelta) {
+        d = '<td class="n '+((r.hs-r.h)>=0?'up':'dn')+'">'+((r.hs-r.h)>=0?'+':'')+(r.hs-r.h).toFixed(1)+'</td>'
+          + '<td class="n '+((r.agentsK-r.h)>=0?'up':'dn')+'">'+((r.agentsK-r.h)>=0?'+':'')+(r.agentsK-r.h).toFixed(1)+'</td>';
+      }
+      return '<tr><td style="font-size:12.5px">'+r.bench+'</td><td style="font-size:12.5px">'+r.model+'</td>'
+        + cell(r.h,'h') + cell(r.hs,'hs') + cell(r.agentsEmpty,'e') + cell(r.agentsK,'k') + d + '</tr>';
+    }).join("");
+    var avg = '<tr style="border-top:1px solid var(--line-2)"><td><b>Average</b></td><td class="dimmer">macro</td>'
+      + '<td class="n">68.6</td><td class="n">78.1</td><td class="n">69.2</td><td class="n" style="color:var(--amber)">81.1</td>'
+      + (showDelta ? '<td class="n up">+9.5</td><td class="n up">+12.5</td>' : '') + '</tr>';
+    out.innerHTML = '<div class="tw"><table><thead>'+head+'</thead><tbody>'+body+avg+'</tbody></table></div>';
+
+    out.querySelectorAll("td[data-k]").forEach(function(td){
+      td.style.cursor = "pointer";
+      if (td.getAttribute("data-best")) { td.style.color = "var(--teal)"; td.style.fontWeight = "600"; }
+      td.addEventListener("click", function(){ sel = td.getAttribute("data-k"); render(); });
+    });
+
+    if (sel) {
+      note.innerHTML = '<b style="color:var(--paper)">'+sel.split("|").join(" · ")+'</b><br>'+comments[sel];
+    } else {
+      note.innerHTML = 'Teal cells mark the best non-baseline condition in the row. Click any number for a reading.';
+    }
+  }
+  document.getElementById("t1-delta").addEventListener("click", function(){
+    showDelta = !showDelta; this.classList.toggle("on", showDelta); this.setAttribute("aria-pressed", String(showDelta)); render();
+  });
+  document.getElementById("t1-sort").addEventListener("click", function(){
+    sorted = !sorted; this.classList.toggle("on", sorted); this.setAttribute("aria-pressed", String(sorted)); render();
+  });
+  render();
+
+  /* frontier */
+  var f = HZ.table8;
+  var host = document.getElementById("frontier-out");
+  var rowsF = f.map(function(d){
+    return { label: d.model, value: d.k - d.hs, color: (d.k - d.hs) >= 0 ? "#6fd7c9" : "#e2786d" };
+  });
+  var maxAbs = 14;
+  var html = '<div class="bars">';
+  f.slice().reverse().forEach(function(d){
+    var delta = d.k - d.hs;
+    var w = Math.abs(delta)/maxAbs*50;
+    var pos = delta >= 0;
+    html += '<div class="bar-row" style="grid-template-columns:180px minmax(0,1fr) 64px">'
+      + '<div class="bl">'+d.model+'</div>'
+      + '<div class="bar-track" style="background:transparent;position:relative">'
+      + '<div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#3a4150"></div>'
+      + '<div class="bar-fill" style="position:absolute;'+(pos?'left:50%':'right:50%')+';width:'+w+'%;background:'+(pos?'#6fd7c9':'#e2786d')+'"></div>'
+      + '</div>'
+      + '<div class="bv" style="color:'+(pos?'var(--teal)':'var(--rose)')+'">'+(pos?'+':'')+delta.toFixed(1)+'</div>'
+      + '</div>';
+    html += '<div class="mono" style="font-size:9px;color:var(--dimmer);margin:-2px 0 8px 180px">h '+d.h.toFixed(1)+' · h* '+d.hs.toFixed(1)+' · 𝒦 '+d.k.toFixed(1)+'</div>';
+  });
+  html += '</div><div class="legend"><span><i style="background:#6fd7c9"></i>agent-as-harness ahead</span><span><i style="background:#e2786d"></i>code-as-harness ahead</span></div>';
+  html += '<p class="small" style="margin:14px 0 0;color:var(--dim)">Ordered weakest to strongest. The sign flips exactly where the paper says it does — and the weakest model is the only one where review without guidance is also harmful.</p>';
+  host.innerHTML = html;
+})();
+</script>
+</body>
+</html>

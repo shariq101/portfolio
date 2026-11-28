@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 — Harness optimization</title>
+<meta name="description" content="How a harness is evolved: baseline rollouts, failure clustering, component proposals, evaluation on failed tasks only, three rounds. Plus the selection biases that make it look better than it is.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="w04">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 04</span><span class="dot"></span><span>Part I · Foundations</span><span class="dot"></span><span>≈ 10 h</span></div>
+    <h1>Harness optimization</h1>
+    <p class="dek">Before anything can be distilled, something has to be worth distilling.
+    This week is about the machine that produces <span class="mono">h*</span> — and about
+    the three ways it flatters itself.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 03 — mine a rule, answered</summary>
+      <div class="ans">
+        The trap is that failure clustering on <em>symptoms</em> produces redundant rules. Three
+        of your five classes will usually be "wrong cell range", "didn't reload", "didn't check"
+        — and the third subsumes the first two. The paper's solution is visible in its component
+        list: rules are keyed to <b>observable proposal conditions</b>, not to outcome
+        descriptions. <code>stall</code> fires when a proposal declares intent with no action;
+        <code>error-loop</code> fires when the same failing command repeats; <code>finish-guard</code>
+        fires when a finish arrives without the verification steps. Each is checkable on the
+        proposal text alone.
+        <br><br>
+        The second half — firing on successes — is the part students skip. A rule like "always
+        enumerate at least three candidates" is good advice and fires on every task, including
+        the 40% where one candidate is obvious. If your checklist blocks 12 of 30 successful
+        rollouts, you have not found a rule; you have found a tax. The paper's intervention
+        budget (5, 3, 1 replaces depending on domain) exists partly for this reason: a reviewer
+        with unlimited edits will apply every rule it knows.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this lecture</p><ol>
+      <li><a href="#why">Why optimise a harness at all</a></li>
+      <li><a href="#loop">The evolution loop, as the paper runs it</a></li>
+      <li><a href="#objective">The objective is the whole ballgame</a></li>
+      <li><a href="#campaign">Instrument: a three-round campaign</a></li>
+      <li><a href="#knife">Knife-edge: optimisation</a></li>
+      <li><a href="#lab">Lab 4 · Problems</a></li>
+    </ol></div>
+
+    <h2 id="why">1 · Why optimise a harness at all</h2>
+    <p>
+      Because hand-written harnesses are guesses, and the guesses are usually wrong in
+      specific, recurring ways. The paper's evolution loop starts from bare rollouts and
+      reads the failures. In all three domains, the result is the same shape: a small number
+      of components that encode <em>what the base model never does unprompted</em>.
+    </p>
+    <p>
+      The gains are large and they are not uniform. Under the evolved harness, the base 9B
+      model goes from 31.0 to 39.0 on SpreadsheetBench (+8.0), 26.8 to 48.2 on AppWorld
+      (+21.4), and 12.0 to 38.0 on USPTO (+26.0). The pattern is worth pausing on: the
+      harness helps most where the domain is most specialised. Chemistry benefits from
+      validation tools; spreadsheets benefit from workflow discipline and little else.
+    </p>
+
+    <div class="callout">
+      <span class="lbl">A number to keep in your pocket</span>
+      <p>The evolved harness beats two general-purpose harnesses <em>by a mile</em> on the same
+      model: DeepAgents scores 35.0 / 19.6 / 7.0 and Claude Code 31.0 / 10.7 / 6.0, against
+      <span class="mono">h*</span>'s 39.0 / 48.2 / 38.0. A generic harness plus a 9B model is
+      not a weak version of a specialised harness — it is a different, worse system. This is the
+      paper's answer to "why not just use a good general harness".</p>
+    </div>
+
+    <h2 id="loop">2 · The evolution loop, as the paper runs it</h2>
+    <p>
+      Appendix A is unusually concrete, and it is worth reconstructing because the details are
+      where the methodology lives. The deliverable is <strong>one shared student-side harness
+      per benchmark</strong>, stored in a per-domain bank with four slots: <code>tools/</code>,
+      <code>middlewares/</code>, <code>skills/&lt;name&gt;/SKILL.md</code> plus
+      <code>memory.md</code>.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:60px">Phase</th><th>What happens</th><th>Detail that matters</th></tr></thead>
+        <tbody>
+          <tr><td class="n">0</td><td><strong>Determine the failed set.</strong> Round 1: tasks the bare baseline got wrong. Rounds 2–3: tasks the previous round's harnessed rollout got wrong.</td>
+            <td>Tasks that pass <em>leave the campaign</em>. Later rounds never re-roll them, so the reported pass rate is on a shrinking, increasingly hard set.</td></tr>
+          <tr><td class="n">1</td><td><strong>Swarm.</strong> Up to 10 coder subagents analyse the failed rollouts in parallel and write failure notes.</td>
+            <td>Failure classes are enumerated: insufficient exploration, mechanism misused, miscalculation, deliverable missing or misplaced, missing verification discipline.</td></tr>
+          <tr><td class="n">2</td><td><strong>Consolidate.</strong> A main evolution agent writes the shared bank — tools, middleware, skills, memory.</td>
+            <td>Proposed components must address failure patterns <em>shared across tasks</em>. One-off hacks are rejected by construction.</td></tr>
+          <tr><td class="n">3</td><td><strong>Evaluate.</strong> Bare mini-SWE-agent with the bank mounted, teacher passthrough (no reviewer), on exactly the failed task IDs.</td>
+            <td>The evaluator is deliberately <em>not</em> the method being benchmarked later. Evolution measures the harness's own value.</td></tr>
+          <tr><td class="n">4</td><td><strong>Attribute and repeat</strong>, three rounds total.</td>
+            <td>Bank bytes are hashed into <code>bank_sha256</code> for provenance — no assertions, just a receipt.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Two design choices are worth arguing about. First, the swarm is <em>analysis-only</em>:
+      subagents propose, the main agent writes. That keeps the harness coherent, at the cost of
+      one agent's taste becoming the bottleneck. Second, the objective is explicitly "performance
+      under the student-side harness itself … with no harnessing-agent intervention". That
+      sentence is doing a lot of work, and it is the subject of the next section.
+    </p>
+
+    <h2 id="objective">3 · The objective is the whole ballgame</h2>
+    <p>
+      Evolution optimises the wrong thing if you are careless. Its objective is performance
+      under <span class="mono">h*</span> — the harness <em>attached</em>. But the paper's final
+      claim is about performance under <span class="mono">h</span> — the harness
+      <em>removed</em>. These are not the same objective, and the gap between them is exactly
+      where the method can fail silently.
+    </p>
+    <p>
+      A harness component can raise <span class="mono">h*</span> performance in two ways:
+    </p>
+    <ul>
+      <li><strong>By changing what the model knows</strong> — pinning the spec, surfacing
+      validation output, refusing a silent finish. This induces behaviour, and behaviour is
+      demonstrable.</li>
+      <li><strong>By doing work the model cannot do</strong> — canonicalising SMILES, enumerating
+      candidate sets with a chemistry library. This supplies capability, and capability is not
+      demonstrable in 500 trajectories.</li>
+    </ul>
+    <p>
+      The harness cannot tell these apart, and it has no incentive to. Both raise the number.
+      But only the first survives distillation. This is the cleanest explanation of Observation
+      ❸, and it predicts the exact ordering the paper reports: procedures transfer, chemistry
+      does not.
+    </p>
+
+    <div class="callout gold">
+      <span class="lbl">Design implication for your own work</span>
+      <p>If you are evolving a harness <em>in order to distil it</em>, add a term to the objective
+      that rewards components expressible as student-native actions. The paper does not do this —
+      its adaptation step (Week 8) handles translation afterwards. Doing it during evolution is an
+      open research idea, and a good capstone.</p>
+    </div>
+
+    <h2 id="campaign">4 · Instrument: a three-round campaign</h2>
+    <p>
+      Step through the campaign on a 40-task toy split. Watch two things: the pass rate
+      <em>on the full split</em> rises, and the pass rate <em>on the current failed set</em>
+      behaves very differently. Intermediate numbers are illustrative; the endpoint is
+      anchored to the paper's SpreadsheetBench result for the base model (31.0 → 39.0).
+    </p>
+
+    <div class="widget" id="evo-widget">
+      <div class="widget-head"><h4>EVOLUTION CAMPAIGN</h4><span class="whisper">40 tasks · 3 rounds</span></div>
+      <div class="controls">
+        <button class="btn" id="evo-next">Run next round →</button>
+        <button class="btn" id="evo-reset">Reset</button>
+      </div>
+      <div id="evo-out"></div>
+    </div>
+
+    <p>
+      The third round usually adds the least and costs the most. In the paper, three rounds is a
+      budget decision, not a convergence criterion — no round-count ablation is reported. If you
+      replicate this, that is the first thing to vary.
+    </p>
+
+    <h2 id="knife">5 · Knife-edge: harness optimisation</h2>
+    <div class="knife">
+      <div class="knife-h">KNIFE-EDGE · evolving a harness</div>
+      <div class="knife-grid">
+        <div class="good"><h5>Works well when</h5>
+          <ul>
+            <li>The training split is <strong>large enough to have recurring failures</strong> — the loop learns patterns, not tasks.</li>
+            <li>Components are <strong>shared across tasks</strong>; the bank stays small and readable.</li>
+            <li>Evaluation is on <strong>held-out tasks</strong>, not the ones used to mine the failure.</li>
+            <li>You know <strong>which gains are procedural</strong> and which are capability supply.</li>
+          </ul></div>
+        <div class="bad"><h5>Quietly fails when</h5>
+          <ul>
+            <li><strong>Selection on the failed set</strong>: round 3 looks flat because it is only being scored on the hardest survivors.</li>
+            <li><strong>Overfitting</strong>: 300 tasks, 3 rounds, and a harness with task-specific constants.</li>
+            <li><strong>Bloat</strong>: 40 middleware rules that all fire; the model spends its budget satisfying gates.</li>
+            <li><strong>Capability supply masquerading as guidance</strong> — the 26-point USPTO gain is largely a chemistry library.</li>
+          </ul></div>
+        <div class="fix"><h5>How to fix it</h5>
+          <ul>
+            <li>Report <strong>both</strong> the full-split rate and the per-round failed-set rate, and say which is which.</li>
+            <li>Hold out <strong>task families</strong>, not just tasks, when the domain allows.</li>
+            <li>Impose a <strong>component budget</strong> and require an ablation for every component that ships.</li>
+            <li>Run a <strong>generic-harness control</strong> (DeepAgents, Claude Code) on the same model so the reader can see what specialisation bought.</li>
+          </ul></div>
+      </div>
+    </div>
+
+    <h2 id="lab">6 · Lab 4 — evolve something, then try to break it</h2>
+    <div class="problem">
+      <div class="ph"><span>LAB 04</span><span>·</span><span>CPU · 3 h</span></div>
+      <h3>A three-round campaign on a domain you can verify</h3>
+      <p>Use the 60-task file-manipulation domain in <code>labs/w04/</code>. Run the loop from
+      Appendix A at small scale: baseline rollouts, cluster failures into at most five classes,
+      write at most three components per round, evaluate on the failed set only, three rounds.</p>
+      <p><strong>Produce:</strong> (1) full-split pass rate after each round; (2) failed-set pass
+      rate after each round; (3) a component inventory with an ablation for each component
+      (remove it, re-run, report delta). Then write 150 words on which of your components supply
+      <em>capability</em> rather than <em>guidance</em>, and whether you expect them to survive
+      distillation.</p>
+      <div class="meta">Keep a prediction log. At the end of Week 10, check it against Table 2.</div>
+    </div>
+
+    <h3>Ponder</h3>
+    <details class="qa"><summary><span class="qn">Q4.1</span> The paper evolves <em>one shared harness per benchmark</em>, not one per task. What does that choice cost, and why make it?</summary>
+      <div class="ans">It costs peak performance: per-task harnesses would fit idiosyncrasies and score higher. It buys (a) a readable component inventory you can adapt into 𝒦, (b) a training signal that is <em>shared</em>, which is what SFT needs — you are training one policy, not 300, and (c) a defensible claim: the gain is attributable to a small set of rules rather than 300 bespoke prompts. There is also a data reason: failure mining needs recurring patterns; per-task harnesses are mined from one sample.</div></details>
+    <details class="qa"><summary><span class="qn">Q4.2</span> Suppose your evolved harness includes a tool that calls a chemistry library. Its ablation shows +14 points. Should it ship, if the goal is distillation?</summary>
+      <div class="ans">Yes — but with a different expectation. It raises <span class="mono">h*</span> and therefore raises the <em>ceiling</em> the distillation is trying to reach, and its absence would make the trajectories unrealistic (the student would never see validated structures). What you must not do is count its gain as evidence that the method works. The right bookkeeping is to partition the harness's gain into "supplies capability" and "induces procedure", then predict which part the student will retain. The paper's 30.0 vs 38.0 on USPTO is that bookkeeping being done after the fact.</div></details>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 04</span><span>·</span><span>answered in Week 5</span></div>
+      <h3>The leak</h3>
+      <p>Your evolution loop selects components by evaluating on the tasks that failed. Write a
+      simulator (no model needed: a task is a Bernoulli with a fixed difficulty, a component
+      raises probability by some amount on a random subset) that shows how much of the measured
+      gain is real and how much comes from evaluating only on survivors.</p>
+      <p>Report the bias as a function of the number of rounds and the pass rate. Then propose a
+      one-line change to the loop that removes most of it.</p>
+      <div class="meta">If your simulator needs more than 60 lines, simplify the model of a task.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var rounds = [
+    {r:0, full:31.0, failedPass:0.0, failedN:40, comps:[], label:"Bare baseline", note:"h only. The failures are unclassified."},
+    {r:1, full:35.5, failedPass:13.0, failedN:26, comps:["memory.md (7 rules)","empty_turn_guard"], label:"Round 1", note:"Failure clustering found stalls and silent completions. Two components ship."},
+    {r:2, full:38.0, failedPass:16.7, failedN:18, comps:["+ spreadsheet-manipulation skill","+ output_guard"], label:"Round 2", note:"Workflow discipline. The failed set is now the genuinely hard tasks."},
+    {r:3, full:39.0, failedPass:11.1, failedN:9, comps:["+ answer_range_guard","+ prefilled_guard"], label:"Round 3", note:"Smallest gain, most specific components. The survivors are few and nasty."}
+  ];
+  var i = 0;
+  var out = document.getElementById("evo-out");
+
+  function render(){
+    var d = rounds[i];
+    var pct = d.full;
+    var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:16px" class="mono">'
+      + '<div><div style="font-size:9px;color:var(--dimmer);letter-spacing:.1em">FULL SPLIT (n=40)</div>'
+      + '<div style="font-size:26px;color:var(--amber)">'+pct.toFixed(1)+'%</div>'
+      + '<div style="height:6px;background:rgba(255,255,255,.05);border-radius:3px;margin-top:6px"><div style="height:6px;width:'+pct+'%;background:var(--amber);border-radius:3px;transition:width .5s"></div></div></div>'
+      + '<div><div style="font-size:9px;color:var(--dimmer);letter-spacing:.1em">CURRENT FAILED SET (n='+d.failedN+')</div>'
+      + '<div style="font-size:26px;color:var(--teal)">'+d.failedPass.toFixed(1)+'%</div>'
+      + '<div style="height:6px;background:rgba(255,255,255,.05);border-radius:3px;margin-top:6px"><div style="height:6px;width:'+d.failedPass+'%;background:var(--teal);border-radius:3px;transition:width .5s"></div></div></div>'
+      + '</div>';
+    html += '<div class="small" style="color:#c4bfb2;line-height:1.55"><b style="color:var(--paper)">'+d.label+'</b> — '+d.note+'</div>';
+    if (d.comps.length) {
+      html += '<div class="small" style="margin-top:10px;color:var(--dim)">Bank: ' + d.comps.map(function(c){return '<code>'+c+'</code>';}).join(" ") + '</div>';
+    } else {
+      html += '<div class="small" style="margin-top:10px;color:var(--dimmer)">Bank: empty.</div>';
+    }
+    if (i === rounds.length-1) {
+      html += '<div class="small" style="margin-top:14px;color:var(--gold)">Note what happened: the full-split rate kept rising while the failed-set rate <em>fell</em>. Round 3 was not worse — it was scored against the nine hardest survivors. Any claim of "diminishing returns" from these two columns alone is a claim about the selection, not the method.</div>';
+    }
+    out.innerHTML = html;
+  }
+  document.getElementById("evo-next").addEventListener("click", function(){
+    i = Math.min(i+1, rounds.length-1); render();
+  });
+  document.getElementById("evo-reset").addEventListener("click", function(){ i = 0; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

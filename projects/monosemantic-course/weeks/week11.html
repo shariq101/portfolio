@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Beyond One Layer, One Site — The Dictionary Inside</title>
+<meta name="description" content="A feature at one layer is a snapshot. Models compute across layers, and SAEs at a single site cannot see a feature that persists, moves, or is spread across depth. We follow the dictionaries outward: residual streams, transcoders, crosscoders, and cross-layer transcoders.">
+<link rel="stylesheet" href="../assets/style.css?v=1795375333">
+<script>
+(function(){try{var t=localStorage.getItem('mfc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+</head>
+<body data-page="week11" data-base="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="read-progress" aria-hidden="true"><span id="readbar"></span></div>
+<header class="site-head">
+  <div class="head-inner">
+    <a class="brand" href="../index.html" aria-label="Course home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-text">The Dictionary <em>Inside</em></span>
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+<a href="../paper-map.html">Paper map</a>
+<a href="../atlas.html">Atlas</a>
+<a href="../labs.html">Labs</a>
+<a href="../math.html">Math</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../reading.html">Reading</a>
+<a href="../challenges.html">Challenges</a>
+    </nav>
+    <div class="head-tools">
+      <button class="icon-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle colour theme" title="Toggle theme">
+        <svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menu-open" aria-label="Open contents" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-drawer" id="mobile-drawer" hidden>
+  <div class="drawer-head">
+    <p class="mono">Contents</p>
+    <button class="icon-btn" id="menu-close" aria-label="Close contents">✕</button>
+  </div>
+  <nav class="drawer-nav" aria-label="Mobile contents">
+    <a href="../syllabus.html">Syllabus</a>
+    <a href="../paper-map.html">Paper map</a>
+    <a href="../atlas.html">Feature atlas</a>
+    <a href="../labs.html">Laboratory</a>
+    <a href="../math.html">Mathematical toolkit</a>
+    <a href="../glossary.html">Glossary</a>
+    <a href="../reading.html">Annotated reading</a>
+    <a href="../challenges.html">Challenges</a>
+    <div class="drawer-part">
+      <p class="mono">Weeks</p>
+      <a href="../weeks/week01.html"><span>01</span>The Object of Study</a><a href="../weeks/week02.html"><span>02</span>Directions, Not Neurons</a><a href="../weeks/week03.html"><span>03</span>The Sparse Coding Problem</a><a href="../weeks/week04.html"><span>04</span>Building a Sparse Autoencoder</a><a href="../weeks/week05.html"><span>05</span>Measuring Without Ground Truth</a><a href="../weeks/week06.html"><span>06</span>The Paper&#x27;s Wager</a><a href="../weeks/week07.html"><span>07</span>Three Features, Three Arguments</a><a href="../weeks/week08.html"><span>08</span>The Phenomenology of Features</a><a href="../weeks/week09.html"><span>09</span>What the Paper Did Not Show</a><a href="../weeks/week10.html"><span>10</span>Scaling the Dictionary</a><a href="../weeks/week11.html"><span>11</span>Beyond One Layer, One Site</a><a href="../weeks/week12.html"><span>12</span>From Features to Circuits</a><a href="../weeks/week13.html"><span>13</span>The Critique</a><a href="../weeks/week14.html"><span>14</span>Science, Safety, and the Next Question</a>
+    </div>
+  </nav>
+</div>
+<div class="layout-shell">
+  <aside class="sidebar" aria-label="Course contents">
+<div class="side-block">
+<a class="side-home" href="../index.html">The Dictionary Inside</a>
+<p class="side-note">14 weeks · 3 parts</p>
+</div>
+<div class="side-block">
+<p class="side-part"><span>I</span> Instruments</p>
+<ul class="side-weeks">
+<li class="side-week"><a href="week01.html"><span class="sw-num">01</span><span class="sw-title">The Object of Study</span></a></li>
+<li class="side-week"><a href="week02.html"><span class="sw-num">02</span><span class="sw-title">Directions, Not Neurons</span></a></li>
+<li class="side-week"><a href="week03.html"><span class="sw-num">03</span><span class="sw-title">The Sparse Coding Problem</span></a></li>
+<li class="side-week"><a href="week04.html"><span class="sw-num">04</span><span class="sw-title">Building a Sparse Autoencoder</span></a></li>
+<li class="side-week"><a href="week05.html"><span class="sw-num">05</span><span class="sw-title">Measuring Without Ground Truth</span></a></li>
+</ul></div>
+<div class="side-block">
+<p class="side-part"><span>II</span> The Paper</p>
+<ul class="side-weeks">
+<li class="side-week"><a href="week06.html"><span class="sw-num">06</span><span class="sw-title">The Paper&#x27;s Wager</span></a></li>
+<li class="side-week"><a href="week07.html"><span class="sw-num">07</span><span class="sw-title">Three Features, Three Arguments</span></a></li>
+<li class="side-week"><a href="week08.html"><span class="sw-num">08</span><span class="sw-title">The Phenomenology of Features</span></a></li>
+<li class="side-week"><a href="week09.html"><span class="sw-num">09</span><span class="sw-title">What the Paper Did Not Show</span></a></li>
+</ul></div>
+<div class="side-block">
+<p class="side-part"><span>III</span> The Frontier</p>
+<ul class="side-weeks">
+<li class="side-week"><a href="week10.html"><span class="sw-num">10</span><span class="sw-title">Scaling the Dictionary</span></a></li>
+<li class="side-week is-current"><a href="week11.html"><span class="sw-num">11</span><span class="sw-title">Beyond One Layer, One Site</span></a></li>
+<li class="side-week"><a href="week12.html"><span class="sw-num">12</span><span class="sw-title">From Features to Circuits</span></a></li>
+<li class="side-week"><a href="week13.html"><span class="sw-num">13</span><span class="sw-title">The Critique</span></a></li>
+<li class="side-week"><a href="week14.html"><span class="sw-num">14</span><span class="sw-title">Science, Safety, and the Next Question</span></a></li>
+</ul></div>
+<div class="side-block side-ref">
+<a href="../paper-map.html">Paper map</a>
+<a href="../atlas.html">Atlas</a>
+<a href="../labs.html">Labs</a>
+<a href="../math.html">Math</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../reading.html">Reading</a>
+<a href="../challenges.html">Challenges</a>
+</div>
+</aside>
+  <div class="layout with-side">
+    <main id="main">
+      
+<header class="week-hero">
+  <div class="hero-top">
+    <p class="kicker">Week 11 <span class="dot">·</span> Part III — The Frontier</p>
+    <button class="complete-btn" data-complete="week11" aria-pressed="false">
+      <span class="check" aria-hidden="true"></span> Mark complete
+    </button>
+  </div>
+  <h1>Beyond One Layer, One Site</h1>
+  <p class="week-sub">Transcoders, crosscoders, and replacement models</p>
+  <p class="lede">A feature at one layer is a snapshot. Models compute across layers, and SAEs at a single site cannot see a feature that persists, moves, or is spread across depth. We follow the dictionaries outward: residual streams, transcoders, crosscoders, and cross-layer transcoders.</p>
+  <blockquote class="week-question"><span>This week's question</span>Where in a model does a feature live?</blockquote>
+  <dl class="meta-row">
+    <div><dt>Reading</dt><dd>Dunefsky et al. (2024); Lindsey et al. (2024); Ameisen et al. (2025)</dd></div>
+    <div><dt>Lab</dt><dd>Train a transcoder and compare circuit sparsity to SAE circuits</dd></div>
+    <div><dt>Time</dt><dd>11 min · lecture + lab</dd></div>
+  </dl>
+</header>
+<div class="lecture">
+
+<p class="lead-in">A feature at one layer is a snapshot. Models compute across layers, and some features persist, move, or are spread across depth. A dictionary bolted to a single MLP can see the snapshot but not the film. This week follows the dictionaries outward: residual streams, transcoders, crosscoders, and the cross-layer transcoders behind modern attribution graphs.</p>
+
+<div class="callout note">
+  <span class="c-label">This week's reading</span>
+  <p>Dunefsky, Chlenski &amp; Nanda, “Transcoders Find Interpretable LLM Feature Circuits” (2024). Lindsey et al., “Sparse Crosscoders for Cross-Layer Features and Model Diffing” (2024). Ameisen et al., “Circuit Tracing” (2025), §§1–3, for cross-layer transcoders and replacement models. Skim Kantamneni et al. (2025) for the sparse-probe counterpoint.</p>
+</div>
+
+<h2 id="objectives">Learning objectives</h2>
+<ul class="objectives">
+  <li>Explain cross-layer superposition and why a single-site SAE cannot resolve it.</li>
+  <li>Write the transcoder objective and explain how it differs from an SAE's reconstruction target.</li>
+  <li>Describe a crosscoder and use it for cross-layer feature tracking and model diffing.</li>
+  <li>Explain how a cross-layer transcoder supports a replacement model and an attribution graph.</li>
+  <li>Compare SAE features to sparse probes and difference-in-means on a downstream task.</li>
+</ul>
+
+<h2 id="problem">The single-site problem</h2>
+
+<p>An SAE at layer ℓ reconstructs the activation at layer ℓ. That is a well-defined statistical object. It is not a well-defined <em>computational</em> object, because the activation at layer ℓ is both a readout of earlier computation and an input to later computation. Three things can go wrong.</p>
+
+<ol class="steps">
+  <li><strong>Persistence.</strong> A feature written at layer 2 may still be present at layer 8. Two separate SAEs may recover two directions that represent the same feature, or one may miss it entirely.</li>
+  <li><strong>Composition.</strong> A feature at layer 8 may be a nonlinear function of features at layers 2–7. A dictionary at layer 8 describes the result, not the computation.</li>
+  <li><strong>Cross-layer superposition.</strong> A feature may be spread across layers, with no single layer containing the whole direction. This is the cross-layer analogue of the original superposition problem.</li>
+</ol>
+
+<p>The residual stream makes this vivid: it is a shared bus, and every block adds to it. An SAE on the residual stream at one layer sees the sum of everything written so far. Features that are “the same” at two layers may be different linear combinations, and features that are “different” may share a direction.</p>
+
+<h2 id="transcoders">Transcoders: approximate the computation, not the state</h2>
+
+<p>A transcoder replaces an MLP with a wider, sparse MLP that maps the MLP's <em>input</em> to its <em>output</em>:</p>
+
+<div class="formula">
+  <span class="eq-no">11.1</span>
+  <em>h</em> = ReLU(<em>W</em><sub>e</sub> <em>x</em><sub>in</sub> + <em>b</em><sub>e</sub>), &nbsp;&nbsp; <em>ŷ</em> = <em>W</em><sub>d</sub><em>h</em> + <em>b</em><sub>d</sub>, &nbsp;&nbsp; ℒ = ‖<em>y</em> − <em>ŷ</em>‖<sup>2</sup> + λ‖<em>h</em>‖<sub>1</sub>
+</div>
+
+<p>where <em>y</em> is the true MLP output. The difference from an SAE is the target: an SAE reconstructs the activation it reads; a transcoder reconstructs the <em>transformation</em> the layer performs. The latent <em>h</em> is therefore a feature of the computation, not just of the state. Dunefsky et al. train transcoders on 120M, 410M and 1.4B models and find them at least on par with SAEs on sparsity, faithfulness and human interpretability, while enabling weights-based circuit analysis through MLPs.</p>
+
+<p>The circuit advantage is concrete. With an SAE, a path through an MLP goes through hundreds of neurons with individual nonlinearities; the circuit is either enormous or loses the local/global distinction. With a transcoder, the path goes through sparse latents with a shared decoder, and the circuit factorises into input-dependent and input-invariant terms. That is why transcoders recovered the “greater-than” circuit in GPT-2 small more cleanly than neuron-level analysis.</p>
+
+<div class="callout fix">
+  <span class="c-label">When to use a transcoder</span>
+  <p>Use a transcoder when the question is “how does this layer transform its input?” rather than “what is represented here?” For a single activation's content, an SAE is simpler and often better. For a circuit that passes through an MLP, a transcoder removes a layer of indirection.</p>
+</div>
+
+<h2 id="crosscoders">Crosscoders: one dictionary, many sites</h2>
+
+<p>A crosscoder reads activations from multiple layers (or multiple models) and writes reconstructions to each, with a <em>shared</em> latent code:</p>
+
+<div class="formula">
+  <span class="eq-no">11.2</span>
+  <em>f</em> = ReLU(Σ<sub><em>ℓ</em></sub> <em>W</em><sub>e</sub><sup>(ℓ)</sup> <em>x</em><sup>(ℓ)</sup> + <em>b</em>), &nbsp;&nbsp; <em>x̂</em><sup>(ℓ)</sup> = <em>W</em><sub>d</sub><sup>(ℓ)</sup> <em>f</em>
+</div>
+
+<div class="formula">
+  <span class="eq-no">11.3</span>
+  ℒ = Σ<sub><em>ℓ</em></sub> ‖<em>x</em><sup>(ℓ)</sup> − <em>x̂</em><sup>(ℓ)</sup>‖<sup>2</sup> + λ‖<em>f</em>‖<sub>1</sub>
+</div>
+
+<p>The shared code is the point. A feature that persists across layers gets one latent with different decoder directions per layer; a feature that exists only at one layer gets a latent with a near-zero decoder elsewhere. This resolves a lot of duplicate-feature bookkeeping: instead of matching SAE features across layers post hoc, the crosscoder represents persistence in the code itself.</p>
+
+<p>Lindsey et al. use crosscoders for two applications. <strong>Cross-layer features</strong> let a feature “jump” across uninteresting layers, simplifying circuits. <strong>Model diffing</strong> trains a crosscoder on a base model and a fine-tuned model, then classifies latents as shared, amplified, suppressed, or new. This is a clean way to ask what fine-tuning changed without comparing two independently trained dictionaries.</p>
+
+<h3 id="diffing">Model diffing, in practice</h3>
+
+<p>Take a base model and a chat-tuned model. Train a crosscoder on paired activations from the same prompts. Latents that decode similarly in both are shared; latents whose decoder norm grows in the tuned model are amplified; latents that appear only in the tuned model are new. The result is a shortlist of features that changed, which is far more tractable than a full behavioural diff. The caveat: a crosscoder can force alignment where none exists, especially if the models are very different. Check with held-out prompts and causal interventions.</p>
+
+<figure class="fig">
+  <div class="fig-bar"><span class="fig-no">FIG 11.1</span><span class="fig-kind">schematic</span></div>
+  <div class="fig-body">
+    <svg viewBox="0 0 680 230" role="img" aria-label="Crosscoder schematic with shared latents across layers" style="width:100%;height:auto">
+      <rect width="680" height="230" fill="var(--panel)"/>
+      <g font-family="ui-monospace, monospace" font-size="9" fill="var(--muted)">
+        <text x="26" y="26">layer 2</text><text x="26" y="110">layer 6</text><text x="26" y="194">layer 10</text>
+      </g>
+      <g fill="var(--paper-2)" stroke="var(--rule-strong)">
+        <rect x="90" y="12" width="90" height="26"/><rect x="90" y="96" width="90" height="26"/><rect x="90" y="180" width="90" height="26"/>
+      </g>
+      <g font-family="ui-monospace, monospace" font-size="9" fill="var(--ink)">
+        <text x="104" y="29">x⁽²⁾</text><text x="104" y="113">x⁽⁶⁾</text><text x="104" y="197">x⁽¹⁰⁾</text>
+      </g>
+      <g stroke="var(--accent)" fill="none" stroke-width="1.2">
+        <path d="M180 25 C230 25 230 100 280 100"/><path d="M180 109 C230 109 230 106 280 106"/><path d="M180 193 C230 193 230 112 280 112"/>
+      </g>
+      <rect x="280" y="78" width="110" height="52" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <text x="335" y="100" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="var(--accent)">shared code f</text>
+      <text x="335" y="116" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" fill="var(--muted)">sparse, one dictionary</text>
+      <g stroke="var(--teal)" fill="none" stroke-width="1.2">
+        <path d="M390 92 C450 92 450 25 500 25"/><path d="M390 104 C450 104 450 109 500 109"/><path d="M390 116 C450 116 450 193 500 193"/>
+      </g>
+      <g fill="var(--paper-2)" stroke="var(--rule-strong)">
+        <rect x="500" y="12" width="96" height="26"/><rect x="500" y="96" width="96" height="26"/><rect x="500" y="180" width="96" height="26"/>
+      </g>
+      <g font-family="ui-monospace, monospace" font-size="9" fill="var(--ink)">
+        <text x="514" y="29">x̂⁽²⁾</text><text x="514" y="113">x̂⁽⁶⁾</text><text x="514" y="197">x̂⁽¹⁰⁾</text>
+      </g>
+      <text x="620" y="24" font-family="ui-monospace, monospace" font-size="8" fill="var(--muted)">decoder</text>
+      <text x="620" y="36" font-family="ui-monospace, monospace" font-size="8" fill="var(--muted)">per layer</text>
+      <text x="335" y="220" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" fill="var(--faint)">one latent can contribute to every layer; persistence is explicit in the code</text>
+    </svg>
+  </div>
+  <figcaption><strong>Crosscoder geometry.</strong> A shared encoder reads all sites; per-site decoders write back. A feature that persists across depth can be one latent with three decoder vectors, instead of three unrelated features that happen to correlate.</figcaption>
+</figure>
+
+<h2 id="clt">Cross-layer transcoders and replacement models</h2>
+
+<p>A cross-layer transcoder (CLT) is the industrial version of the idea. Each CLT block reads the MLP input at layer ℓ and writes a contribution to the MLP output at every layer ≥ ℓ. The full model is replaced by a sum of these contributions — a <strong>replacement model</strong> — and attribution graphs are computed on the replacement, then validated on the real model.</p>
+
+<p>The motivation is computational. A per-layer SAE gives you features but not a differentiable surrogate you can trace through. A CLT gives you a sparse, differentiable approximation of the whole MLP stack, so you can compute attributions over thousands of features without running the original model for every path. This is what makes circuit tracing at frontier scale feasible.</p>
+
+<div class="callout pitfall">
+  <span class="c-label">The replacement gap</span>
+  <p>A graph computed on a replacement model is a hypothesis about the real model. It must be validated by interventions on the original. The CLT's reconstruction error is not a minor detail; it is the space in which the graph can be wrong. Always report replacement fidelity alongside the graph.</p>
+</div>
+
+<h2 id="probes">Sparse probes and the baseline question</h2>
+
+<p>Not every question needs a dictionary. If you have labels for a concept, a sparse linear probe on the raw activations is often stronger than an SAE feature: it is supervised, it optimises the concept directly, and it is cheap. Kantamneni et al. (2025) compare SAE features to simple baselines on sparse probing and find that SAEs are not consistently better; ensembles of baselines often match them.</p>
+
+<p>This does not make SAEs useless. It clarifies their niche: <em>unsupervised discovery</em> of many concepts without labels, and <em>intervention</em> on a direction that is decoupled from the probe's training set. If you have labels and only need classification, use a probe. If you need to find what you did not know to look for, use a dictionary — and report the probe baseline.</p>
+
+<h2 id="attention">Attention: the site the paper did not decompose</h2>
+
+<p>The original paper decomposes the MLP. Attention is a different object: it mixes information across positions, and its output at each head is low-dimensional. SAEs on attention outputs are possible, but the units are harder to interpret because a head's output is already a composition of query, key and value circuits. The frontier uses transcoders and CLTs on MLP sublayers, and treats attention heads as circuit nodes rather than dictionary sites.</p>
+
+<p>If you do train a dictionary on attention, report which head, which position, and whether the feature is about content or routing. A feature that fires on “previous token” is not the same kind of object as a feature that fires on “Arabic.”</p>
+
+<h2 id="worked">Worked example: a two-layer crosscoder loss</h2>
+
+<p>Take two layers with activations <em>x</em><sup>(1)</sup>, <em>x</em><sup>(2)</sup> ∈ ℝ<sup>d</sup>, a shared code <em>f</em> ∈ ℝ<sup>m</sup>, and decoders <em>D</em><sup>(1)</sup>, <em>D</em><sup>(2)</sup>. The reconstruction loss is</p>
+
+<div class="formula">
+  <span class="eq-no">11.4</span>
+  ℒ = ‖<em>x</em><sup>(1)</sup> − <em>D</em><sup>(1)</sup><em>f</em>‖<sup>2</sup> + ‖<em>x</em><sup>(2)</sup> − <em>D</em><sup>(2)</sup><em>f</em>‖<sup>2</sup> + λ‖<em>f</em>‖<sub>1</sub>
+</div>
+
+<p>If a latent is active only at layer 1, its <em>D</em><sup>(2)</sup> column is driven to zero; if it persists, both columns are nonzero and their cosine measures how similar the feature's write is across layers. A high cosine means the feature is stable; a low cosine means the same code is being used for different writes, which is a warning that the shared latent is over-broad.</p>
+
+<h2 id="verdict">Where each extension works, and where it doesn't</h2>
+
+<div class="verdict">
+  <div class="verdict-head"><span>Method</span><span>Works when</span><span>Fails when</span><span>Repair</span></div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Method">Transcoder</div>
+    <div data-l="Works">You need a circuit through an MLP; input–output pairs are available.</div>
+    <div data-l="Fails">The MLP is highly nonlinear or the transcoder width is too small.</div>
+    <div class="v-fix" data-l="Repair">Widen; report reconstruction; compare to SAE on the same circuit.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Method">Crosscoder</div>
+    <div data-l="Works">Features persist across layers or models; you need alignment.</div>
+    <div data-l="Fails">The sites are very different; the shared code forces false alignment.</div>
+    <div class="v-fix" data-l="Repair">Use per-site decoders, held-out alignment tests, and diff controls.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Method">CLT / replacement model</div>
+    <div data-l="Works">You need scalable attribution across many layers.</div>
+    <div data-l="Fails">Replacement fidelity is low; graphs inherit the gap.</div>
+    <div class="v-fix" data-l="Repair">Validate edges on the real model; report fidelity; prune conservatively.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Method">Sparse probe</div>
+    <div data-l="Works">You have labels and a specific concept.</div>
+    <div data-l="Fails">You need discovery or a label-free direction.</div>
+    <div class="v-fix" data-l="Repair">Use SAE for discovery; probe as a baseline; compare on held-out data.</div>
+  </div>
+</div>
+
+<h2 id="lab">Lab 11 — Train a transcoder</h2>
+
+<ul class="checklist">
+  <li>Cache MLP inputs and outputs for a small model on a fixed corpus.</li>
+  <li>Train a transcoder at 8× width; compare reconstruction to an SAE on the output.</li>
+  <li>Build a weights-based circuit for one behaviour; compare sparsity to an SAE circuit.</li>
+  <li>Train a two-layer crosscoder; report the distribution of decoder cosine across layers.</li>
+  <li>Diff a base and a fine-tuned model; list five amplified and five suppressed latents.</li>
+</ul>
+
+<p><a class="pill" href="../labs/lab04_sae.py">SAE trainer →</a> &nbsp; <a class="pill" href="../labs/lab05_evaluation.py">evaluation harness →</a></p>
+
+<h2 id="solution10">Last week's challenge, solved</h2>
+
+<div class="solution">
+  <span class="c-label">Solution 10 · TopK + AuxK is the right default, with caveats</span>
+  <p>At matched L0, TopK should beat ReLU+L1 on reconstruction and produce a lower dead fraction once AuxK is enabled. Without AuxK, TopK can be worse than L1 on dead latents at high width, because a latent outside the top <em>k</em> receives no gradient. AuxK fixes this by reconstructing the residual with dead latents, and the dead fraction typically falls by an order of magnitude.</p>
+  <p>Absorption is the catch. TopK's hard budget encourages the specific child to absorb the general parent, and absorption often rises with sparsity. If your first-letter probe shows the parent latent missing on absorbed words, you have reproduced the effect. Matryoshka training, or a lower L0, should reduce it; neither eliminates it.</p>
+  <p>The recommendation for one GPU-week: TopK + AuxK at a moderate width (16–64×), L0 swept on a downstream probe rather than fixed by convention, and an absorption audit on a first-letter task. Report effective dictionary size, reconstruction, absorption, and ten inspected features. That is a more honest artifact than a single reconstruction number.</p>
+</div>
+
+<h2 id="challenge">Coding challenge 11 — a two-layer crosscoder</h2>
+
+<div class="challenge">
+  <span class="c-label">Challenge · solved in Week 12</span>
+  <p>Train a crosscoder on activations from two layers of a small model. Use per-layer decoders and a shared latent code.</p>
+  <ol>
+    <li>Report reconstruction at each layer and the fraction of latents that are active at both.</li>
+    <li>For latents active at both, compute the cosine between their two decoder directions. Plot the distribution.</li>
+    <li>Pick the five most stable latents and the five least stable; inspect their contexts.</li>
+    <li>Compare the stable set to features found by two independent per-layer SAEs. Does the crosscoder find persistence that the SAEs miss?</li>
+  </ol>
+  <p>Conclude with a claim about whether the shared code is a better description of persistence than post-hoc matching.</p>
+</div>
+
+<h2 id="ponder">Questions to ponder</h2>
+<ol class="ponder">
+  <li>If a feature persists across layers, is it one feature or a family of layer-specific features that share a cause? Does the crosscoder's shared latent decide the metaphysics?</li>
+  <li>A transcoder reconstructs the MLP's input–output map. Is that the same object as “the MLP's features”? What does it miss?</li>
+  <li>Model diffing with a crosscoder can find what fine-tuning changed. Could it also find what fine-tuning <em>should</em> have changed but didn't?</li>
+  <li>If a sparse probe beats an SAE at your task, what is the remaining justification for the SAE? Is “discovery” enough?</li>
+</ol>
+
+<p class="small" style="margin-top:2rem">Further reading: Dunefsky et al. (2024); Lindsey et al. (2024); Ameisen et al. (2025); Kantamneni et al. (2025); Marks et al., “Sparse Feature Circuits” (2024).</p>
+
+</div>
+
+    </main>
+    <div class="toc-rail"><nav class="toc" aria-label="On this page">
+<p class="toc-label">On this page</p>
+<a href="#objectives">Learning objectives</a>
+<a href="#problem">The single-site problem</a>
+<a href="#transcoders">Transcoders: approximate the computation, not the state</a>
+<a href="#crosscoders">Crosscoders: one dictionary, many sites</a>
+<a href="#clt">Cross-layer transcoders and replacement models</a>
+<a href="#probes">Sparse probes and the baseline question</a>
+<a href="#attention">Attention: the site the paper did not decompose</a>
+<a href="#worked">Worked example: a two-layer crosscoder loss</a>
+<a href="#verdict">Where each extension works, and where it doesn&#x27;t</a>
+<a href="#lab">Lab 11 — Train a transcoder</a>
+<a href="#solution10">Last week&#x27;s challenge, solved</a>
+<a href="#challenge">Coding challenge 11 — a two-layer crosscoder</a>
+<a href="#ponder">Questions to ponder</a>
+</nav></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <p class="mono">The Dictionary Inside</p>
+      <p>A laboratory course on sparse dictionary learning and the science of language-model features.</p>
+    </div>
+    <div class="foot-links">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../paper-map.html">Paper map</a>
+      <a href="../reading.html">Reading</a>
+      <a href="../glossary.html">Glossary</a>
+    </div>
+    <p class="foot-note">
+      Built as a teaching reconstruction. Illustrative figures are labelled; the paper's
+      numbers are sourced from the published text. Course text CC BY 4.0.
+    </p>
+  </div>
+  <div class="pn-row"><a class="pn prev" href="week10.html"><span>← Week 10</span><strong>Scaling the Dictionary</strong></a><a class="pn next" href="week12.html"><span>Week 12 →</span><strong>From Features to Circuits</strong></a></div>
+</footer>
+
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-top">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      <input id="search-input" type="search" placeholder="Search features, methods, weeks…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span class="mono" id="search-count"></span></div>
+  </div>
+</div>
+<script src="../assets/course.js?v=1795375333" defer></script>
+</body>
+</html>

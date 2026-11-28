@@ -1,0 +1,65 @@
+<p>This appendix fixes the notation used throughout the book. Where the survey and the literature differ, the survey's convention is used and the alternative is noted.</p>
+
+<h2><span class="s">A.1</span> Dimensions and indices</h2>
+<table>
+  <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td class="num">d</td><td>Model hidden dimension (residual stream width)</td></tr>
+    <tr><td class="num">d<sub>head</sub></td><td>Per-head dimension, usually d / N<sub>H</sub></td></tr>
+    <tr><td class="num">d<sub>mlp</sub></td><td>MLP hidden width, typically 4d</td></tr>
+    <tr><td class="num">N<sub>H</sub></td><td>Number of attention heads per layer</td></tr>
+    <tr><td class="num">L</td><td>Number of layers</td></tr>
+    <tr><td class="num">T</td><td>Sequence length</td></tr>
+    <tr><td class="num">V</td><td>Vocabulary size</td></tr>
+    <tr><td class="num">m</td><td>Number of features / dictionary atoms</td></tr>
+    <tr><td class="num">k</td><td>Number of active features (L0)</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">A.2</span> Inputs and activations</h2>
+<table>
+  <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td class="num">x</td><td>Input sequence or input vector</td></tr>
+    <tr><td class="num">h<sub>ℓ</sub>(x)</td><td>Residual-stream state at layer ℓ, shape d × T</td></tr>
+    <tr><td class="num">h<sub>0</sub></td><td>Token plus positional embedding</td></tr>
+    <tr><td class="num">h′<sub>ℓ</sub></td><td>State after attention, before MLP</td></tr>
+    <tr><td class="num">A<sup>r</sup></td><td>Attention pattern of head r, T × T</td></tr>
+    <tr><td class="num">Q, K, V</td><td>Query, key, value projections</td></tr>
+    <tr><td class="num">W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, W<sub>O</sub></td><td>Head projection matrices</td></tr>
+    <tr><td class="num">W<sub>OV</sub></td><td>W<sub>O</sub>W<sub>V</sub>, the payload map</td></tr>
+    <tr><td class="num">W<sub>U</sub></td><td>Unembedding matrix</td></tr>
+    <tr><td class="num">φ<sub>i</sub></td><td>A feature direction (unit norm unless stated)</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">A.3</span> Dictionary learning</h2>
+<table>
+  <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td class="num">W<sub>e</sub>, W<sub>d</sub></td><td>Encoder and decoder of a sparse autoencoder</td></tr>
+    <tr><td class="num">f(h)</td><td>Sparse code, non-negative under ReLU</td></tr>
+    <tr><td class="num">λ</td><td>L1 penalty coefficient</td></tr>
+    <tr><td class="num">α<sub>i</sub></td><td>Coefficient on feature i</td></tr>
+    <tr><td class="num">R²</td><td>Fraction of activation variance reconstructed</td></tr>
+    <tr><td class="num">L0</td><td>Number of nonzero code entries</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">A.4</span> Interventions and evidence</h2>
+<table>
+  <thead><tr><th>Symbol / term</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>mean ablation</td><td>Replace an activation with its mean over a reference distribution</td></tr>
+    <tr><td>zero ablation</td><td>Replace an activation with zero</td></tr>
+    <tr><td>resample ablation</td><td>Replace with the activation from another input</td></tr>
+    <tr><td>IIA</td><td>Interchange intervention accuracy: does the abstraction commute?</td></tr>
+    <tr><td>Φ</td><td>Abstraction map from low-level states to high-level variables</td></tr>
+    <tr><td>R1–R6</td><td>Rungs of the evidence ladder (Appendix B)</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">A.5</span> Conventions</h2>
+<p>Vectors are column vectors; <span class="mono">W<sub>OV</sub></span> maps head space to residual space. Attention is written row-stochastic, with the causal mask applied before the softmax. Layer normalisation is folded into adjacent linear maps when it is exact per forward pass, and this is stated wherever it is used.</p>
+
+<p>"Feature" always means the survey's operational object: a geometric structure whose activation is predictive of, and causally relevant to, a concept. "Direction" means a unit vector; "subspace" means a span of such vectors. "Circuit" means a subgraph of the computational DAG at a stated granularity; "mechanism" means the causal organisation a circuit describes.</p>

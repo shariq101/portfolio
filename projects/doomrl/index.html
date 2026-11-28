@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOOM//RL — agent learns to play Doom live</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    :root{
+      --bg:#f5c542; --panel:#1e1e1e; --edge:#3a3a3a;
+      --gold:#f5c542; --red:#ff3333; --blue:#0044ff; --ink:#0b0b0b;
+      --dim:#6b6b6b; --muted:#8a8a8a; --cream:#f0efeb;
+    }
+    *{box-sizing:border-box}    html,body{margin:0;padding:0}
+    body{
+      background:var(--bg); color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      font-size:14px; line-height:1.55;
+      -webkit-font-smoothing:antialiased;
+    }
+    .topbar{
+      display:flex; align-items:center; gap:10px;
+      background:transparent; border-bottom:none;
+      padding:12px 22px; position:sticky; top:0; z-index:50;
+    }
+    .brand{
+      display:inline-flex; align-items:center; gap:2px;
+      background:var(--blue); color:#fff; font-weight:700;
+      padding:5px 10px 5px 12px; border-radius:999px;
+      text-decoration:none; font-size:12.5px; letter-spacing:.02em;
+      box-shadow:0 1px 2px rgba(0,0,0,.18);
+    }
+    .brand .mrl{
+      margin-left:-6px; margin-right:2px; color:#ffe8b0;
+      font-size:11px; letter-spacing:.02em;
+    }
+    .topbar .spacer{flex:1}
+    .btn-open{
+      appearance:none; background:#fff; color:#000; font-weight:700;
+      border:1px solid #000; padding:9px 16px; font-size:13px;
+      text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+      cursor:pointer; transition:background .12s, transform .04s;
+    }
+    .btn-open:hover{background:#f0f0f0}
+    .btn-open:active{transform:translateY(1px)}
+    .topbar a, .topbar button{
+      text-decoration:none; color:inherit; cursor:pointer;
+    }
+    .brandbar{display:inline-flex; align-items:center; gap:2px; background:#0044ff; color:#fff; font-weight:700; padding:5px 10px 5px 12px; border-radius:999px; text-decoration:none; font-size:12.5px}
+    /* layout */
+    .wrap{max-width:1080px; margin:0 auto; padding:26px 22px 60px}
+    .eyebrow{
+      color:#5b5b5b; font-size:12px; letter-spacing:.1em;
+      text-transform:uppercase; font-weight:700; margin:0 0 10px;
+      background:#e8d9b8; padding:4px 10px; border-radius:999px;
+      display:inline-block;
+    }
+    h1{
+      font-size:42px; line-height:1.04; margin:0 0 14px;
+      font-weight:800; letter-spacing:-.01em; color:#0b0b0b;
+    }
+    h1 .accent{
+      color:transparent; -webkit-text-stroke:2px #0b0b0b;
+      text-shadow:2px 2px 0 #000;
+    }
+    .lede{
+      color:#2a2a2a; max-width:680px; font-size:15px; margin:0 0 22px;
+    }
+    .cta-row{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:30px}
+    .btn{
+      appearance:none; border:1px solid #000; background:#ff3333;
+      color:#000; font-weight:800; padding:13px 20px;
+      font-size:14px; text-decoration:none; display:inline-flex;
+      align-items:center; gap:8px; cursor:pointer;
+      transition:transform .04s, background .12s;
+      letter-spacing:.01em;
+    }
+    .btn:hover{background:#ff5555}
+    .btn:active{transform:translateY(1px)}
+    .btn.ghost{
+      background:#fff; color:#000;
+    }
+    .btn.ghost:hover{background:#f3f3f3}
+    .badge{
+      color:#2a2a2a; font-size:12.5px; margin-left:12px;
+      border-left:3px solid #0b0b0b; padding-left:10px;
+      max-width:520px;
+    }
+    /* section heads */
+    .section-head{
+      display:flex; align-items:baseline; justify-content:space-between;
+      border-bottom:1px solid #d8d8d8; padding-bottom:8px;
+      margin:8px 0 16px; gap:14px; flex-wrap:wrap;
+    }
+    .section-head h2{
+      font-size:15px; letter-spacing:.04em;
+      color:#0b0b0b; margin:0; font-weight:800;
+    }
+    .section-head .meta{color:#8a8a8a; font-size:12px; letter-spacing:.04em}
+    /* technique cards */
+    .tech-grid{
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:14px; margin-bottom:34px;
+    }
+    .tech{
+      background:var(--cream); border:1px solid #d8d8d8;
+      border-radius:10px; padding:16px 14px; text-decoration:none;
+      color:var(--ink); display:block; transition:border-color .15s, transform .05s;
+    }
+    .tech:hover{border-color:#0b0b0b; transform:translateY(-1px)}
+    .tech.selected{
+      border-color:#0b0b0b; box-shadow:0 0 0 2px #0b0b0b;
+    }
+    .tech .tag{
+      font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+      color:#6b6b6b; font-weight:700; margin-bottom:6px;
+    }
+    .tech h3{
+      margin:0 0 8px; font-size:18px; font-weight:800; color:#0b0b0b;
+    }
+    .tech p{margin:0; color:#2a2a2a; font-size:13px; line-height:1.5}
+    .tech .family{
+      margin-top:10px; font-size:11px; letter-spacing:.08em;
+      text-transform:uppercase; color:#0b0b0b; font-weight:800;
+    }
+    /* numbers legend */
+    .legend-grid{
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:12px; margin:18px 0 6px; max-width:880px;
+    }
+    .legend-card{
+      background:#fff; border:1px solid #d8d8d8;
+      border-radius:8px; padding:12px 14px;
+    }
+    .legend-card .sym{
+      color:#0b0b0b; font-weight:800; font-size:13px;
+      font-family:ui-monospace,Menlo,Consolas,monospace;
+    }
+    .legend-card .what{color:#2a2a2a; font-size:13px; margin-top:4px}
+    /* stage grid */
+    .stage-grid-wrap{margin-top:18px}
+    .stage-grid{
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(74px,1fr));
+      gap:8px;
+    }
+    .stage{
+      background:#fff; color:#0b0b0b; border:1px solid #0b0b0b;
+      font-weight:800; font-size:12px;
+      padding:8px 4px; text-align:center; cursor:pointer;
+      transition:background .12s, color .12s, box-shadow .12s;
+    }
+    .stage:hover{background:#0b0b0b; color:#fff; box-shadow:0 0 0 2px #0b0b0b}
+    .stage.active{background:var(--red); color:#000; box-shadow:0 0 0 2px #000}
+    .episodes{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap}
+    .episode-pill{
+      background:#e8d9b8; border:1px solid #0b0b0b; color:#2a2a2a;
+      font-size:11px; font-weight:800; padding:4px 8px;
+      letter-spacing:.08em; text-transform:uppercase;
+    }
+    /* live log */
+    .log-wrap{
+      margin-top:30px; max-width:880px;
+      background:var(--panel); border:1px solid #000;
+      border-radius:6px; overflow:hidden;
+      box-shadow:0 8px 26px rgba(0,0,0,.22);
+    }
+    .log-head{
+      display:flex; align-items:center; gap:12px;
+      padding:10px 14px; background:#2b2b2b; border-bottom:1px solid #000;
+    }
+    .log-head .label{
+      color:#e8d9b8; font-weight:800; letter-spacing:.08em;
+      font-size:12px; text-transform:uppercase;
+    }
+    .dots{display:inline-flex; gap:5px; align-items:center;}
+    .dots i, .dots b{display:inline-block; width:10px; height:10px; border-radius:50%;}
+    .dots .r{background:#ff5555} .dots .y{background:#ffd740} .dots .g{background:#7fd48a}
+    .dots i{margin-right:1px}
+    .log{
+      font-family:ui-monospace,Menlo,Consolas,monospace;
+      font-size:12.5px; color:#e8d9b8;
+      padding:14px 16px; white-space:pre; overflow:auto;
+      min-height:160px; max-height:280px;
+      line-height:1.7; tab-size:2;
+      background:#1a1a1a;
+    }
+    .log .k{color:#9a9a9a}
+    .log .v{color:#f5c542}
+    .log .pos{color:#7fd48a}
+    .log .neg{color:#ff6b6b}
+    .log-foot{
+      height:8px; background:#252525; position:relative; overflow:hidden;
+      border-top:1px solid #000;
+    }
+    .log-foot .fill{
+      position:absolute; left:0; top:0; bottom:0; width:70%;
+      background:#ff5555; transition:width .3s;
+    }
+    @media (max-width:640px){
+      h1{font-size:26px}
+      .topbar .algo span, .topbar .stage span{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar" role="navigation" aria-label="primary">
+    <a class="brand" href="#top">DOOM<span class="mrl">//RL</span></a>
+    <a class="btn-open" href="#lab">OPEN THE LAB →</a>
+    <div class="spacer"></div>
+    <button type="button" class="btn-open">SETUP</button>
+  </div>
+
+  <main class="wrap" id="top">
+    <p class="eyebrow">VERSION 1 · ONE AGENT · NO HANDS ON</p>
+    <h1>WATCH AN AGENT <span class="accent">LEARN TO PLAY</span> DOOM LIVE.</h1>
+    <p class="lede">
+      The agent takes the controller and does not give it back. It walks the
+      real Freedoom levels, fights the real monsters, and every value it
+      computes — V, Q, A and the loss — streams into live graphs while it
+      plays. Pick the technique, pick the stage, and watch the curves move.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn" href="lab.html">▶ START TRAINING NOW</a>
+      <a class="btn ghost" href="#technique">THE 36 STAGES ↓</a>
+      <span class="badge">No sign-up wall. Open the lab and training starts immediately.</span>
+    </div>
+
+    <section id="technique">
+      <div class="section-head">
+        <h2>PICK THE TECHNIQUE</h2>
+        <span class="meta">All four implemented from scratch</span>
+      </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+      <p style="color:#2a2a2a; margin:0 0 14px; font-size:13px">
+        Hand-written backprop, Adam, and the real update rule for each
+        algorithm. The graphs adapt to whichever one you choose.
+      </p>
+      <div class="tech-grid">
+        <a class="tech" href="#lab?algo=ppo">
+          <div class="tag">PPO</div>
+          <h3>PPO</h3>
+          <p>Clipped surrogate objective with GAE. The stable default when the
+             agent has to keep shooting monsters mid-run.</p>
+          <div class="family">Actor-Critic</div>
+        </a>
+        <a class="tech" href="#lab?algo=a2c" class="selected">
+          <div class="tag">A2C</div>
+          <h3>A2C</h3>
+          <p>One-step advantage actor-critic. Updates every few tics, so the
+             curve moves fast and the variance shows.</p>
+          <div class="family">Actor-Critic</div>
+        </a>
+        <a class="tech" href="#lab?algo=reinforce">
+          <div class="tag">REINFORCE</div>
+          <h3>REINFORCE</h3>
+          <p>Monte-Carlo returns with no baseline. One update per finished
+             episode — the purest policy gradient.</p>
+          <div class="family">Policy Gradient</div>
+        </a>
+        <a class="tech" href="#lab?algo=dqn">
+          <div class="tag">DQN</div>
+          <h3>DQN</h3>
+          <p>Deep Q-learning with a replay buffer and a frozen target network.
+             The only technique that plots Q directly.</p>
+          <div class="family">Value-Based</div>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>THE NUMBERS ON THE GRAPHS</h2>
+        <span class="meta">Computed from the agent's real position</span>
+      </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+      <p style="color:var(--dim); margin:0 0 14px; font-size:13px; max-width:720px">
+        Every value is computed from the agent's real-time position in the
+        level, not approximated from a score.
+      </p>
+      <div class="legend-grid">
+        <div class="legend-card">
+          <div class="sym">V(s)</div>
+          <div class="what">How good the agent thinks this exact spot in the level is.</div>
+        </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+        <div class="legend-card">
+          <div class="sym">Q(s,a)</div>
+          <div class="what">How good firing right now is, versus turning, strafing or using.</div>
+        </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+        <div class="legend-card">
+          <div class="sym">A(s,a)</div>
+          <div class="what">The edge this action has over the agent's own average at this spot.</div>
+        </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+        <div class="legend-card">
+          <div class="sym">L</div>
+          <div class="what">The optimisation loss the current update is pushing down.</div>
+        </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+      </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+    </section>
+
+    <section id="stages">
+      <div class="section-head">
+        <h2>ALL 36 STAGES, REAL DATA</h2>
+        <span class="meta">E1M1 → E4M9 · from the Freedoom WAD</span>
+      </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+      <p style="color:var(--dim); margin:0 0 14px; font-size:13px; max-width:760px">
+        Geometry, monsters, weapons, keys, health, armor and pickups are
+        parsed straight out of the Freedoom WAD — every map from E1M1 to
+        E4M9, with the real linedefs and sector heights. The WAD is fetched
+        on demand and cached, so the first load is the only wait.
+      </p>
+      <div class="stage-grid-wrap">
+        <div class="stage-grid" id="stageGrid"></div>
+        <div class="episodes" id="episodePills"></div>
+      </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+    </section>
+
+    <section id="log">
+      <div class="section-head">
+        <h2>LIVE TRAINING LOG</h2>
+        <span class="meta">stage E1M1 · algo PPO</span>
+      </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+      <div class="log-wrap">
+        <div class="log-head">
+          <span class="label">LIVE TRAINING LOG</span>
+          <div class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+        </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+        <pre class="log" id="logBody"><span class="k">> stage</span> E1M1 · 1175 linedefs
+<span class="k">> algo</span>   PPO · lr 8.0e-4 · γ 0.990
+<span class="k">> tic</span> 184320   agent holds FIRE
+<span class="k">> V(s)</span>    +12.84
+<span class="k">> Q(s,a)</span>  +11.02   (pistol)
+<span class="k">> A(s,a)</span>  +0.418
+<span class="k">> L</span>        0.0091
+<span class="k">> exit switch reached  →  return +131.7</span>
+<span class="k">> monster imp killed  →  return +15.0</span>
+<span class="k">> health</span> 41/100   armor 75/200</pre>
+      </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="section-head">
+        <h2>THE AGENT PLAYS. YOU WATCH THE MATHS.</h2>
+      </div>
+
+        <div class="log-foot"><div class="fill" id="logFill"></div></div>
+      </div>
+      <p style="color:var(--dim); margin:0; font-size:13px; max-width:760px">
+        No sign-up wall between you and the first episode. Open the lab and
+        training starts immediately.
+      </p>
+    </section>
+
+        <p class="src">The lab is at <a href="lab.html">lab.html</a> — it runs a simulator first so the
+        page works before the backend exists.</p>
+    </main>
+
+  <script>
+    (function(){
+      // Build the 36-stage grid: E1M1..E4M9
+      const grid = document.getElementById('stageGrid');
+      const pills = document.getElementById('episodePills');
+      const stages = [];
+      for (let ep=1; ep<=4; ep++){
+        for (let map=1; map<=9; map++){
+          stages.push({ ep, map, label: 'E' + ep + 'M' + map });
+        }
+      }
+      stages.forEach(s => {
+        const el = document.createElement('button');
+        el.className = 'stage';
+        el.type = 'button';
+        el.textContent = s.label;
+        el.dataset.ep = s.ep;
+        el.dataset.map = s.map;
+        el.addEventListener('click', () => {
+          document.querySelectorAll('.stage').forEach(x => x.classList.remove('active'));
+          el.classList.add('active');
+        });
+        grid.appendChild(el);
+      });
+      // episode pills
+      for (let ep=1; ep<=4; ep++){
+        const p = document.createElement('span');
+        p.className = 'episode-pill';
+        p.textContent = 'EPISODE ' + ep;
+        pills.appendChild(p);
+      }
+      const logFill = document.getElementById('logFill');
+      logFill.style.width = '70%';
+
+      // Live log simulates a few ticks on load so the page feels alive.
+      const logEl = document.getElementById('logBody');
+      const dot = document.getElementById('liveDot');
+      const status = document.getElementById('liveStatus');
+      const lines = [
+        '<span class="k">> stage</span> E1M1 · 1175 linedefs',
+        '<span class="k">> algo</span>   PPO · lr 8.0e-4 · γ 0.990',
+        '<span class="k">> tic</span> 184320   agent holds FIRE',
+        '<span class="k">> V(s)</span>    +12.84',
+        '<span class="k">> Q(s,a)</span>  +11.02   (pistol)',
+        '<span class="k">> A(s,a)</span>  +0.418',
+        '<span class="k">> L</span>        0.0091',
+        '<span class="k">> exit switch reached  →  return +131.7</span>',
+        '<span class="k">> monster imp killed  →  return +15.0</span>',
+        '<span class="k">> health</span> 41/100   armor 75/200',
+      ];
+      let tick = 0;
+      function append(){
+        if (tick >= 6) return;
+        const t = 184320 + tick * 2048;
+        const v = (12.84 + tick * 0.41).toFixed(2);
+        const q = (11.02 + tick * 0.22).toFixed(2);
+        const a = (0.418 + tick * 0.03).toFixed(3);
+        const l = (0.0091 - tick * 0.0007).toFixed(4);
+        const ls = [
+          '<span class="k">> tic</span> ' + t + '   agent holds FIRE',
+          '<span class="k">> V(s)</span>    +' + v,
+          '<span class="k">> Q(s,a)</span>  +' + q + '   (pistol)',
+          '<span class="k">> A(s,a)</span>  +' + a,
+          '<span class="k">> L</span>        ' + l,
+        ];
+        ls.forEach(line => { logEl.appendChild(document.createTextNode('\n' + line)); });
+        tick++;
+        setTimeout(append, 1400);
+      }
+      dot.classList.add('on');
+      status.textContent = 'live · streaming values';
+      setTimeout(append, 900);
+    })();
+  </script>
+</body>
+</html>

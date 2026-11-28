@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokens · VisionAtlas DINOv2 ViT-L/14</title>
+<meta name="description" content="D1 token grammar for DINOv2 ViT-L/14: CLS, four registers, 256 patch tokens, outlier-token counts, token heatmaps, register ablations and sink heads.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tokens">
+<nav data-va-nav></nav>
+<main>
+<header class="hero wrap" style="padding-bottom:28px">
+  <div class="kicker"><span class="dot"></span>D1 · D5 · the token laboratory</div>
+  <h1>Two hundred sixty-one <em>positions</em>.</h1>
+  <p class="sub">A DINOv2 image is a CLS token, four learned registers and 256 patch tokens. This page measures the grammar directly: token norms by block, register geometry, outlier tokens, the zero-register ablation, and the attention heads that act as sinks.</p>
+  <div class="hero-meta"><span><b>base</b> 257 positions</span><span><b>reg4</b> 261 positions</span><span><b>grid</b> 16 × 16</span><span><b>run</b> <span data-run></span></span></div>
+</header>
+
+<section class="wrap" style="padding-bottom:20px"><div class="kpi-row" id="tok-kpis"></div></section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Token inspector</div><h2>Pick a position. Read its norm.</h2></div><div class="aside">Only patch tokens are rendered as the 16×16 grid. CLS and register norms are in the cards to the right and in the heatmap below.</div></div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="controls">
+          <select id="sample"></select>
+          <div class="seg" id="ckpt"><button class="on" data-ck="reg">reg4</button><button data-ck="base">base</button></div>
+          <span class="count" id="sample-meta"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start">
+          <div id="grid"></div>
+          <div>
+            <div class="mini" style="grid-template-columns:1fr">
+              <div class="m"><div class="k">selected</div><div class="v" id="sel">—</div></div>
+              <div class="m"><div class="k">residual norm</div><div class="v" id="sel-norm">—</div></div>
+              <div class="m"><div class="k">position</div><div class="v" id="sel-pos">—</div></div>
+              <div class="m"><div class="k">outlier count</div><div class="v" id="sel-out">—</div></div>
+            </div>
+            <div class="cap" style="margin-top:12px">block</div>
+            <input id="block" type="range" min="0" max="23" value="23" style="width:100%">
+            <div class="cap" id="block-label" style="margin-top:4px">23 / 23</div>
+          </div>
+        </div>
+        <div id="token-strip" style="margin-top:14px"></div>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:18px"><div class="ph"><h3>CLS vs patches</h3><span class="cap">residual norm</span></div><div id="curve-norm"></div></div>
+        <div class="panel"><div class="ph"><h3>Outlier tokens</h3><span class="cap">&gt; 3× median, max over depth</span></div><div id="outlier-bars"></div>
+          <div class="cap" style="margin-top:10px">Outliers are per image, per block. Registers are expected to reduce them; the measured delta is printed, not assumed.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Norms across depth</div><h2>A heatmap of every token in one image.</h2></div><div class="aside">Rows are blocks; columns are the 261 positions (CLS, four registers, 256 patches). Click a cell to select that block and position.</div></div>
+    <div class="panel flush"><div id="heat" style="padding:12px"></div><div style="padding:0 14px 12px" class="legend-inline" id="heat-legend"></div></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Registers</div><h2>What the four tokens know.</h2></div><div class="aside">A register is read by its cosine to CLS, its cosine across images, and a probe trained on register tokens alone. Chance is printed beside every accuracy.</div></div>
+    <div class="grid g2">
+      <div class="panel"><div class="ph"><h3>Register geometry</h3><span class="cap">cosine</span></div><div id="reg-geom"></div></div>
+      <div class="panel"><div class="ph"><h3>Register probes</h3><span class="cap">held-out accuracy</span></div><div id="reg-probe"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="panel"><div class="ph"><h3>Zero-register ablation</h3><span class="cap">final-block effect</span></div><div id="ablate"></div><div class="cap" style="margin-top:10px">Every condition is compared to the same batch baseline. Matched random patches control for the number of removed tokens.</div></div>
+      <div class="panel"><div class="ph"><h3>Attention sinks</h3><span class="cap">heads whose max attention mass &gt; 0.5</span></div><div id="sinks"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">D5 · artifact tokens</div><h2>Outliers, counted honestly.</h2></div><div class="aside">An outlier patch is one whose strongest pre-LayerNorm residual norm over depth exceeds 3× that image's median patch norm; the controls sit in a ±10% band just below the threshold. The rule is fixed before the run.</div></div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>Counts by checkpoint</h3></div><table class="mini-table" id="out-table"><thead><tr><th>checkpoint</th><th class="n">mean / image</th><th class="n">images with</th><th class="n">max</th></tr></thead><tbody></tbody></table></div>
+      <div class="panel"><div class="ph"><h3>Functional probe</h3><span class="cap">zero outliers vs matched controls</span></div><div id="out-func"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer data-va-foot></footer>
+<script src="assets/common.js"></script>
+<script src="assets/tokens.js"></script>
+</body>
+</html>

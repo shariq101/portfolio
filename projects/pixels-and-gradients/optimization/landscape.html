@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The landscape · Pixels & Gradients</title>
+<meta name="description" content="Curvature, canyons, the stability limit, Newton&#x27;s method, saddles, and why 2-D pictures of high-dimensional optimisation mislead.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="landscape" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link active" href="../optimization/landscape.html" aria-current="page"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Optimization · chapter four</div><h1>The landscape</h1><p class="standfirst">Curvature, canyons, the stability limit, Newton's method, saddles, and why 2-D pictures of high-dimensional optimisation mislead.</p><div class="chips"><span class="chip part">Part II · Optimization</span><span class="chip">10 min read</span><span class="chip accent">3 interactives</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>Every training run is a point moving on a surface it cannot see. The surface is the loss, the point is the parameter vector, and the only local information available is the gradient — one number per parameter, computed from one mini-batch. Everything else in this part of the course is a strategy for moving well with that impoverished information.</p>
+<p>This chapter builds the geometry. It starts with the quadratic model, because every smooth loss looks quadratic if you zoom in enough, and because the quadratic case can be solved exactly. The exact solution tells you what the problem is, even though it is never the solution you use.</p>
+<h2 id="4-1-the-object">4.1 The object</h2>
+<p>Let $\theta \in \mathbb{R}^k$ be all the parameters — millions, for a modern network. The loss is</p>
+<div class="eq">$$
+L(\theta) = \frac{1}{N}\sum_{i=1}^{N} \ell\left(f_\theta(x_i), y_i\right) + \lambda \Omega(\theta).
+$$</div>
+<p>The first term is the data term, the second a regulariser. Both are averages over many examples, which is why the gradient is estimated from a mini-batch. The surface is <strong>non-convex</strong>: two points on the surface can be joined by a straight line that goes above the surface. Non-convexity is not a rare pathology; it is the normal condition of a neural network loss.</p>
+<p>A local Taylor expansion around $\theta_t$ is the only geometry we can afford:</p>
+<div class="eq">$$
+L(\theta_t + \Delta) \approx L(\theta_t) + g_t^\top \Delta + \frac{1}{2}\Delta^\top H_t \Delta,
+$$</div>
+<p>where $g_t = \nabla L(\theta_t)$ and $H_t = \nabla^2 L(\theta_t)$ is the Hessian. The gradient tells you the steepest direction; the Hessian tells you how the steepness changes as you move. Gradient descent uses only the first term. Every limitation in this chapter comes from ignoring the second.</p>
+<h2 id="4-2-the-quadratic-model-solved-exactly">4.2 The quadratic model, solved exactly</h2>
+<p>Take an axis-aligned quadratic with curvatures $a$ and $b$:</p>
+<div class="eq">$$
+L(w_1, w_2) = \frac{1}{2}a(w_1 - w_1^\star)^2 + \frac{1}{2}b(w_2 - w_2^\star)^2.
+$$</div>
+<p>The gradient is $\big(a(w_1-w_1^\star),\, b(w_2-w_2^\star)\big)$, and one gradient step with learning rate $\eta$ gives</p>
+<div class="eq">$$
+w_1^{(t+1)} - w_1^\star = (1 - \eta a)\left(w_1^{(t)} - w_1^\star\right), \qquad
+w_2^{(t+1)} - w_2^\star = (1 - \eta b)\left(w_2^{(t)} - w_2^\star\right).
+$$</div>
+<p>The error in each coordinate is multiplied by its own factor every step. Three regimes follow:</p>
+<ul><li>If $0 &lt; \eta a &lt; 2$, the coordinate converges; the smaller the factor's magnitude, the faster.</li><li>If $\eta a = 1$, the error is zero after one step. This is the special case $\eta = 1/a$.</li><li>If $\eta a &gt; 2$, the error changes sign and grows: divergence.</li></ul>
+<p>For a $k$-dimensional quadratic with Hessian eigenvalues $\lambda_1 \le \dots \le \lambda_k$, the same analysis applies in the eigenbasis. Stability requires</p>
+<div class="eq">$$
+\eta &lt; \frac{2}{\lambda_{\max}},
+$$</div>
+<p>and the slowest direction converges as $(1 - \eta\lambda_{\min})^t$. The ratio</p>
+<div class="eq">$$
+\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}
+$$</div>
+<p>is the <strong>condition number</strong>. A large $\kappa$ means the surface is a long, narrow valley: steep across, almost flat along. Gradient descent must use a step small enough for the steep direction, which makes progress along the flat direction glacial.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">This is the whole canyon story</span></div><div class="box-body"><p>A "canyon" is not a different kind of loss. It is a quadratic with a large condition number. Every optimizer in the following chapters is an attempt to fix one of the two consequences: instability across the steep direction, and slowness along the flat one.</p></div></aside>
+<h2 id="4-3-the-slide-s-numbers-checked">4.3 The slide's numbers, checked</h2>
+<p>The lecture uses</p>
+<div class="eq">$$
+L(w_1,w_2) = (w_1-3)^2 + (w_2-5)^2,
+$$</div>
+<p>with $w^{(0)} = (2, 9)$ and $\eta = 0.01$. The gradient is $(2w_1-6,\, 2w_2-10) = (-2, 8)$ at the start, so</p>
+<div class="eq">$$
+w^{(1)} = (2 - 0.01(-2),\; 9 - 0.01(8)) = (2.02,\; 8.92).
+$$</div>
+<p>The second step repeats the pattern: $(2.04, 8.84)$. Each coordinate moves 2% of the remaining distance per step; after 100 steps, 87% of the distance is gone in both directions. The surface is a sphere: equal curvature, no preferred direction.</p>
+<p>With $\eta = 0.1$, the first step is $(2.2, 8.2)$ — five times larger. With $\eta = 0.5$, the step is</p>
+<div class="eq">$$
+w^{(1)} = (2 - 0.5(-2),\; 9 - 0.5(8)) = (3, 5),
+$$</div>
+<p>the exact minimum, in one step. This is not luck. For this loss $a=b=2$, so $\eta = 1/2$ is exactly the one-step value for both coordinates. On a sphere, a learning rate of $1/\lambda$ is a Newton step in disguise.</p>
+<p>Now stretch the first coordinate by 90:</p>
+<div class="eq">$$
+L(w_1,w_2) = 90(w_1-3)^2 + (w_2-5)^2.
+$$</div>
+<p>The Hessian is $\mathrm{diag}(180, 2)$, so $\kappa = 90$. The stability limit is $\eta &lt; 2/180 = 0.0111$. At $\eta = 0.01$:</p>
+<div class="eq">$$
+w_1^{(1)} = 2 - 0.01 \cdot 180(2-3) = 3.8, \qquad
+w_2^{(1)} = 9 - 0.01 \cdot 2(9-5) = 8.92.
+$$</div>
+<p>The first coordinate overshoots to 3.8, then to 2.36, then 3.512, oscillating with factor $-0.8$; the second coordinate crawls with factor $0.98$. At $\eta = 0.1$, the first step is $20$, the second $-286$: divergence. The lecture's point is exact: <strong>the oscillation is not the problem; the small learning rate it forces is.</strong></p>
+<figure class="widget" data-widget="landscape" data-config="{&quot;title&quot;: &quot;The canyon, and the step size it forces&quot;, &quot;hint&quot;: &quot;drag κ and lr · drag the start point&quot;, &quot;objective&quot;: &quot;canyon&quot;, &quot;condition&quot;: true, &quot;optimizers&quot;: [&quot;sgd&quot;], &quot;lr&quot;: 0.01, &quot;start&quot;: [2, 9], &quot;steps&quot;: 900, &quot;draggable&quot;: true, &quot;momentumCtrl&quot;: false}"><div class="widget-loading">loading instrument…</div></figure>
+<p>Reduce the learning rate until the steep direction stops exploding, and the flat direction takes hundreds of steps to cross. Increase it until the flat direction moves, and the steep direction diverges. There is no single step size that is right for both, which is why the next three chapters exist.</p>
+<p>The same phenomenon, seen through the loss curve, is deceptive. A plot of $L$ versus iteration falls sharply and then looks flat; the oscillation is invisible because the loss is dominated by the steep coordinate, which converges quickly. Plot the parameters, or the gradient norm, and the canyon reappears.</p>
+<h2 id="4-4-newton-s-method">4.4 Newton's method</h2>
+<p>The optimisation literature's answer is to use curvature. In one dimension, fit a parabola at $x_t$ with the same value, slope and second derivative:</p>
+<div class="eq">$$
+f(x_t + \Delta) \approx f(x_t) + f&#x27;(x_t)\Delta + \frac{1}{2}f&#x27;&#x27;(x_t)\Delta^2.
+$$</div>
+<p>Minimise the parabola: derivative $f'(x_t) + f''(x_t)\Delta = 0$, so</p>
+<div class="eq">$$
+\Delta = -\frac{f&#x27;(x_t)}{f&#x27;&#x27;(x_t)}, \qquad x_{t+1} = x_t - \frac{f&#x27;(x_t)}{f&#x27;&#x27;(x_t)}.
+$$</div>
+<p>The step is the gradient <strong>rescaled by the inverse curvature</strong>. Where the surface is flat, take a large step; where it is steeply curved, take a small one. In $k$ dimensions,</p>
+<div class="eq">$$
+\theta_{t+1} = \theta_t - \eta H^{-1} g_t.
+$$</div>
+<p>For a quadratic, $H$ is constant and the update with $\eta = 1$ lands exactly at the minimum from any starting point, in one step. This is the multivariate version of the $\eta = 1/\lambda$ coincidence above. On the canyon, with $H = \mathrm{diag}(180, 2)$ and $g = (-180, 8)$ at $(2,9)$:</p>
+<div class="eq">$$
+\theta_1 = (2,9) - \left(\frac{-180}{180}, \frac{8}{2}\right) = (3,5).
+$$</div>
+<p>One step, no learning rate to tune.</p>
+<figure class="widget" data-widget="newton" data-config="{&quot;title&quot;: &quot;Newton fits a parabola; gradient descent follows the slope&quot;, &quot;hint&quot;: &quot;click the curve to move the start · compare methods&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The demo also shows the failure. On a quartic, the parabola is only a local approximation; a full Newton step can overshoot or land on a maximum. On a non-convex surface, $H$ can have negative eigenvalues, and $-H^{-1}g$ can point uphill. Newton's method is a <strong>local</strong> quadratic model, and outside the neighbourhood where the model is accurate, it is not guaranteed to decrease the loss.</p>
+<h3 id="why-it-is-impractical-at-scale">Why it is impractical at scale</h3>
+<p>The Hessian has $k^2$ entries. For $k = 10^7$ parameters, storing it in fp32 is 400 terabytes. Inverting it costs $O(k^3)$; even solving the linear system costs $O(k^3)$ in the worst case. Quasi-Newton methods such as L-BFGS avoid the matrix by maintaining a low-rank approximation of its inverse from gradient differences, but they assume a deterministic, batch objective. In the stochastic setting, gradient differences are dominated by mini-batch noise, and the approximation degrades.</p>
+<p>This is not a footnote. It is the reason the field uses first-order methods with cheap approximations of curvature: momentum (which accumulates gradient history), adaptive methods (which estimate a diagonal curvature), and Kronecker-factorised methods (which approximate the Hessian block by block). The frontier chapter returns to this trade with Shampoo, Sophia and Muon.</p>
+<aside class="box box-frontier"><div class="box-label">Research frontier<span class="box-title">Curvature is coming back</span></div><div class="box-body"><p>The assumption that second-order information is unaffordable is being renegotiated. Shampoo maintains a preconditioner per weight matrix using Kronecker factors, with cost that grows with the matrix dimensions rather than the square of the parameter count. Sophia estimates a diagonal Hessian with a Hutchinson estimator and clips the update. Muon orthogonalises the momentum of each weight matrix with a Newton–Schulz iteration. None of these is Newton's method; all of them are attempts to recover a little curvature for a price that scales.</p></div></aside>
+<h2 id="4-5-critical-points-are-not-all-minima">4.5 Critical points are not all minima</h2>
+<p>A critical point has $g = 0$. It can be a local minimum (all eigenvalues of $H$ positive), a local maximum (all negative), or a <strong>saddle</strong> (mixed signs). In low dimensions, saddles are easy to avoid; in high dimensions, they are the generic critical point. A random symmetric matrix has roughly equal numbers of positive and negative eigenvalues, so a random critical point is a saddle with probability approaching one as $k$ grows.</p>
+<p>The practical consequence is counter-intuitive: the difficulty of training is less about getting trapped in bad local minima and more about <strong>plateaus and saddles</strong> where the gradient is small and progress stalls. Stochastic noise helps: a mini-batch gradient is a noisy estimate, and the noise pushes the parameters off a saddle. This is one of the arguments that stochasticity is not merely a computational convenience but a useful exploration mechanism.</p>
+<p>At an exact saddle, gradient descent is stuck forever: $g=0$ means no movement. In practice, floating-point asymmetry and mini-batch noise move you. The escape time depends on the negative curvature: near a saddle with smallest negative eigenvalue $-\lambda$, the component along that direction grows like $e^{\lambda t}$ under gradient flow. More negative curvature means a faster escape; a flat saddle is the worst.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">Local minima in high dimensions</span></div><div class="box-body"><p>A "local minimum" in a million-dimensional space is a point where every direction is uphill. Random directions are almost surely not uphill at a random critical point; the probability that all $k$ eigenvalues are positive is $2^{-k}$ for a random symmetric matrix. This does not prove that bad local minima do not exist — they can, especially with structured data or small networks — but it reframes the search: the obstacle is usually the journey, not the destination.</p></div></aside>
+<h2 id="4-6-high-dimensional-geometry">4.6 High-dimensional geometry</h2>
+<p>The lecture includes a warning that deserves its own section: <strong>do not trust your 2-D intuition</strong>. Two facts make high-dimensional space behave nothing like the pictures.</p>
+<p><strong>Volume concentrates in the corners.</strong> The unit cube $[-1,1]^d$ has volume $2^d$. The inscribed ball has volume $\pi^{d/2}/\Gamma(d/2+1)$. The ratio</p>
+<div class="eq">$$
+\frac{V_{\text{ball}}}{V_{\text{cube}}} = \frac{\pi^{d/2}}{2^d\,\Gamma(d/2+1)} = \left(\frac{\pi}{4}\right)^{d/2}\frac{1}{\Gamma(d/2+1)}
+$$</div>
+<p>collapses super-exponentially: about $0.785$ in 2-D, $0.0025$ in 10-D, and $10^{-70}$ in 200-D. Almost all of the cube is near a corner, and the distance from the centre to a corner is $\sqrt{d}$ times the radius. The lecture's $r = \sqrt{d} - 1$ is the gap between the corner and the inscribed sphere; it exceeds 1 at $d=4$ and 2 at $d=9$.</p>
+<p><strong>Distances concentrate.</strong> Sample many random points in $[-1,1]^d$. As $d$ grows, the ratio of the largest to the smallest pairwise distance tends to 1. Nearest neighbours are not much closer than farthest neighbours, so "the closest point" carries less information than in 2-D. This is the curse of dimensionality in its cleanest form, and it is why methods that rely on local geometry — k-NN, kernel methods with a fixed bandwidth, some clustering algorithms — degrade in high dimensions.</p>
+<figure class="widget" data-widget="highdim" data-config="{&quot;title&quot;: &quot;The geometry your intuition was trained on&quot;, &quot;hint&quot;: &quot;drag the dimension from 2 to 200&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>None of this says that high-dimensional optimisation is hopeless. It says that the pictures are metaphors. A 2-D contour plot is a useful interface for a phenomenon whose real geometry you cannot visualise, in the same way that a map is a useful interface for a city you cannot see from above.</p>
+<h2 id="4-7-what-converged-means">4.7 What "converged" means</h2>
+<p>A training run does not announce that it has found the minimum. You have to decide, and the decision is a modelling choice.</p>
+<ul><li><strong>Gradient norm.</strong> $\|g\| &lt; \epsilon$ is the optimisation definition. It is expensive to compute exactly on the full dataset, and a small gradient can mean a flat region, not a minimum.</li><li><strong>Loss plateau.</strong> The training loss stops improving. This can be a saddle, a flat minimum, or a learning rate that is too small to make progress.</li><li><strong>Validation plateau.</strong> The metric you care about stops improving. This is the practical criterion, and it is the one that should drive early stopping.</li><li><strong>Budget.</strong> You run out of time or money. This is the most common criterion in industry, and it should be stated honestly in papers.</li></ul>
+<p>Flat and sharp minima are a useful lens but not a law. A flat minimum is robust to small parameter perturbations; a sharp one is not. Some experiments find that flatter minima generalise better; others show that sharpness can be changed by reparameterisation without changing the function, so the measure is not invariant. The safe statement is: <strong>sharpness correlates with generalisation in many settings, but it is not the whole story.</strong></p>
+<aside class="box box-frontier"><div class="box-label">Research frontier<span class="box-title">The edge of stability</span></div><div class="box-body"><p>Cohen et al. (2021) observed that full-batch gradient descent on neural networks often operates with $\eta\lambda_{\max} \approx 2$, the classical stability threshold: the loss oscillates rather than decreasing monotonically, and the sharpness is pushed down until it sits at the edge. This is a genuinely different picture from the "descend a smooth hill" metaphor, and it connects optimisation to the implicit regularisation of the algorithm. It is also a reminder that the classical convergence theory, which assumes $\eta &lt; 2/L$, describes a regime that real training often leaves.</p></div></aside>
+<h2 id="4-8-code-a-quadratic-a-canyon-and-newton">4.8 Code: a quadratic, a canyon, and Newton</h2>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+def loss(w, a=2.0, b=2.0):
+    return 0.5 * a * (w[0] - 3) ** 2 + 0.5 * b * (w[1] - 5) ** 2
+
+def grad(w, a=2.0, b=2.0):
+    return np.array([a * (w[0] - 3), b * (w[1] - 5)])
+
+w = np.array([2.0, 9.0])
+eta = 0.01
+for t in range(3):
+    w = w - eta * grad(w)
+    print(t + 1, np.round(w, 4), loss(w))
+
+# Newton, one step, for the quadratic
+w = np.array([2.0, 9.0])
+H = np.diag([180.0, 2.0])          # canyon: 90*(w1-3)^2 + (w2-5)^2
+g = grad(w, a=180.0, b=2.0)
+print(&quot;newton:&quot;, np.round(w - np.linalg.solve(H, g), 4))</code></pre></div>
+<p>The output reproduces the lecture's $(2.02, 8.92)$ and $(2.04, 8.84)$, and Newton lands on $(3,5)$ in one step. Change `a` to 180 and `eta` to 0.1 to watch the divergence. The code is deliberately trivial; the point is that the geometry is trivial too, and it is the geometry that scales.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> For $L = 3(w_1-1)^2 + 12(w_2+2)^2$, compute the Hessian, the condition number, and the largest stable learning rate.</p>
+<p><strong>★ 2.</strong> Starting from $(0,0)$ with $\eta=0.1$, compute three steps on the loss above. Does it converge? What about $\eta=0.2$?</p>
+<p><strong>★★ 3.</strong> Derive the optimal learning rate $2/(\lambda_{\min}+\lambda_{\max})$ for a quadratic and show that the resulting convergence factor is $(\kappa-1)/(\kappa+1)$.</p>
+<p><strong>★★ 4.</strong> Implement Newton's method with a backtracking line search on the Rosenbrock function. How many iterations does it need, and when does it fail?</p>
+<p><strong>★★★ 5.</strong> Simulate gradient descent with isotropic Gaussian noise on $f(x,y)=x^2-y^2$ from $(0,0)$. Derive the expected escape time as a function of noise variance and the negative curvature.</p>
+<p><strong>★★★ 6.</strong> The volume ratio formula uses the unit ball and cube. What is the corresponding ratio for an $\ell_1$ ball and the cube? Which geometry does a Laplace prior imply?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#4-1-the-object">4.1 The object</a><a class="toc-h2" href="#4-2-the-quadratic-model-solved-exactly">4.2 The quadratic model, solved exactly</a><a class="toc-h2" href="#4-3-the-slide-s-numbers-checked">4.3 The slide's numbers, checked</a><a class="toc-h2" href="#4-4-newton-s-method">4.4 Newton's method</a><a class="toc-h3" href="#why-it-is-impractical-at-scale">Why it is impractical at scale</a><a class="toc-h2" href="#4-5-critical-points-are-not-all-minima">4.5 Critical points are not all minima</a><a class="toc-h2" href="#4-6-high-dimensional-geometry">4.6 High-dimensional geometry</a><a class="toc-h2" href="#4-7-what-converged-means">4.7 What "converged" means</a><a class="toc-h2" href="#4-8-code-a-quadratic-a-canyon-and-newton">4.8 Code: a quadratic, a canyon, and Newton</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../foundations/learning.html"><span class="pager-dir">← Previous</span><span class="pager-title">Learning from examples</span></a>
+        <a class="pager next" href="../optimization/sgd.html"><span class="pager-dir">Next →</span><span class="pager-title">Stochastic gradient descent</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

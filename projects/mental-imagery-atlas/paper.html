@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Mental Imagery, idea by idea — The Mental Imagery Atlas</title>
+<meta name="description" content="A close reading of arXiv:2506.17218, one idea per section, with the figure each argument needs.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="paper">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html" class="active"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+<header class="page-head">
+  <p class="kicker">T0 · The paper, explained</p>
+  <h1>Machine Mental Imagery,<br>idea by idea</h1>
+  <p class="lede">Yang, Yu, Chen, Shen &amp; Gan — CVPR 2026, arXiv:2506.17218. Thirteen ideas, each taken on its own, each with the figure the argument actually needs, and a hard line between what the paper demonstrates and what it only suggests.</p>
+</header>
+
+<div class="prov-banner pending">
+  <span class="dot pending"></span>
+  <span><b>PROVENANCE.</b> This page explains the paper. Every number in it is quoted from the paper's own tables and appendix (§8, §9, §10, §12), not measured here. Everything measured in this project is badged separately on the atlas pages.</span>
+</div>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">1</span><h2>The problem: reasoning that cannot see</h2></div>
+
+  <p>A vision–language model answering a spatial question usually does it by talking. It writes "the agent is at the top left, the goal is two cells right and one down, so first move right…" and then answers from that text. The chain of thought is a real computational gain — it buys serial depth — but everything the model reasoned about has been squeezed through the language channel, and the picture it started from is no longer in the loop.</p>
+
+  <p>That matters because the intermediate state is not neutral. A verbalised step has to encode a spatial relation as a sequence of symbols, and the model must then re-encode those symbols before it can compare them to the image again. Whatever the vision tower knew — distance, containment, which cells are holes — survives only to the extent that words can carry it.</p>
+
+  <p>The paper's framing is worth taking literally: it is not that text is bad, it is that a spatial layout is <em>cheap to express in a continuous state and expensive to express in words</em>, and a verbalising model pays that conversion cost at every step.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 1</span><span class="tag muted">THE VERBAL BOTTLENECK</span></div>
+    <div class="band">
+      <div class="band-row"><span class="band-label">text CoT</span>
+        <span class="chip">the</span><span class="chip">agent</span><span class="chip">is</span><span class="chip">top</span><span class="chip">left</span><span class="chip">goal</span><span class="chip">two</span><span class="chip">right</span><span class="chip">…</span>
+        <span class="band-note">one token at a time, serial, lossy</span></div>
+      <div class="band-row"><span class="band-label">latent</span>
+        <span class="vec">z₁</span><span class="vec">z₂</span><span class="vec">z₃</span><span class="vec">z₄</span>
+        <span class="band-note">k = 4 vectors × 3,584 floats, parallel, differentiable</span></div>
+    </div>
+    <p class="caption">The comparison is not "more bits is better". It is that the representation the model needs already exists in the visual space, and verbalising it is a lossy round trip through a vocabulary that was never designed for layouts.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">2</span><h2>The idea: interleave imagery with text</h2></div>
+
+  <p>Mirage keeps the interleaving — text, then a thought, then text — and changes what the thought is made of. Instead of emitting words for a visual step, the model emits a short span of <em>latent visual tokens</em>: continuous vectors that live in the same space as the vision encoder's features. No pixels are generated and no image decoder is trained. The thought is a vector, and the model is the only reader.</p>
+
+  <p>The span length is a hyperparameter, <code>k</code>, fixed at <b>4</b> in all main experiments. The base model is <b>Qwen2.5-VL-7B-Instruct</b>; the vision encoder is frozen and everything else is trained. That last detail is what makes the interpretability question tractable: any visual content in a latent vector was inherited from a tower that was never updated, then reshaped by the language model's own objective.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 2</span><span class="tag muted">THE PIPELINE</span></div>
+    <div class="pipe">
+      <div class="pipe-node"><b>image</b><span>grid, agent, goal, holes</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node frozen"><b>vision tower</b><span>frozen, as released</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node"><b>patch tokens</b><span>the only view the LM gets</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node accent"><b>z₁ … z₄</b><span>latent span, k = 4</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node"><b>answer</b><span>action string</span></div>
+    </div>
+    <p class="caption">The latents are not an extra input modality bolted on. They sit <em>inside</em> the generated sequence, after the image patches and before the answer, and are produced by the same forward pass that produces the words.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">3</span><h2>The mechanism: a token that is never decoded</h2></div>
+
+  <p>Three special tokens are added to the vocabulary: <code>&lt;|latent_start|&gt;</code>, <code>&lt;|latent_pad|&gt;</code>, <code>&lt;|latent_end|&gt;</code>. When the model samples a latent pad, the generation loop does not look up an embedding for it. It takes the hidden state at that position and writes it back as the input embedding for the next position. The language-model head is bypassed for the whole span.</p>
+
+  <figure class="gif">
+    <img src="assets/latent-loop.gif" alt="Animated diagram: the hidden state at a latent position is fed back as the next input embedding." width="720" height="382">
+    <figcaption><b>Figure 3</b> — the loop. Four latent slots follow the image patches; each slot's hidden state becomes the next slot's input. Nothing is decoded to a word at any point.</figcaption>
+  </figure>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 4</span><span class="tag muted">THE DECODE STEP, IN FULL</span></div>
+    <div class="code-panel"><pre><code>for j in range(k):
+    h = hidden_state[-1]                # (d,)  last layer, last position
+    x_next = h                          # NO embedding lookup, NO argmax
+    ids.append(LATENT_PAD)              # id recorded only for bookkeeping
+    position += 1
+answer = generate(ids)                  # text resumes after latent_end</code></pre></div>
+    <p class="caption">That is the entire trick, and it is worth seeing in full because everything else follows from it: a continuous state enters the input sequence, so the model can carry a visual object forward across steps without ever committing it to a symbol.</p>
+  </div>
+
+  <p>Two consequences follow immediately, and both matter later. Because there is no argmax, <b>gradients flow through the thought</b> from the answer loss — something a verbalised CoT cannot do without reinforcement learning. Because there is no token, <b>nothing is readable</b>: you cannot print the thought, you cannot tokenise it, and you cannot ask a judge model to score it. The paper's interpretability figure has to be a projection for exactly this reason.</p>
+
+  <p class="finding"><span class="tag">MEASURED, ON THE RELEASED CHECKPOINT</span> The deployed model does not emit four latent tokens. Running it on 120 planning examples, the hook on the last block found <b>three</b> vectors in every single example — consistently, never four. The number in the figure is a training-time setting, and the checkpoint quietly departs from it. <a href="game.html">The game page</a> carries the measurement and what it implies for any per-step story about the mechanism.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">4</span><h2>Where the training data comes from</h2></div>
+
+  <p>This is the part most summaries skip, and it is where the latents get their content. For every task the authors synthesise a <em>helper image</em> that depicts the visual state the reasoning step is about, then have a bigger model write the thoughts while looking at it. The helper images are training-time scaffolding only — at inference the model must produce the equivalent state itself, as a vector.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>task</th><th>what the helper image is</th><th>how it is made</th></tr></thead>
+    <tbody>
+      <tr><td><b>VSP · planning</b></td><td>the map with one valid route drawn on it</td><td>the ground-truth path highlighted as a red arrow from agent to goal</td></tr>
+      <tr><td><b>VSP · reasoning</b></td><td>the board after part of the action sequence</td><td>rendered through Gym from the initial map plus the actions taken</td></tr>
+      <tr><td><b>BLINK · jigsaw</b></td><td>one candidate tile beside the reference image</td><td>concatenated from the puzzle's own patches</td></tr>
+      <tr><td><b>SAT</b></td><td>a rendered scene matching the textual description</td><td>CogVideoX-5B video generation model</td></tr>
+      <tr><td><b>COMT</b></td><td>the paper's native interleaved trajectories</td><td>used directly, no synthesis needed</td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption">The thoughts themselves are written by <b>Qwen2.5-VL-32B</b> from the original input, the ground-truth answer and the helper image; <b>three distinct trajectories per sample</b> are generated for diversity. The paper is explicit that this sets an upper bound — "the quality of these explanations sets an upper bound on our model's performance" — and that the prompts are plain and sometimes produce weak reasoning.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 5</span><span class="tag muted">DATA VOLUME, BY TASK</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>task</th><th>SFT</th><th>RL</th><th>test</th></tr></thead>
+      <tbody>
+        <tr><td>VSP · spatial reasoning</td><td>3,000</td><td>2,000</td><td>400</td></tr>
+        <tr><td>VSP · spatial planning</td><td>3,000</td><td>2,000</td><td>400</td></tr>
+        <tr><td>BLINK · jigsaw</td><td>1,000</td><td>2,000</td><td>150</td></tr>
+        <tr><td>SAT</td><td>1,000</td><td>2,000</td><td>500</td></tr>
+        <tr><td>COMT</td><td>820</td><td>—</td><td>200</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">VSP ships no training split, so the authors follow its generator: valid path guaranteed, at most 20% holes, grid sizes 3–6 in a 1:2:3:4 ratio. The 400-example planning test set is the number this atlas keeps coming back to.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">5</span><h2>Stage 1: grounding the latent in the visual subspace</h2></div>
+
+  <p>At the start of training the latent vectors are meaningless — the model has never had to produce a continuous state, and cross-entropy alone gives no reason for the span to look like anything in particular. Stage one supplies that reason by forcing the model to reconstruct the compressed embedding of the helper image.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 6</span><span class="tag muted">STAGE ONE — PULL TOWARD A TARGET</span></div>
+    <div class="angle-fig">
+      <svg viewBox="0 0 420 190" role="img" aria-label="Two vectors from a common origin with the angle between them being minimised">
+        <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#b03a1f"/></marker></defs>
+        <circle cx="60" cy="160" r="3" fill="#17130f"/>
+        <line x1="60" y1="160" x2="330" y2="55" stroke="#26655c" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="60" y1="160" x2="300" y2="120" stroke="#17130f" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+        <path d="M 130 132 A 78 78 0 0 1 122 106" fill="none" stroke="#857a6c" stroke-width="1.2"/>
+        <text x="340" y="50" font-size="11" fill="#26655c" font-family="monospace">target ê</text>
+        <text x="305" y="132" font-size="11" fill="#17130f" font-family="monospace">latent z</text>
+        <text x="138" y="112" font-size="10" fill="#857a6c" font-family="monospace">1 − cos</text>
+      </svg>
+      <div class="angle-note">
+        <p><b>Loss.</b> <code>L_visual = 1 − cos(ẑⱼ, êⱼ)</code>, one term per latent position.</p>
+        <p><b>Joint objective.</b> <code>L₁ = L_visual + γ·L_text</code> — the text term is the standard next-token cross-entropy over both the pre-latent and post-latent segments.</p>
+        <p><b>γ.</b> reported as <code>0.1</code> in the prose and <code>10</code> in the appendix table. The paper is not self-consistent here; on its own definition a larger γ means <em>less</em> relative weight on the latent.</p>
+      </div>
+    </div>
+    <p class="caption">Read the angle, not the length: cosine ignores magnitude, so a latent may grow as large as it likes while still being "about" the right thing. Grounding constrains <em>direction</em> only.</p>
+  </div>
+
+  <p>Because the target is a compressed embedding rather than a raster, the supervision is cheap and the latent never has to be decodable to an image. That is the design's central economy: it borrows the geometry of the visual space without paying for a generator. It is also why the paper can say the latents are "grounded in the visual subspace" without ever claiming the model can draw.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">6</span><h2>Stage 2: drop the target, keep the answer</h2></div>
+
+  <p>Stage two removes the cosine term entirely. The only loss is next-token cross-entropy on the text, and the latents are free to become whatever minimises it. The stated reason is that grounding <em>over-constrains</em> the model: reconstructing image embeddings diverts capacity from answering the question.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 7</span><span class="tag muted">STAGE TWO — PULL TOWARD THE ANSWER</span></div>
+    <div class="stage-grid">
+      <div class="stage-card"><span class="tag">STAGE 1</span><div class="stage-row"><span class="mini-vec">z</span><span class="stage-arrow">⇢</span><span class="mini-vec target">ê (helper)</span></div><p>the latent is supervised to resemble a visual target; text is supervised alongside it</p></div>
+      <div class="stage-card"><span class="tag">STAGE 2</span><div class="stage-row"><span class="mini-vec">z</span><span class="stage-arrow">⇢</span><span class="mini-vec ans">answer</span></div><p>the latent is supervised only by what makes the answer more likely; no target at all</p></div>
+    </div>
+    <p class="caption">The arrow changes target. In stage one the latent is accountable to the <em>image</em>; in stage two it is accountable to the <em>answer</em>. Nothing in stage two requires the latent to remain a picture.</p>
+  </div>
+
+  <p>The mechanism is worth one sentence more than the paper spends on it: in stage two the model <em>self-generates</em> its latent tokens first, then uses those same vectors in place of the compressed image embeddings when predicting the following text. Because they are continuous, the gradient from the answer's cross-entropy flows straight back into the vectors that produced the thought. The training and inference passes are now the same pass.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">7</span><h2>The third stage: GRPO on top</h2></div>
+
+  <p>After the two supervised stages there is a reinforcement-learning stage, and it is easy to miss because the two-stage framing dominates the abstract. It uses <b>GRPO</b> through the Verl framework, sampling several responses per query.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 8</span><span class="tag muted">WHAT THE REWARD IS MADE OF</span></div>
+    <div class="stage-grid">
+      <div class="stage-card"><span class="tag">ACCURACY</span><div class="stage-row"><span class="mini-vec ans">1 or 0</span></div><p>the final answer is correct, or it is not. No partial credit, no judge model.</p></div>
+      <div class="stage-card"><span class="tag">FORMAT</span><div class="stage-row"><span class="mini-vec target">0.1</span></div><p>the trace sits inside <code>think</code> tags and the answer inside <code>\boxed{}</code>. Small, and it shapes the trajectory more than it scores it.</p></div>
+    </div>
+    <p class="caption">Two odd details, both deliberate: entropy regularisation is disabled (<code>λ_en = 0</code>), and the KL divergence is applied to text tokens but <em>omitted for the latent tokens</em>. The latents are allowed to move under the policy gradient without being tethered to the supervised model that produced them.</p>
+  </div>
+
+  <p>That omission is the paper's most interesting unexamined design choice. A KL term is what keeps an RL policy near its reference; skipping it for the latents means their only anchor is the reward. If the reward can be satisfied without visual content — and on a grid task a move sequence can often be guessed from the prompt — then the latents are free to drift toward whatever the policy finds convenient. The paper does not measure whether they do.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">8</span><h2>What the two stages buy, according to the ablation</h2></div>
+
+  <p>The most informative table in the paper is not a benchmark score. It is the ablation, run on VSP spatial planning with the latent-CoT variant:</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 9</span><span class="tag muted">REPORTED ABLATION — PLANNING ACCURACY, AVERAGE OVER GRID LEVELS</span></div>
+    <div class="ablation-bars">
+      <div class="ab-row"><span class="ab-lab">both stages</span><div class="ab-track"><i style="width:58%"></i></div><span class="ab-val">0.58</span></div>
+      <div class="ab-row"><span class="ab-lab">− stage 1</span><div class="ab-track"><i style="width:52%"></i></div><span class="ab-val">0.52</span></div>
+      <div class="ab-row"><span class="ab-lab">− stage 2</span><div class="ab-track"><i style="width:21%"></i></div><span class="ab-val">0.21</span></div>
+    </div>
+    <p class="caption">Removing grounding costs <b>6</b> points; removing the answer-only stage costs <b>37</b>. The paper reads the second result as evidence that without grounding "the latent vectors drift into regions of the multimodal embedding space that do not aid reasoning".</p>
+  </div>
+
+  <p>Read it as a statement about sufficiency. Stage two is <em>necessary</em> for the accuracy; stage one is a helpful prior. A model trained this way can therefore be accurate while its latents remain only loosely tied to the visual target — which is exactly the configuration in which epiphenomenal latents are most likely, and exactly the checkpoint that was released.</p>
+
+  <p>The paper also draws a contrast that deserves its own line, because it is a real intellectual move: in Coconut, unsupervised latent vectors <em>help</em> reasoning in text-only LLMs, whereas here stage two alone barely beats the text baseline. The authors' explanation is that visual and textual subspaces in VLMs are heterogeneous enough that the latent needs a grounding phase first. If that is right, the grounding stage is doing conceptual work, not just regularisation.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">9</span><h2>The VSP table, read honestly</h2></div>
+
+  <p>Table 1 of the paper is the one to look at closely, because it contains a result the abstract does not mention. Planning accuracy by grid level, four series:</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 10</span><span class="tag muted">VSP SPATIAL PLANNING — ACCURACY BY GRID LEVEL</span></div>
+    <svg viewBox="0 0 460 190" class="chart" role="img" aria-label="Grouped bar chart of planning accuracy by grid level for four methods">
+      <g stroke="#e6e0d6" stroke-width="1">
+        <line x1="40" y1="130" x2="450" y2="130"/><line x1="40" y1="100" x2="450" y2="100"/>
+        <line x1="40" y1="70" x2="450" y2="70"/><line x1="40" y1="40" x2="450" y2="40"/>
+        <line x1="40" y1="10" x2="450" y2="10"/>
+      </g>
+      <g font-family="monospace" font-size="9" fill="#857a6c">
+        <text x="22" y="133">0</text><text x="22" y="103">.25</text><text x="22" y="73">.50</text><text x="22" y="43">.75</text><text x="22" y="13">1.0</text>
+        <text x="66" y="148">level 3</text><text x="166" y="148">level 4</text><text x="266" y="148">level 5</text><text x="366" y="148">level 6</text>
+      </g>
+      <g>
+        <rect x="60" y="24.4" width="14" height="105.6" fill="#857a6c"/>
+        <rect x="78" y="32.8" width="14" height="97.2" fill="#857a6c"/>
+        <rect x="96" y="42.4" width="14" height="87.6" fill="#857a6c"/>
+        <rect x="114" y="73.6" width="14" height="56.4" fill="#857a6c"/>
+      </g>
+      <g>
+        <rect x="160" y="48.4" width="14" height="81.6" fill="#b03a1f" opacity=".7"/>
+        <rect x="178" y="66.4" width="14" height="63.6" fill="#b03a1f" opacity=".7"/>
+        <rect x="196" y="88" width="14" height="42" fill="#b03a1f" opacity=".7"/>
+        <rect x="214" y="92.8" width="14" height="37.2" fill="#b03a1f" opacity=".7"/>
+      </g>
+      <g>
+        <rect x="260" y="40" width="14" height="90" fill="#26655c"/>
+        <rect x="278" y="54.4" width="14" height="75.6" fill="#26655c"/>
+        <rect x="296" y="66.4" width="14" height="63.6" fill="#26655c"/>
+        <rect x="314" y="83.2" width="14" height="46.8" fill="#26655c"/>
+      </g>
+      <g>
+        <rect x="360" y="18.4" width="14" height="111.6" fill="#c2603a"/>
+        <rect x="378" y="30.4" width="14" height="99.6" fill="#c2603a"/>
+        <rect x="396" y="38.8" width="14" height="91.2" fill="#c2603a"/>
+        <rect x="414" y="68.8" width="14" height="61.2" fill="#c2603a"/>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><i style="background:#857a6c"></i>Direct SFT · avg 0.72</span>
+      <span><i style="background:#b03a1f;opacity:.7"></i>CoT SFT · avg 0.47</span>
+      <span><i style="background:#26655c"></i>Ours (CoT) · avg 0.58</span>
+      <span><i style="background:#c2603a"></i>Ours (Direct) · avg 0.76</span>
+    </div>
+    <p class="caption">Every series erodes as the grid grows; the erosion is steeper for reasoning-heavy variants. At level 6 — the hardest — the strongest reasoning method (0.39) is 12 points <em>below</em> the plain answer-trained baseline (0.47).</p>
+  </div>
+
+  <p>Three things are true at once here, and the paper reports all three.</p>
+
+  <p><b>The headline gain is over CoT SFT.</b> Latent CoT scores 0.58 against text CoT's 0.47, and reasoning 0.87 against 0.84. That is the "+11% and +3%" in §4.2, and it is a like-for-like comparison.</p>
+
+  <p><b>But their own direct variant is the best model in the table.</b> Trained to answer without any reasoning trace, it reaches 0.76 on planning — 18 points above their latent CoT, and above every baseline, including text direct SFT at 0.72. On this task, thinking out loud is worse than not thinking out loud, with or without latents.</p>
+
+  <p><b>RL narrows it but does not close it.</b> GRPO takes latent CoT from 0.58 to 0.60 and reasoning to 0.89. It does not make the reasoning variant competitive with direct answering on planning.</p>
+
+  <p class="finding"><span class="tag">WHY THIS MATTERS FOR THE ATLAS</span> The paper's own table is evidence that on its hardest task the interleaved trajectory does not earn its length. That is not a refutation — planning may simply be perception-bound, which the authors say — but it is a reason to ask what the four latent vectors are doing at all. It is the question this site measures rather than assumes.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">10</span><h2>Robustness: latent size and loss weight</h2></div>
+
+  <p>Two hyperparameter sweeps, on VSP spatial reasoning. They are more informative than hyperparameter sweeps usually are, because the failure mode of one of them is diagnostic.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 11</span><span class="tag muted">SWEEPS — AVERAGE ACCURACY, SPATIAL REASONING</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>k (latent tokens)</th><th>γ</th><th>avg accuracy</th><th>reading</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>0.1</td><td>0.86</td><td>two vectors already nearly enough</td></tr>
+        <tr><td><b>4</b></td><td>0.1</td><td><b>0.87</b></td><td>the default</td></tr>
+        <tr><td>6</td><td>0.1</td><td>0.88</td><td>marginally better, within noise on 400 examples</td></tr>
+        <tr><td>8</td><td>0.1</td><td>0.75</td><td><b>−13 points</b>: error accumulation in longer latent sequences</td></tr>
+        <tr><td>4</td><td>0.5</td><td>0.84</td><td>less latent weight, small cost</td></tr>
+        <tr><td>4</td><td>1</td><td>0.83</td><td>approaching "skip stage 1"</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">The flat region from k=2 to k=6 is the interesting part: if four latent vectors were carrying four distinct stages of a visual computation, halving them to two should cost something. It does not. The collapse at k=8 is attributed to autoregressive drift, not to over-capacity.</p>
+  </div>
+
+  <p>The γ sweep has a clean interpretation the paper states explicitly: as γ grows, the latent term matters less, and at the limit the first stage degenerates into the second. Every γ still exceeds 80% after stage two, which is the authors' evidence that the pipeline is robust — and, read the other way, evidence that the exact strength of visual grounding is not what the final accuracy rests on.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">11</span><h2>The evidence the paper gives for "imagery"</h2></div>
+
+  <p>The headline qualitative claim is that latent vectors land near the visual manifold. The analysis samples 100 examples per dataset, collects the latent vectors alongside text and visual embeddings, and projects everything to two dimensions with t-SNE (perplexity 30, PCA initialisation).</p>
+
+  <p>The reported picture: text embeddings scatter radially across the whole plot; visual token embeddings sit in a tight cluster; the latent embeddings form a compact cloud <em>just outside</em> that visual cluster, displaced by stage two, and clearly separated from text across tasks. The authors read this as imagery that abstracts rather than reproduces its input.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 12</span><span class="tag muted">WHAT A PROJECTION CAN AND CANNOT SHOW</span></div>
+    <svg viewBox="0 0 460 220" class="scatter" role="img" aria-label="Three clouds of points: text scattered widely, visual tokens in a tight cluster, latents just outside it">
+      <ellipse cx="230" cy="112" rx="190" ry="92" fill="#3b5b8c" opacity="0.07"/>
+      <ellipse cx="300" cy="120" rx="46" ry="30" fill="#26655c" opacity="0.18"/>
+      <ellipse cx="336" cy="104" rx="30" ry="20" fill="#b03a1f" opacity="0.16"/>
+      <g fill="#3b5b8c" opacity="0.55">
+        <circle cx="70" cy="60" r="2.6"/><circle cx="120" cy="150" r="2.6"/><circle cx="180" cy="45" r="2.6"/>
+        <circle cx="250" cy="180" r="2.6"/><circle cx="330" cy="175" r="2.6"/><circle cx="400" cy="70" r="2.6"/>
+        <circle cx="90" cy="120" r="2.6"/><circle cx="200" cy="120" r="2.6"/><circle cx="420" cy="140" r="2.6"/>
+      </g>
+      <g fill="#26655c">
+        <circle cx="290" cy="112" r="3"/><circle cx="306" cy="126" r="3"/><circle cx="312" cy="108" r="3"/>
+        <circle cx="296" cy="132" r="3"/><circle cx="316" cy="122" r="3"/>
+      </g>
+      <g fill="#b03a1f">
+        <circle cx="334" cy="100" r="3"/><circle cx="346" cy="110" r="3"/><circle cx="328" cy="112" r="3"/><circle cx="342" cy="94" r="3"/>
+      </g>
+      <g font-family="monospace" font-size="9" fill="#857a6c">
+        <text x="20" y="205">blue text · green visual · red latent</text>
+        <text x="250" y="205">schematic, not the paper's plot</text>
+      </g>
+    </svg>
+    <p class="caption">The claim is about relative position, and position in a 2-D t-SNE is a statement about <em>neighbourhoods in the original space</em>, not about content. A cloud "just outside" the visual cluster is consistent with imagery, with a task-specific code that happens to share variance with visual features, and with a representation that merely retains the encoder's output statistics.</p>
+  </div>
+
+  <p>Three limits are worth stating precisely, because the figure is often cited as if it settled the question.</p>
+
+  <p><b>It is fitted on the points it describes.</b> t-SNE has no held-out set; the picture cannot be wrong, so it cannot be a test. <b>No decoder is trained.</b> Proximity to the visual manifold is not the same as containing the state — the paper never asks whether a linear map recovers the board from the latents. <b>No null condition.</b> Without a run in which the latents are known to be useless, "they cluster near vision" has no scale; everything a network represents clusters near something.</p>
+
+  <p>None of this is a flaw in the experiment. It is the difference between an illustration and a measurement, and the atlas exists to supply the second one.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">12</span><h2>The cost</h2></div>
+
+  <p>A detail that matters for anyone trying to reproduce or extend this: both stages were run on a single H100, and the second stage is twice the first.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 13</span><span class="tag muted">TRAINING TIME, VSP SPATIAL REASONING, ONE H100</span></div>
+    <div class="ablation-bars">
+      <div class="ab-row"><span class="ab-lab">stage 1</span><div class="ab-track"><i style="width:49%"></i></div><span class="ab-val">3.5 h</span></div>
+      <div class="ab-row"><span class="ab-lab">stage 2</span><div class="ab-track"><i style="width:100%"></i></div><span class="ab-val">7.2 h</span></div>
+      <div class="ab-row"><span class="ab-lab">text CoT</span><div class="ab-track"><i style="width:76%;background:#857a6c"></i></div><span class="ab-val">5.5 h</span></div>
+    </div>
+    <p class="caption">The full pipeline costs about twice a text-only CoT SFT on the same data and hardware. Nothing here is expensive by the standards of the field, which is part of the method's appeal: no image generator is trained or sampled.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">13</span><h2>What the paper does not show</h2></div>
+
+  <p>Three gaps, stated plainly, because they define the work on this site.</p>
+
+  <p><b>Per-step causality.</b> Ablations remove the whole mechanism. They cannot say whether some latent steps are load-bearing and others decorative. A mean effect of zero is compatible with two vectors doing everything and two doing nothing — and the flat k=2-to-k=6 curve makes that question sharper, not softer.</p>
+
+  <p><b>A null.</b> There is no condition in which the latents are known to be useless. Without one, none of the positive evidence has a scale.</p>
+
+  <p><b>Power.</b> The planning benchmark has 400 test examples and the differences being interpreted are a few points. As the power page shows, that test set cannot resolve the effects it is being used to demonstrate, so several rows in Table 1 are compatible with each other.</p>
+
+  <div class="fig">
+    <div class="fig-head"><span class="tag">FIGURE 14</span><span class="tag muted">CLAIM → EVIDENCE → STRENGTH</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>claim</th><th>evidence in the paper</th><th>how strong</th></tr></thead>
+      <tbody>
+        <tr><td>latents are grounded in the visual space</td><td>cosine distillation in stage 1; t-SNE proximity</td><td>grounding: strong (by construction). proximity: illustrative only</td></tr>
+        <tr><td>both stages are necessary</td><td>ablation 0.58 / 0.52 / 0.21</td><td>strong for the mechanism, silent on per-step role</td></tr>
+        <tr><td>latent CoT beats text CoT</td><td>0.58 vs 0.47 planning; 0.87 vs 0.84 reasoning</td><td>moderate — consistent, on 400 test examples</td></tr>
+        <tr><td>latent CoT beats answering directly</td><td>0.58 vs 0.76 on planning</td><td><b>not supported</b> — the paper's own table says the opposite on its hardest task</td></tr>
+        <tr><td>k = 4 is a good choice</td><td>sweep 0.86 / 0.87 / 0.88 / 0.75</td><td>moderate; the flat region undercuts a strong story about four distinct stages</td></tr>
+        <tr><td>RL adds capability</td><td>+2 points reasoning, +2 planning</td><td>weak on its own; within the noise of 400 examples</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Stated this way the paper reads as a well-built mechanism with a mixed empirical case on the task it targets — which is exactly the situation in which a measurement programme is worth running.</p>
+  </div>
+
+  <p class="finding"><span class="tag">WHAT FOLLOWS</span> None of these is a flaw in the method; each is the natural next experiment. The <a href="experiment.html">model organism</a> tests the mechanism's logic at 103k parameters with a known ground truth; the <a href="game.html">game page</a> runs the checkpoint protocol on GPU; the <a href="intervention.html">intervention</a> and <a href="calibration.html">calibration</a> pages say what the instruments can and cannot detect.</p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

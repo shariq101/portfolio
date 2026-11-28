@@ -1,0 +1,42 @@
+<div class="ch-body">
+
+<p class="epigraph">A handful of heads do the retrieval, and ablating them breaks the task without breaking the language.</p>
+
+<p>Long-context models are evaluated with needle-in-a-haystack tests: place a fact in a long document, ask for it, and check whether the model finds it. Mechanistic work has found that a small set of heads does most of this retrieval, and that ablating them destroys the behaviour while leaving fluency intact.</p>
+
+<h2><span class="s">63.1</span> The finding</h2>
+
+<p>Across several open models, a few heads per layer — often concentrated in the middle — attend from the query to the relevant passage. Ablating the top handful drops retrieval accuracy sharply; ablating matched random heads does not. The heads are consistent across tasks that require finding a specific span.</p>
+
+<p>The result is one of the cleanest examples of a localised capability: the behaviour is well defined, the effect is large, and the control is obvious.</p>
+
+<h2><span class="s">63.2</span> Why it is a good case study</h2>
+
+<p>It has all three properties a circuit claim needs. <b>A behavioural signature</b> that is easy to measure. <b>A causal test</b> with a matched control. <b>A distribution</b> — long documents — that is different from the training distribution of the circuit work that came before.</p>
+
+<p>It also has a clean sufficiency question: keeping only the retrieval heads and ablating the rest should preserve retrieval if the account is complete. That experiment is rarely reported.</p>
+
+<h2><span class="s">63.3</span> The caveats</h2>
+
+<p><b>Position.</b> Needle placement matters: retrieval from the middle of a long context is harder than from the start or end, and the head set may differ by position. <b>Task.</b> Finding a span is not the same as reasoning over it; heads that retrieve may not be the heads that use. <b>Scale.</b> The head sets were found in models of a few billion parameters; whether the same heads exist at frontier scale is unknown.</p>
+
+<div class="box measure">
+  <span class="blabel">Literature value</span>
+  <span class="metric">a few heads, large effect</span>
+  <p>The ablation effect is large and the control is clean, which is why this case is worth teaching. The numbers differ by model; the pattern does not.</p>
+</div>
+
+<h2><span class="s">63.4</span> What it implies for long context</h2>
+
+<p>If retrieval is a small set of heads, then long-context failures are partly a retrieval problem, not a reasoning problem: the model did not find the passage. That reframes evaluation — a model can be fluent over 128k tokens and fail to retrieve from the middle — and it suggests an intervention: monitor the retrieval heads to detect when the model has not looked.</p>
+
+<p>The safety version is direct: a monitor on retrieval heads tells you whether an answer was grounded in the context or produced from the weights. That is the difference between citing and confabulating, measured inside the model.</p>
+
+<h2><span class="s">63.5</span> Exercises</h2>
+<ol>
+  <li><b>Ablate.</b> Find the retrieval heads. Does accuracy drop and fluency survive?</li>
+  <li><b>Position.</b> Move the needle to the middle. Does the same head set work?</li>
+  <li><b>Grounding.</b> Monitor the retrieval heads. Can you separate grounded from ungrounded answers?</li>
+</ol>
+
+</div>

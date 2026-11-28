@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Many as One — a book of swarms, selves, and s³</title>
+<meta name="description" content="A first-principles book and laboratory on cooperative multi-agent reinforcement learning: from a single agent to s³, with eighteen interactive experiments, dialogues, derivations, and a print edition.">
+<meta name="author" content="Many as One">
+<link rel="stylesheet" href="assets/book.css">
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="#cover">Many <i>as</i> One</a>
+    <nav>
+      <a href="#contents">Contents</a>
+      <a href="#lab-index" class="hide-sm">Labs</a>
+      <a href="#appE" class="hide-sm">Teach</a>
+      <a href="#ch13" class="hide-sm">s³</a>
+      <a href="https://arxiv.org/abs/2611.08615" class="pill" target="_blank" rel="noopener">the paper ↗</a>
+    </nav>
+  </div>
+</header>
+
+<div class="rail" aria-hidden="true">
+  <a href="#part1" class="part"><span>Part I · The One</span></a>
+  <a href="#ch1"><span>1 · A Single Mind</span></a>
+  <a href="#ch2"><span>2 · The Price of Ignorance</span></a>
+  <a href="#ch3"><span>3 · What One Mind Cannot Know</span></a>
+  <a href="#ch4"><span>4 · Credit</span></a>
+  <a href="#part2" class="part"><span>Part II · The Many</span></a>
+  <a href="#ch5"><span>5 · Two Minds</span></a>
+  <a href="#ch6"><span>6 · The Combinatorial Wall</span></a>
+  <a href="#ch7"><span>7 · Costly Signals</span></a>
+  <a href="#ch8"><span>8 · Common Knowledge</span></a>
+  <a href="#ch9"><span>9 · Roles</span></a>
+  <a href="#part3" class="part"><span>Part III · The Machine</span></a>
+  <a href="#ch10"><span>10 · Policy Gradients</span></a>
+  <a href="#ch11"><span>11 · One Gradient</span></a>
+  <a href="#ch12"><span>12 · Time</span></a>
+  <a href="#ch13"><span>13 · s³</span></a>
+  <a href="#ch14"><span>14 · Two Problems</span></a>
+  <a href="#part4" class="part"><span>Part IV · The Evidence</span></a>
+  <a href="#ch15"><span>15 · The Experiment</span></a>
+  <a href="#ch16"><span>16 · The Numbers</span></a>
+  <a href="#ch17"><span>17 · What Emerges</span></a>
+  <a href="#ch18"><span>18 · The Edge</span></a>
+</div>
+
+<header class="cover" id="cover">
+  <canvas id="cover-swarm" aria-hidden="true"></canvas>
+  <div class="cover-inner">
+    <p class="eyebrow">A first-principles book &amp; laboratory</p>
+    <h1><span>Many</span><span>as One</span>
+      <span class="thin">swarms, selves, and the small miracle<br>of working together</span>
+    </h1>
+    <div class="rule"></div>
+    <p class="sub">One agent is a sentence. <b>A swarm is a conversation.</b> This book begins with a
+      single mind in a dark room and ends inside s³, the method that teaches copies of a language
+      model to decide for themselves when to work, when to speak, and when to listen.</p>
+    <p class="credit">Eighteen chapters · eighteen laboratories · five appendices · one paper<br>
+      after Jha, Faria, Li, Geng, Brahman, Smith, Tsvetkov, Kleiman-Weiner &amp; Jaques</p>
+  </div>
+  <div class="sig"><b>s³</b>N copies · one policy · no roles</div>
+  <div class="scroll">begin</div>
+</header>
+
+<main>
+
+<section class="front" id="how">
+  <p class="kicker">Before anything else</p>
+  <h2>How to read a book that runs</h2>
+  <p class="lede">Most books about machine learning ask you to believe a result. This one asks you to
+    break it. Every claim that can be turned into a small world has been turned into one, and the
+    controls are yours.</p>
+
+  <p>There are three voices here, and they do different work. The <b>prose</b> is the argument: it
+    builds each idea from the smallest thing it needs, and it does not skip the algebra. The
+    <b>dialogues</b> are the argument's conscience. They star Mira, a single reasoner, and Echo, a
+    swarm of her copies, who between them notice what the prose is tempted to hide. And the
+    <b>laboratories</b> — eighteen of them, marked <span class="kicker-sm">laboratory</span> — are
+    where the ideas are allowed to fail in front of you.</p>
+
+  <p>A laboratory is not a demonstration. A demonstration has already decided what you will see. A
+    laboratory has knobs, a canvas, and a number that changes when you turn them. Sometimes the
+    number refuses to do what the chapter promised. That is not a bug in the book; it is the book
+    working. Write down what you expected before you touch the controls. The gap between the
+    prediction and the reading is the only thing here that is actually yours.</p>
+
+  <div class="two">
+    <div>
+      <h3>The only prerequisites</h3>
+      <p>Algebra, a willingness to differentiate a product, and the patience to watch a random
+        process for a hundred steps. Probability is introduced where it is used; so is information
+        theory, and so is the policy gradient. If a symbol appears before it is defined, that is an
+        error, and you should treat it as one.</p>
+      <p>No machine-learning framework is required. The laboratories are plain JavaScript and the
+        paper's method is described in equations and pseudocode before it is described in any
+        library.</p>
+    </div>
+    <div>
+      <h3>The order of the book</h3>
+      <p>Part I is a single agent: what it is, what it cannot know, and why credit is hard. Part II
+        adds a second agent and discovers that almost everything difficult arrives with it. Part III
+        builds the learning machine. Part IV reads the paper's evidence with a ruler and a squint.
+        The mathematics appendix is not optional garnish; it is where the derivations live.</p>
+      <p>In a hurry? Read 1, 5, 10, 13, 14, 16, 18. Then come back for the rest. The book will still
+        be here, and so, probably, will the swarms.</p>
+    </div>
+  </div>
+
+  <div class="aside-box">
+    <span class="label">A contract about numbers</span>
+    <p>Every number attributed to the paper is the paper's, and is cited to its section or table.
+      Every number produced by a laboratory is a simulation, and is labelled as one. Where a
+      simulation is calibrated to the paper's reported rates, the calibration is stated and the
+      output is not evidence for the paper — it is a way of feeling the size of a claim. The book's
+      own arithmetic is checked at build time where it can be; the rest is left for you to check,
+      which is the point.</p>
+  </div>
+
+  <p>Exercises at the end of each chapter are graded <b>D</b> for derivation, <b>C</b> for
+    construction, and <b>J</b> for judgment. The D exercises have answers in Appendix D; the C
+    exercises have starting points; the J exercises have no answers, because they are the ones that
+    will still be open when you finish.</p>
+
+  <p>Teachers will find a twelve-week path through the book in Appendix E, with readings,
+    laboratory prompts, discussion questions, problem sets, and a capstone rubric. The path is a
+    suggestion, not a script; the book is designed to be taught out of order by someone who has
+    read it in order.</p>
+
+  <p class="smalldots">Set in Iowan Old Style and Palatino on screen, and in a Times-based A5 edition in
+    print. Built as one HTML file and one PDF from the same sources. The paper this book is about is
+    <a href="https://arxiv.org/abs/2611.08615" target="_blank" rel="noopener">arXiv:2611.08615</a>;
+    read it after Chapter 14, and again after Chapter 18.</p>
+</section>
+
+<section class="front" id="cast">
+  <p class="kicker">Dramatis personae</p>
+  <h2>The cast, and what they want</h2>
+  <div class="cast">
+    <div>
+      <span class="role">the one</span>
+      <h4>Mira</h4>
+      <p>A reasoner with a private history and a finite allowance. She is not a person and not a
+        model; she is the smallest thing that can observe, decide, and be wrong. Her name is short
+        for <i>mirror</i>, which will matter later.</p>
+    </div>
+    <div>
+      <span class="role">the many</span>
+      <h4>Echo</h4>
+      <p>N copies of Mira, sharing one policy. They have different names, different histories, and
+        the same weights. When they speak together they are Echo; when they speak singly they are
+        E<sub>1</sub>…E<sub>N</sub>. They would like to know whether they are a mind or a crowd.</p>
+    </div>
+    <div>
+      <span class="role">the arithmetic</span>
+      <h4>The Keeper</h4>
+      <p>Keeper of the Ledger, who charges for tokens, counts messages, and refuses to let anyone
+        call a result free. The Keeper is not a villain. The Keeper is the reason the book has
+        numbers rather than adjectives.</p>
+    </div>
+    <div>
+      <span class="role">the second person</span>
+      <h4>You</h4>
+      <p>The reader, who is addressed directly and who is expected to turn the knobs. In the
+        laboratories you are the only agent whose policy is not fixed.</p>
+    </div>
+  </div>
+  <blockquote class="pull">“If I am one, and we are many, which of us is thinking?”
+    <cite>Echo, in the first interlude</cite></blockquote>
+</section>
+
+<section class="front" id="contents">
+  <p class="kicker">Contents</p>
+  <h2>What is in this book</h2>
+  <p class="lede">Four parts, eighteen chapters, eighteen laboratories, five appendices. The paper
+    does not appear in full until Chapter 13 — that is deliberate. By then you will have built the
+    tools you need to read it.</p>
+
+  <ol class="toc">
+    <li class="part"><span class="pnum">Part I</span><span class="ptitle">The One</span></li>
+    <li class="ch"><span class="n">01</span><a href="#ch1">A Single Mind in a Dark Room</a><span class="labs">Lab 1</span></li>
+    <li class="ch"><span class="n">02</span><a href="#ch2">The Price of Ignorance</a><span class="labs">Lab 2</span></li>
+    <li class="ch"><span class="n">03</span><a href="#ch3">What One Mind Cannot Know</a><span class="labs">Lab 3</span></li>
+    <li class="ch"><span class="n">04</span><a href="#ch4">Credit Among the Ruins</a><span class="labs">Lab 4</span></li>
+
+    <li class="part"><span class="pnum">Part II</span><span class="ptitle">The Many</span></li>
+    <li class="ch"><span class="n">05</span><a href="#ch5">Two Minds, One Answer</a><span class="labs">Lab 5</span></li>
+    <li class="ch"><span class="n">06</span><a href="#ch6">The Combinatorial Wall</a><span class="labs">Lab 6</span></li>
+    <li class="ch"><span class="n">07</span><a href="#ch7">Speaking in Costly Signals</a><span class="labs">Lab 7</span></li>
+    <li class="ch"><span class="n">08</span><a href="#ch8">Common Knowledge</a><span class="labs">Lab 8</span></li>
+    <li class="ch"><span class="n">09</span><a href="#ch9">Roles Without a Script</a><span class="labs">Lab 9</span></li>
+
+    <li class="part"><span class="pnum">Part III</span><span class="ptitle">The Machine</span></li>
+    <li class="ch"><span class="n">10</span><a href="#ch10">Learning by Rewarded Accident</a><span class="labs">Lab 10</span></li>
+    <li class="ch"><span class="n">11</span><a href="#ch11">Many Learners, One Gradient</a><span class="labs">Lab 11</span></li>
+    <li class="ch"><span class="n">12</span><a href="#ch12">Time Itself Is a Resource</a><span class="labs">Lab 12</span></li>
+    <li class="ch"><span class="n">13</span><a href="#ch13">s³, in Full</a><span class="labs">Lab 13</span></li>
+    <li class="ch"><span class="n">14</span><a href="#ch14">Two Problems Worth Solving</a><span class="labs">Lab 14</span></li>
+
+    <li class="part"><span class="pnum">Part IV</span><span class="ptitle">The Evidence</span></li>
+    <li class="ch"><span class="n">15</span><a href="#ch15">The Experiment</a><span class="labs">Lab 15</span></li>
+    <li class="ch"><span class="n">16</span><a href="#ch16">The Numbers</a><span class="labs">Lab 16</span></li>
+    <li class="ch"><span class="n">17</span><a href="#ch17">What Emerges</a><span class="labs">Lab 17</span></li>
+    <li class="ch"><span class="n">18</span><a href="#ch18">The Edge of the Map</a><span class="labs">Lab 18</span></li>
+
+    <li class="part"><span class="pnum">Appendices</span><span class="ptitle">The Apparatus</span></li>
+    <li class="ch"><span class="n">A</span><a href="#appA">The Mathematics, Written Out</a><span class="labs">Derivations</span></li>
+    <li class="ch"><span class="n">B</span><a href="#appB">A Glossary of the Many</a><span class="labs">Terms</span></li>
+    <li class="ch"><span class="n">C</span><a href="#appC">An Annotated Reading List</a><span class="labs">Sources</span></li>
+    <li class="ch"><span class="n">D</span><a href="#appD">The Laboratory Manual</a><span class="labs">Exercises</span></li>
+    <li class="ch"><span class="n">E</span><a href="#appE">A Twelve-Week Instructor's Companion</a><span class="labs">Teaching</span></li>
+  </ol>
+</section>
+
+<section class="front" id="lab-index">
+  <p class="kicker">The laboratories</p>
+  <h2>Eighteen worlds you can hold</h2>
+  <p class="lede">Each is a small, complete system with a control panel. None requires an account, a
+    server, or a download. If a laboratory is working, its canvas moves and its numbers change when
+    you move a slider; if it is not, the book says so instead of pretending.</p>
+  <div class="glossary">
+    <div><dt><a href="#lab1">1 · The Dark Room</a></dt><dd>A single learner in a grid, watched from above.</dd></div>
+    <div><dt><a href="#lab2">2 · The Two-Armed World</a></dt><dd>Regret, exploration, and the cost of finding out.</dd></div>
+    <div><dt><a href="#lab3">3 · The Value of a Message</a></dt><dd>Bayes, entropy, and when a message is worth its tokens.</dd></div>
+    <div><dt><a href="#lab4">4 · The Credit Blender</a></dt><dd>Where a single reward goes when many hands touched it.</dd></div>
+    <div><dt><a href="#lab5">5 · The Two-Number Puzzle</a></dt><dd>Two private numbers, one answer, no shared eyes.</dd></div>
+    <div><dt><a href="#lab6">6 · The Wall</a></dt><dd>The arithmetic that makes tables impossible.</dd></div>
+    <div><dt><a href="#lab7">7 · The Signal Game</a></dt><dd>Inventing a code when meaning is private and noise is real.</dd></div>
+    <div><dt><a href="#lab8">8 · The Island</a></dt><dd>Common knowledge, one announcement, and N sleepless nights.</dd></div>
+    <div><dt><a href="#lab9">9 · The Ant's Trail</a></dt><dd>Stigmergy: a plan nobody wrote.</dd></div>
+    <div><dt><a href="#lab10">10 · The Three-Armed Student</a></dt><dd>A policy learned by reward, one gradient at a time.</dd></div>
+    <div><dt><a href="#lab11">11 · The Shared Prize</a></dt><dd>Two agents, one reward, and the temptation to free-ride.</dd></div>
+    <div><dt><a href="#lab12">12 · The Async Orchestra</a></dt><dd>What turn-taking costs when thinking takes time.</dd></div>
+    <div><dt><a href="#lab13">13 · The s³ Machine</a></dt><dd>One update, opened up: teams, rewards, advantages, tokens.</dd></div>
+    <div><dt><a href="#lab14">14 · The Sorting Swarm</a></dt><dd>Protocols for pooling private numbers.</dd></div>
+    <div><dt><a href="#lab15">15 · The Budget Matcher</a></dt><dd>Swarm or best-of-N, at the same price.</dd></div>
+    <div><dt><a href="#lab16">16 · The Replication Desk</a></dt><dd>Twenty-five times what, exactly?</dd></div>
+    <div><dt><a href="#lab17">17 · The Protocol Observatory</a></dt><dd>The small betrayals that decide a team.</dd></div>
+    <div><dt><a href="#lab18">18 · Build Your Own Swarm</a></dt><dd>Every knob in one place, and no excuse left.</dd></div>
+  </div>
+</section>
+
+<section class="part-open" id="part1">
+  <p class="kicker">Part I</p>
+  <div class="roman">I</div>
+  <h2>The One</h2>
+  <p class="epi">“Before we can be many, I must be one. Before I can be one, I must be able to be
+    wrong.”
+    <cite>Mira, in the dark</cite></p>
+  <p style="max-width:36rem">A swarm is made of agents the way a sentence is made of words, and the
+    grammar of the swarm is hidden in the grammar of the single mind. So we begin with the smallest
+    complete agent: a policy, a history, a reward, and a horizon. We will find that even here, alone
+    in a dark room, the hard problems are already present — what to try, what to believe, and who
+    deserves the credit for what happened.</p>
+  <div class="inside">
+    <div>
+      <h4>Chapters</h4>
+      <ol>
+        <li><span>01</span>A Single Mind in a Dark Room</li>
+        <li><span>02</span>The Price of Ignorance</li>
+        <li><span>03</span>What One Mind Cannot Know</li>
+        <li><span>04</span>Credit Among the Ruins</li>
+      </ol>
+    </div>
+    <div>
+      <h4>Laboratories</h4>
+      <ol>
+        <li><span>1</span>The Dark Room</li>
+        <li><span>2</span>The Two-Armed World</li>
+        <li><span>3</span>The Value of a Message</li>
+        <li><span>4</span>The Credit Blender</li>
+      </ol>
+    </div>
+  </div>
+</section>

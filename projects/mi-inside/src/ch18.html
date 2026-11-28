@@ -1,0 +1,84 @@
+<div class="ch-body">
+
+<p class="epigraph">PCA, ICA, NMF, supervised decomposition. Each produces units. The question is which unit supports which inference.</p>
+
+<p>Dictionaries are not the only way to decompose activations, and the survey is careful to compare them with the older family. This chapter sets the comparison criteria, shows what each method's prior buys and costs, and argues that "our features look interpretable" is not a criterion at all.</p>
+
+<div class="para" id="p18-1">
+  <div class="src">
+    <p class="pn">¶ 18.1 · PCA</p>
+    <p class="quote">Principal component analysis finds orthogonal directions of maximal variance.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>PCA solves <span class="term">max<sub>‖u‖=1</sub> u<sup>⊤</sup>Σu</span>, then deflates. It is the optimal linear compressor in squared error, and its components are orthogonal by construction. Neither property is what feature discovery needs: features are not orthogonal, and variance is dominated by frequency, position and token norm.</p>
+      <p>Its virtue is that it is unique, fast, and has no hyperparameters — which makes it the correct baseline for any dictionary claim.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In language models, the top components typically encode frequency, position and a "token-ness" direction. Semantic structure appears later, entangled with these. A dictionary that cannot beat PCA on interpretability at matched reconstruction is not adding much.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p18-2">
+  <div class="src">
+    <p class="pn">¶ 18.2 · ICA and NMF</p>
+    <p class="quote">Independent component analysis and non-negative matrix factorisation impose different priors on the decomposition.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>ICA looks for statistically independent sources under a linear mixture; it is the right prior if features are independent and non-Gaussian. NMF looks for non-negative parts; it is the right prior if the data is a sum of additive components, which is closer to ReLU activations.</p>
+      <p>Both are answers to "what prior does the data have?", and both are wrong in some ways. ICA's independence assumption fails for correlated concepts; NMF's non-negativity fails for signed residual-stream features.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The SAE sits between them: sparse like ICA, additive like NMF, and overcomplete like neither. That combination is why it dominates, not any single property.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p18-3">
+  <div class="src">
+    <p class="pn">¶ 18.3 · Supervised decomposition</p>
+    <p class="quote">Supervised feature extraction methods use labels to find directions that predict a target.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A supervised method finds directions that maximise <span class="term">I(φ<sup>⊤</sup>h; y)</span> for a label <span class="term">y</span>. This is the best possible method for the labelled concept and it cannot find anything else. It is a probe by another name, with the same causal limitation (Chapter 26).</p>
+      <p>Its role in a comparison is as an upper bound: how much of the concept is linearly accessible at all?</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>For safety work this is often the right tool — you know the concept you care about, and you want the best detector. The mistake is to then describe the detector as a feature of the model.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p18-4">
+  <div class="src">
+    <p class="pn">¶ 18.4 · The criteria</p>
+    <p class="quote">Comparison with alternative feature extraction methods requires criteria beyond interpretability of examples.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Five criteria, and a method should be scored on all of them. <b>Reconstruction</b> at matched sparsity. <b>Causality</b>: does ablating the unit change behaviour? <b>Stability</b>: does it replicate across seeds? <b>Coverage</b>: how much of the activation variance is explained by units that are causal? <b>Cost</b>: compute and human time per usable feature.</p>
+      <p>Interpretability of hand-picked examples is a sixth criterion with no denominator, and it is the one most often reported.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>On these criteria, PCA is stable and cheap but low-coverage; supervised methods are causal for their label but not discovery tools; SAEs have good coverage and poor stability; transcoders have better causality and worse reconstruction. No method wins everywhere, which is the honest conclusion.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The comparison rule</span>
+  <p>A decomposition is only as good as the inference it supports. Before comparing methods, write down the inference: "feature X causes behaviour Y", "model A differs from B in Z", "concept C is present". Then ask which method's output can support that inference with the controls you have. If the answer is none, the comparison is premature.</p>
+</div>
+
+<h2><span class="s">18.5</span> Exercises</h2>
+<ol>
+  <li><b>PCA baseline.</b> Fit PCA and an SAE to the same layer at matched reconstruction. Compare causal effect of the top 50 units.</li>
+  <li><b>Prior mismatch.</b> Generate data from a non-negative additive model and compare NMF, ICA and an SAE. Which recovers the parts?</li>
+  <li><b>Supervised ceiling.</b> Train a probe for a concept and compare its accuracy with the best dictionary feature's. What does the gap mean?</li>
+  <li><b>Five criteria.</b> Score three methods on the five criteria for one layer. Where does the ranking flip?</li>
+</ol>
+
+</div>

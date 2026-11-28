@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a dictionary owes you · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html" class="on"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch18">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p4.html">Part IV · Dictionaries</a></p>
+    <p class="ch-num" aria-hidden="true">18</p>
+    <h1>What a dictionary owes you</h1>
+    <p class="lede">PCA, ICA, NMF, supervised decomposition, and plain clustering all produce units. The question is which unit supports which inference. This chapter sets the comparison criteria the survey uses and shows why &#x27;our features look interpretable&#x27; is not one of them.</p>
+    <p class="ch-meta">
+      <span>715 words</span><span>≈2 pages</span><span>4 annotated paragraphs</span>
+      
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch18"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>What a dictionary owes you</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 330" role="img" aria-label="Obligations of a dictionary claim" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch18" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridst18)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">WHAT A DICTIONARY OWES YOU</text><text x="856" y="26" class="d-mono" text-anchor="end">LAYERS</text><text x="211.0" y="94" class="d-mono" text-anchor="end" font-size="9">01</text><rect x="219.0" y="66" width="482.0" height="46" rx="4" class="d-node-acc"/><text x="237.0" y="94" class="d-node-label" text-anchor="start">a reconstruction number</text><text x="685.0" y="94" class="d-sub" text-anchor="end">R² at a stated L0</text><line x1="215.0" y1="112" x2="215.0" y2="124" class="d-edge-dim"/><text x="151.0" y="146" class="d-mono" text-anchor="end" font-size="9">02</text><rect x="159.0" y="118" width="586.0" height="46" rx="4" class="d-block"/><text x="177.0" y="146" class="d-node-label" text-anchor="start">a stability number</text><text x="729.0" y="146" class="d-sub" text-anchor="end">replication across seeds</text><line x1="155.0" y1="164" x2="155.0" y2="176" class="d-edge-dim"/><text x="91.0" y="198" class="d-mono" text-anchor="end" font-size="9">03</text><rect x="99.0" y="170" width="690.0" height="46" rx="4" class="d-block"/><text x="117.0" y="198" class="d-node-label" text-anchor="start">a causal test</text><text x="773.0" y="198" class="d-sub" text-anchor="end">ablate and measure</text><line x1="95.0" y1="216" x2="95.0" y2="228" class="d-edge-dim"/><text x="16.0" y="250" class="d-mono" text-anchor="end" font-size="9">04</text><rect x="24.0" y="222" width="820.0" height="46" rx="4" class="d-block"/><text x="42.0" y="250" class="d-node-label" text-anchor="start">a scope</text><text x="828.0" y="250" class="d-sub" text-anchor="end">which distribution</text></svg></div><figcaption>A feature catalogue without the middle two layers is a demonstration, not a measurement.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">PCA, ICA, NMF, supervised decomposition. Each produces units. The question is which unit supports which inference.</p>
+
+<p>Dictionaries are not the only way to decompose activations, and the survey is careful to compare them with the older family. This chapter sets the comparison criteria, shows what each method's prior buys and costs, and argues that "our features look interpretable" is not a criterion at all.</p>
+
+<div class="para" id="p18-1">
+  <div class="src">
+    <p class="pn">¶ 18.1 · PCA</p>
+    <p class="quote">Principal component analysis finds orthogonal directions of maximal variance.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>PCA solves <span class="term">max<sub>‖u‖=1</sub> u<sup>⊤</sup>Σu</span>, then deflates. It is the optimal linear compressor in squared error, and its components are orthogonal by construction. Neither property is what feature discovery needs: features are not orthogonal, and variance is dominated by frequency, position and token norm.</p>
+      <p>Its virtue is that it is unique, fast, and has no hyperparameters — which makes it the correct baseline for any dictionary claim.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In language models, the top components typically encode frequency, position and a "token-ness" direction. Semantic structure appears later, entangled with these. A dictionary that cannot beat PCA on interpretability at matched reconstruction is not adding much.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p18-2">
+  <div class="src">
+    <p class="pn">¶ 18.2 · ICA and NMF</p>
+    <p class="quote">Independent component analysis and non-negative matrix factorisation impose different priors on the decomposition.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>ICA looks for statistically independent sources under a linear mixture; it is the right prior if features are independent and non-Gaussian. NMF looks for non-negative parts; it is the right prior if the data is a sum of additive components, which is closer to ReLU activations.</p>
+      <p>Both are answers to "what prior does the data have?", and both are wrong in some ways. ICA's independence assumption fails for correlated concepts; NMF's non-negativity fails for signed residual-stream features.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The SAE sits between them: sparse like ICA, additive like NMF, and overcomplete like neither. That combination is why it dominates, not any single property.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p18-3">
+  <div class="src">
+    <p class="pn">¶ 18.3 · Supervised decomposition</p>
+    <p class="quote">Supervised feature extraction methods use labels to find directions that predict a target.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A supervised method finds directions that maximise <span class="term">I(φ<sup>⊤</sup>h; y)</span> for a label <span class="term">y</span>. This is the best possible method for the labelled concept and it cannot find anything else. It is a probe by another name, with the same causal limitation (Chapter 26).</p>
+      <p>Its role in a comparison is as an upper bound: how much of the concept is linearly accessible at all?</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>For safety work this is often the right tool — you know the concept you care about, and you want the best detector. The mistake is to then describe the detector as a feature of the model.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p18-4">
+  <div class="src">
+    <p class="pn">¶ 18.4 · The criteria</p>
+    <p class="quote">Comparison with alternative feature extraction methods requires criteria beyond interpretability of examples.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Five criteria, and a method should be scored on all of them. <b>Reconstruction</b> at matched sparsity. <b>Causality</b>: does ablating the unit change behaviour? <b>Stability</b>: does it replicate across seeds? <b>Coverage</b>: how much of the activation variance is explained by units that are causal? <b>Cost</b>: compute and human time per usable feature.</p>
+      <p>Interpretability of hand-picked examples is a sixth criterion with no denominator, and it is the one most often reported.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>On these criteria, PCA is stable and cheap but low-coverage; supervised methods are causal for their label but not discovery tools; SAEs have good coverage and poor stability; transcoders have better causality and worse reconstruction. No method wins everywhere, which is the honest conclusion.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The comparison rule</span>
+  <p>A decomposition is only as good as the inference it supports. Before comparing methods, write down the inference: "feature X causes behaviour Y", "model A differs from B in Z", "concept C is present". Then ask which method's output can support that inference with the controls you have. If the answer is none, the comparison is premature.</p>
+</div>
+
+</div><figure class="fig" data-fig="superposition"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Five features, two dimensions</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 400" role="img" aria-label="Five feature directions in two dimensions, with measured interference" preserveAspectRatio="xMidYMid meet"><defs><marker id="arsuperposition" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aasuperposition" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="absuperposition" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridsuperposition" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="400" fill="url(#gridsup)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">FIVE FEATURES, TWO DIMENSIONS</text><line x1="100" y1="216" x2="400" y2="216" class="d-axis"/><line x1="250" y1="66" x2="250" y2="366" class="d-axis"/><text x="406" y="220" class="d-mono" text-anchor="start" font-size="9">dim 1</text><text x="250" y="58" class="d-mono" text-anchor="middle" font-size="9">dim 2</text><line x1="250" y1="216" x2="364.1" y2="178.9" class="d-feat-acc"/><circle cx="364.1" cy="178.9" r="4.5" class="d-fill-acc"/><text x="379.3436862161409" y="177.97368876500715" class="d-label" text-anchor="middle" font-size="10">f₁</text><line x1="250" y1="216" x2="254.2" y2="96.1" class="d-feat-blue"/><circle cx="254.2" cy="96.1" r="4.5" class="d-fill-blue"/><text x="254.74633155154015" y="84.08284752540297" class="d-label" text-anchor="middle" font-size="10">f₂</text><line x1="250" y1="216" x2="138.7" y2="171.0" class="d-feat-moss"/><circle cx="138.7" cy="171.0" r="4.5" class="d-fill-moss"/><text x="123.90299577891693" y="169.05350329543595" class="d-label" text-anchor="middle" font-size="10">f₃</text><line x1="250" y1="216" x2="166.6" y2="302.3" class="d-feat-gold"/><circle cx="166.6" cy="302.3" r="4.5" class="d-fill-gold"/><text x="155.5264616175764" y="317.83021284605655" class="d-label" text-anchor="middle" font-size="10">f₄</text><line x1="250" y1="216" x2="310.0" y2="319.9" class="d-feat-violet"/><circle cx="310.0" cy="319.9" r="4.5" class="d-fill-violet"/><text x="318.0" y="337.77945491468364" class="d-label" text-anchor="middle" font-size="10">f₅</text><path d="M364.12678195541844 178.91796067500633 Q412.0 192.0 254.18793960430014 96.0731007577085" class="d-edge-warn" stroke-width="1.2" fill="none" stroke-dasharray="4 4" marker-end="url(#arsuperposition)"/><text x="404" y="154" class="d-label-warn" text-anchor="start" font-size="10">interference 0.83</text><text x="520" y="70" class="d-mono" text-anchor="start">MEASURED</text><text x="520" y="104" class="d-label" text-anchor="start">features</text><text x="850" y="104" class="d-mono" text-anchor="end" font-size="11">5</text><line x1="520" y1="116" x2="850" y2="116" class="d-rule-faint"/><text x="520" y="142" class="d-label" text-anchor="start">dimensions</text><text x="850" y="142" class="d-mono" text-anchor="end" font-size="11">2</text><line x1="520" y1="154" x2="850" y2="154" class="d-rule-faint"/><text x="520" y="180" class="d-label" text-anchor="start">loss, sparse</text><text x="850" y="180" class="d-mono" text-anchor="end" font-size="11">0.004</text><line x1="520" y1="192" x2="850" y2="192" class="d-rule-faint"/><text x="520" y="218" class="d-label" text-anchor="start">loss, dense</text><text x="850" y="218" class="d-mono" text-anchor="end" font-size="11">0.099</text><line x1="520" y1="230" x2="850" y2="230" class="d-rule-faint"/><text x="520" y="256" class="d-label" text-anchor="start">max interference</text><text x="850" y="256" class="d-mono" text-anchor="end" font-size="11">0.83</text><line x1="520" y1="268" x2="850" y2="268" class="d-rule-faint"/><text x="520" y="294" class="d-label" text-anchor="start">sharp transition</text><text x="850" y="294" class="d-mono" text-anchor="end" font-size="11">none at this ratio</text><line x1="520" y1="306" x2="850" y2="306" class="d-rule-faint"/><text x="520" y="358" class="d-caption-2" text-anchor="start">The negative result is the finding: a 2-D toy cannot</text><text x="520" y="376" class="d-caption-2" text-anchor="start">show a phase transition that needs a large ratio.</text></svg></div><figcaption>Measured geometry at d=2, n=5: no sharp transition, maximum interference 0.83, and the honest negative result.</figcaption></figure><div class="ch-body"><h2><span class="s">18.5</span> Exercises</h2>
+<ol>
+  <li><b>PCA baseline.</b> Fit PCA and an SAE to the same layer at matched reconstruction. Compare causal effect of the top 50 units.</li>
+  <li><b>Prior mismatch.</b> Generate data from a non-negative additive model and compare NMF, ICA and an SAE. Which recovers the parts?</li>
+  <li><b>Supervised ceiling.</b> Train a probe for a concept and compare its accuracy with the best dictionary feature's. What does the gap mean?</li>
+  <li><b>Five criteria.</b> Score three methods on the five criteria for one layer. Where does the ranking flip?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch17.html"><span>Previous</span><b>17 · Case study: induction heads in a dictionary</b></a><a class="next" href="ch19.html"><span>Next</span><b>19 · Discovery on the computational graph</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

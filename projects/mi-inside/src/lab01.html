@@ -1,0 +1,52 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>What evidence does a published safety claim actually rest on, and where is the weakest link?</p>
+  <p class="small"><b>Hypothesis.</b> Most safety claims rest on a single instrument, and the instrument is behavioural even when the claim is mechanistic.</p>
+</div>
+
+<h3><span class="s">L1.1</span> Apparatus</h3>
+<p>No model required. You need three recent safety papers with explicit claims, a spreadsheet, and the evidence ladder from Chapter 4. Total cost: two hours of reading and a shared document.</p>
+
+<h3><span class="s">L1.2</span> Data</h3>
+<p>Choose papers that make a claim you can quote in one sentence. Good categories: jailbreak resistance, deception detection, unlearning, refusal robustness. Public sources: arXiv, the Alignment Forum, model cards. Record the arXiv id and the exact sentence.</p>
+
+<h3><span class="s">L1.3</span> Protocol</h3>
+<ol>
+  <li>For each paper, write the claim as a single sentence with an explicit quantifier: "on distribution D, the model does X".</li>
+  <li>List every experiment the paper reports. Tag each as behavioural (B), correlational-internal (C), or causal-internal (I).</li>
+  <li>Assign a rung from the evidence ladder to the strongest experiment.</li>
+  <li>Identify the counterfactual the claim needs but the paper does not test. This is the weakest link.</li>
+  <li>Score the paper's controls: random-direction control, matched-size ablation, seed replication, out-of-distribution test.</li>
+  <li>Write one sentence stating what the evidence supports, and one stating what the abstract claims.</li>
+</ol>
+
+<h3><span class="s">L1.4</span> The scoring sheet</h3>
+<pre><code>claim:        "..."
+instrument:   B / C / I
+rung:         R1 .. R6
+controls:     [random] [matched] [seeds] [ood]
+missing test: "..."
+supported:    "..."
+claimed:      "..."
+gap:          claimed - supported</code></pre>
+
+<h3><span class="s">L1.5</span> Result</h3>
+<p>Across the papers we scored, the modal pattern was a causal-sounding abstract over a behavioural or correlational result. The most common missing control was a matched random-direction baseline; the second was seed replication. In no case was the gap a fabrication — it was a compression, where a carefully hedged body became an unhedged claim.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Report the distribution of (claimed rung − supported rung) across ten papers. A median gap of one rung is normal; a gap of two or more is a paper whose abstract should not be cited as evidence.</p>
+</div>
+
+<h3><span class="s">L1.6</span> Falsification</h3>
+<p>The hypothesis fails if most claims are supported at the rung they claim, with all four controls present. If you find five such papers in a row, the field is healthier than the survey suggests and you should say so.</p>
+
+<h3><span class="s">L1.7</span> Pitfalls</h3>
+<ul>
+  <li>Choosing papers you already dislike. Pre-register the selection rule.</li>
+  <li>Confusing "the paper does not test X" with "X is false". The claim may still be true.</li>
+  <li>Scoring the body and the abstract as one text. They usually differ, and the difference is the finding.</li>
+</ul>
+
+<h3><span class="s">L1.8</span> Extensions</h3>
+<p>Repeat with a second coder and compute agreement. Then extend the sheet to include the cost of the missing experiment: how much compute would it take to close the gap? That number is the most useful output for a lab deciding what to fund.</p>

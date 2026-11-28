@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 5 · Find the words — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="lab-06-attention.html">Next lab →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 05 · Segmentation</p>
+    <h1>Find the words</h1>
+    <p class="sub">Latin inscriptions were written without spaces. Before you can read a language, you have to decide where its units begin. This lab discovers word boundaries with branching entropy and an unsupervised segmenter, then measures how wrong it is.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">scriptio continua</span><span class="pill">branching entropy</span><span class="pill">unigram EM</span><span class="pill">P / R / F1</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>An unknown script does not come with a lexicon, and a space is a cryptographic luxury. If the text is a continuous string, how much of its word structure can be recovered from repetition alone?</p>
+    <p>Two signals are available. Frequent character sequences that never straddle a boundary behave like units. And at a boundary, the next character is less predictable from the previous ones — branching entropy rises. Both are statistical shadows of a unit that no one labelled.</p>
+
+    <h2>The setup</h2>
+    <p>The corpus is the Latin teaching corpus with every space removed. Gold boundaries are the original spaces; they are used only for scoring, never for fitting. The segmenter is a unigram model over candidate words, initialized with frequently repeated substrings and refined by hard EM: segment with the current lexicon, recount the resulting words, repeat.</p>
+    <p>This is not a toy. The same family of model — a unigram or bigram lexicon with a prior preferring compact vocabularies — is the standard unsupervised word-discovery baseline, and it is what MDL buys you in Chapter 4.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Press <strong>Segment</strong> at 4 iterations. Read the F1 and look at the discovered units.</li>
+      <li>Raise the maximum word length to 12 and rerun. Does F1 improve? Does the lexicon become more or less plausible?</li>
+      <li>Raise the iterations to 8. Watch the vocabulary shrink. Over-iteration collapses distinctions; under-iteration leaves fragments.</li>
+      <li>Read the boundary-entropy chart. It compares the average branching entropy at gold boundaries with the average inside words. The gap is the signal a segmenter exploits.</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>Precision is usually higher than recall: the units the model is confident about tend to be real words, while some real words are split or merged. The discovered lexicon is not a dictionary. It contains stems, formulae, and frequent phrases, because those are the strings that compress the corpus.</p>
+    <p>This is the MDL trade-off in plain sight. A lexicon with every possible substring compresses nothing; a lexicon with one entry (the whole text) compresses nothing either. The useful analysis sits between them, and the objective cannot tell you which of the surviving units are linguistically real.</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>Word boundaries can be discovered without a dictionary or a translation, from repetition and predictability alone.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>Short corpora, morphologically rich languages, and texts where formulae dominate. The model has no idea whether a unit is a word, a morpheme, or a clitic — and it cannot recover meaning from a boundary.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>Segmentation gives units, not correspondences. The next lab asks how a model learns which unit in one language corresponds to which unit in another — the alignment problem.</p></div>
+
+    <h2>Challenge</h2>
+    <p>Take the top twenty discovered units. How many are complete Latin words? How many are stems with a case ending attached? What would you need to add to the model to prefer the former — and would that addition be a linguistic assumption or a statistical one?</p>
+    <p class="footnote">Reads with <a href="../book/04-statistical-decipherment.html">Chapter 4 — Statistical decipherment</a>. Gold spaces are used only for evaluation.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Instrument · unsupervised segmenter</span><span id="l5-status">ready</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l5-iters">EM iterations · <span id="l5-itersv">4</span></label><input id="l5-iters" type="range" min="1" max="8" step="1" value="4"></div>
+          <div><label for="l5-maxlen">Max word length · <span id="l5-maxlenv">8</span></label><input id="l5-maxlen" type="range" min="3" max="12" step="1" value="8"></div>
+          <div class="fix"><button class="btn" id="l5-run">Segment</button></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat"><span class="k">Boundary F1</span><span class="v" id="l5-f1">—</span></div>
+          <div class="stat"><span class="k">Precision</span><span class="v" id="l5-p">—</span></div>
+          <div class="stat"><span class="k">Recall</span><span class="v" id="l5-r">—</span></div>
+          <div class="stat"><span class="k">Lexicon</span><span class="v" id="l5-vocab">—</span></div>
+        </div>
+        <p class="note" id="l5-note">Gold spaces are used for scoring only.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Branching entropy at boundaries</span><span>bits</span></div>
+      <div class="pb tight"><canvas id="l5-chart" height="140"></canvas>
+        <div class="legend"><span><i style="background:#6fc7a6"></i> inside words</span><span><i style="background:#a3581c"></i> at gold boundaries</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Segmented text</span><span>· = predicted boundary</span></div>
+      <div class="pb tight"><div class="out" id="l5-out" style="max-height:210px">Press “Segment”.</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Discovered lexicon</span><span>top 24 by count</span></div>
+      <div class="pb tight">
+        <table class="data" id="l5-lex">
+          <thead><tr><th>unit</th><th>count</th><th>len</th></tr></thead>
+          <tbody><tr><td colspan="3" class="l">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 05</div>
+    <div><a href="index.html">All labs</a> · <a href="../book/04-statistical-decipherment.html">Chapter 4</a> · <a href="lab-06-attention.html">Next: attention →</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab05.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

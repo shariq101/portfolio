@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Evaluation and epistemics — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="11-frontier.html">Next chapter →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 10 · Science</p>
+      <h1>Evaluation and epistemics</h1>
+      <div class="meta">Splits · leakage · baselines · calibration · blind studies · the Voynich caution</div>
+    </header>
+
+    <p class="first">Every method in this book can be made to look successful on the data that inspired it. That is not a statement about any particular paper; it is a property of flexible models and small corpora. The difference between a decipherment and a story is an evaluation that could have failed.</p>
+
+    <p>This chapter is the methodological centre of the project. It is also the least glamorous. That is the point.</p>
+
+    <h2>The split is the experiment</h2>
+    <p>Restoration is usually evaluated by masking spans in held-out inscriptions. The critical question is what "held-out" means. A random split by character leaks: characters from the same inscription appear in both train and test, and formulae repeat across the boundary. A split by inscription is better. A split by date or provenance is better still, because it tests generalization to a different historical setting rather than to a different sample of the same one.</p>
+    <p>For a decipherment claim, the strongest split is by <em>document</em> and by <em>time</em>: train on inscriptions before a date, test on later ones; train on one region, test on another. If the model's accuracy collapses, the claim was about the corpus, not the language.</p>
+
+    <table class="prose-table">
+      <thead><tr><th>Split</th><th>What it tests</th><th>Typical failure</th></tr></thead>
+      <tbody>
+        <tr><td>Random characters</td><td>Memorization</td><td>Near-perfect scores from seeing the same inscription.</td></tr>
+        <tr><td>Random inscriptions</td><td>Generalization within a genre</td><td>Formulaic overlap inflates the score.</td></tr>
+        <tr><td>Held-out formula/genre</td><td>Generalization beyond the formulary</td><td>Accuracy drops sharply; the drop is the result.</td></tr>
+        <tr><td>Held-out province</td><td>Geographical generalization</td><td>Metadata leakage; the model learns the archive, not the style.</td></tr>
+        <tr><td>Held-out period</td><td>Temporal generalization</td><td>Diachronic drift; the model's prior is anachronistic.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Baselines that must be run</h2>
+    <p>A result is only as meaningful as the baseline it beats. Five baselines are mandatory in this literature.</p>
+    <ol>
+      <li><strong>The majority class.</strong> For provenance, predict the most common province. For dating, predict the corpus mean. If a model cannot beat this, it has learned nothing about the input.</li>
+      <li><strong>Formula retrieval.</strong> For restoration, fill the gap with the most frequent n-gram that fits the surviving context. This captures the formulaic shortcut.</li>
+      <li><strong>Unigram or bigram LM.</strong> For restoration and decipherment, a low-order model with no neural component. If a transformer does not beat it, the gain is not from the architecture.</li>
+      <li><strong>Copy the context.</strong> For restoration, repeat the surrounding text. A surprising number of "good" restorations are copies of a formula already present in the inscription.</li>
+      <li><strong>Ablate the novel component.</strong> For Aeneas, remove the retrieval and keep the decoder; remove the image and keep the text. The difference is the claimed contribution.</li>
+    </ol>
+
+    <div class="callout wall">
+      <span class="tag">Leakage</span>
+      <p>Leakage is not only a train/test split error. It is any information in the input that would not be available at prediction time: the inscription's own metadata, a modern restoration encoded in the image, a catalogue number correlated with provenance, a duplicate record. The model will find it, and the score will be excellent.</p>
+    </div>
+
+    <h2>Metrics that match the claim</h2>
+    <p>Top-k accuracy is the standard for restoration because the output is a ranked list of hypotheses. It is not the same as top-1, and the gap between them is the useful part: it measures how often the right answer is in the model's shortlist, which is what a historian actually uses.</p>
+    <p>For dating, a mean error is misleading when the distribution is skewed. Report the median and the full distribution. A model that is within 3 years half the time and 100 years off the rest is different from one that is within 20 years always, even if the means match.</p>
+    <p>For provenance, report top-1 and top-k, and report the confusion matrix across provinces. A model that predicts the largest province for everything can have a respectable top-1 and no geographical knowledge.</p>
+    <p>For any probabilistic output, report calibration: when the model says 80%, is it right 80% of the time? Expected calibration error is a start, but reliability diagrams by stratum (formulaic vs not, known vs unknown length) are more informative. Calibration often degrades exactly where it matters — out of distribution.</p>
+
+    <h2>Uncertainty and significance</h2>
+    <p>A single number on a small test set is not a result. Report bootstrap confidence intervals over test items, and use a paired test when comparing two systems on the same items. For a new claim, a permutation test against a shuffled-label control is a cheap and convincing check: if the model's advantage disappears when the relationship between input and label is destroyed, the advantage was real; if it survives, something is leaking.</p>
+    <p>Multiple comparisons matter. A paper that reports ten ablations and highlights the one that worked at p &lt; .05 has not found an effect; it has found a sampling fluctuation. Pre-register the primary comparison, or correct for the family of tests.</p>
+
+    <h2>Human studies</h2>
+    <p>The Aeneas study is a template: multiple conditions, the same items, the same experts, and a design that separates evidence from prediction. Four details make it credible. The conditions are within-subject for at least part of the design. The order is counterbalanced. The ground truth is fixed before the study. The analysis reports both accuracy and confidence, and does not treat confidence as accuracy.</p>
+    <p>What it does not establish is long-run judgement. A historian who is faster at finding parallels may also be more likely to anchor on a wrong one. The next generation of studies should measure not only task accuracy but also the quality of the final argument, the rate of false confidence, and the time saved. That requires qualitative coding, not just a score.</p>
+
+    <h2>The Voynich caution</h2>
+    <p>The Voynich manuscript is the best-known undeciphered text and the best test of a method's honesty. It has no bilingual, no known language affiliation, a contested sign inventory, and a corpus of about 240 pages. Claims of decipherment appear regularly; none has survived expert scrutiny. The failures share a pattern: a proposed reading explains some words, ignores the rest, and is not tested on held-out pages.</p>
+    <p>The Indus script is a different caution. It is short, mostly on seals, and it is not even settled whether it encodes language. A statistical method can find structure in any sufficiently large set of symbols, including non-linguistic ones. Without an independent test of linguisticity, a decipherment claim has no falsification condition.</p>
+    <p>The lesson is not that these scripts are impossible. It is that the evaluation problem is prior to the method problem. Until the field agrees on what would count as reading them, every method is unfalsifiable, and unfalsifiable methods cannot be compared.</p>
+
+    <div class="callout fix">
+      <span class="tag">The minimum standard</span>
+      <p>A decipherment claim should specify: the corpus and split, the baseline, the metric, the held-out prediction, the uncertainty, and the condition under which it would be rejected. If any of these is missing, the claim is a hypothesis, not a result.</p>
+    </div>
+
+    <h2>A checklist for this project</h2>
+    <table class="prose-table">
+      <thead><tr><th>Question</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>What exactly is held out?</td><td>Determines whether the claim is about language or memorization.</td></tr>
+        <tr><td>What is the strongest trivial baseline?</td><td>Prevents attributing a formulaic shortcut to the model.</td></tr>
+        <tr><td>Does the novel component survive ablation?</td><td>Isolates the contribution from the rest of the pipeline.</td></tr>
+        <tr><td>Is the output calibrated by stratum?</td><td>A single confidence number hides the failures that matter.</td></tr>
+        <tr><td>Could the answer be in the training data?</td><td>Contamination is the default, not the exception.</td></tr>
+        <tr><td>What result would falsify the claim?</td><td>If nothing would, there is no claim.</td></tr>
+      </tbody>
+    </table>
+
+    <p>The next chapter applies this checklist to the hardest cases in the field. It is a research program, not a solution: six experiments, a definition of success, and the reasons each one might fail.</p>
+
+    <div class="callout resid">
+      <span class="tag">What this leaves broken</span>
+      <p>Meaning. Every metric in this chapter measures a proxy — characters, provinces, years, ranks. None measures whether the reading is what the text meant. That is the frontier, and it is not obviously a machine-learning problem.</p>
+    </div>
+
+    <nav class="chapter-nav">
+      <a href="09-the-epigraphic-turn.html">← 9 · The epigraphic turn</a>
+      <a href="11-frontier.html">11 · The frontier program →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 10</div>
+    <div><a href="../experiments/PROTOCOL.html">The experiment program</a> · <a href="11-frontier.html">Next chapter →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The lecture, slide by slide · Pixels & Gradients</title>
+<meta name="description" content="All 48 numbered slides of the Transformers lecture, explained in order — what each frame establishes, the arithmetic behind it, and the misconception it is designed to prevent.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="transformer-slide-companion" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link active" href="../transformers/slide-companion.html" aria-current="page"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Transformers · chapter twenty-four</div><h1>The lecture, slide by slide</h1><p class="standfirst">All 48 numbered slides of the Transformers lecture, explained in order — what each frame establishes, the arithmetic behind it, and the misconception it is designed to prevent.</p><div class="chips"><span class="chip part">Part V · Transformers</span><span class="chip">33 min read</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>The deck exports 79 frames because the animations are split. There are <strong>48 numbered slides</strong>. This companion follows the numbers printed on the slides, collapsing the animation frames into the idea they build, and adds the derivation or arithmetic that the frame assumes.</p>
+<p>Read it beside the deck. Each entry says what the slide establishes, why the design choice is there, and what a reader is likely to get wrong.</p>
+<h2 id="part-1-framing-slides-1-4">Part 1 · Framing (slides 1–4)</h2>
+<h3 id="slide-1-title">Slide 1 · Title</h3>
+<p>The lecture is "Transformers", the third in the ML4CV series. The deck's scope is the architecture from the 2017 paper through the Vision Transformer, not the entire modern ecosystem. That scope explains what is present and what is absent: the original encoder–decoder, multi-head attention, normalization, positional encodings, masked decoding and ViT. Later developments — Swin, MAE, DINO, large multimodal models — appear only as pointers.</p>
+<p>A useful way to read the deck: it is a sequence of answers to "what must be added to attention to make a working sequence model?" Keep that question in mind and the order stops looking arbitrary.</p>
+<h3 id="slide-2-what-a-transformer-is">Slide 2 · What a Transformer is</h3>
+<p>The slide gives the one-paragraph definition: a neural architecture originally for NLP, proposed for sequence-to-sequence problems, generating output autoregressively, using an encoder to represent the input and a decoder to produce one token per forward pass, and using attention as its main primitive, both self-attention and cross-attention.</p>
+<p>Every clause is load-bearing:</p>
+<ul><li><strong>Sequence-to-sequence</strong> means the input and output can have different lengths. Translation is the canonical case.</li><li><strong>Autoregressive</strong> means the output is generated one token at a time, conditioned on the tokens already generated.</li><li><strong>Encoder–decoder</strong> means the input is read once into a representation, then the decoder reads that representation while generating.</li><li><strong>Attention as the main primitive</strong> means the architecture replaces recurrence and convolution as the default mixer, not merely adds attention to an RNN.</li></ul>
+<p>The original paper is Vaswani et al., "Attention is all you need", NeurIPS 2017. The title is a claim about sufficiency: attention plus position plus an MLP is enough; recurrence is not required.</p>
+<h3 id="slide-3-attention-before-transformers">Slide 3 · Attention before Transformers</h3>
+<p>Attention was not invented by the Transformer. Bahdanau, Cho and Bengio (ICLR 2015) used it for neural machine translation. The slide's point: when translating a sentence, a target word does not need the whole source sentence equally. It needs a subset. The model learns a weight for each source word's contribution to each target word.</p>
+<p>The attention weight matrix in the figure is learned end-to-end. It is an alignment matrix: rows are target words, columns are source words. A high weight means the decoder looked at that source word when producing that target word. The matrix is often approximately diagonal for languages with similar word order, and reordered for languages with different order. Articles and names are a good example: an article may need to attend to both the article and the noun to get gender and number right.</p>
+<p>This is <strong>cross-attention</strong>, not self-attention: queries come from the decoder, keys and values from the encoder. The Transformer's contribution is to make this operation the main building block and to stack it with self-attention.</p>
+<h3 id="slide-4-attention-before-transformers-in-vision">Slide 4 · Attention before Transformers, in vision</h3>
+<p>Xu et al., "Show, Attend and Tell" (ICML 2015), applied attention to image captioning. The encoder is a CNN; the decoder is an RNN that attends to spatial feature maps while generating each word. The attention map shows where the model looked for each word.</p>
+<p>This slide matters for two reasons. First, it establishes that attention is modality-agnostic: the "sequence" being attended to can be a set of image locations. Second, it shows the interpretability appeal of attention: the weights can be visualized as a heatmap over the input. That appeal is real but limited; Chapter 23 explains why attention maps are not causal explanations.</p>
+<p>The historical sequence is: attention as an add-on to RNNs (2015) → attention as the main primitive (2017) → attention for images as patches (2020). The deck follows exactly this arc.</p>
+<h2 id="part-2-generation-and-the-encoder-decoder-slides-5-10">Part 2 · Generation and the encoder–decoder (slides 5–10)</h2>
+<h3 id="slide-5-autoregressive-generation">Slide 5 · Autoregressive generation</h3>
+<p>At test time, the target sequence does not exist. The model starts with a special `&lt;SoS&gt;` token and predicts the first output token. It appends that token to the input, runs the model again, predicts the second token, and so on. The slide's example translates "It rains" into "Piove".</p>
+<p>The important distinction is between the <strong>input sequence</strong> (the source sentence, which is fully known) and the <strong>output prefix</strong> (the tokens generated so far, which grows by one each step). The decoder conditions on both. In an encoder–decoder model, the source is compressed by the encoder; in a decoder-only model, the source is prepended to the prefix and the same causal attention handles both.</p>
+<p>Each forward pass produces a distribution over the vocabulary at the next position. The model does not produce a whole sentence in one pass; it produces one distribution, samples or selects a token, and repeats. This is why generation is sequential even though training is parallel.</p>
+<h3 id="slide-6-termination">Slide 6 · Termination</h3>
+<p>Generation stops when the model produces `&lt;EoS&gt;` (end of sequence). The output length can differ from the input length, which is the point of sequence-to-sequence: translation, summarization and captioning all have variable-length outputs.</p>
+<p>The slide's animation shows the prefix growing: `&lt;SoS&gt;`, then "Piove", then `&lt;EoS&gt;`. The loop is:</p>
+<ol><li>Run the decoder on the current prefix.</li><li>Take the distribution at the last position.</li><li>Select a token.</li><li>Append it.</li><li>Stop if it is `&lt;EoS&gt;` or a length limit is reached.</li></ol>
+<p>A length limit is still needed. A model can fail to produce `&lt;EoS&gt;`, especially early in training or with greedy decoding. Production systems use a maximum length and often a repetition penalty. The `&lt;EoS&gt;` token is learned like any other token; it is not a special stop rule.</p>
+<h3 id="slide-7-embeddings">Slide 7 · Embeddings</h3>
+<p>The Transformer does not process words or pixels directly. It processes embedding vectors. In NLP, the embedding is a learned table indexed by token ID; in vision, it is a linear projection of a patch. The slide shows a vocabulary of ~10,000 words and a $d_Y$-dimensional embedding table. Each row is a learned parameter, optimized end-to-end with the rest of the model.</p>
+<p>The embedding dimension is called $d_{\text{model}}$. The slide uses $d_Y$ for space, but the two are the same. The table has $V\times d$ parameters; at $V=32{,}000$ and $d=512$, that is 16.4M parameters, a substantial fraction of a small model.</p>
+<p>Two details:</p>
+<ul><li>The embedding is <strong>not</strong> a fixed word2vec table. It is trained with the task objective, so the geometry is shaped by the task, not by a separate distributional objective.</li><li>The same embedding can be tied to the output projection. The original Transformer ties them; this saves $Vd$ parameters and regularizes the representation.</li></ul>
+<h3 id="slide-8-encoder-decoder-roles">Slide 8 · Encoder–decoder roles</h3>
+<p>The encoder reads the source sequence and produces a new representation $r_1,\dots,r_M$. The decoder reads the output prefix and the encoder representation, and predicts the next token. The encoder runs once per input; the decoder runs once per generated token.</p>
+<p>This asymmetry is the computational signature of the architecture. The encoder's work can be parallelized over the source length. The decoder's work is sequential at inference because each output token depends on the previous one. Training recovers parallelism through teacher forcing and the causal mask (slides 32–34).</p>
+<p>The encoder representation is not a single vector. It is a sequence of $M$ vectors, one per source token. Cross-attention lets each decoder position choose which source positions to read. If the encoder collapsed the source to one vector, the decoder would lose the alignment information that made attention useful in the first place.</p>
+<h3 id="slide-9-encoder-internal-structure">Slide 9 · Encoder internal structure</h3>
+<p>The encoder is a stack of $L$ identical layers. It is <strong>flat</strong>: the sequence length and the width do not change from layer to layer. Every layer maps $N\times d$ to $N\times d$. This is different from a CNN, where resolution shrinks and channels grow, and from an RNN, where the hidden state is a single vector per step.</p>
+<p>The flat structure is what makes residual connections trivial and depth cheap to add. It also means the encoder cannot build a spatial hierarchy internally. If a task needs multi-scale features, you add a hierarchy outside the Transformer (a CNN stem, patch merging, window attention) or use a different architecture.</p>
+<p>The $L$ layers have different weights. "Identical" means identical in shape and operation, not tied in parameters. The output of layer $l$ is the input of layer $l+1$; the residual stream carries information across all of them.</p>
+<h3 id="slide-10-encoder-layer">Slide 10 · Encoder layer</h3>
+<p>The encoder layer has two sublayers: multi-head self-attention (MHSA) and a feed-forward network (FFN), each wrapped in a residual connection and LayerNorm. The FFN is a two-layer MLP applied independently at each token:</p>
+<div class="eq">$$
+\operatorname{FFN}(x)=\max(0,xW_1+b_1)W_2+b_2.
+$$</div>
+<p>The hidden width is usually $4d$. The slide notes that the FFN can be implemented as two 1×1 convolutions, because a 1×1 convolution is exactly a per-position linear layer.</p>
+<p>The layer's division of labour is the key:</p>
+<ul><li><strong>MHSA</strong> is the only operation that mixes tokens. It decides which positions to read.</li><li><strong>FFN</strong> is token-wise. It transforms each position's representation without looking at others.</li><li><strong>Residual + LayerNorm</strong> keep the stream trainable.</li></ul>
+<p>The slide draws the post-norm arrangement: LN after the residual addition. Slides 25–26 revisit why modern models often move the LN inside the residual branch.</p>
+<h2 id="part-3-attention-mechanics-slides-11-19">Part 3 · Attention mechanics (slides 11–19)</h2>
+<h3 id="slide-11-dot-product-attention-the-setup">Slide 11 · Dot-product attention: the setup</h3>
+<p>The slide starts with a token $x_1$ and a matrix of activations $Y=[y_1;y_2;y_3]$. It computes $x_1Y^\top$, a row of similarity scores $s_{1,1},s_{1,2},s_{1,3}$. Then it applies a row-wise softmax to get weights $w_{1,1},w_{1,2},w_{1,3}$, and forms the output as a weighted sum of the rows of $Y$.</p>
+<p>This is the simplest possible attention: the query is the raw token, the keys and values are the same activations. The next slides add learned projections (Q, K, V), scaling and multiple heads. The core operation never changes.</p>
+<p>The shapes: $x_1$ is $1\times d_Y$; $Y$ is $M\times d_Y$; $x_1Y^\top$ is $1\times M$; the softmax is over the $M$ columns; the output is $1\times d_Y$. For a sequence of $N$ queries, the score matrix is $N\times M$.</p>
+<h3 id="slide-12-information-lookup-in-associative-memories">Slide 12 · Information lookup in associative memories</h3>
+<p>The slide builds the dictionary analogy in seven animation frames: a memory of key–value pairs, a query, keys, values, and a soft lookup. A hard dictionary returns one value when the query exactly matches a key. Attention returns a weighted average of all values, with weights based on query–key similarity.</p>
+<p>This is the conceptual heart of the lecture. The keys and values form a matrix memory:</p>
+<div class="eq">$$
+M=\sum_j k_jv_j^\top.
+$$</div>
+<p>A query $q$ retrieves</p>
+<div class="eq">$$
+q^\top M=\sum_j(q^\top k_j)v_j^\top,
+$$</div>
+<p>which is a weighted sum of values with <strong>unnormalized</strong> scores. The softmax normalizes the weights and makes the retrieval competitive. The associative-memory view explains why attention can store and retrieve patterns, and why the key and value projections are separate.</p>
+<p>It also explains a limitation: the memory is not a database with exact addresses. It is a superposition. Similar keys interfere; the softmax decides how much. Multi-head attention gives several memories in parallel.</p>
+<h3 id="slide-13-queries-and-keys">Slide 13 · Queries and keys</h3>
+<p>The raw token is not always the best query. The slide adds two learned projections:</p>
+<div class="eq">$$
+q_i=x_iW_Q,\qquad k_j=y_jW_K,
+$$</div>
+<p>so the score is</p>
+<div class="eq">$$
+s_{ij}=q_i\cdot k_j=x_iW_QW_K^\top y_j^\top.
+$$</div>
+<p>The projections increase flexibility and allow attention across different input dimensionalities. A query from a decoder token of width $d_X$ can be compared with keys from an encoder token of width $d_Y$, as long as both are projected to the same $d_K$. This is why cross-attention can connect modalities: image features and text features need not have the same width, only the same key dimension.</p>
+<p>The product $W_QW_K^\top$ is a learned bilinear form. It is not symmetric, because $W_Q$ and $W_K$ are different. The rank of the bilinear form is at most $d_K$; the low-rank factorization is what makes the dot product cheap.</p>
+<h3 id="slide-14-values">Slide 14 · Values</h3>
+<p>The output is a weighted sum of <strong>values</strong>, not keys:</p>
+<div class="eq">$$
+v_j=y_jW_V,\qquad a_i=\sum_j w_{ij}v_j.
+$$</div>
+<p>The value dimension $d_V$ can differ from $d_K$. The key dimension controls the similarity computation; the value dimension controls what is passed on. Separating them lets the model choose a rich value space without making the score computation more expensive.</p>
+<p>The slide emphasizes that the output is a linear combination of the input activations (after projection). With one head, the output at position $i$ lies in the convex hull of the values. It cannot produce a value outside that hull. The FFN and the output projection expand the representable set, but the averaging remains.</p>
+<p>The three projections $W_Q,W_K,W_V$ are the only learned parameters in the attention operation itself. The output projection $W_O$ is added in multi-head attention.</p>
+<h3 id="slide-15-scaled-dot-product-attention">Slide 15 · Scaled dot-product attention</h3>
+<p>The slide divides the scores by $\sqrt{d_K}$ before the softmax:</p>
+<div class="eq">$$
+A=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_K}}\right)V.
+$$</div>
+<p>The reason is variance. If the components of $q$ and $k$ are independent with unit variance, the dot product is a sum of $d_K$ terms and has variance $d_K$. Its standard deviation grows as $\sqrt{d_K}$. Large scores saturate the softmax into a one-hot vector, and the gradient through a saturated softmax is tiny. Dividing by $\sqrt{d_K}$ makes the score variance one, independent of the head dimension.</p>
+<p><strong>A typo worth flagging.</strong> The slide's prose says "a temperature equal to $d_K$", but the formula and the standard derivation use $\sqrt{d_K}$. The correct factor is the square root. Using $d_K$ would over-flatten the distribution as the head grows, and the original paper uses $\sqrt{d_K}$.</p>
+<h3 id="slide-16-multiple-queries">Slide 16 · Multiple queries</h3>
+<p>The slide generalizes from one query to $N$ queries. $Q$ is $N\times d_K$, $K$ is $M\times d_K$, $S=QK^\top$ is $N\times M$, and the softmax is <strong>row-wise</strong>. Each query gets its own distribution over the keys.</p>
+<p>The row-wise detail is easy to miss and fatal to get wrong. If you normalize columns, each key gets a distribution over queries, which is a different operation. The row-wise softmax is what makes each output a convex combination of values. It also makes the operation permutation-equivariant in the queries and keys.</p>
+<p>For self-attention, $N=M$ and the score matrix is square. For cross-attention, $N\ne M$ and the matrix is rectangular. The shape is the quickest way to tell which one you are implementing.</p>
+<h3 id="slide-17-self-attention">Slide 17 · Self-attention</h3>
+<p>If queries, keys and values all come from the same sequence, the operation is <strong>self-attention</strong>. It is a new neural primitive that maps an activation sequence to another activation sequence, like a convolution or an LSTM layer, but with global receptive field from the first layer.</p>
+<p>The slide's equation is the same as before; the change is the source of Q, K and V. Self-attention lets each token read every other token in one step. That is the architectural gain over a CNN, whose receptive field grows one layer at a time, and over an RNN, whose path length between distant tokens is linear.</p>
+<p>The cost is the $N\times N$ score matrix. Self-attention is $O(N^2d)$ in compute and $O(N^2)$ in memory per head. This is why the sequence length is the central constraint in Transformer design.</p>
+<h3 id="slide-18-multi-head-self-attention">Slide 18 · Multi-head self-attention</h3>
+<p>One head produces one weighted average per token. Multiple heads run several attention operations in parallel on different learned projections, then concatenate and mix:</p>
+<div class="eq">$$
+A_r=\operatorname{softmax}\left(\frac{Q_rK_r^\top}{\sqrt{d_K}}\right)V_r,
+$$</div>
+<div class="eq">$$
+A=[A_1;\dots;A_h]W_O.
+$$</div>
+<p>The slide shows two heads with separate $W_Q,W_K,W_V$ and a shared output projection $W_O$. The head dimension is usually $d_K=d_V=d/h$, so the concatenation has width $d$ and $W_O$ is $d\times d$.</p>
+<p>The parameter count is $4d^2+4d$ with biases, independent of $h$ at fixed $d$. The head count changes the partition of the width, not the total QKV budget. It does change the number of $N\times N$ score matrices, so memory scales with $h$.</p>
+<h3 id="slide-19-why-multiple-heads">Slide 19 · Why multiple heads</h3>
+<p>The quote is the original paper's justification: "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this."</p>
+<p>The slide adds a design point: even if the input and output widths are equal, $d_K$ and $d_V$ are free hyperparameters. The usual choice is $d_K=d_V=d/h$. If you choose $d_K&lt;d/h$, the heads are narrower; if you choose $d_K&gt;d/h$, the concatenation is wider than $d$ and $W_O$ must project down.</p>
+<p>The phrase "averaging inhibits this" is the key. A single head produces one convex combination of values. If two different relationships matter, one head must average them, and the average may be useless. Multiple heads can represent both separately, and $W_O$ learns how to combine them.</p>
+<h2 id="part-4-the-block-and-normalization-slides-20-26">Part 4 · The block and normalization (slides 20–26)</h2>
+<h3 id="slide-20-encoder-layer-again">Slide 20 · Encoder layer, again</h3>
+<p>The slide repeats the encoder layer diagram to set up the normalization question. It states the post-norm equations:</p>
+<div class="eq">$$
+\bar h_j^{(i)}=\operatorname{LN}\left(h_j^{(i)}+\operatorname{MHSA}(h_j^{(i)})\right),
+$$</div>
+<div class="eq">$$
+h_j^{(i+1)}=\operatorname{LN}\left(\bar h_j^{(i)}+\operatorname{FFN}(\bar h_j^{(i)})\right).
+$$</div>
+<p>The only interaction between tokens is MHSA. Everything else — the FFN, the LayerNorm, the residual addition — is token-wise. This is a useful decomposition: if you want to understand a Transformer, separate the mixer from the per-token computation.</p>
+<p>The post-norm placement is the original paper's choice. It keeps the stream normalized at every layer, but it puts a LayerNorm on the identity path. Slides 25–26 explain why that matters at depth.</p>
+<h3 id="slide-21-batchnorm-at-training-time">Slide 21 · BatchNorm at training time</h3>
+<p>The slide recaps BatchNorm: normalize each feature across the batch so that, per dimension, the batch has zero mean and unit variance; then apply a learned scale $\gamma$ and shift $\beta$. The equations are</p>
+<div class="eq">$$
+\hat a_j^{(i)}=\frac{a_j^{(i)}-\mu_j}{\sqrt{v_j+\epsilon}},\qquad s_j^{(i)}=\gamma_j\hat a_j^{(i)}+\beta_j,
+$$</div>
+<p>with $\mu_j$ and $v_j$ computed over the batch.</p>
+<p>The learnable $\gamma,\beta$ reintroduce flexibility. Without them, every layer's output would be forced to zero mean and unit variance, which can destroy information. With them, the network can learn to undo the normalization if that is useful.</p>
+<p>The slide is titled "training time" because BatchNorm behaves differently at test time: it uses running averages of the batch statistics instead of the current batch. That train/test distinction is the root of many bugs, especially with small batches and variable-length sequences.</p>
+<h3 id="slide-22-layernorm-at-training-and-test-time">Slide 22 · LayerNorm at training and test time</h3>
+<p>LayerNorm normalizes each token <strong>in isolation</strong>, across its feature dimension:</p>
+<div class="eq">$$
+\mu^{(i)}=\frac{1}{D}\sum_j a_j^{(i)},\qquad
+v^{(i)}=\frac{1}{D}\sum_j(a_j^{(i)}-\mu^{(i)})^2,
+$$</div>
+<div class="eq">$$
+s_j^{(i)}=\gamma_j\frac{a_j^{(i)}-\mu^{(i)}}{\sqrt{v^{(i)}+\epsilon}}+\beta_j.
+$$</div>
+<p>The statistics are per token, not per batch. The behavior is identical at training and test time. This is why LayerNorm is the default for Transformers: it works with any batch size, any sequence length, and any amount of padding.</p>
+<p>The slide's numbers show three tokens with different means and variances, each normalized separately. The per-dimension $\gamma,\beta$ are shared across tokens, so the layer learns a global scale and shift for each feature.</p>
+<h3 id="slide-23-layernorm-for-fully-connected-layers">Slide 23 · LayerNorm for fully connected layers</h3>
+<p>The slide compares the shapes:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left"></th><th style="text-align:left">BatchNorm</th><th style="text-align:left">LayerNorm</th></tr></thead><tbody><tr><td style="text-align:left">Input</td><td style="text-align:left">$B\times D$</td><td style="text-align:left">$B\times D$</td></tr><tr><td style="text-align:left">Statistics</td><td style="text-align:left">$\mu,v\in\mathbb{R}^{1\times D}$</td><td style="text-align:left">$\mu,v\in\mathbb{R}^{B\times 1}$</td></tr><tr><td style="text-align:left">Scale/shift</td><td style="text-align:left">$\gamma,\beta\in\mathbb{R}^{1\times D}$</td><td style="text-align:left">$\gamma,\beta\in\mathbb{R}^{1\times D}$</td></tr><tr><td style="text-align:left">Train/test</td><td style="text-align:left">different</td><td style="text-align:left">same</td></tr></tbody></table></div>
+<p>BatchNorm computes one mean and variance per feature across the batch. LayerNorm computes one mean and variance per sample across the features. Both have $2D$ learned parameters; only the axis of normalization differs.</p>
+<p>For a Transformer, the input to the LN is $B\times N\times D$, and the normalization is over the last axis for each $(b,n)$ pair. The batch and sequence axes are never mixed. This is what makes the operation independent of batch size and sequence length.</p>
+<h3 id="slide-24-the-normalization-zoo">Slide 24 · The normalization zoo</h3>
+<p>The slide places BatchNorm, LayerNorm, InstanceNorm and GroupNorm on a grid: which dimensions are normalized, and whether statistics are shared across the batch. The details:</p>
+<ul><li><strong>BatchNorm</strong>: normalize over $(B,H,W)$ per channel; running stats; standard in CNNs.</li><li><strong>LayerNorm</strong>: normalize over $D$ per sample; no running stats; standard in Transformers.</li><li><strong>InstanceNorm</strong>: normalize over $(H,W)$ per sample and channel; used in style transfer.</li><li><strong>GroupNorm</strong>: normalize over channel groups and $(H,W)$ per sample; a batch-independent BatchNorm for CNNs.</li></ul>
+<p>The choice is not cosmetic. It determines whether train and test agree, whether batch size can vary, and whether the model can be sharded without synchronizing statistics. For sequence models, LayerNorm is the only one that cleanly handles variable length and padding.</p>
+<h3 id="slide-25-post-norm-transformer">Slide 25 · Post-norm Transformer</h3>
+<p>The slide writes the post-norm equations explicitly and notes the consequence: the normalization is after the residual connection, so there is <strong>no fully residual path</strong> from input to output. The identity path passes through a LayerNorm at every block.</p>
+<p>This is the original Transformer's arrangement. It works, but deep post-norm models need learning-rate warmup and careful initialization. The LayerNorm on the identity path can attenuate or distort the gradient, and stacking many of them makes optimization fragile.</p>
+<p>The slide's diagram shows LN after each addition. The residual is still there, but it is not a clean identity: the signal is normalized before it continues. This is the structural difference that pre-norm fixes.</p>
+<h3 id="slide-26-pre-norm-transformer">Slide 26 · Pre-norm Transformer</h3>
+<p>The slide moves the normalization inside the residual branch:</p>
+<div class="eq">$$
+\bar h_j^{(i)}=h_j^{(i)}+\operatorname{MHSA}\left(\operatorname{LN}(h_j^{(i)})\right),
+$$</div>
+<div class="eq">$$
+h_j^{(i+1)}=\bar h_j^{(i)}+\operatorname{FFN}\left(\operatorname{LN}(\bar h_j^{(i)})\right).
+$$</div>
+<p>Now the identity path is a clean addition. The gradient can flow directly from the loss to the embedding without passing through a normalization. This stabilizes deep training and is the default in ViT, GPT and most modern models.</p>
+<p>The cost is that the residual stream's norm can grow with depth, because every block adds its output. A final LayerNorm before the output head handles the scale. The trade is deliberate: a clean gradient path is worth more than a bounded stream norm.</p>
+<p>The slide cites Baevski and Auli (2018) for the stabilization result. The idea is older than the citation; pre-norm is one of the small changes that made very deep Transformers practical.</p>
+<h2 id="part-5-the-decoder-and-masked-training-slides-27-35">Part 5 · The decoder and masked training (slides 27–35)</h2>
+<h3 id="slide-27-encoder-decoder-roles-again">Slide 27 · Encoder–decoder roles, again</h3>
+<p>The slide returns to the encoder–decoder diagram to set up the decoder's internal structure. The encoder produces $r_1,\dots,r_M$; the decoder produces $z_1,\dots,z_N$ while generating. The decoder's cross-attention reads the encoder's $r$ vectors.</p>
+<p>The repetition is deliberate: the decoder is not a separate architecture. It is the encoder layer plus a cross-attention sublayer and a causal mask. Understanding the encoder first makes the decoder a small delta.</p>
+<p>The source and target lengths can differ. The encoder is run once; the decoder is run once per output token at inference. This asymmetry is the price of autoregressive generation.</p>
+<h3 id="slide-28-decoder-structure">Slide 28 · Decoder structure</h3>
+<p>The decoder is a stack of $L$ identical layers. At test time, the output corresponding to the last token is passed through a linear layer and a softmax to predict the next word. The slide shows the prefix `&lt;SoS&gt;` producing "Piove".</p>
+<p>The decoder's input is the output prefix, embedded and position-encoded. The decoder's output at the last position is the only one used for the next-token prediction during generation, but all positions are computed because the self-attention at the last position depends on the earlier ones.</p>
+<p>The linear + softmax head maps $d$ to the vocabulary size $V$. It is often tied to the input embedding. The head is applied at every position during training, and only at the last position during generation (unless you are computing a sequence-level score).</p>
+<h3 id="slide-29-decoder-layer">Slide 29 · Decoder layer</h3>
+<p>The decoder layer has three sublayers:</p>
+<ol><li><strong>Masked self-attention</strong> over the output prefix.</li><li><strong>Cross-attention</strong> with queries from the decoder and keys/values from the encoder.</li><li><strong>FFN</strong>, token-wise.</li></ol>
+<p>The slide notes that the cross-attention queries come from the normalized MHSA output, while keys and values come from the encoder. This is the standard arrangement: the decoder first updates its own representation, then reads the source, then transforms.</p>
+<p>The extra sublayer adds $4d^2+4d$ attention parameters and $2NMd$ MACs for the two rectangular products, on top of the projection MACs. A decoder layer is about 1.33× the parameters of an encoder layer at the same width. The full encoder–decoder is correspondingly more expensive than an encoder-only model.</p>
+<h3 id="slide-30-encoder-decoder-attention">Slide 30 · Encoder–decoder attention</h3>
+<p>The slide writes cross-attention explicitly. Queries $q_i$ come from the decoder activations $\bar z_i$; keys and values come from the encoder outputs $r_j$:</p>
+<div class="eq">$$
+q_i=\bar z_iW_Q,\qquad k_j=r_jW_K,\qquad v_j=r_jW_V.
+$$</div>
+<p>The score matrix is $N\times M$: $N$ decoder positions by $M$ encoder positions. The softmax is row-wise over the source, so each decoder position gets a distribution over source positions. The output is added back to the decoder stream.</p>
+<p>The diagram marks the residual: the cross-attention output is added to the decoder activation, not to the encoder. The encoder is read-only; its representation is not modified. This is why the same encoder output can be reused for every decoding step, and why a KV cache for cross-attention is possible.</p>
+<h3 id="slide-31-decoder-generation">Slide 31 · Decoder generation</h3>
+<p>All tokens generated so far are passed through the decoder, even though only the last position's output is used for the next prediction. The earlier positions influence the last one through self-attention. Generation stops at `&lt;EoS&gt;`.</p>
+<p>This is the sequential loop in its simplest form. Without a KV cache, every step recomputes the entire prefix. With a cache, the earlier keys and values are reused, and only the new token is processed. Chapter 22 derives the $O(T^3)\to O(T^2)$ saving.</p>
+<p>The slide's animation shows the prefix growing from `&lt;SoS&gt;` to "Piove" to `&lt;EoS&gt;`. The model's output distribution at the last position is the only thing that determines the next token; the earlier distributions are discarded.</p>
+<h3 id="slide-32-decoder-at-training-time">Slide 32 · Decoder at training time</h3>
+<p>At training time, the ground-truth output is available. The decoder input is the target shifted right: `&lt;SoS&gt;`, "Piove", and the targets are "Piove", `&lt;EoS&gt;`. All positions are processed in one pass, and the predictions are compared with the unshifted target using cross-entropy.</p>
+<p>This is teacher forcing. The shift is what forces each position to predict the next token rather than copy its input. The loss is computed at every position, so one sequence provides $T$ training signals.</p>
+<p>The slide shows the decoder processing the whole sequence in parallel. The causal mask (next slide) is what prevents the parallel computation from cheating. Without the mask, position 1 could see "Piove" in the input and copy it, and the loss would be near zero while generation fails.</p>
+<h3 id="slide-33-the-leakage-problem">Slide 33 · The leakage problem</h3>
+<p>The slide states the problem directly: the tokens on the right are ground-truth data that can leak into the output token through the MHSA modules. When predicting "Piove" from `&lt;SoS&gt;`, "Piove" is available in the input at the next position.</p>
+<p>The fix is not to remove the shift; the shift is necessary. The fix is to mask the self-attention so that position $i$ cannot attend to positions $&gt;i$. The next slide shows the mask.</p>
+<p>This is the single most important implementation detail in a decoder. A model trained without the mask can achieve near-zero training loss and produce garbage at inference, because it learned to copy the future instead of predicting it. Always test the mask directly.</p>
+<h3 id="slide-34-masked-self-attention">Slide 34 · Masked self-attention</h3>
+<p>The slide sets the upper triangle of the score matrix to $-\infty$:</p>
+<div class="eq">$$
+S=\begin{bmatrix}
+s_{1,1} &amp; -\infty &amp; -\infty\\
+s_{2,1} &amp; s_{2,2} &amp; -\infty\\
+s_{3,1} &amp; s_{3,2} &amp; s_{3,3}
+\end{bmatrix}.
+$$</div>
+<p>After the row-wise softmax, the masked weights are zero:</p>
+<div class="eq">$$
+A=\begin{bmatrix}
+w_{1,1} &amp; 0 &amp; 0\\
+w_{2,1} &amp; w_{2,2} &amp; 0\\
+w_{3,1} &amp; w_{3,2} &amp; w_{3,3}
+\end{bmatrix}.
+$$</div>
+<p>Each row still sums to one over the allowed entries. Position $i$ can read only positions $\le i$. The mask is applied before the softmax, not after; after the softmax you would have to renormalize, and the result would not be the same.</p>
+<p>The causal mask is what makes teacher forcing equivalent to the sequential factorization. It is also what makes generation consistent with training: at inference, future tokens do not exist, so the model has never learned to rely on them.</p>
+<h3 id="slide-35-almost-there">Slide 35 · Almost there</h3>
+<p>The slide shows the full original Transformer architecture: encoder stack on the left, decoder stack on the right, cross-attention between them, positional encodings at the bottom, linear + softmax at the top. It is the assembly of everything in slides 2–34.</p>
+<p>The point of the slide is that there is no hidden component. The architecture is:</p>
+<ul><li>embeddings + positional encoding;</li><li>$L$ encoder layers of MHSA + FFN;</li><li>$L$ decoder layers of masked MHSA + cross-attention + FFN;</li><li>residuals and LayerNorm around every sublayer;</li><li>a linear + softmax head.</li></ul>
+<p>Everything else in the paper is training detail: Adam, warmup, label smoothing, dropout, shared embeddings. The architecture is simple enough to draw on one slide, which is part of why it spread so quickly.</p>
+<h2 id="part-6-position-and-sequence-structure-slides-36-39">Part 6 · Position and sequence structure (slides 36–39)</h2>
+<h3 id="slide-36-equivariance-to-permutations">Slide 36 · Equivariance to permutations</h3>
+<p>If you permute the input sequence, the attention weights are the same but permuted, and the output is permuted the same way. Attention is <strong>equivariant</strong> to permutations, not invariant: the output follows the input order.</p>
+<p>The proof is one line with permutation matrices. Let $P$ permute the rows of $X$. Then $Q'=PQ$, $K'=PK$, and</p>
+<div class="eq">$$
+S&#x27;=Q&#x27;K&#x27;^\top=PQK^\top P^\top=PSP^\top.
+$$</div>
+<p>The row-wise softmax commutes with the permutation, so $A'=PAP^\top$, and $O'=P O$. The content of each token's output is unchanged; only its position in the output list changes.</p>
+<p>This is a feature, not a bug: attention should not care about the arbitrary order of a set. But a sequence model must care about order. The next slides add position.</p>
+<h3 id="slide-37-positional-encodings">Slide 37 · Positional encodings</h3>
+<p>The slide adds a position vector $pe_i$ to each token embedding:</p>
+<div class="eq">$$
+\tilde x_i=x_i+pe_i.
+$$</div>
+<p>The position vectors have the same dimension $d$. They can be fixed sinusoids or learned parameters. The addition is element-wise, so the model sees a token representation that encodes both content and position.</p>
+<p>Why add rather than concatenate? Addition keeps the width $d$ and the parameter count unchanged. It also lets the model learn to separate content and position linearly if it wants; the sum is a superposition, not a hard binding. Concatenation would make the separation explicit but would double the width and the cost.</p>
+<p>The slide's diagram shows the same Transformer applied to the sum. The attention operation itself is unchanged; only the input carries position.</p>
+<h3 id="slide-38-the-sinusoidal-formula">Slide 38 · The sinusoidal formula</h3>
+<p>The original paper's fixed encoding is</p>
+<div class="eq">$$
+pe_{pos,2i}=\sin\left(\frac{pos}{10000^{2i/d}}\right),\qquad
+pe_{pos,2i+1}=\cos\left(\frac{pos}{10000^{2i/d}}\right).
+$$</div>
+<p>Each pair of dimensions is a sinusoid with a different wavelength. The wavelengths form a geometric progression from $2\pi$ to $2\pi\cdot10000$. Fast dimensions distinguish nearby positions; slow dimensions distinguish distant ones.</p>
+<p>The useful property is that $pe_{pos+k}$ is a fixed linear rotation of $pe_{pos}$ for each frequency pair. The dot product $pe_{pos+k}^\top pe_{pos}$ depends on $k$, not on $pos$. This gives the model a way to represent relative offsets. It does not make attention exactly relative after the learned $Q,K$ projections, but it makes relative information linearly accessible.</p>
+<p>The slide notes that the encodings can also be learned. ViT uses a learned table; BERT uses learned positions; modern language models often use RoPE or relative biases.</p>
+<h3 id="slide-39-three-ways-to-process-sequences">Slide 39 · Three ways to process sequences</h3>
+<p>The slide compares the path length of long-range dependencies in three architectures:</p>
+<ul><li><strong>CNN</strong>: local kernels; path length grows with depth. With pooling or dilation, it can grow logarithmically, but a plain stack is linear in the number of layers.</li><li><strong>RNN</strong>: sequential recurrence; the path between positions $i$ and $j$ is $|i-j|$ steps.</li><li><strong>Self-attention</strong>: every position is connected to every other in one layer; path length 1.</li></ul>
+<p>The slide's point is the trade: shorter paths make long-range dependencies easier to learn, but attention pays $O(N^2)$ per layer, while a CNN pays $O(N)$ and an RNN pays $O(N)$ sequentially. The architecture choice is a trade between path length, compute and inductive bias.</p>
+<p>The original paper's Table 1 makes the same comparison with complexity per layer, sequential operations and maximum path length. It is worth reproducing:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Layer type</th><th style="text-align:left">Complexity per layer</th><th style="text-align:left">Sequential ops</th><th style="text-align:left">Max path</th></tr></thead><tbody><tr><td style="text-align:left">Convolution</td><td style="text-align:left">$O(kNd^2)$</td><td style="text-align:left">$O(1)$</td><td style="text-align:left">$O(\log_k N)$ with dilation</td></tr><tr><td style="text-align:left">Recurrent</td><td style="text-align:left">$O(Nd^2)$</td><td style="text-align:left">$O(N)$</td><td style="text-align:left">$O(N)$</td></tr><tr><td style="text-align:left">Self-attention</td><td style="text-align:left">$O(N^2d)$</td><td style="text-align:left">$O(1)$</td><td style="text-align:left">$O(1)$</td></tr></tbody></table></div>
+<h2 id="part-7-vision-transformers-slides-40-48">Part 7 · Vision Transformers (slides 40–48)</h2>
+<h3 id="slide-40-what-about-images">Slide 40 · What about images?</h3>
+<p>To apply a Transformer to an image, you must define the tokens. The naive choice is one token per pixel. At 224×224, that is 50,176 tokens, and the attention matrix has $224^4\approx2.52$ billion entries.</p>
+<p>At fp16, one matrix is about 5 GB. With 12 layers and 8 heads, the model needs about 483 GB just to store the attention matrices for one image. That is before Q, K, V, activations, gradients or weights.</p>
+<p>The arithmetic is the argument. Pixel-level attention is not impossible in principle; it is infeasible at standard resolution with a dense matrix. The slide also gives the conceptual reason: pixels are redundant and semantically poor tokens. A patch contains a local pattern; a pixel contains one colour. Grouping pixels into patches gives fewer, more meaningful tokens.</p>
+<h3 id="slide-41-patches-are-what-we-need">Slide 41 · Patches are what we need</h3>
+<p>The fix is to cut the image into non-overlapping $P\times P$ patches. At $H=W=224$ and $P=16$, the grid is 14×14 and $N=196$. Each patch is flattened to $P^2C=768$ numbers and projected to $d$ by a learned matrix $W_E$.</p>
+<p>This is exactly a convolution with kernel 16, stride 16. The patch projection is local; all global mixing is left to attention. The position of each patch is encoded by a learned vector added to its embedding.</p>
+<p>The sequence length drops from 50,176 to 196, a 256× reduction. The attention matrix drops from 2.52 billion entries to 38,416 (or 38,809 with the CLS token), a 65,000× reduction. That is what makes the architecture practical.</p>
+<h3 id="slide-42-vision-transformer">Slide 42 · Vision Transformer</h3>
+<p>The ViT adds a learned `[CLS]` token to the patch sequence, adds learned positional encodings, and runs a standard pre-norm Transformer encoder. The output at the `[CLS]` position is used as the image representation and fed to a classifier (a linear layer or a small MLP).</p>
+<p>With $P=16$, $N=196+1=197$, and one attention matrix has $N^2=38{,}809$ entries. At fp16, that is 77 KB per matrix, or about 7.5 MB for 12 layers with 8 heads. The deck's numbers are consistent: $38{,}809\times2=77{,}618$ bytes; times 96 matrices is 7.45 MB.</p>
+<p>The `[CLS]` token is not a patch. It starts as a learned vector and attends to the patches; after the stack, it is a global summary. Global average pooling over the patch tokens is a parameter-free alternative; both work.</p>
+<h3 id="slide-43-the-vit-family">Slide 43 · The ViT family</h3>
+<p>The notation is `ViT-&lt;size&gt;/&lt;patch&gt;`. ViT-L/16 means the Large variant with 16×16 patches. Smaller patches mean more tokens and more compute; larger models mean more width and depth.</p>
+<p>The family:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Model</th><th style="text-align:right">Layers</th><th style="text-align:right">Width</th><th style="text-align:right">Heads</th><th style="text-align:right">Params</th><th style="text-align:right">MACs at 224</th></tr></thead><tbody><tr><td style="text-align:left">ViT-B/16</td><td style="text-align:right">12</td><td style="text-align:right">768</td><td style="text-align:right">12</td><td style="text-align:right">86M</td><td style="text-align:right">17.6G</td></tr><tr><td style="text-align:left">ViT-L/16</td><td style="text-align:right">24</td><td style="text-align:right">1024</td><td style="text-align:right">16</td><td style="text-align:right">~307M</td><td style="text-align:right">61.6G</td></tr><tr><td style="text-align:left">ViT-H/14</td><td style="text-align:right">32</td><td style="text-align:right">1280</td><td style="text-align:right">16</td><td style="text-align:right">~632M</td><td style="text-align:right">167G</td></tr></tbody></table></div>
+<p>The patch size is part of the name because it changes the token count, not just the stem. ViT-L/16 and ViT-L/32 have the same parameter count to first order but very different compute. Always quote the patch size with the model size.</p>
+<h3 id="slide-44-how-vit-sees">Slide 44 · How ViT sees</h3>
+<p>The slide visualizes attention maps from a trained ViT. Early layers attend locally; later layers attend globally; the `[CLS]` token aggregates object-level information. Different heads specialize.</p>
+<p>The caveat: attention maps are not explanations. A high attention weight means the model read that patch, not that the patch caused the prediction. The residual stream, the values and the FFN also carry information. Ablation and attribution are stronger evidence than a heatmap.</p>
+<p>The visualization is still useful for debugging. If all heads attend to the same corner, the position encoding or the data pipeline may be broken. If attention is uniform, the model may be undertrained or the softmax may be saturated.</p>
+<h3 id="slide-45-results">Slide 45 · Results</h3>
+<p>The headline: ViT trained on ImageNet alone underperforms a strong BiT ResNet. Pretrained on ImageNet-21k and fine-tuned on ImageNet, large ViTs are on par with big ResNets. Pretrained on JFT-300M, large ViTs slightly outperform them.</p>
+<p>The lesson is the data-efficiency trade. A CNN's locality and translation equivariance are useful priors when data is limited. A ViT's flexibility pays off when data is abundant. The architecture and the dataset size are not separable choices.</p>
+<p>Do not quote a ViT number without its pretraining data, resolution and recipe. The same architecture spans a wide range, and the gap between ImageNet-only and JFT is larger than the gap between many architecture families.</p>
+<h3 id="slide-46-training-recipes">Slide 46 · Training recipes</h3>
+<p>The slide cites three lines of work:</p>
+<ul><li><strong>"How to train your ViT?"</strong> (Steiner et al.): a systematic study of data, augmentation and regularization. The finding is that a well-tuned ViT is competitive across a range of data sizes, and that augmentation and regularization matter more than the architecture label.</li><li><strong>"ResNet strikes back"</strong> (Wightman et al.): a modern training recipe closes much of the gap between ResNets and ViTs. The architecture was not the only variable.</li><li><strong>DeiT III</strong> (Touvron et al.): a recipe that trains ViTs on ImageNet without external data and matches strong CNNs.</li></ul>
+<p>The common thread: architecture comparisons are confounded by recipe. A fair comparison holds the optimizer, schedule, augmentation, regularization and training length fixed, and reports compute as well as accuracy.</p>
+<h3 id="slide-47-comparing-recipes">Slide 47 · Comparing recipes</h3>
+<p>The slide shows DeiT III's comparison of training recipes. The point is not a single number; it is the sensitivity. Changing augmentation, regularization, distillation and training length can move accuracy by several points, more than the difference between many architectures.</p>
+<p>A recipe is a package: optimizer, learning rate, warmup, schedule, weight decay, dropout, stochastic depth, mixup/cutmix, label smoothing, augmentation, EMA, distillation. You cannot attribute a gain to one ingredient without an ablation. The slide is a warning against reading architecture papers as if the architecture were the only variable.</p>
+<p>For a reproduction, write down the full recipe. For a comparison, hold it fixed. For a new dataset, tune the regularization first; it usually matters more than a block tweak.</p>
+<h3 id="slide-48-vit-or-convnets">Slide 48 · ViT or ConvNets?</h3>
+<p>The final slide cites ConvNeXt, "A ConvNet for the 2020s". The paper modernizes a ResNet with Transformer-era choices — larger depthwise kernels, inverted bottlenecks, LayerNorm, GELU, fewer normalization/activation layers, AdamW, strong augmentation — and matches ViT/Swin at comparable compute.</p>
+<p>The answer to "ViT or ConvNets?" is: it depends on data, compute and recipe, and the families have converged. A modern ConvNet borrows attention's training recipe; a modern ViT borrows convolutions for efficient stems and hierarchical designs. The label is less informative than the budget and the prior.</p>
+<p>The mature view: choose the inductive bias that matches your data. If data is limited, a CNN or a hybrid is a strong default. If data is abundant and global context matters, a ViT is a strong default. If compute is tight, a hierarchical or windowed model is a strong default. Measure, do not argue from the label.</p>
+<h2 id="the-deck-in-one-page">The deck in one page</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Slides</th><th style="text-align:left">What they establish</th></tr></thead><tbody><tr><td style="text-align:left">1–4</td><td style="text-align:left">Attention before Transformers; sequence-to-sequence framing</td></tr><tr><td style="text-align:left">5–6</td><td style="text-align:left">Autoregressive generation and termination</td></tr><tr><td style="text-align:left">7–10</td><td style="text-align:left">Embeddings, encoder–decoder roles, encoder stack and layer</td></tr><tr><td style="text-align:left">11–15</td><td style="text-align:left">Dot-product attention, lookup, Q/K/V, scaling</td></tr><tr><td style="text-align:left">16–19</td><td style="text-align:left">Multiple queries, self-attention, multi-head attention</td></tr><tr><td style="text-align:left">20–26</td><td style="text-align:left">Encoder layer, BatchNorm, LayerNorm, post-norm, pre-norm</td></tr><tr><td style="text-align:left">27–31</td><td style="text-align:left">Decoder structure, cross-attention, generation</td></tr><tr><td style="text-align:left">32–35</td><td style="text-align:left">Teacher forcing, leakage, causal mask, full architecture</td></tr><tr><td style="text-align:left">36–39</td><td style="text-align:left">Permutation equivariance, positional encodings, path length</td></tr><tr><td style="text-align:left">40–44</td><td style="text-align:left">Pixel cost, patches, ViT, family, attention maps</td></tr><tr><td style="text-align:left">45–48</td><td style="text-align:left">Results, recipes, recipe comparison, ViT versus ConvNets</td></tr></tbody></table></div>
+<p>The deck's order is a derivation, not a list. Each part adds the minimum needed for the next: generation needs a decoder; the decoder needs cross-attention; cross-attention needs Q/K/V; the block needs normalization; the decoder needs a mask; the image needs tokens. If you can reconstruct that chain, you can reconstruct the lecture.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#part-1-framing-slides-1-4">Part 1 · Framing (slides 1–4)</a><a class="toc-h3" href="#slide-1-title">Slide 1 · Title</a><a class="toc-h3" href="#slide-2-what-a-transformer-is">Slide 2 · What a Transformer is</a><a class="toc-h3" href="#slide-3-attention-before-transformers">Slide 3 · Attention before Transformers</a><a class="toc-h3" href="#slide-4-attention-before-transformers-in-vision">Slide 4 · Attention before Transformers, in vision</a><a class="toc-h2" href="#part-2-generation-and-the-encoder-decoder-slides-5-10">Part 2 · Generation and the encoder–decoder (slides 5–10)</a><a class="toc-h3" href="#slide-5-autoregressive-generation">Slide 5 · Autoregressive generation</a><a class="toc-h3" href="#slide-6-termination">Slide 6 · Termination</a><a class="toc-h3" href="#slide-7-embeddings">Slide 7 · Embeddings</a><a class="toc-h3" href="#slide-8-encoder-decoder-roles">Slide 8 · Encoder–decoder roles</a><a class="toc-h3" href="#slide-9-encoder-internal-structure">Slide 9 · Encoder internal structure</a><a class="toc-h3" href="#slide-10-encoder-layer">Slide 10 · Encoder layer</a><a class="toc-h2" href="#part-3-attention-mechanics-slides-11-19">Part 3 · Attention mechanics (slides 11–19)</a><a class="toc-h3" href="#slide-11-dot-product-attention-the-setup">Slide 11 · Dot-product attention: the setup</a><a class="toc-h3" href="#slide-12-information-lookup-in-associative-memories">Slide 12 · Information lookup in associative memories</a><a class="toc-h3" href="#slide-13-queries-and-keys">Slide 13 · Queries and keys</a><a class="toc-h3" href="#slide-14-values">Slide 14 · Values</a><a class="toc-h3" href="#slide-15-scaled-dot-product-attention">Slide 15 · Scaled dot-product attention</a><a class="toc-h3" href="#slide-16-multiple-queries">Slide 16 · Multiple queries</a><a class="toc-h3" href="#slide-17-self-attention">Slide 17 · Self-attention</a><a class="toc-h3" href="#slide-18-multi-head-self-attention">Slide 18 · Multi-head self-attention</a><a class="toc-h3" href="#slide-19-why-multiple-heads">Slide 19 · Why multiple heads</a><a class="toc-h2" href="#part-4-the-block-and-normalization-slides-20-26">Part 4 · The block and normalization (slides 20–26)</a><a class="toc-h3" href="#slide-20-encoder-layer-again">Slide 20 · Encoder layer, again</a><a class="toc-h3" href="#slide-21-batchnorm-at-training-time">Slide 21 · BatchNorm at training time</a><a class="toc-h3" href="#slide-22-layernorm-at-training-and-test-time">Slide 22 · LayerNorm at training and test time</a><a class="toc-h3" href="#slide-23-layernorm-for-fully-connected-layers">Slide 23 · LayerNorm for fully connected layers</a><a class="toc-h3" href="#slide-24-the-normalization-zoo">Slide 24 · The normalization zoo</a><a class="toc-h3" href="#slide-25-post-norm-transformer">Slide 25 · Post-norm Transformer</a><a class="toc-h3" href="#slide-26-pre-norm-transformer">Slide 26 · Pre-norm Transformer</a><a class="toc-h2" href="#part-5-the-decoder-and-masked-training-slides-27-35">Part 5 · The decoder and masked training (slides 27–35)</a><a class="toc-h3" href="#slide-27-encoder-decoder-roles-again">Slide 27 · Encoder–decoder roles, again</a><a class="toc-h3" href="#slide-28-decoder-structure">Slide 28 · Decoder structure</a><a class="toc-h3" href="#slide-29-decoder-layer">Slide 29 · Decoder layer</a><a class="toc-h3" href="#slide-30-encoder-decoder-attention">Slide 30 · Encoder–decoder attention</a><a class="toc-h3" href="#slide-31-decoder-generation">Slide 31 · Decoder generation</a><a class="toc-h3" href="#slide-32-decoder-at-training-time">Slide 32 · Decoder at training time</a><a class="toc-h3" href="#slide-33-the-leakage-problem">Slide 33 · The leakage problem</a><a class="toc-h3" href="#slide-34-masked-self-attention">Slide 34 · Masked self-attention</a><a class="toc-h3" href="#slide-35-almost-there">Slide 35 · Almost there</a><a class="toc-h2" href="#part-6-position-and-sequence-structure-slides-36-39">Part 6 · Position and sequence structure (slides 36–39)</a><a class="toc-h3" href="#slide-36-equivariance-to-permutations">Slide 36 · Equivariance to permutations</a><a class="toc-h3" href="#slide-37-positional-encodings">Slide 37 · Positional encodings</a><a class="toc-h3" href="#slide-38-the-sinusoidal-formula">Slide 38 · The sinusoidal formula</a><a class="toc-h3" href="#slide-39-three-ways-to-process-sequences">Slide 39 · Three ways to process sequences</a><a class="toc-h2" href="#part-7-vision-transformers-slides-40-48">Part 7 · Vision Transformers (slides 40–48)</a><a class="toc-h3" href="#slide-40-what-about-images">Slide 40 · What about images?</a><a class="toc-h3" href="#slide-41-patches-are-what-we-need">Slide 41 · Patches are what we need</a><a class="toc-h3" href="#slide-42-vision-transformer">Slide 42 · Vision Transformer</a><a class="toc-h3" href="#slide-43-the-vit-family">Slide 43 · The ViT family</a><a class="toc-h3" href="#slide-44-how-vit-sees">Slide 44 · How ViT sees</a><a class="toc-h3" href="#slide-45-results">Slide 45 · Results</a><a class="toc-h3" href="#slide-46-training-recipes">Slide 46 · Training recipes</a><a class="toc-h3" href="#slide-47-comparing-recipes">Slide 47 · Comparing recipes</a><a class="toc-h3" href="#slide-48-vit-or-convnets">Slide 48 · ViT or ConvNets?</a><a class="toc-h2" href="#the-deck-in-one-page">The deck in one page</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../transformers/vision-transformer.html"><span class="pager-dir">← Previous</span><span class="pager-title">Vision Transformers</span></a>
+        <a class="pager next" href="../transformers/design-recipe.html"><span class="pager-dir">Next →</span><span class="pager-title">The transformer design recipe</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twelve worked analyses · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet appendix-page" id="main"><article class="appendix"><header class="ch-head"><p class="eyebrow">Appendix G</p><h1>Twelve worked analyses</h1></header><div class="ch-body"><p>Twelve analyses, each complete: the question, the design, the control, the number this edition measured, and what the number licenses. They are written as a template. If you are starting a project, copy the structure of the one closest to your question.</p>
+
+<h2><span class="s">G.1</span> Is this direction used?</h2>
+<p><b>Question.</b> A probe decodes a concept with 99.7% accuracy. Does the model use that direction?</p>
+<p><b>Design.</b> Train the probe on frozen activations, then project the direction out of the residual stream at every layer and re-evaluate the task. Control: project out a random direction of the same norm.</p>
+<p><b>Measured.</b> Probe 0.997; task 0.705 → 0.709 after projection; random direction 0.705 → 0.703.</p>
+<p><b>Licensed.</b> The concept is linearly decodable and not causally used. A paper citing the probe as evidence of use would be wrong, and the projection is the experiment that shows it.</p>
+
+<h2><span class="s">G.2</span> Which head carries the behaviour?</h2>
+<p><b>Question.</b> In a 2-layer copy model, which heads implement induction?</p>
+<p><b>Design.</b> Score every head with the prefix-matching metric, ablate the top-k, and compare with random-k. Then check the logit lens at each layer.</p>
+<p><b>Measured.</b> Four heads score 0.87–0.93; ablating two leaves 0.999 accuracy, four leaves 0.489; random two leaves 1.0. Logit lens: 0.502 at layer 1, 1.0 at layer 2.</p>
+<p><b>Licensed.</b> The behaviour is implemented by four redundant heads whose outputs compose at layer 2. It is not licensed to say the heads "store" the induction rule; they implement it.</p>
+
+<h2><span class="s">G.3</span> Does the dictionary reconstruct?</h2>
+<p><b>Question.</b> Can an SAE reconstruct superposed activations without collapsing the features?</p>
+<p><b>Design.</b> Train on activations from a known superposed model, measure R², L0, dead features, and feature recovery against the ground-truth directions.</p>
+<p><b>Measured.</b> R² 1.00; L0 16.4 → 6.7 as sparsity rose; dead features 16 → 37 of 60; recovery 7–12 of 20.</p>
+<p><b>Licensed.</b> The dictionary reconstructs the activations and recovers a majority, not all, of the planted features. The dead-feature rise is the cost of sparsity, and it is the number a practitioner should watch.</p>
+
+<h2><span class="s">G.4</span> Is superposition real at this scale?</h2>
+<p><b>Question.</b> Does the toy model pack more features than dimensions?</p>
+<p><b>Design.</b> Train a 2-dimensional model to represent 5 sparse features; sweep sparsity; measure reconstruction, feature-to-axis cosine, and maximum interference.</p>
+<p><b>Measured.</b> Loss 0.099 → 0.004 as sparsity increased; mean cosine ~0.90 flat; maximum interference 0.83.</p>
+<p><b>Licensed.</b> The model represents 5 features in 2 dimensions. It is not licensed to claim a phase transition: at this ratio, there is none.</p>
+
+<h2><span class="s">G.5</span> Does the circuit survive paraphrase?</h2>
+<p><b>Question.</b> An IOI circuit is found on one template. Does it hold on a paraphrase set?</p>
+<p><b>Design.</b> Discover the circuit on the original distribution, then evaluate necessity and sufficiency on paraphrases with the same abstract structure. Control: a circuit discovered on random prompts.</p>
+<p><b>Expected.</b> Necessity holds on 70–85% of paraphrases; sufficiency drops faster, because the ablation's off-distribution effect grows.</p>
+<p><b>Licensed.</b> A circuit is a claim about a distribution. The paraphrase gap is the cheapest measure of how narrow that distribution is.</p>
+
+<h2><span class="s">G.6</span> Is the feature stable?</h2>
+<p><b>Question.</b> Does a headline feature reappear with a different seed?</p>
+<p><b>Design.</b> Train three SAEs at matched width and sparsity; match features by cosine; bin by frequency.</p>
+<p><b>Expected.</b> High-frequency features replicate above 80%; the rare semantic features that make good figures replicate below 40%.</p>
+<p><b>Licensed.</b> A dictionary's feature count is an upper bound on its stable content. Reporting the replication rate is the difference between a measurement and an anecdote.</p>
+
+<h2><span class="s">G.7</span> Does the abstraction commute?</h2>
+<p><b>Question.</b> Is the high-level description of a task a valid causal abstraction of the model?</p>
+<p><b>Design.</b> Build counterfactual pairs that isolate one variable; define the abstraction map; run interchange interventions; report IIA with a confidence interval and the pair-construction rule.</p>
+<p><b>Expected.</b> 65–75% on isolating pairs, near chance on non-isolating pairs.</p>
+<p><b>Licensed.</b> The abstraction is approximately valid on the tested set. The set is the scope condition, and it must be published with the number.</p>
+
+<h2><span class="s">G.8</span> Can a monitor catch the behaviour?</h2>
+<p><b>Question.</b> Does a probe on the residual stream detect a planted trigger at inference?</p>
+<p><b>Design.</b> Plant the behaviour, fit the probe, evaluate AUROC on held-out triggers, and report the operating point at the deployment base rate.</p>
+<p><b>Expected.</b> AUROC above 0.99 on the training distribution; precision collapses at a 0.1% base rate without a calibrated threshold.</p>
+<p><b>Licensed.</b> Detection is possible; deployment requires calibration and an adversary, neither of which the AUROC supplies.</p>
+
+<h2><span class="s">G.9</span> Does the monitor survive fine-tuning?</h2>
+<p><b>Question.</b> How many benign steps until the probe fails?</p>
+<p><b>Design.</b> Fine-tune on benign data in 100-step increments; measure behaviour rate and AUROC at each checkpoint; repeat with an ensemble.</p>
+<p><b>Expected.</b> AUROC below 0.8 within 200 steps, behaviour recovered by 500.</p>
+<p><b>Licensed.</b> A monitor is a snapshot. The survival curve is the artefact a safety case needs.</p>
+
+<h2><span class="s">G.10</span> Does the mechanism predict a new distribution?</h2>
+<p><b>Question.</b> Does knowing the mechanism let you predict behaviour on an input distribution you did not use?</p>
+<p><b>Design.</b> State the prediction in advance: "accuracy will fall to X when the distractor shares the subject's first token". Test on a new set. Baseline: a behavioural model fitted on the original set.</p>
+<p><b>Expected.</b> The mechanism predicts the direction and roughly the magnitude; the behavioural baseline predicts neither.</p>
+<p><b>Licensed.</b> The mechanism has predictive content beyond the data. That is the strongest evidence short of a guarantee, and it is the rung the field rarely reaches.</p>
+
+<h2><span class="s">G.11</span> Is the proxy faithful where it matters?</h2>
+<p><b>Question.</b> A transcoder matches the model on half the prompts. Does it match on the prompts where the circuit is active?</p>
+<p><b>Design.</b> Split prompts by circuit involvement; measure fidelity on each split.</p>
+<p><b>Expected.</b> Fidelity is lower on the involved prompts, which is exactly the conditional number the global figure hides.</p>
+<p><b>Licensed.</b> A global fidelity number is not a licence to trace circuits. The conditional number is.</p>
+
+<h2><span class="s">G.12</span> What does the safety claim actually need?</h2>
+<p><b>Question.</b> Which rung of the ladder does a proposed deployment decision require?</p>
+<p><b>Design.</b> Write the decision, the failure it is meant to prevent, and the evidence offered. Score the evidence on the ladder. Ask what an adversary could do to invalidate it.</p>
+<p><b>Expected.</b> Most deployment decisions require R5–R6, and most interpretability evidence is R2–R3.</p>
+<p><b>Licensed.</b> The gap is the finding. Naming it is more valuable than another feature.</p>
+
+<div class="box principle">
+  <span class="blabel">The template</span>
+  <p>Question, design, control, number, licence. Five lines. If a claim cannot be written in that form, it is not yet a claim — and the fastest way to improve a piece of interpretability work is to try to write its five lines and see where the writing fails.</p>
+</div></div><nav class="pager"><a class="up" href="../book/index.html"><span>Up</span><b>Contents</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

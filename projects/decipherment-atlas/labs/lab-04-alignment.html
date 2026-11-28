@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4 · The grid and the crib — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="lab-05-segmentation.html">Next lab →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 04 · Constraints</p>
+    <h1>The grid and the crib</h1>
+    <p class="sub">A syllabary is not an alphabet. Signs stand for consonant–vowel units, so the inventory is a grid, and a few known names can fix cells that constrain every other word. This is Ventris's method, made runnable.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">Needleman–Wunsch</span><span class="pill">synthetic CV syllabary</span><span class="pill">constraint propagation</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>Frequency analysis assumes signs are letters. A syllabary breaks that assumption: there may be only 50–90 signs, each standing for a whole syllable, and the same consonant appears in five different signs depending on the vowel. The distribution of signs is therefore not the distribution of letters, and ranking them is meaningless.</p>
+    <p>What replaces frequency? Structure. A sign is a cell at the intersection of a consonant row and a vowel column. A name fixes a few cells; other words share signs and force their neighbours. The decipherment is a constraint-satisfaction problem before it is a translation.</p>
+
+    <h2>Part A · Align the crib</h2>
+    <p>Before a name can fix a cell, you must know which signs spell it. The panel aligns a syllabic spelling (ko-no-so) with its target (KNOSSOS) using Needleman–Wunsch. The vowels are the price of the syllabary: every consonant is written with a vowel that the target may not have. The alignment makes that cost visible.</p>
+
+    <h2>Part B · Propagate the grid</h2>
+    <p>The corpus below is a <em>synthetic</em> CV syllabary modelled on Linear B: eight consonants, five vowels, forty signs plus five vowels. Two words are given as cribs (KNOSSOS and PYLOS). The remaining words are unlabelled, and the lexicon of possible readings is visible but not matched to them.</p>
+    <p>Press <strong>Propagate</strong>. The solver assigns the crib signs, then repeatedly narrows each word's possible readings by length, by known signs at known positions, and by the requirement that each reading be used once. When a word has only one candidate left, it resolves and its signs become known. This is exactly the loop a decipherer runs by hand.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Run Part A on ko-no-so. Count the vowels that have no counterpart in KNOSSOS. That mismatch is why syllabaries are hard to align with alphabetic targets.</li>
+      <li>Press Propagate. Read the resolved words and the signs they fixed.</li>
+      <li>Look at what remains ambiguous. Add a third crib mentally (say wa-na-ka = WANAX) and ask which signs it would fix.</li>
+      <li>Press <strong>Reveal truth</strong>. Compare the recovered mapping with the ground truth. If some signs are wrong, the constraints were satisfied by a different consistent system — the identifiability problem in miniature.</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>Constraint propagation is powerful but not omniscient. It can only fix what the constraints determine. Words that share no signs with a crib, and whose length is compatible with several readings, stay ambiguous. In a real decipherment the missing constraints come from more text, more names, formulaic structure, and — crucially — a hypothesis about the language.</p>
+    <p>Ventris's first hypothesis was wrong. The grid did not tell him the language; it told him which language hypotheses were consistent with the readings. That is the correct division of labour between structure and interpretation.</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>A small number of anchors plus structural constraints can identify much of a sign system without a bilingual text or a translation.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>No anchors, no grid. A script that is not a CV syllabary has no such structure to exploit. And a consistent assignment can still be wrong: the constraints may admit several systems.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>Even a complete sign chart is not a language. You still need word boundaries, morphology, syntax, and meaning. Lab 5 takes the first of those.</p></div>
+
+    <h2>Challenge</h2>
+    <p>Remove one crib and propagate again. How many signs become unreachable? Then keep both cribs but remove three readings from the lexicon. Does the system become more or less determined? Explain why "more data" and "more constraints" are not the same thing.</p>
+    <p class="footnote">Reads with <a href="../book/03-classical-toolkit.html">Chapter 3 — The classical toolkit</a>. The syllabary is synthetic and its readings are illustrative; only the method is Linear B's.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Part A · align a syllabic spelling</span><span>Needleman–Wunsch</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l4-pair">Crib pair</label><select id="l4-pair"></select></div>
+          <div class="fix"><button class="btn" id="l4-align">Align</button></div>
+        </div>
+        <div class="out" id="l4-alignment" style="margin-top:10px;min-height:96px"></div>
+        <p class="note" id="l4-alignnote">Match = same consonant; partial = same vowel; gap = unwritten vowel.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Part B · synthetic CV syllabary</span><span id="l4-status">seed the cribs</span></div>
+      <div class="pb">
+        <div class="row">
+          <div class="fix"><button class="btn" id="l4-propagate">Propagate</button></div>
+          <div class="fix"><button class="btn ghost" id="l4-reset">Reset</button></div>
+          <div class="fix"><button class="btn ghost" id="l4-truth">Reveal truth</button></div>
+        </div>
+        <div class="stat-row" style="margin-top:10px">
+          <div class="stat"><span class="k">Signs fixed</span><span class="v" id="l4-known">0</span></div>
+          <div class="stat"><span class="k">Words resolved</span><span class="v" id="l4-resolved">0</span></div>
+          <div class="stat"><span class="k">Ambiguous</span><span class="v" id="l4-amb">—</span></div>
+          <div class="stat"><span class="k">Grid accuracy</span><span class="v" id="l4-acc">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Corpus · signs, not readings</span><span>2 cribs</span></div>
+      <div class="pb tight"><div class="out" id="l4-words" style="max-height:220px"></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>The grid</span><span>consonant × vowel</span></div>
+      <div class="pb tight">
+        <div id="l4-grid" style="display:grid;grid-template-columns:44px repeat(5,1fr);gap:3px;font-family:var(--mono);font-size:10.5px"></div>
+        <p class="note">Each cell holds the sign numbers assigned to that syllable. “?” marks a sign whose value is not yet determined.</p>
+        <div class="out" id="l4-unresolved" style="margin-top:9px;max-height:90px"></div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 04</div>
+    <div><a href="index.html">All labs</a> · <a href="../book/03-classical-toolkit.html">Chapter 3</a> · <a href="lab-05-segmentation.html">Next: find the words →</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab04.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

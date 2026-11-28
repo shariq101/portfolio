@@ -1,0 +1,78 @@
+<div class="ch-body">
+
+<p class="epigraph">State-space models, mixture-of-experts, and hybrid stacks change what a node is. What survives, and what has to be rebuilt?</p>
+
+<p>The survey's final open problem is transferability beyond transformers. This chapter takes it seriously: it asks which of the book's objects depend on the transformer block, and what a mechanistic account of a non-transformer model would look like.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 43.1 · What the methods assume</p>
+    <p class="quote">Although the six research orientations are largely architecture-agnostic in their aims, their classic methods and representative works focus almost entirely on transformers.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four assumptions are baked into the instruments. <b>Additive residual stream</b>: patching assumes contributions add. <b>Per-position MLPs</b>: dictionaries assume a shared feature space at each position. <b>Attention as routing</b>: circuits assume information moves by content-based lookup. <b>Fixed depth</b>: per-layer analysis assumes a finite stack.</p>
+      <p>A method that depends on all four is a method for transformers, whatever its stated aim.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That nothing transfers. Residual streams and MLPs are common; the additive decomposition survives in most hybrid stacks. The parts that break are the ones tied to attention and to a fixed layer index.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 43.2 · State-space models</p>
+    <p class="quote">Recurrent state-space architectures replace attention with a learned recurrence, changing how information persists.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An SSM updates a hidden state <span class="term">h<sub>t</sub> = Ah<sub>t−1</sub> + Bx<sub>t</sub></span> with input-dependent A and B. There is no attention matrix, so the QK/OV vocabulary does not apply; there is a state, so the residual-stream vocabulary partly does.</p>
+      <p>The natural circuit object is a <b>path through time</b>: which inputs are remembered, how they decay, and which readout uses them. That is closer to the recurrent-network interpretability of the 1990s than to modern circuit analysis.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The historical loop is real: finite-state extraction from RNNs is the ancestor of circuit discovery. An SSM interpretability would inherit that literature, not reinvent it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 43.3 · Mixture of experts</p>
+    <p class="quote">MoE architectures route each token to a subset of experts, making the computation input-dependent.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The layer is a mixture: <span class="term">y = Σ<sub>i∈top-k</sub> g<sub>i</sub>(x) E<sub>i</sub>(x)</span>. "Ablating a neuron" now has two meanings — remove it from an expert, or remove the expert from the routing. The second changes which computation runs, not just its magnitude.</p>
+      <p>Interpretability questions become routing questions: what does the router key on, are experts specialised, and does the specialisation align with concepts?</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That experts are concepts. Early evidence suggests specialisation by syntax and language rather than by topic. The router is the interesting object, and it is a small classifier that can be read directly.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 43.4 · What a transfer claim needs</p>
+    <p class="quote">It is important to clarify the extent of universality for assessing the promise and limitations of different orientations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A transfer claim needs three things: the same <b>behavioural signature</b> in both architectures, the same <b>causal role</b> under matched interventions, and a <b>controlled difference</b> that rules out a shared artefact. Without the third, "the same mechanism" may mean "the same task".</p>
+      <p>The clean test is a triad: transformer, SSM, and a hybrid, all trained on the same synthetic task with the same data. If a mechanism appears in all three, it is task-determined; if it appears in two, the architecture is doing work.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the strongest available version of the universality hypothesis, and it is cheap at small scale. It is also the experiment that would tell the field whether its instruments are about computation or about transformers.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">43.5</span> Exercises</h2>
+<ol>
+  <li><b>Triad.</b> Train a transformer, an SSM and a hybrid on the copy task. Does induction appear in all three?</li>
+  <li><b>Routing.</b> Read an MoE router as a classifier. What does it key on?</li>
+  <li><b>Patching.</b> Apply activation patching to an SSM. Does the additive decomposition hold?</li>
+</ol>
+
+</div>

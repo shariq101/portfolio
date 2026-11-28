@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5 — Supervised fine-tuning, from tokens to loss</title>
+<meta name="description" content="SFT mechanics for agent trajectories: which tokens carry gradient, why reviewer reasoning must be masked, LoRA configuration, and the filtering decision that changes everything.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="w05">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 05</span><span class="dot"></span><span>Part I · Foundations</span><span class="dot"></span><span>≈ 10 h</span></div>
+    <h1>Supervised fine-tuning, from tokens to loss</h1>
+    <p class="dek">The paper's third stage is four sentences and one appendix. This week we
+    expand it into the thing you would actually have to build — and find the two decisions
+    that determine whether it works.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 04 — the leak, answered</summary>
+      <div class="ans">
+        A task is a difficulty <span class="mono">d_i ~ U(0,1)</span>; a component adds
+        <span class="mono">δ</span> to the solve probability for a random 40% of tasks. If you
+        evaluate only on tasks that failed at round <span class="mono">r-1</span>, you are
+        conditioning on <span class="mono">d_i</span> being high or the component not applying.
+        The measured gain is then <b>upward-biased for components that help easy tasks</b> and
+        <b>downward-biased for components that help hard ones</b> — because easy tasks leave the
+        pool before the component is tested on them. With 3 rounds and a baseline near 31%, a
+        component that helps uniformly looks like it gains about <span class="mono">1.6×</span>
+        its true effect in round 1 and about <span class="mono">0.5×</span> by round 3.
+        <br><br>
+        The one-line fix: <b>evaluate each round on a fixed held-out set, and use the failed-set
+        evaluation only to <em>select</em> what to analyse, never to <em>report</em> a gain.</b>
+        The paper's Table 5 inventory is a selection artefact of exactly this process; that is
+        fine, but the pass-rate numbers it reports should come from the full split (and in Table 2
+        they do).
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this lecture</p><ol>
+      <li><a href="#what">What SFT on trajectories actually optimises</a></li>
+      <li><a href="#mask">The mask: the paper's quietest important decision</a></li>
+      <li><a href="#config">The configuration, and why each number is what it is</a></li>
+      <li><a href="#filter">Filtering: the decision that changes the result</a></li>
+      <li><a href="#widget">Instrument: the loss ledger</a></li>
+      <li><a href="#knife">Knife-edge · Lab 5 · Problems</a></li>
+    </ol></div>
+
+    <h2 id="what">1 · What SFT on trajectories actually optimises</h2>
+    <p>
+      A trajectory is a token sequence with an unusual property: most of it was not written by
+      the model you are training. Tool outputs, file contents, error messages and reviewer
+      reasoning are all in the same sequence as the student's actions. Standard next-token
+      training would make the model predict the environment.
+    </p>
+    <p>
+      So we mask. For each token position <span class="mono">i</span>, a weight
+      <span class="mono">m_i ∈ {0,1}</span> selects whether it contributes to the loss:
+    </p>
+    <pre><code>L(θ) = − Σ_i  m_i · log π_θ( x_i | x_&lt;i )   /   Σ_i m_i</code></pre>
+    <p>
+      In agent SFT, <span class="mono">m_i = 1</span> for tokens the student <em>emitted</em> —
+      its reasoning and its action — and <span class="mono">m_i = 0</span> for observations and
+      for anything the harness injected. The paper adds one more class to the mask:
+      "masking any inadvertent reviewer-perspective reasoning from the loss." If a replacement
+      response slipped in with a sentence like "the student forgot to reload the workbook", that
+      sentence is <em>about</em> the student, not <em>by</em> it, and it must not be learned.
+    </p>
+
+    <div class="callout warn">
+      <span class="lbl">Why this is not a cosmetic detail</span>
+      <p>An unmasked token about the student's error teaches the model to narrate its own failures
+      in the third person — a style artefact that surfaces at deployment as bizarre meta-commentary
+      and, worse, as a <em>prediction of failure</em> rather than an action that avoids it. The paper
+      treats this as a data-hygiene step (Appendix D). It is the difference between distilling a
+      policy and distilling a transcript.</p>
+    </div>
+
+    <h2 id="mask">2 · The mask, in a concrete sequence</h2>
+    <p>Here is one turn of a reviewed trajectory, marked up. Only the teal spans carry gradient.</p>
+<pre><code>[SYS]    You are an agent that solves tasks in a Linux sandbox…          <span style="color:#726e65">m=0</span>
+[TASK]   Fill the Q3 column of Summary… do not touch the example row.   <span style="color:#726e65">m=0</span>
+<span style="color:#6fd7c9">[ASST]   I'll reload the workbook and read the cached values first.</span>      <span style="color:#6fd7c9">m=1</span>
+<span style="color:#6fd7c9">         python -c "…data_only=True…"</span>                                <span style="color:#6fd7c9">m=1</span>
+[OBS]    2023-07 41200  2023-08 39800 …                                 <span style="color:#726e65">m=0</span>
+<span style="color:#6fd7c9">[ASST]   The example row is row 2; I will start at row 3 and assert it.</span> <span style="color:#6fd7c9">m=1</span>
+<span style="color:#6fd7c9">         python solution.py</span>                                          <span style="color:#6fd7c9">m=1</span>
+[OBS]    exit 0                                                          <span style="color:#726e65">m=0</span>
+<span style="color:#e2786d">[REVIEW] "Student skipped the pre-filled guard at t=4; replaced with…"</span>  <span style="color:#e2786d">m=0  ← must be masked</span>
+</code></pre>
+    <p>
+      Note what is <em>not</em> masked: the student's own incorrect proposal, when it was
+      rejected. The paper keeps the reviewed trajectory, not a cleaned one — but only the
+      <em>accepted</em> response enters the student-visible context, so a rejected proposal never
+      appears in the sequence at all. The distinction matters: you cannot learn from a proposal
+      that was replaced, because you never see it; you learn from the replacement, which is
+      presented as if the student had written it.
+    </p>
+
+    <div class="callout gold">
+      <span class="lbl">The philosophical oddity worth naming</span>
+      <p>The student is trained on actions it did not take, presented as its own. This is standard
+      in imitation learning and unusual in agent training, where on-policy data is prized. The
+      paper's bet is that <em>representability in the target action space</em> matters more than
+      <em>provenance</em>. Table 3 supports the bet; it does not explain it.</p>
+    </div>
+
+    <h2 id="config">3 · The configuration, and why each number is what it is</h2>
+    <p>Appendix E.3 is unusually complete. Read it as a set of constraints rather than a recipe.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Setting</th><th class="n">Value</th><th>What it constrains</th></tr></thead>
+        <tbody>
+          <tr><td>Method</td><td class="n">LoRA SFT</td><td>Cheap enough to run per domain; no full-parameter updates.</td></tr>
+          <tr><td>Rank / alpha</td><td class="n">32 / 32</td><td>Capacity for behavioural change without rewriting the model. α = r means no extra scaling.</td></tr>
+          <tr><td>Batch size</td><td class="n">8</td><td>Small; with 2 epochs over ~500 trajectories, that is ~125 optimizer steps per epoch — enough for format and procedure, not for knowledge.</td></tr>
+          <tr><td>Sequence length</td><td class="n">65,536</td><td>Long enough for multi-turn trajectories with long bash outputs. This is a <em>truncation policy</em> as much as a memory setting.</td></tr>
+          <tr><td>Epochs</td><td class="n">2</td><td>Two passes over 282–500 examples. More would memorise; fewer would not move format.</td></tr>
+          <tr><td>LR schedule</td><td class="n">2e-4 → 1e-6, 5% warmup, linear</td><td>Standard LoRA peak; the long decay stabilises the second epoch.</td></tr>
+          <tr><td>Seed</td><td class="n">42</td><td>Single run. See Week 12 on what this costs you.</td></tr>
+          <tr><td>Per-domain training</td><td class="n">separate</td><td>Three checkpoints, not one. The paper never tests a single multi-domain student.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      The batch-size and epoch numbers tell you what kind of learning this is. With ~500
+      examples, two epochs, and a rank-32 adapter, you are not teaching chemistry. You are
+      teaching <em>form</em>: when to reload, when to assert, when to stop. That is precisely the
+      set of behaviours Table 4 measures — and precisely why USPTO's knowledge-heavy behaviours
+      are the ones that fail to transfer.
+    </p>
+
+    <h2 id="filter">4 · Filtering: the decision that changes the result</h2>
+    <p>
+      Appendix D contains the most surprising sentence in the paper. On SpreadsheetBench and
+      AppWorld, a trial is kept only if the verifier reward is 1.0 and the run finished without an
+      execution exception. On USPTO, <em>every</em> collected trial is kept — and "training on
+      this full USPTO set also yields higher test performance than keeping successes only."
+    </p>
+    <p>
+      This is a genuine tension with the standard recipe, and it is worth thinking through rather
+      than memorising.
+    </p>
+    <div class="grid2">
+      <div class="card"><span class="tag">Why success-only filtering helps</span><h3>It removes noise</h3>
+        <p>A failed trajectory's last turns are often a flailing agent. Training on them teaches
+        flailing. With a strong reviewer, failures are rare and unrepresentative anyway.</p></div>
+      <div class="card"><span class="tag">Why keeping failures helps</span><h3>It teaches recovery</h3>
+        <p>Agent competence is largely error recovery: notice the wrong path, back out, re-derive.
+        A dataset of only clean runs teaches a policy that has never seen an error and does not
+        recognise one. USPTO needs recovery because the search space is large.</p></div>
+    </div>
+    <p>
+      Note also that the two filtering regimes are applied to <em>different</em> domains with
+      different failure economics, so this is not a controlled comparison. Treat it as a
+      hypothesis: <strong>filtering should depend on whether the recoverable-failure rate is high
+      relative to the success rate.</strong> That is testable, and nobody has tested it.
+    </p>
+
+    <h2 id="widget">5 · Instrument: the loss ledger</h2>
+    <p>
+      Toggle the mask and the filtering policy and watch the effective training signal change.
+      The token accounting is illustrative; the percentages are computed from the sequence
+      structure shown above.
+    </p>
+
+    <div class="widget" id="loss-widget">
+      <div class="widget-head"><h4>LOSS LEDGER</h4><span class="whisper">1 trajectory · 1 turn</span></div>
+      <div class="controls">
+        <button class="btn on" id="m-review" aria-pressed="true">Mask reviewer reasoning</button>
+        <button class="btn on" id="m-obs" aria-pressed="true">Mask observations</button>
+        <button class="btn" id="m-sys" aria-pressed="false">Mask system prompt</button>
+        <button class="btn" id="f-fail" aria-pressed="false" style="margin-left:auto">Keep failed trajectories</button>
+      </div>
+      <div id="loss-out"></div>
+    </div>
+
+    <p>
+      With observations unmasked, the model spends most of its gradient predicting file contents
+      and exit codes — the highest-entropy, least-useful tokens in the sequence. With reviewer
+      reasoning unmasked, it learns to describe the student in the third person. Both are easy to
+      do by accident, and neither shows up as an error; the loss simply goes down for the wrong
+      reason.
+    </p>
+
+    <h2 id="knife">6 · Knife-edge: SFT on agent data</h2>
+    <div class="knife">
+      <div class="knife-h">KNIFE-EDGE · supervised fine-tuning</div>
+      <div class="knife-grid">
+        <div class="good"><h5>Works well when</h5>
+          <ul>
+            <li>The demonstrated behaviour is <strong>representable in the target action space</strong> — the student could have typed it.</li>
+            <li>You mask <strong>observations and foreign reasoning</strong>, and check by printing the loss-bearing tokens.</li>
+            <li>Capacity is sized to the change: LoRA r=32 for form and procedure.</li>
+            <li>You train per domain when the behaviours conflict; you merge only with evidence.</li>
+          </ul></div>
+        <div class="bad"><h5>Quietly fails when</h5>
+          <ul>
+            <li><strong>Loss on observations</strong> — the model learns to hallucinate tool output fluently.</li>
+            <li><strong>Format lock-in</strong>: the student reproduces the reviewer's phrasing and stops adapting.</li>
+            <li><strong>Truncation at 65k</strong> silently cuts the verification tail of the longest trajectories — exactly the part you wanted.</li>
+            <li><strong>Single seed, 2 epochs</strong>: a 3-point difference may be noise, and the paper reports no error bars.</li>
+          </ul></div>
+        <div class="fix"><h5>How to fix it</h5>
+          <ul>
+            <li>Print the <strong>unmasked token stream</strong> for three trajectories before training. Every time.</li>
+            <li>Hold out a <strong>trajectory-level</strong> split, not a task-level one, so near-duplicates cannot leak.</li>
+            <li>Track <strong>behavioural detectors</strong> on the checkpoint, not just task score — the paper's Table 4 is the right instrument.</li>
+            <li>Run <strong>three seeds</strong> on the headline comparison. Two epochs is cheap; the variance estimate is not.</li>
+          </ul></div>
+      </div>
+    </div>
+
+    <h2 id="lab">Lab 5 — train something small, and look at what it learned</h2>
+    <div class="problem">
+      <div class="ph"><span>LAB 05</span><span>·</span><span>CPU or 1 GPU-hour</span></div>
+      <h3>Masked SFT on 500 synthetic agent trajectories</h3>
+      <p>Use <code>labs/w05/</code>: 500 templated trajectories over a four-tool toy environment,
+      with gold actions and a held-out 100. Train two adapters on a small open model: one with a
+      correct mask, one with observations included in the loss. Evaluate on (a) task success and
+      (b) a behavioural detector set of five rules you write yourself.</p>
+      <p><strong>Produce:</strong> the success/detector table for both adapters, plus a sample of
+      five generations from the unmasked model at a turn where an observation would appear. The
+      second artefact is the point of the lab.</p>
+      <div class="meta">If the unmasked model invents plausible file contents, you have reproduced
+      the failure mode. Describe how you would detect it in a production log.</div>
+    </div>
+
+    <h3>Ponder</h3>
+    <details class="qa"><summary><span class="qn">Q5.1</span> Why does the paper train one checkpoint per domain instead of one model on all three?</summary>
+      <div class="ans">Because the behaviours are domain-specific and partly contradictory: spreadsheet discipline says "edit in place and preserve examples", chemistry says "enumerate candidates and canonicalise". With ~1,300 trajectories total and a rank-32 adapter, a single model would average the policies. There is also an evaluation reason: separate checkpoints keep Table 2 interpretable. What is lost is the interesting claim — that harness behaviours <em>accumulate</em> in one model, which the conclusion explicitly names as future work ("distilling many domain- and task-specific harnesses into a shared model").</div></details>
+    <details class="qa"><summary><span class="qn">Q5.2</span> The paper keeps all USPTO trials but only successful SpreadsheetBench trials. Is that inconsistent?</summary>
+      <div class="ans">It is unprincipled in the sense that no criterion is stated, but the two domains differ in a way that makes the choices defensible. SpreadsheetBench success is verifiable and cheap to re-collect, and failures are mostly silent-corruption cases where the trajectory teaches the corruption. USPTO has a large, partially explored candidate space where <em>how you search</em> matters, so failed search traces carry information about pruning. The honest reading: the filtering rule is a hyperparameter tuned per domain, and the paper reports one comparison (USPTO: full set &gt; successes only) without reporting the reverse experiment. A replication should run both.</div></details>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 05</span><span>·</span><span>answered in Week 6</span></div>
+      <h3>Build the detector before the trainer</h3>
+      <p>Write five deterministic trajectory detectors for the pattern list in
+      <code>labs/w05/patterns.md</code> (e.g. "reloads the workbook after saving"). Each must
+      return a boolean for a trajectory, with no LLM in the loop. Report the base rate of each
+      detector on the 500 training trajectories.</p>
+      <p>Then answer: if a detector fires on 92% of your trajectories <em>before</em> training,
+      what have you learned about whether it can measure what SFT added?</p>
+      <div class="meta">This is the methodological core of §4.5. Get it right and Week 10 is easy.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var segs = [
+    {k:"system", label:"system prompt", toks:480},
+    {k:"task", label:"task statement", toks:90},
+    {k:"student", label:"student reasoning", toks:140},
+    {k:"action", label:"student action (bash)", toks:210},
+    {k:"obs", label:"observation", toks:1240},
+    {k:"student", label:"student reasoning", toks:80},
+    {k:"action", label:"student action", toks:60},
+    {k:"obs", label:"observation", toks:6},
+    {k:"review", label:"reviewer reasoning", toks:320}
+  ];
+  var state = {review:true, obs:true, sys:false, keepFail:false};
+  var out = document.getElementById("loss-out");
+
+  function render(){
+    var total = 0, trained = 0;
+    segs.forEach(function(s){
+      total += s.toks;
+      var masked =
+        (s.k === "review" && state.review) ||
+        (s.k === "obs" && state.obs) ||
+        (s.k === "system" && state.sys) ||
+        (s.k === "task");
+      if (!masked) trained += s.toks;
+    });
+    var html = '<div style="display:flex;height:26px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.03)">';
+    segs.forEach(function(s){
+      var masked =
+        (s.k === "review" && state.review) ||
+        (s.k === "obs" && state.obs) ||
+        (s.k === "system" && state.sys) ||
+        (s.k === "task");
+      var col = masked ? "#2a2f3b" : (s.k === "student" ? "#6fd7c9" : "#f2a65a");
+      html += '<div title="'+s.label+' — '+s.toks+' tok — '+(masked?"masked":"loss")+'" style="width:'+(s.toks/total*100)+'%;background:'+col+';opacity:'+(masked?.55:.9)+'"></div>';
+    });
+    html += '</div>';
+    html += '<div class="legend"><span><i style="background:#6fd7c9"></i>student reasoning · loss</span>'
+         +  '<span><i style="background:#f2a65a"></i>action · loss</span>'
+         +  '<span><i style="background:#2a2f3b"></i>masked</span></div>';
+    html += '<div style="margin-top:16px" class="small">'
+         + '<b style="color:var(--paper)">'+(100*trained/total).toFixed(1)+'%</b> of tokens carry gradient ('
+         + trained.toLocaleString()+' of '+total.toLocaleString()+'). '
+         + (state.obs ? 'Observations are excluded — the model is not learning to predict the environment.'
+                      : '<span class="dn">Observations are <em>included</em>: 1,246 of the loss-bearing tokens are text the model did not write, and the largest single block is a file dump.</span>')
+         + '</div>';
+    if (state.review) {
+      html += '<div class="small" style="margin-top:8px;color:var(--dim)">Reviewer reasoning is masked, so no third-person narration of the student enters the loss.</div>';
+    } else {
+      html += '<div class="small" style="margin-top:8px;color:var(--rose)">Reviewer reasoning is in the loss. The model will learn to say things like "the student skipped the guard" — about itself.</div>';
+    }
+    if (state.keepFail) {
+      html += '<div class="small" style="margin-top:12px;color:var(--gold)">Keeping failed trajectories adds recovery behaviour to the dataset — and, on domains with silent corruption, the corruption itself. Use a detector to check which one you got.</div>';
+    }
+    out.innerHTML = html;
+  }
+  function bind(id, key){
+    var b = document.getElementById(id);
+    b.addEventListener("click", function(){
+      state[key] = !state[key];
+      b.classList.toggle("on", state[key]);
+      b.setAttribute("aria-pressed", String(state[key]));
+      render();
+    });
+  }
+  bind("m-review","review"); bind("m-obs","obs"); bind("m-sys","sys"); bind("f-fail","keepFail");
+  render();
+})();
+</script>
+</body>
+</html>

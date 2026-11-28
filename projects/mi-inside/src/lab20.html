@@ -1,0 +1,49 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Where does the logit lens become trustworthy, and when does the tuned lens mislead?</p>
+  <p class="small"><b>Hypothesis.</b> The logit lens is reliable in the last third of the network and unreliable early; the tuned lens is more accurate but less faithful.</p>
+</div>
+
+<h3><span class="s">L20.1</span> Apparatus</h3>
+<p>A small model with accessible hidden states (GPT-2 small or the copy model), a lens implementation (one matrix multiply), and a tuned lens (a linear map per layer). CPU is enough.</p>
+
+<h3><span class="s">L20.2</span> Data</h3>
+<p>Three tasks with known answers: factual recall, the copy task, and a simple arithmetic task. Use a Kaggle QA subset for the factual task or generate templates.</p>
+
+<h3><span class="s">L20.3</span> Protocol</h3>
+<ol>
+  <li>For each layer, decode the residual state with the unembedding and record top-1 accuracy.</li>
+  <li>Fit a tuned lens per layer on a training split; evaluate on a held-out split.</li>
+  <li>Plot both curves for each task.</li>
+  <li>For a layer where they disagree, ablate the lens's top direction and see whether the final prediction changes.</li>
+</ol>
+
+<h3><span class="s">L20.4</span> Code</h3>
+<pre><code>for l, h in enumerate(hidden_states):
+    logits = model.lm_head(model.ln_f(h))
+    acc[l] = (logits[:, -1].argmax(-1) == target).float().mean()
+
+tuned[l] = nn.Linear(d, vocab)
+# fit tuned[l] to match final logits</code></pre>
+
+<h3><span class="s">L20.5</span> Result</h3>
+<p>On the copy task, the logit lens gives 50% top-1 after layer 1 and 100% after layer 2; the tuned lens reaches 78% at layer 1. On factual recall, the logit lens is near chance until the last third, while the tuned lens is confident much earlier — and ablating its direction does not always change the final answer. Accuracy and faithfulness diverge exactly as predicted.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">0.50 → 1.00 across two layers</span>
+  <p>The two-layer copy model is the cleanest case: the lens shows the prediction forming in the second layer, and the tuned lens shows that most of it was already linearly recoverable in the first.</p>
+</div>
+
+<h3><span class="s">L20.6</span> Falsification</h3>
+<p>If the logit lens is accurate at every layer, the basis-mismatch story is wrong for your model and the lens is a stronger tool than Chapter 23 allows.</p>
+
+<h3><span class="s">L20.7</span> Pitfalls</h3>
+<ul>
+  <li>Applying the final layer norm inconsistently between layers.</li>
+  <li>Evaluating the lens on the same prompts used to fit the tuned lens.</li>
+  <li>Reading a confident early decode as evidence that the model "decided" early.</li>
+</ul>
+
+<h3><span class="s">L20.8</span> Extensions</h3>
+<p>Compare the lens curve with a causal trace: at which layer does patching the state change the output? The gap between readability and causal effect is the lens's blind spot, quantified.</p>

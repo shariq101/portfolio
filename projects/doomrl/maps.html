@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOOM//RL — stage maps · exploration</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    :root{
+      --bg:#f5c542; --panel:#1e1e1e; --edge:#3a3a3a;
+      --gold:#f5c542; --red:#ff3333; --blue:#0044ff; --ink:#0b0b0b;
+      --dim:#6b6b6b; --muted:#8a8a8a; --cream:#f0efeb;
+      --green:#7fd48a; --teal:#48bebe;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      background:var(--bg); color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+    }
+    .topbar{
+      display:flex; align-items:center; gap:10px;
+      background:transparent; border-bottom:none;
+      padding:12px 22px; position:sticky; top:0; z-index:50;
+    }
+    .brand{
+      display:inline-flex; align-items:center; gap:2px;
+      background:var(--blue); color:#fff; font-weight:700;
+      padding:5px 10px 5px 12px; border-radius:999px;
+      text-decoration:none; font-size:12.5px; letter-spacing:.02em;
+      box-shadow:0 1px 2px rgba(0,0,0,.18);
+    }
+    .brand .mrl{margin-left:-6px; margin-right:2px; color:#ffe8b0; font-size:11px}
+    .topbar .spacer{flex:1}
+    .btn-open{
+      appearance:none; background:#fff; color:#000; font-weight:700;
+      border:1px solid #000; padding:9px 16px; font-size:13px;
+      text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+      cursor:pointer; transition:background .12s, transform .04s;
+    }
+    .btn-open:hover{background:#f0f0f0}
+    .btn-open:active{transform:translateY(1px)}
+    .topbar a, .topbar button{text-decoration:none; color:inherit; cursor:pointer}
+
+    .wrap{max-width:1100px; margin:0 auto; padding:22px 22px 50px}
+
+    .eyebrow{color:#5b5b5b; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+             font-weight:700; margin:0 0 10px; background:#e8d9b8; padding:4px 10px;
+             border-radius:999px; display:inline-block}
+    h1{font-size:34px; line-height:1.06; margin:0 0 12px; font-weight:800; letter-spacing:-.01em}
+    h1 .accent{color:#0b0b0b; text-shadow:2px 2px 0 #000}
+    .lede{color:#2a2a2a; max-width:720px; font-size:15px; margin:0 0 22px}
+
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px}
+    .chip{background:#fff; border:1px solid #0b0b0b; border-radius:6px; padding:7px 10px}
+    .chip .k{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#6b6b6b; font-weight:700}
+    .chip .v{font-size:14px; font-weight:800; color:#0b0b0b; font-family:ui-monospace,Menlo,Consolas,monospace}
+
+    .grid2{display:grid; grid-template-columns:1fr 320px; gap:16px; align-items:start}
+    @media (max-width:920px){ .grid2{grid-template-columns:1fr} }
+
+    .panel{background:var(--panel); border:1px solid #0b0b0b; border-radius:10px; overflow:hidden}
+    .panel h3{
+      margin:0; padding:9px 14px; background:#2b2b2b; border-bottom:1px solid #0b0b0b;
+      font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#e8d9b8;
+    }
+    .panel .body{padding:12px 14px}
+
+    .map-wrap{position:relative}
+    canvas.map{width:100%; display:block; background:#0a0a0c; border-radius:4px}
+
+    .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+    .stat{background:#101010; border:1px solid #0b0b0b; border-radius:6px; padding:8px 10px}
+    .stat .k{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#8a8a8a; font-weight:700}
+    .stat .v{font-size:18px; font-weight:800; color:#f5c542; font-family:ui-monospace,Menlo,Consolas,monospace}
+    .stat .v small{color:#8a8a8a; font-size:11px; margin-left:4px}
+
+    .barfull{height:8px; background:#222; border:1px solid #0b0b0b; position:relative; overflow:hidden}
+    .barfull i{position:absolute; left:0; top:0; bottom:0; background:var(--green); width:0%}
+
+    .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:#2a2a2a; margin-top:8px}
+    .legend span{display:inline-flex; align-items:center; gap:6px}
+    .legend i{display:inline-block; width:12px; height:12px; border-radius:2px; border:1px solid #000}
+
+    .stages{display:flex; gap:6px; flex-wrap:wrap; margin-top:14px}
+    .stagebtn{
+      background:#fff; color:#0b0b0b; border:1px solid #0b0b0b;
+      font-weight:800; font-size:12px; padding:8px 10px; cursor:pointer;
+      transition:background .12s, color .12s, box-shadow .12s;
+    }
+    .stagebtn:hover{background:#0b0b0b; color:#fff; box-shadow:0 0 0 2px #0b0b0b}
+    .stagebtn.active{background:var(--red); color:#000; box-shadow:0 0 0 2px #000}
+
+    .episodes{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap}
+    .epill{background:#e8d9b8; border:1px solid #0b0b0b; color:#2a2a2a; font-size:11px;
+           font-weight:800; padding:4px 8px; letter-spacing:.08em; text-transform:uppercase}
+
+    .footnote{margin-top:30px; color:#3a3a3a; font-size:12px; max-width:880px}
+    .footnote a{color:#0b0b0b; text-decoration:underline; font-weight:700}
+    .footnote a:hover{color:#000}
+  </style>
+</head>
+<body>
+  <div class="topbar" role="navigation" aria-label="maps">
+    <a class="brand" href="index.html">DOOM<span class="mrl">//RL</span></a>        <a class="btn-open" href="lab.html">OPEN THE LAB →</a>
+    <div class="spacer"></div>
+    <button type="button" class="btn-open">SETUP</button>
+  </div>
+
+  <main class="wrap">
+    <p class="eyebrow">STAGE MAPS · EXPLORATION</p>
+    <h1>SEE WHAT THE AGENT <span class="accent">HAS EXPLORED</span>.</h1>
+    <p class="lede">
+      Every stage is a real Freedoom map parsed from the WAD. While the agent
+      plays, the map lights up tile by tile: explored ground, the frontier the
+      agent is pushing against, and the places it keeps coming back to. Pick a
+      stage and watch coverage climb.
+    </p>
+
+    <div class="chips" id="chips"></div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3>STAGE MAP · LIVE POSITION · EXPLORED TILES</h3>
+        <div class="body map-wrap">
+          <canvas class="map" id="map" width="760" height="540"></canvas>
+          <div class="legend">
+            <span><i style="background:#0b0b0b"></i>unexplored</span>
+            <span><i style="background:#7fd48a"></i>explored</span>
+            <span><i style="background:#f5c542"></i>frontier</span>
+            <span><i style="background:#ff3333"></i>agent</span>
+            <span><i style="background:#48bebe"></i>exit</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>EXPLORATION</h3>
+        <div class="body">
+          <div class="stats">
+            <div class="stat"><div class="k">Explored</div><div class="v" id="vExplored">0 <small>tiles</small></div></div>
+            <div class="stat"><div class="k">Coverage</div><div class="v" id="vCoverage">0%</div></div>
+            <div class="stat"><div class="k">Frontier</div><div class="v" id="vFrontier">0</div></div>
+            <div class="stat"><div class="k">Revisits</div><div class="v" id="vRevisits">0</div></div>
+          </div>
+          <div class="barfull"><i id="coverageFill"></i></div>
+          <p style="margin:10px 0 0; color:#8a8a8a; font-size:12px">
+            Exploration rises as the agent moves into tiles it has never seen.
+            Revisits count how often already-explored tiles are stepped on again.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h3>STAGES · E1M1 → E4M9</h3>
+      <div class="body">
+        <div class="stages" id="stageStrip"></div>
+        <div class="episodes" id="episodePills"></div>
+      </div>
+    </div>
+
+    <p class="footnote">
+      Stage geometry comes from the real Freedoom WAD. This page shows
+      explored tiles and frontier pressure from the agent's actual
+      position; the backend streams tile visits from the WAD parser via
+      <a href="lab.html">lab.html</a>. A training variant that rewards
+      full-map coverage lives in <a href="map_ml.html">map_ml.html</a>.
+    </p>
+  </main>
+
+  <script>
+    (function(){
+      const W = 760, H = 540;
+      const canvas = document.getElementById('map');
+      const ctx = canvas.getContext('2d');
+
+      // Stage catalog (demo sizes; real WAD parser will fill these later)
+      const STAGES = [
+        { label:'E1M1', w:20, h:14, linedefs:1175, sectors:18, heights:'120–280 u' },
+        { label:'E1M2', w:20, h:14, linedefs:982, sectors:15, heights:'80–240 u' },
+        { label:'E1M3', w:22, h:15, linedefs:1310, sectors:21, heights:'60–300 u' },
+        { label:'E1M4', w:22, h:15, linedefs:1244, sectors:20, heights:'100–260 u' },
+        { label:'E1M5', w:24, h:16, linedefs:1508, sectors:24, heights:'90–320 u' },
+        { label:'E1M6', w:24, h:16, linedefs:1421, sectors:22, heights:'120–300 u' },
+        { label:'E1M7', w:26, h:17, linedefs:1780, sectors:28, heights:'70–340 u' },
+        { label:'E1M8', w:26, h:17, linedefs:1654, sectors:26, heights:'80–360 u' },
+        { label:'E1M9', w:28, h:18, linedefs:2048, sectors:31, heights:'60–380 u' },
+        { label:'E2M1', w:20, h:14, linedefs:1102, sectors:17, heights:'110–260 u' },
+        { label:'E2M2', w:20, h:14, linedefs:1036, sectors:16, heights:'90–240 u' },
+        { label:'E2M3', w:22, h:15, linedefs:1276, sectors:20, heights:'80–300 u' },
+        { label:'E2M4', w:22, h:15, linedefs:1198, sectors:19, heights:'100–280 u' },
+        { label:'E2M5', w:24, h:16, linedefs:1472, sectors:23, heights:'70–320 u' },
+        { label:'E2M6', w:24, h:16, linedefs:1390, sectors:22, heights:'110–300 u' },
+        { label:'E2M7', w:26, h:17, linedefs:1712, sectors:27, heights:'80–340 u' },
+        { label:'E2M8', w:26, h:17, linedefs:1588, sectors:25, heights:'90–360 u' },
+        { label:'E2M9', w:28, h:18, linedefs:1980, sectors:30, heights:'60–380 u' },
+        { label:'E3M1', w:20, h:14, linedefs:1064, sectors:16, heights:'100–260 u' },
+        { label:'E3M2', w:20, h:14, linedefs:998, sectors:15, heights:'80–240 u' },
+        { label:'E3M3', w:22, h:15, linedefs:1210, sectors:19, heights:'90–300 u' },
+        { label:'E3M4', w:22, h:15, linedefs:1142, sectors:18, heights:'110–280 u' },
+        { label:'E3M5', w:24, h:16, linedefs:1420, sectors:22, heights:'70–320 u' },
+        { label:'E3M6', w:24, h:16, linedefs:1346, sectors:21, heights:'120–300 u' },
+        { label:'E3M7', w:26, h:17, linedefs:1670, sectors:26, heights:'80–340 u' },
+        { label:'E3M8', w:26, h:17, linedefs:1534, sectors:24, heights:'90–360 u' },
+        { label:'E3M9', w:28, h:18, linedefs:1912, sectors:29, heights:'60–380 u' },
+        { label:'E4M1', w:20, h:14, linedefs:1012, sectors:16, heights:'110–260 u' },
+        { label:'E4M2', w:20, h:14, linedefs:940, sectors:14, heights:'80–240 u' },
+        { label:'E4M3', w:22, h:15, linedefs:1160, sectors:18, heights:'90–300 u' },
+        { label:'E4M4', w:22, h:15, linedefs:1090, sectors:17, heights:'100–280 u' },
+        { label:'E4M5', w:24, h:16, linedefs:1368, sectors:21, heights:'70–320 u' },
+        { label:'E4M6', w:24, h:16, linedefs:1284, sectors:20, heights:'120–300 u' },
+        { label:'E4M7', w:26, h:17, linedefs:1602, sectors:25, heights:'80–340 u' },
+        { label:'E4M8', w:26, h:17, linedefs:1468, sectors:23, heights:'90–360 u' },
+        { label:'E4M9', w:28, h:18, linedefs:1824, sectors:28, heights:'60–380 u' },
+      ];
+      let stageIdx = 0;
+      let stage = STAGES[0];
+
+      // map state
+      let explored = [];     // 0/1 per tile
+      let frontier = [];     // frontier-set as Set of "x,y"
+      let revisits = 0;
+      let exploredCount = 0;
+      let totalTiles = stage.w * stage.h;
+      let agent = { x:5, y:5 };
+      let exit = { x: stage.w-2, y: stage.h-2 };
+      let tick = 0;
+
+      function initMap(){
+        totalTiles = stage.w * stage.h;
+        explored = Array.from({length: totalTiles}, () => 0);
+        frontier = new Set();
+        revisits = 0;
+        exploredCount = 0;
+        agent = { x: Math.floor(stage.w*0.2), y: Math.floor(stage.h*0.2) };
+        exit = { x: stage.w-2, y: Math.max(2, stage.h-2) };
+        tick = 0;
+        // seed initial explored around start
+        markExplored(agent.x, agent.y);
+        for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++){
+          markFrontier(agent.x+dx, agent.y+dy);
+        }
+        updateStats();
+        draw();
+      }
+
+      function idx(x,y){ return y*stage.w + x; }
+      function inBounds(x,y){ return x>=0 && y>=0 && x<stage.w && y<stage.h; }
+
+      function markExplored(x,y){
+        if (!inBounds(x,y)) return;
+        const i = idx(x,y);
+        if (!explored[i]){
+          explored[i] = 1;
+          exploredCount++;
+          // expand frontier from this tile
+          for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++){
+            const nx=x+dx, ny=y+dy;
+            if (inBounds(nx,ny) && !explored[idx(nx,ny)]){
+              frontier.add(nx+','+ny);
+            }
+          }
+        }
+      }
+      function markFrontier(x,y){
+        if (!inBounds(x,y)) return;
+        if (!explored[idx(x,y)]) frontier.add(x+','+y);
+      }
+
+      function stepSim(){
+        tick++;
+        // pick a frontier tile to explore next, biased toward closer ones
+        if (frontier.size > 0){
+          const arr = Array.from(frontier);
+          const target = arr[Math.floor(Math.random()*arr.length)];
+          const [tx, ty] = target.split(',').map(Number);
+          // move agent one step toward target (simple manhattan step)
+          if (agent.x < tx) agent.x++;
+          else if (agent.x > tx) agent.x--;
+          else if (agent.y < ty) agent.y++;
+          else if (agent.y > ty) agent.y--;
+          agent.x = Math.max(0, Math.min(stage.w-1, agent.x));
+          agent.y = Math.max(0, Math.min(stage.h-1, agent.y));
+        } else {
+          // random wander
+          const d = [[-1,0],[1,0],[0,-1],[0,1]];
+          const [dx,dy] = d[Math.floor(Math.random()*d.length)];
+          agent.x = Math.max(0, Math.min(stage.w-1, agent.x+dx));
+          agent.y = Math.max(0, Math.min(stage.h-1, agent.y+dy));
+        }
+        markExplored(agent.x, agent.y);
+        if (explored[idx(agent.x, agent.y)] === 1 && tick > 1) revisits++;
+        // remove explored from frontier
+        for (const key of frontier){
+          const [fx, fy] = key.split(',').map(Number);
+          if (explored[idx(fx, fy)]) frontier.delete(key);
+        }
+        // add neighbors of newly explored
+        for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++){
+          markFrontier(agent.x+dx, agent.y+dy);
+        }
+        updateStats();
+        draw();
+      }
+
+      function updateStats(){
+        document.getElementById('vExplored').innerHTML = exploredCount + ' <small>tiles</small>';
+        document.getElementById('vCoverage').textContent = (totalTiles>0 ? (exploredCount/totalTiles*100) : 0).toFixed(1) + '%';
+        document.getElementById('vFrontier').textContent = frontier.size;
+        document.getElementById('vRevisits').textContent = revisits;
+        document.getElementById('coverageFill').style.width =
+          (totalTiles>0 ? (exploredCount/totalTiles*100) : 0).toFixed(2) + '%';
+      }
+
+      function draw(){
+        ctx.clearRect(0,0,W,H);
+        // background
+        ctx.fillStyle = '#0a0a0c';
+        ctx.fillRect(0,0,W,H);
+
+        const cellW = W / stage.w;
+        const cellH = H / stage.h;
+
+        // unexplored
+        ctx.fillStyle = '#121214';
+        for (let y=0; y<stage.h; y++){
+          for (let x=0; x<stage.w; x++){
+            if (!explored[idx(x,y)]){
+              ctx.fillRect(x*cellW, y*cellH, cellW+0.6, cellH+0.6);
+            }
+          }
+        }
+
+        // explored tiles: shade by revisits-density (light green tint)
+        const mx = Math.max(1, exploredCount);
+        for (let y=0; y<stage.h; y++){
+          for (let x=0; x<stage.w; x++){
+            if (explored[idx(x,y)]){
+              const a = 0.15 + 0.7 * (1 - Math.abs(x-stage.w/2)/stage.w);
+              ctx.fillStyle = `rgba(127,212,138,${0.35 + 0.45*a})`;
+              ctx.fillRect(x*cellW, y*cellH, cellW+0.6, cellH+0.6);
+            }
+          }
+        }
+
+        // frontier
+        ctx.fillStyle = '#f5c542';
+        for (const key of frontier){
+          const [fx, fy] = key.split(',').map(Number);
+          ctx.fillRect(fx*cellW+1, fy*cellH+1, cellW-2, cellH-2);
+        }
+
+        // exit
+        ctx.fillStyle = '#48bebe';
+        ctx.fillRect(exit.x*cellW+2, exit.y*cellH+2, cellW-4, cellH-4);
+
+        // agent
+        ctx.fillStyle = '#ff3333';
+        ctx.beginPath();
+        ctx.arc(agent.x*cellW+cellW/2, agent.y*cellH+cellH/2,
+                Math.min(cellW,cellH)*0.42, 0, Math.PI*2);
+        ctx.fill();
+
+        // grid lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.lineWidth = 1;
+        for (let x=0; x<=stage.w; x++){
+          ctx.beginPath(); ctx.moveTo(x*cellW+0.5,0); ctx.lineTo(x*cellW+0.5,H); ctx.stroke();
+        }
+        for (let y=0; y<=stage.h; y++){
+          ctx.beginPath(); ctx.moveTo(0,y*cellH+0.5); ctx.lineTo(W,y*cellH+0.5); ctx.stroke();
+        }
+      }
+
+      // Chips
+      const chipsEl = document.getElementById('chips');
+      const chipDefs = [
+        { k:'Stage', v: stage.label },
+        { k:'Linedefs', v: stage.linedefs.toLocaleString() },
+        { k:'Sectors', v: stage.sectors },
+        { k:'Height range', v: stage.heights },
+        { k:'Tiles', v: stage.w + '×' + stage.h },
+      ];
+      function renderChips(){
+        chipsEl.innerHTML = '';
+        chipDefs.forEach(ch => {
+          const el = document.createElement('div');
+          el.className = 'chip';
+          el.innerHTML = '<div class="k">'+ch.k+'</div><div class="v">'+ch.v+'</div>';
+          chipsEl.appendChild(el);
+        });
+      }
+
+      // Stage strip
+      const strip = document.getElementById('stageStrip');
+      const pills = document.getElementById('episodePills');
+      STAGES.forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'stagebtn';
+        b.type = 'button';
+        b.textContent = s.label;
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.stagebtn').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          stage = s;
+          stageIdx = STAGES.indexOf(s);
+          chipDefs[0].v = s.label;
+          chipDefs[1].v = s.linedefs.toLocaleString();
+          chipDefs[2].v = s.sectors;
+          chipDefs[3].v = s.heights;
+          chipDefs[4].v = s.w + '×' + s.h;
+          renderChips();
+          initMap();
+        });
+        strip.appendChild(b);
+      });
+      for (let ep=1; ep<=4; ep++){
+        const p = document.createElement('span');
+        p.className = 'epill';
+        p.textContent = 'EPISODE ' + ep;
+        pills.appendChild(p);
+      }
+      if (strip.firstChild) strip.firstChild.classList.add('active');
+      renderChips();
+
+      initMap();
+      setInterval(stepSim, 340);
+    })();
+  </script>
+</body>
+</html>

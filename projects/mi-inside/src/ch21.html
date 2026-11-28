@@ -1,0 +1,100 @@
+<div class="ch-body">
+
+<p class="epigraph">Ablate, patch, swap, and intervene on the abstraction itself. Four tests; a circuit that passes one can fail the others.</p>
+
+<p>Discovery is not verification. This chapter covers the four ways a mechanistic claim is tested — necessity, sufficiency, interchange intervention, and causal abstraction — and shows why they can disagree, using a measured example where the disagreement is the whole story.</p>
+
+<div class="para" id="p21-1">
+  <div class="src">
+    <p class="pn">¶ 21.1 · Necessity</p>
+    <p class="quote">Causal verification tests whether the identified components are necessary for the behaviour, typically by ablation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Remove the component, measure the behaviour, compare with a control. The control is load-bearing: a random component of the same size, matched on activation statistics, tells you how much damage is generic. Without it, "ablation hurts" is uninformative in a network where everything is entangled.</p>
+      <p>Necessity is also intervention-dependent. Zero ablation pushes activations off-distribution; mean ablation preserves the mean and removes variance; resample ablation uses a different prompt's activation. Each answers a different question.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In the induction reproduction, ablating the top two induction heads leaves copy accuracy at 0.999, while ablating all four drops it to 0.489. Necessity is not a property of a head; it is a property of a head <em>given the others</em>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p21-2">
+  <div class="src">
+    <p class="pn">¶ 21.2 · Sufficiency</p>
+    <p class="quote">A circuit is sufficient if running only the circuit reproduces the behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Keep the circuit, ablate everything else, and see whether the behaviour survives. Sufficiency is the harder test because the rest of the network is usually providing a baseline — attention sinks, positional signals, the embedding itself. A circuit that is sufficient in isolation is a strong result.</p>
+      <p>Most papers report sufficiency on the task dataset only, which is a distribution-specific claim.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Sufficiency and necessity can come apart in both directions. A redundant circuit is sufficient but not necessary; a fragment of a distributed computation is necessary but not sufficient. Reporting one without the other is reporting half a mechanism.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p21-3">
+  <div class="src">
+    <p class="pn">¶ 21.3 · Interchange interventions</p>
+    <p class="quote">Interchange intervention testing and training compare and align a neural network with a high-level causal abstraction.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Take two inputs that differ in one high-level variable — base and source. Run the model on the base, but replace the internal representation of that variable with the source's. If the output changes as the abstraction predicts, the abstraction is causally correct for that variable.</p>
+      <p>This tests the <em>description</em>, not just the subgraph. A circuit can be necessary and sufficient and still fail IIA if the variable it claims to represent is not the variable the model computes with.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>IIA is the strongest test available short of out-of-distribution prediction, and it is rarely run because it requires a counterfactual dataset with controlled variables. When it is run, the failure rate is informative (Chapter 22).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p21-4">
+  <div class="src">
+    <p class="pn">¶ 21.4 · Causal abstraction</p>
+    <p class="quote">A high-level abstraction is causally correct if interventions on the high-level description produce the same causal effects as interventions on the low-level system.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Formally: a map <span class="term">Φ</span> from low-level states to high-level variables, and a requirement that the diagram commute. Intervene high, push down; push down, intervene low; the results must agree. The framework turns "is this a good explanation?" into a commuting-diagram check.</p>
+      <p>Its virtue is that it is falsifiable. Its cost is that it needs both a specified abstraction and a set of interventions, and most papers have neither.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey proposes causal abstraction as the route to validating proxy models (Chapter 37): a replacement model is a causal abstraction of the target, and its fidelity should be tested by commutation rather than by top-1 agreement alone.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p21-5">
+  <div class="src">
+    <p class="pn">¶ 21.5 · Why they disagree</p>
+    <p class="quote">The effectiveness of localisation and intervention depends on factors such as the hydra effect, beyond how accurately the localisation captures the computation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three mechanisms of disagreement. <b>Redundancy</b>: parallel implementations absorb single ablations. <b>Compensation</b>: the network re-routes after an intervention, especially if it is fine-tuned. <b>Off-distribution effects</b>: an ablation that removes the component also removes a baseline the rest of the network relies on.</p>
+      <p>The hydra effect is the name for the second: cut off one path and another grows. It is why localisation does not imply control.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The measured induction example is a clean case: two heads ablated, no effect; four ablated, half the performance gone. A paper that ablated two and concluded "these heads are not necessary" would be wrong, and its error would be invisible without the four-head condition.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 18</span>
+  <p>Four verifications on one circuit: mean ablation says necessary (drop 0.51), zero ablation says necessary (drop 0.47), two-head ablation says not necessary (drop 0.001), and IIA on the pointer variable succeeds on 71% of pairs. The claim you can make depends on which of these you ran — and all four are true.</p>
+</div>
+
+<h2><span class="s">21.6</span> Exercises</h2>
+<ol>
+  <li><b>Four tests.</b> Pick one circuit and run all four verifications. Where do they disagree?</li>
+  <li><b>Hydra.</b> Ablate a head, then fine-tune for 100 steps. Does the behaviour return, and through the same path?</li>
+  <li><b>IIA design.</b> Build a counterfactual dataset with one controlled variable. What fraction of pairs passes?</li>
+  <li><b>Control size.</b> Match a random ablation to your circuit's activation statistics. How much of the drop is generic?</li>
+</ol>
+
+</div>

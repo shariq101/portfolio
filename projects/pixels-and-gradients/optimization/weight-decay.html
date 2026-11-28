@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weight decay, done properly · Pixels & Gradients</title>
+<meta name="description" content="Why L2 regularisation is weight decay only for SGD, what AdamW changes, and how to tune λ against a moving learning rate.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="weight-decay" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link active" href="../optimization/weight-decay.html" aria-current="page"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Optimization · chapter eight</div><h1>Weight decay, done properly</h1><p class="standfirst">Why L2 regularisation is weight decay only for SGD, what AdamW changes, and how to tune λ against a moving learning rate.</p><div class="chips"><span class="chip part">Part II · Optimization</span><span class="chip">7 min read</span><span class="chip accent">1 interactive</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>Regularisation is the art of making a model prefer simpler explanations. Weight decay is the simplest regulariser: penalise large weights, on the theory that a function with smaller coefficients is smoother and less likely to amplify noise. The theory is old; the practice is full of traps, because the same penalty means different things under different optimizers.</p>
+<p>This chapter derives the equivalence between L2 regularisation and weight decay, shows exactly where it breaks under Adam, and turns the fix into a tuning procedure.</p>
+<h2 id="8-1-the-penalty-and-the-prior">8.1 The penalty and the prior</h2>
+<p>Add an L2 penalty to the task loss:</p>
+<div class="eq">$$
+L(\theta; D) = L_{\text{task}}(\theta; D) + \frac{\lambda}{2}\|\theta\|_2^2.
+$$</div>
+<p>This is <strong>ridge regression</strong> in the linear case, <strong>Tikhonov regularisation</strong> in inverse problems, and <strong>weight decay</strong> in deep learning. The three names come from three communities that discovered the same quadratic penalty.</p>
+<p>The probabilistic reading: if the weights have a zero-mean Gaussian prior with variance $1/\lambda$, then the negative log posterior is the task loss plus the penalty. Weight decay is maximum a posteriori estimation. The Gaussian prior says "large weights are a priori unlikely"; the penalty makes the model pay for them.</p>
+<p>The gradient is</p>
+<div class="eq">$$
+\nabla_\theta L = \nabla_\theta L_{\text{task}} + \lambda \theta.
+$$</div>
+<p>Under plain SGD with learning rate $\eta$,</p>
+<div class="eq">$$
+\theta^{(t+1)} = \theta^{(t)} - \eta\left(g_{\text{task}} + \lambda\theta^{(t)}\right)
+= (1-\eta\lambda)\,\theta^{(t)} - \eta\, g_{\text{task}}.
+$$</div>
+<p>The parameter is multiplied by $(1-\eta\lambda)$ before the task update. That is literally a decay of the weights, which is where the name comes from. For this reason, SGD users often speak of "weight decay" and "L2 regularisation" interchangeably. Under SGD, they are the same update.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Decay is a function of the learning-rate budget</span></div><div class="box-body"><p>The factor $(1-\eta\lambda)$ is applied once per step. Over $T$ steps with a constant rate, the cumulative shrinkage is $(1-\eta\lambda)^T \approx e^{-\eta\lambda T}$. If you halve the learning rate and double the number of steps, the total decay is approximately unchanged. If you keep the steps and halve the rate, you halve the decay. This is why weight decay cannot be tuned independently of the schedule: the schedule changes the total shrinkage.</p></div></aside>
+<h2 id="8-2-where-the-equivalence-breaks">8.2 Where the equivalence breaks</h2>
+<p>The derivation used one fact: the update is linear in the gradient. Adam's update is not. Write Adam's update for one coordinate as</p>
+<div class="eq">$$
+\Delta\theta_i = -\eta\,\frac{\hat m_i}{\sqrt{\hat v_i}+\epsilon}.
+$$</div>
+<p>If you add $\lambda\theta_i$ to the gradient, it enters both $\hat m_i$ and $\hat v_i$. The denominator is a running estimate of the gradient scale, so a coordinate with large task gradients has a large $\hat v_i$ and the decay term is <strong>divided by that large scale</strong>. A coordinate with small gradients has a small $\hat v_i$ and is decayed more strongly. The result is not uniform shrinkage; it is shrinkage whose strength depends on the gradient history of each parameter.</p>
+<p>This is not a small technicality. Loshchilov and Hutter (2019) showed that the coupled version can be markedly worse, and that decoupling the decay restores the intended behaviour. The fix is <strong>AdamW</strong>:</p>
+<div class="eq">$$
+\theta^{(t+1)} = \theta^{(t)} - \eta\lambda\,\theta^{(t)} - \eta\,\frac{\hat m}{\sqrt{\hat v}+\epsilon}.
+$$</div>
+<p>The decay is applied directly to the parameter, outside the moment estimates. It is still proportional to the learning rate, but it is no longer rescaled by $\sqrt{\hat v}$. Every parameter feels the same proportional pull.</p>
+<figure class="widget" data-widget="wd" data-config="{&quot;title&quot;: &quot;L2 inside Adam vs decay outside Adam&quot;, &quot;hint&quot;: &quot;one parameter · task optimum at θ = 2&quot;, &quot;wd&quot;: 0.1, &quot;lr&quot;: 0.05}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The widget isolates the effect. With no regularisation, Adam converges to $\theta=2$. With L2 inside the moments, the equilibrium shifts, but the shift depends on the gradient scale and is not the uniform pull you asked for. With AdamW, the parameter is pulled toward zero every step and settles at a different point. The three curves diverge, and the divergence is not a bug in any of them; it is a difference in what the penalty means.</p>
+<h2 id="8-3-what-decay-does-to-the-solution">8.3 What decay does to the solution</h2>
+<p>Weight decay has three effects, and it is worth separating them.</p>
+<p><strong>Shrinkage.</strong> It reduces the norm of the weights, which reduces the Lipschitz constant of the function and makes the loss surface smoother. In a linear model, it is exactly the ridge solution.</p>
+<p><strong>Effective capacity.</strong> It restricts the function class, trading bias for variance. On small datasets this is often the difference between memorising and generalising.</p>
+<p><strong>Implicit bias.</strong> Among solutions with similar training loss, decay prefers smaller weights. In overparameterised networks, this can select a different function, not just a smaller one. The effect is related to, but not identical with, the implicit bias of the optimizer itself.</p>
+<p>It does <strong>not</strong> follow that "smaller weights are always better". Normalisation layers make the function invariant to the scale of the preceding weights, so decaying them may do nothing to the function while changing the optimisation dynamics. Biases and scale parameters are often excluded from decay for this reason. The standard practice is two parameter groups: decay for weight matrices, no decay for biases and normalisation parameters.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">Weight decay is not a universal constant</span></div><div class="box-body"><p>A value of `wd=0.05` means something different at learning rate $10^{-3}$ than at $10^{-4}$, and something different for a 10-layer network than for a 100-layer one. When you copy a recipe, copy the learning rate, the batch size, the schedule <strong>and</strong> the decay together. If you change the schedule, re-check the decay; the total shrinkage has changed even if the coefficient has not.</p></div></aside>
+<h2 id="8-4-tuning">8.4 Tuning λ</h2>
+<p>There is no closed form, but there is a procedure.</p>
+<ol><li><strong>Fix the learning rate and schedule first.</strong> Decay interacts with both; tuning it against a moving target wastes runs.</li><li><strong>Sweep logarithmically.</strong> Try $\lambda \in \{0, 10^{-4}, 10^{-3}, 10^{-2}, 10^{-1}\}$ at the chosen scale. In AdamW, 0.01–0.1 is a common range for ViTs; 0.1 for LLMs; 5e-4 for SGD on ResNets.</li><li><strong>Look at both losses.</strong> If training loss rises while validation improves, decay is acting as a regulariser. If both rise, it is too strong.</li><li><strong>Check the norm.</strong> Plot $\|\theta\|$ over training. A healthy run usually reaches a plateau; a norm that collapses to zero means the decay dominates.</li><li><strong>Re-tune after changing batch size.</strong> Large batches often need slightly more decay, because each step sees more data and the model can fit more.</li></ol>
+<p>Typical starting points:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Setting</th><th style="text-align:left">λ</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left">SGD, ResNet-50, ImageNet</td><td style="text-align:left">1e-4 – 5e-4</td><td style="text-align:left">coupled with lr 0.1</td></tr><tr><td style="text-align:left">AdamW, ViT fine-tune</td><td style="text-align:left">0.01 – 0.1</td><td style="text-align:left">no decay on norm/bias</td></tr><tr><td style="text-align:left">AdamW, ViT from scratch</td><td style="text-align:left">0.05 – 0.3</td><td style="text-align:left">longer schedules need more</td></tr><tr><td style="text-align:left">AdamW, LLM pretraining</td><td style="text-align:left">0.1</td><td style="text-align:left">with lr 3e-4, β₂ 0.95</td></tr><tr><td style="text-align:left">LoRA / adapters</td><td style="text-align:left">0.01</td><td style="text-align:left">small parameter count</td></tr><tr><td style="text-align:left">Diffusion</td><td style="text-align:left">0.01</td><td style="text-align:left">EMA of weights often used</td></tr></tbody></table></div>
+<p>These are starting points, not recommendations. The right value is the one your ablation supports.</p>
+<h2 id="8-5-decay-and-the-rest-of-the-regularisation-stack">8.5 Decay and the rest of the regularisation stack</h2>
+<p>Weight decay is one tool among several, and they are not independent.</p>
+<ul><li><strong>Dropout</strong> randomly zeroes activations; it is a different prior (sparsity in the activation pattern) and interacts with decay. Using both is common; using both at high strength usually underfits.</li><li><strong>Label smoothing</strong> changes the target distribution; it reduces overconfidence and often improves calibration. It does not shrink weights.</li><li><strong>Augmentation</strong> changes the data distribution; it is usually the strongest regulariser in vision and should be tuned before decay.</li><li><strong>Early stopping</strong> limits the number of steps; it is a regulariser in time, and it interacts with the schedule.</li><li><strong>EMA of weights</strong> averages checkpoints; it reduces variance and often improves accuracy. It is not a substitute for decay.</li><li><strong>SAM</strong> (sharpness-aware minimisation) explicitly seeks flat minima by perturbing the weights before computing the gradient. It is more expensive (two forward–backward passes) and often complementary to decay.</li></ul>
+<p>The practical order is: get the data and augmentation right, then the schedule and learning rate, then weight decay, then the exotic regularisers. Most of the gain is in the first two.</p>
+<h2 id="8-6-code-two-parameter-groups">8.6 Code: two parameter groups</h2>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>decay, no_decay = [], []
+for name, p in model.named_parameters():
+    if not p.requires_grad:
+        continue
+    if p.ndim &lt; 2 or &quot;bias&quot; in name or &quot;norm&quot; in name:
+        no_decay.append(p)
+    else:
+        decay.append(p)
+
+opt = torch.optim.AdamW([
+    {&quot;params&quot;: decay, &quot;weight_decay&quot;: 0.05},
+    {&quot;params&quot;: no_decay, &quot;weight_decay&quot;: 0.0},
+], lr=3e-4, betas=(0.9, 0.95))</code></pre></div>
+<p>This is the pattern used in most ViT and LLM codebases. The `ndim &lt; 2` rule excludes biases and normalisation scales; the name checks catch the rest. It is a heuristic, not a theorem, but it is a good default.</p>
+<p>To see the difference between coupled and decoupled decay in one line:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code># coupled: decay enters the gradient (and therefore the moments)
+loss = task_loss + 0.5 * wd * sum((p ** 2).sum() for p in model.parameters())
+
+# decoupled: decay is applied to the parameter, outside the optimizer&#x27;s moments
+for p in model.parameters():
+    p.data.mul_(1 - lr * wd)</code></pre></div>
+<p>If you use `torch.optim.AdamW`, the second line is already inside the optimizer. Do not add it again.</p>
+<h2 id="8-7-the-frontier">8.7 The frontier</h2>
+<p><strong>Decay in new optimizers.</strong> Lion uses a larger weight decay than AdamW because its sign-like updates have a different effective scale; Muon applies decay per matrix; schedule-free methods change the relationship between decay and the number of steps. There is no settled theory of "the right decay" for a new update rule, only ablations.</p>
+<p><strong>Decay and scaling laws.</strong> μP parameterisation gives a prescription for how learning rates should scale with width; weight decay does not yet have an equally clean rule. This is an open practical problem: a decay tuned on a 100M model may not transfer to a 10B one.</p>
+<p><strong>Decay as a prior over functions.</strong> The classical view treats decay as a prior over parameters. A function-space view would penalise smoothness or complexity directly. Some recent work connects decay to the curvature of the learned function; the connection is suggestive, not settled.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> Show that for SGD, L2 regularisation with coefficient $\lambda$ is equivalent to multiplying the weights by $(1-\eta\lambda)$ each step.</p>
+<p><strong>★ 2.</strong> With $\eta=0.1$ and $\lambda=0.01$, what fraction of the weights remains after 100 steps of pure decay? After 1,000?</p>
+<p><strong>★★ 3.</strong> Derive the AdamW update and show that it is not equivalent to adding $\lambda\theta$ to the gradient. Use a scalar with constant gradient to make the difference explicit.</p>
+<p><strong>★★ 4.</strong> You halve the learning rate and double the training steps. What happens to the total weight decay under SGD? Under AdamW? Does the optimal $\lambda$ change?</p>
+<p><strong>★★★ 5.</strong> Design an ablation that separates the effect of weight decay from the effect of the learning-rate schedule on a ViT fine-tuning task. What would you hold constant, and what would you report?</p>
+<p><strong>★★★ 6.</strong> Normalisation layers make the network invariant to the scale of preceding weights. Does weight decay on those weights do anything? Construct a small experiment to find out.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#8-1-the-penalty-and-the-prior">8.1 The penalty and the prior</a><a class="toc-h2" href="#8-2-where-the-equivalence-breaks">8.2 Where the equivalence breaks</a><a class="toc-h2" href="#8-3-what-decay-does-to-the-solution">8.3 What decay does to the solution</a><a class="toc-h2" href="#8-4-tuning">8.4 Tuning λ</a><a class="toc-h2" href="#8-5-decay-and-the-rest-of-the-regularisation-stack">8.5 Decay and the rest of the regularisation stack</a><a class="toc-h2" href="#8-6-code-two-parameter-groups">8.6 Code: two parameter groups</a><a class="toc-h2" href="#8-7-the-frontier">8.7 The frontier</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../optimization/adaptive.html"><span class="pager-dir">← Previous</span><span class="pager-title">One rate per parameter</span></a>
+        <a class="pager next" href="../optimization/frontier.html"><span class="pager-dir">Next →</span><span class="pager-title">The frontier</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

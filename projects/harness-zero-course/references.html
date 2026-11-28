@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>References — Harness-Zero course</title>
+<meta name="description" content="The paper, its neighbours, and the background reading — in the order you should read it, with one line on why each is here.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="refs">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Toolkit</span><span class="dot"></span><span>reading order</span><span class="dot"></span><span>v1 editions</span></div>
+    <h1>References</h1>
+    <p class="dek">Thirty-odd works, ordered by when they become useful rather than alphabetically.
+    Read the core paper twice: once before Week 1, once after Week 10.</p>
+
+    <h2 id="core">The core paper</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Work</th><th>Why it is here</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ye, Lu, Dong, Su, Song.</strong> <em>Harness-Zero: Harness Distillation via Agent-as-Harness.</em> arXiv:2609.24974v1, Sept 2026.</td>
+            <td>The object of study. Nine pages, four tables, five appendices that carry the method. Everything in Part II is anchored to this version.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="before">Before Week 1 — the two ideas you need</h2>
+    <ul class="reading">
+      <li><span class="rk">B1</span><span class="rt"><b>Yao et al., <em>ReAct: Synergizing Reasoning and Acting in Language Models</em> (2022)</b> arXiv:2210.03629
+        <span>Why: the origin of the interleaved loop. Read for the loop shape, not the results.</span></span></li>
+      <li><span class="rk">B2</span><span class="rt"><b>Yang et al., <em>SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering</em> (2024)</b> arXiv:2405.15793
+        <span>Why: the first serious argument that <em>interface design</em> — how actions and observations are formatted — is a first-class lever. The ancestor of the paper's <span class="mono">h</span>.</span></span></li>
+    </ul>
+
+    <h2 id="foundations">Weeks 1–6 — foundations</h2>
+    <ul class="reading">
+      <li><span class="rk">F1</span><span class="rt"><b>Lee, Nair, Zhang, Lee, Khattab, Finn, <em>Meta-harness: end-to-end optimization of model harnesses</em> (2026)</b> arXiv:2603.28052
+        <span>Why: the automated harness optimiser. Stage 1 of the paper can be this, and the code-as-harness comparator is this.</span></span></li>
+      <li><span class="rk">F2</span><span class="rt"><b>Lin, Liu, Pan, et al., <em>Agentic harness engineering: observability-driven automatic evolution of coding-agent harnesses</em> (2026)</b> arXiv:2604.25850
+        <span>Why: the second Stage-1 option; read for the observability loop rather than the results.</span></span></li>
+      <li><span class="rk">F3</span><span class="rt"><b>Ning, Tieu, Fu, et al., <em>Code as agent harness</em> (2026)</b> arXiv:2605.18747
+        <span>Why: the position the paper defines itself against. Eq. 2 is a formalisation of this view.</span></span></li>
+      <li><span class="rk">F4</span><span class="rt"><b>Zhou, Chai, Chen, et al., <em>Externalization in LLM agents: a unified review of memory, skills, protocols and harness engineering</em> (2026)</b> arXiv:2604.08224
+        <span>Why: the four-carrier taxonomy of Week 3, in review form. Skim; use it as a map.</span></span></li>
+      <li><span class="rk">F5</span><span class="rt"><b>Hinton, Vinyals, Dean, <em>Distilling the Knowledge in a Neural Network</em> (2015)</b> arXiv:1503.02531
+        <span>Why: the origin of the framing "train on a teacher's distribution". Note how far agent distillation has drifted from soft labels.</span></span></li>
+      <li><span class="rk">F6</span><span class="rt"><b>Thinking Machines Lab, <em>Tinker</em> (2025)</b> — supervised-training recipe
+        <span>Why: the exact LoRA recipe in Appendix E.3. Read for the defaults and what they imply about capacity.</span></span></li>
+    </ul>
+
+    <h2 id="paper-weeks">Weeks 7–10 — the neighbours that matter</h2>
+    <ul class="reading">
+      <li><span class="rk">N1</span><span class="rt"><b>Le et al., evaluation-harness sensitivity study (2026)</b>
+        <span>Why: the most awkward citation in the paper. Changing the harness moved performance more than the training method; cross-harness training did not transfer to a held-out minimal ReAct harness. Read this before Week 11.</span></span></li>
+      <li><span class="rk">N2</span><span class="rt"><b>Ning, Fu, Wei, et al., <em>EvoHarness-RL: learning self-evolving runtime harness for long-horizon LLM agents</em> (2026)</b> arXiv:2608.05446
+        <span>Why: the closest precedent for internalisation, on ALFWorld. Note that the workspace is retained at deployment.</span></span></li>
+      <li><span class="rk">N3</span><span class="rt"><b>Zhao et al., <em>OPHSD</em> (2026)</b>
+        <span>Why: distils privileged draft–verify and plan–solve workflows. No environment loop — which is why it never faces action-space mismatch.</span></span></li>
+      <li><span class="rk">N4</span><span class="rt"><b>Qian et al., strong-to-weak test-time harness transfer (2026)</b>
+        <span>Why: the test-time analogue. It keeps the harness at inference; Harness-Zero removes it. That single difference generates the paper's hardest constraints.</span></span></li>
+      <li><span class="rk">N5</span><span class="rt"><b>Zhang et al., <em>Training with harnesses: on-policy harness self-distillation for complex reasoning</em> (2026)</b> arXiv:2605.08741
+        <span>Why: the on-policy variant. Read for what changes when the trajectories are the student's own.</span></span></li>
+      <li><span class="rk">N6</span><span class="rt"><b>DeepSeek-AI, <em>DeepSeek-V4</em> (2026)</b> arXiv:2606.19348
+        <span>Why: one of the two frontier students in Table 1. Read the harness/eval section, not the architecture.</span></span></li>
+    </ul>
+
+    <h2 id="after">Weeks 11–14 — the rival programme</h2>
+    <ul class="reading">
+      <li><span class="rk">A1</span><span class="rt"><b>Chen et al., <em>HarnessForge: joint harness and policy evolution for adaptive agent systems</em> (2026)</b> arXiv:2606.01779
+        <span>Why: co-evolution. The strongest alternative to distillation, and the paper's one-paragraph dismissal deserves scrutiny.</span></span></li>
+      <li><span class="rk">A2</span><span class="rt"><b>Chen et al., <em>HarnessX: a composable, adaptive, and evolvable agent harness foundry</em> (2026)</b> arXiv:2606.14249
+        <span>Why: harnesses as a portfolio. The routing alternative the paper dismisses without measuring.</span></span></li>
+      <li><span class="rk">A3</span><span class="rt"><b>Chen, Xiao, Zhu, et al., <em>Co-harness: co-evolving harnesses and model weights for LLM agents</em> (2026)</b> arXiv:2607.22688
+        <span>Why: the most direct competitor. Read with one question: what happens to its gains when the harness is removed?</span></span></li>
+      <li><span class="rk">A4</span><span class="rt"><b>Anthropic, <em>Claude Code</em> (2026)</b> — documentation and harness design notes
+        <span>Why: the general-purpose harness that scores 15.9 on the 9B model. Read to understand why a rich harness can be an active harm at small scale.</span></span></li>
+      <li><span class="rk">A5</span><span class="rt"><b>LangChain, <em>DeepAgents</em> (2025)</b>
+        <span>Why: the abstraction <span class="mono">h*</span> is built on, and the 20.5 control. The gap 20.5 → 41.7 is what evolution bought.</span></span></li>
+    </ul>
+
+    <h2 id="how">How to read a paper in this field</h2>
+    <ol>
+      <li><strong>Find the baseline before the result.</strong> Every number is a difference from
+      something. If the something is a straw man, the number is decoration.</li>
+      <li><strong>Ask what is held fixed.</strong> In agent work, the harness is usually the hidden
+      variable. This paper's virtue is that it holds <span class="mono">h</span> fixed and says so.</li>
+      <li><strong>Separate the three claim types.</strong> Comparison (A beats B), intervention
+      (remove X, Y survives), and mechanism (Z happens at rate r). Papers often have one and
+      narrate three.</li>
+      <li><strong>Compute one number yourself.</strong> Recompute an average, a delta, or a rate.
+      The arithmetic catches more overreach than the prose does.</li>
+      <li><strong>Write the sentence the authors did not.</strong> Usually it is the limitation they
+      implied but did not state.</li>
+    </ol>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+</body>
+</html>

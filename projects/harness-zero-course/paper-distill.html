@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 10 — Tables 2–4: into the weights</title>
+<meta name="description" content="The distillation results, all four tables, the recovery audit over 28 behaviours, and the limitations section read as a list of open problems.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="p4">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 10</span><span class="dot"></span><span>Part II · The Paper</span><span class="dot"></span><span>§4.3–4.5 · §5</span></div>
+    <h1>Into the weights</h1>
+    <p class="dek">The harness is gone. What is left is a 9B model, one bash tool, and a set
+    of behaviours it did not have. This week we check whether the behaviours are real.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 09 — power, answered</summary>
+      <div class="ans">
+        At n=100 and a 31% baseline, the unpaired minimum detectable difference at 80% power is
+        about <b>18 points</b>; at 12% it is about <b>13 points</b>; at 50% it is about
+        <b>20 points</b>. That single calculation reframes the whole paper. The USPTO gains
+        (+29 on DeepSeek, +18 on the distilled student) clear the bar. SpreadsheetBench's +13
+        (+8 for h*, +5 for adapt-K) is <em>right at</em> the threshold. AppWorld's +21.4 for h*
+        clears it; adapt-K's +14.3 on DeepSeek does not.
+        <br><br>
+        Under McNemar, using the same tasks for both systems, the paired structure helps a lot:
+        because most tasks are solved by both systems, the discordant pairs are few and the
+        effective n is much smaller than 100, but the correlation means a 10–12 point difference
+        can reach significance. So a <b>paired</b> replication would rescue some of the smaller
+        claims — which is exactly why the paper's single-run unpaired design is the thing to fix
+        first. Note also that AppWorld's 168 tasks are grouped into 56 three-task scenarios; the
+        effective independent n is 56, not 168, which makes its intervals wider still.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this page</p><ol>
+      <li><a href="#t2">§4.3 — Table 2, the headline</a></li>
+      <li><a href="#t3">§4.4 — Table 3, the ablations</a></li>
+      <li><a href="#t4">§4.5 — Table 4 and the recovery audit</a></li>
+      <li><a href="#atlas">Instrument: the recovery atlas</a></li>
+      <li><a href="#limits">§5 — limitations, read as a to-do list</a></li>
+      <li><a href="#defend">Defensible readings · Problems</a></li>
+    </ol></div>
+
+    <h2 id="t2">1 · §4.3 — Table 2, the headline</h2>
+    <p>
+      The experiment: train on reviewed trajectories, deploy under <span class="mono">h</span>
+      only. <span class="mono">h*</span>, <span class="mono">𝒦</span>, and the reviewer no longer
+      exist. Two general-purpose harnesses are included as reference points on the same base
+      model — a good decision, because they answer "why not just use a good harness?".
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Setting</th><th class="n">SpreadsheetBench</th><th class="n">AppWorld</th><th class="n">USPTO</th><th class="n">Avg.</th></tr></thead>
+        <tbody>
+          <tr class="base"><td>mini-SWE-agent (h)</td><td class="n">31.0</td><td class="n">26.8</td><td class="n">12.0</td><td class="n">23.3</td></tr>
+          <tr><td>meta-harness (h*)</td><td class="n">39.0</td><td class="n">48.2</td><td class="n">38.0</td><td class="n">41.7</td></tr>
+          <tr><td>DeepAgents</td><td class="n">35.0</td><td class="n">19.6</td><td class="n">7.0</td><td class="n">20.5</td></tr>
+          <tr><td>Claude Code</td><td class="n">31.0</td><td class="n">10.7</td><td class="n">6.0</td><td class="n">15.9</td></tr>
+          <tr class="best"><td>Harness-Zero (h)</td><td class="n">44.0</td><td class="n">58.9</td><td class="n">30.0</td><td class="n">44.3</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">Table 2. All rows use Qwen3.5-9B. The distilled row is the only one trained
+      on reviewed trajectories; h* is the same trajectories' source harness, attached.</p>
+    </div>
+
+    <h3>Read the deltas, not the rows</h3>
+    <div class="grid3">
+      <div class="card"><span class="tag">vs bare h</span><h3>+13.0 / +32.1 / +18.0</h3>
+        <p>The distilled model beats the bare harness in every domain, by 21.0 on the macro-average
+        (90.1% relative). This is the paper's cleanest claim.</p></div>
+      <div class="card"><span class="tag">vs h* attached</span><h3>+5.0 / +10.7 / −8.0</h3>
+        <p>It beats the harness in two domains and loses in the third. The macro-average hides a
+        sign change, and the sign change is the interesting part.</p></div>
+      <div class="card"><span class="tag">vs generic harnesses</span><h3>+23.8 / −2.8 / −7.4</h3>
+        <p>DeepAgents and Claude Code <em>reduce</em> the 9B model's macro-average. A generic
+        harness built for large models is not a neutral control — it is an active harm.</p></div>
+    </div>
+
+    <p>
+      The general-harness result deserves a paragraph of its own, because it is the paper's answer
+      to a question every practitioner asks. "Why not use Claude Code with a small model?" Because
+      a 9B model "handles their larger, generic tool suites and extended context poorly", and
+      because USPTO and AppWorld "demand domain-specific tooling and constraints present in h*".
+      Both halves are plausible; neither is separately measured. DeepAgents is also the abstraction
+      <span class="mono">h*</span> is built on, which makes it a slightly awkward control: it is
+      the same substrate without the evolved components, so its 20.5 is an estimate of what
+      evolution bought (20.5 → 41.7, +21.2).
+    </p>
+
+    <h3>Observation ❸, stated carefully</h3>
+    <p>
+      "Procedural harness behavior is easier to internalize than deep domain knowledge." The
+      evidence: on SpreadsheetBench and AppWorld, the distilled model under <span class="mono">h</span>
+      <em>surpasses</em> <span class="mono">h*</span> (44.0 vs 39.0; 58.9 vs 48.2). On USPTO it
+      improves over baseline (30.0 vs 12.0) but trails the harness (38.0).
+    </p>
+    <p>
+      Why would distillation <em>exceed</em> the harness it learned from? Two explanations, and the
+      paper gives the first:
+    </p>
+    <ul>
+      <li><strong>Removal of interference.</strong> Under <span class="mono">h*</span>, the 9B model
+      must operate a larger tool suite and a longer prompt. Under <span class="mono">h</span> with
+      distilled weights, it has the procedure without the overhead. The harness was helping and
+      hurting at the same time; distillation kept the help and dropped the overhead.</li>
+      <li><strong>Data amplification (not in the paper).</strong> SFT on 487 reviewed trajectories
+      is a form of repeated practice on exactly the behaviours the test measures. The comparison
+      is "model that practised" vs "model that didn't", which is not quite "weights vs harness".</li>
+    </ul>
+    <p>
+      The second explanation is not a criticism — it is what distillation <em>is</em> — but it
+      changes the interpretation. Beating <span class="mono">h*</span> is evidence that the training
+      worked, not evidence that the harness's knowledge was unnecessary.
+    </p>
+
+    <h2 id="t3">2 · §4.4 — Table 3, the ablations</h2>
+    <p>
+      Week 6 covered the seven conditions. Here, the methodological details that determine whether
+      the comparison is fair:
+    </p>
+    <ul>
+      <li><strong>Same 500 tasks for every condition.</strong> This is the design's strength: the
+      collection split is held fixed even though the resulting dataset sizes differ (some conditions
+      filter, some do not).</li>
+      <li><strong>Same training recipe, same 2-epoch checkpoint.</strong> No per-condition tuning,
+      which means each condition is evaluated at a fixed budget rather than at its best.</li>
+      <li><strong>Collection success is reported alongside test performance.</strong> That is what
+      makes the inversions visible; most papers would report only the test column.</li>
+      <li><strong>One domain.</strong> All seven conditions run on USPTO only. The paper does not
+      repeat the ablation on SpreadsheetBench or AppWorld, where the harness is procedural and the
+      ordering might differ.</li>
+    </ul>
+    <p>
+      That last point is the ablation's main weakness, and it cuts in an interesting direction: on
+      a <em>procedural</em> domain, direct distillation from a strong teacher might do much better
+      than 12.0, because the teacher's actions would be representable. If so, the paper's central
+      claim — that harness-guided review is the best supervision source — would be domain-bounded
+      rather than general. Nobody has run that experiment. It is a strong capstone.
+    </p>
+
+    <div class="callout gold">
+      <span class="lbl">The cell that should worry you most</span>
+      <p>"Student under h*" reaches 39.4% collection success and yields 12.0 after SFT — exactly
+      the base rate. The student, scaffolded, can solve 39.4% of tasks; trained on its own
+      scaffolded successes, it learns nothing transferable. This is the purest demonstration that
+      <em>success under a harness is not evidence of learnable behaviour</em>.</p>
+    </div>
+
+    <h2 id="t4">3 · §4.5 — Table 4 and the recovery audit</h2>
+    <p>
+      This is the paper's most original measurement and the one most likely to be copied. The
+      procedure, from Appendix G:
+    </p>
+    <ol>
+      <li>Read every enabled component of <span class="mono">h*</span> — memory files, skills,
+      tools, middleware.</li>
+      <li>Translate each rule into a <strong>deterministic binary detector</strong> over the
+      trajectory (messages, bash commands, observations). Semantic matching, no LLM judge.</li>
+      <li>Define the <strong>support set</strong>: test tasks where the base model shows the pattern
+      under <span class="mono">h*</span> but not under <span class="mono">h</span>.</li>
+      <li>Keep a detector only if it has <strong>≥10 support tasks</strong>; merge detectors that
+      agree on every applicable task.</li>
+      <li><strong>Recovery rate</strong> = fraction of support tasks where the distilled model
+      shows the behaviour.</li>
+    </ol>
+    <p>
+      By construction the base model scores 0% and <span class="mono">h*</span> scores 100% on each
+      pattern. The only free quantity is the distilled model's rate. That construction is
+      simultaneously the metric's strength (unambiguous attribution) and its weakness (it can only
+      measure behaviours the base model is <em>capable</em> of showing).
+    </p>
+
+    <div class="stat-row">
+      <div class="stat"><b>18</b><span>patterns · SpreadsheetBench</span></div>
+      <div class="stat"><b>6</b><span>patterns · USPTO</span></div>
+      <div class="stat"><b>4</b><span>patterns · AppWorld</span></div>
+    </div>
+
+    <p>
+      Three summary statistics can be computed from the same table, and they differ. This is the
+      detail most readers miss.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Summary</th><th class="n">Value</th><th>How it is computed</th><th>What it answers</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>Mean of per-pattern rates</td><td class="n">82.3%</td><td>average of the 28 percentages</td><td>"On a typical behaviour, how often is it recovered?" — the paper's number</td></tr>
+          <tr><td>Pooled over support tasks</td><td class="n">80.4%</td><td>817 hits / 1,016 support tasks</td><td>"Across all measured instances, how often?" — weights big patterns more</td></tr>
+          <tr><td>Min / max pattern</td><td class="n">40.0 / 100.0</td><td>AppWorld "retrieve complete pages" / several</td><td>"Where is the tail?" — and the tail is AppWorld</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap">817 and 1,016 are sums of the hit and support columns of Table 4. They are not
+    printed in the paper; they are arithmetic on its rows.</p>
+
+    <h2 id="atlas">4 · Instrument: the recovery atlas</h2>
+    <p>
+      All 28 behaviours, filterable by domain and carrier. Switch the summary statistic and watch
+      the headline number change without a single underlying measurement changing.
+    </p>
+
+    <div class="widget" id="atlas-widget">
+      <div class="widget-head"><h4>RECOVERY ATLAS</h4><span class="whisper">28 patterns · 1,016 support tasks</span></div>
+      <div class="controls" id="atlas-dom"></div>
+      <div class="controls" id="atlas-src"></div>
+      <div style="display:flex;gap:20px;align-items:baseline;margin:14px 0 6px" class="mono">
+        <div><span style="font-size:9px;color:var(--dimmer);letter-spacing:.1em">HEADLINE</span>
+          <div id="atlas-num" style="font-size:28px;color:var(--amber)"></div></div>
+        <div id="atlas-sub" style="font-size:10px;color:var(--dim);line-height:1.6"></div>
+      </div>
+      <div id="atlas-out"></div>
+    </div>
+
+    <h2 id="limits">5 · §5 — limitations, read as a to-do list</h2>
+    <p>
+      The limitations paragraph is two sentences long, and it is the most honest part of the paper.
+      Expand each into an experiment.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Stated limitation</th><th>What it implies</th><th>The experiment it invites</th></tr></thead>
+        <tbody>
+          <tr><td>"The method depends on a capable harnessing model. With weaker models, review can become harmful."</td>
+            <td>A capability threshold exists somewhere between Qwen3.6-35B-A3B (−12.0) and DeepSeek-V4-Flash (−1.0). Its location is unknown.</td>
+            <td>Fix the student, sweep the reviewer across four tiers, plot recovery vs reviewer capability. Predict a sigmoid.</td></tr>
+          <tr><td>"Reviewing every proposal also increases collection cost… raising mean USPTO latency to 2.4×."</td>
+            <td>237.2 s vs 100.1 s per trial. The cost is paid once at collection; deployment is free.</td>
+            <td>Review a <em>subset</em> of steps (e.g. only before writes and finishes) and measure recovery per unit cost. This is the obvious follow-up.</td></tr>
+          <tr><td>Implicit: single run, no CIs, three domains, one base model.</td>
+            <td>Effect sizes near 1–3 points are not distinguishable from noise.</td>
+            <td>Three seeds, paired tests, and a fourth domain chosen for a different failure structure.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      The future-work sentence is grander: "Distilling many domain- and task-specific harnesses
+      into a shared model would let behaviors and knowledge developed across agent systems
+      accumulate in model parameters instead of remaining fragmented across external scaffolds."
+      That is a research programme, not a next step, and Week 13 is about how you would start it.
+    </p>
+
+    <div class="callout warn">
+      <span class="lbl">One number the paper does not report</span>
+      <p>The reviewer's <em>own</em> accuracy. We are told it replaces 66% of steps on the weakest
+      model and that its edits are net harmful, but never how often its replacements are correct
+      on the strong models. Without that, you cannot separate "review works" from "review works
+      when it happens to be right". A logged disagreement rate would cost one column.</p>
+    </div>
+
+    <h2 id="defend">6 · Defensible readings</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Claim</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Distillation raises the base model from 23.3 to 44.3 macro.</td><td><span class="up">Supported</span> — the largest effect in the paper, clearing power at n=100.</td></tr>
+          <tr><td>It exceeds the harness it learned from.</td><td><span class="up">Supported on average</span> (44.3 vs 41.7), but driven by two of three domains; USPTO is 8 points below.</td></tr>
+          <tr><td>82.3% of harness-exclusive behaviours are recovered.</td><td><span class="up">Supported as defined</span> — with the caveat that the baseline is 0% by construction and the pool is restricted.</td></tr>
+          <tr><td>Harness-guided review is the best supervision source.</td><td><span style="color:var(--amber)">Supported on USPTO only</span> (30.0 vs 3–15). Not tested on procedural domains.</td></tr>
+          <tr><td>Procedures internalise better than knowledge.</td><td><span style="color:var(--amber)">Consistent hypothesis</span> — three domains, post-hoc, no direct manipulation.</td></tr>
+          <tr><td>Generic harnesses do not help small models.</td><td><span class="up">Supported here</span> (20.5, 15.9 vs 23.3) — but only for one 9B model and two harnesses.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Annotation 4 (assessed)</h3>
+    <div class="problem">
+      <div class="ph"><span>ANNOTATION 04</span><span>·</span><span>700 words</span></div>
+      <h3>The audit's blind spot</h3>
+      <p>Table 4 measures behaviours the base model <em>can</em> exhibit under <span class="mono">h*</span>.
+      Argue that this makes the 82.3% simultaneously the paper's strongest and least generalisable
+      result. Then propose one additional measurement that would cover the blind spot, and say what
+      result would make the paper's conclusion weaker.</p>
+      <div class="meta">Strong answers notice that USPTO's <em>knowledge</em> behaviours are absent
+      from the pattern list entirely — the 6 USPTO patterns are all procedural (parse, canonicalise,
+      validate), which is why the domain scores 89.5% on the audit while scoring 30.0 on the task.</div>
+    </div>
+
+    <div class="problem" id="lab">
+      <div class="ph"><span>CODING PROBLEM 10</span><span>·</span><span>answered in Week 11</span></div>
+      <h3>Rebuild the audit</h3>
+      <p>Implement the detector pipeline end to end: given component text (five rules), generate
+      five deterministic detectors, run them over three sets of trajectories (base under h, base
+      under h*, distilled under h), compute support sets and recovery, and merge detectors that
+      agree everywhere.</p>
+      <p>Then report what happens to recovery when you lower the support threshold from 10 to 3.
+      Does the number go up, down, or get noisier? Explain.</p>
+      <div class="meta">This is the paper's Appendix G, compressed. If you can rebuild it, you can
+      audit any distillation paper.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var dom = "all", src = "all", stat = "mean";
+  var domBtns = document.getElementById("atlas-dom");
+  var srcBtns = document.getElementById("atlas-src");
+  var out = document.getElementById("atlas-out");
+  var num = document.getElementById("atlas-num");
+  var sub = document.getElementById("atlas-sub");
+
+  ["all","SpreadsheetBench","USPTO","AppWorld"].forEach(function(d,i){
+    var b = document.createElement("button");
+    b.className = "btn" + (i===0?" on":"");
+    b.textContent = d === "all" ? "All domains" : d;
+    b.addEventListener("click", function(){
+      dom = d; Array.prototype.forEach.call(domBtns.children, function(x){x.classList.remove("on");});
+      b.classList.add("on"); render();
+    });
+    domBtns.appendChild(b);
+  });
+  ["all","Memory","Skill","Tool","Middleware"].forEach(function(s,i){
+    var b = document.createElement("button");
+    b.className = "btn teal" + (i===0?" on":"");
+    b.textContent = s === "all" ? "All carriers" : s;
+    b.addEventListener("click", function(){
+      src = s; Array.prototype.forEach.call(srcBtns.children, function(x){x.classList.remove("on");});
+      b.classList.add("on"); render();
+    });
+    srcBtns.appendChild(b);
+  });
+  var st = document.createElement("button");
+  st.className = "btn";
+  st.textContent = "Statistic: mean of rates";
+  st.style.marginLeft = "auto";
+  st.addEventListener("click", function(){
+    stat = stat === "mean" ? "pooled" : "mean";
+    st.textContent = "Statistic: " + (stat === "mean" ? "mean of rates" : "pooled over tasks");
+    render();
+  });
+  srcBtns.appendChild(st);
+
+  function render(){
+    var rows = HZ.patterns.filter(function(r){
+      return (dom === "all" || r.d === dom) && (src === "all" || r.s === src);
+    });
+    var hits = rows.reduce(function(a,r){return a+r.hit;},0);
+    var supp = rows.reduce(function(a,r){return a+r.n;},0);
+    var mean = rows.length ? HZ.mean(rows.map(function(r){return HZ.pct(r.hit,r.n);})) : 0;
+    var val = stat === "mean" ? mean : (supp ? 100*hits/supp : 0);
+    num.textContent = val.toFixed(1) + "%";
+    sub.innerHTML = rows.length + " patterns · " + hits + "/" + supp + " support tasks<br>"
+      + (stat === "mean" ? "unweighted mean — the paper's convention" : "pooled — weights large support sets more");
+
+    var colors = {Memory:"#f2a65a", Skill:"#6fd7c9", Tool:"#ab9df2", Middleware:"#8cc98a"};
+    var html = '<div class="bars">';
+    rows.slice().sort(function(a,b){ return HZ.pct(b.hit,b.n)-HZ.pct(a.hit,a.n); }).forEach(function(r){
+      html += '<div class="bar-row" style="grid-template-columns:200px minmax(0,1fr) 78px">'
+        + '<div class="bl" style="font-size:11.5px">'+r.p+'</div>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:'+HZ.pct(r.hit,r.n)+'%;background:'+colors[r.s]+'"></div></div>'
+        + '<div class="bv" style="font-size:10.5px">'+r.hit+'/'+r.n+' · '+HZ.pct(r.hit,r.n).toFixed(0)+'%</div>'
+        + '</div>';
+    });
+    html += '</div>';
+    html += '<div class="legend">'+Object.keys(colors).map(function(k){
+      return '<span><i style="background:'+colors[k]+'"></i>'+k+'</span>';
+    }).join("")+'</div>';
+    out.innerHTML = html;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

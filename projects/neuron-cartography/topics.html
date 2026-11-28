@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topics — which prompt recruits which neuron, and does it replicate?</title>
+<meta name="description" content="Continuous domain association for all 116,736 neurons, with FDR control, replication on unseen phrasings, a grouped-CV linear probe, and the nulls that make the claim meaningful.">
+<link rel="stylesheet" href="assets/styles.css?v=3">
+<script src="assets/app.js?v=7"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="index.html">Neuron <span>Cartography</span></a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="map.html">The map</a>
+    <a href="topics.html">Topics</a>
+    <a href="graph.html">Communities</a>
+    <a href="causal.html">Causal tests</a>
+    <a href="polysemy.html">Polysemy</a>
+    <a href="scale.html">3B</a>
+    <a href="method.html">Method</a>
+  </nav>
+  <div class="progress" id="prog"></div>
+</header>
+
+<div class="hero" style="padding-bottom:0">
+  <div class="kicker">02 · topic association</div>
+  <h1 style="max-width:min(24ch,100%)">Which neurons <em>answer to</em> which subject</h1>
+  <p class="dek">
+    963 prompts: 24 domains, each with five hand-written sentence stems and eight domain terms
+    under four shared carrier sentences, plus a 36-sentence prose block. A neuron is
+    <b>domain-associated</b> when its share of the layer write is higher inside the domain
+    than outside it — tested continuously, controlled for multiple comparisons, and then
+    measured again on phrasings that were not used to find it.
+  </p>
+</div>
+
+<main>
+  <section class="bleed">
+    <figure>
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">Fig. 1 · domain-associated neurons by layer</span>
+          <span class="figsub" id="hmSub">—</span></div>
+        <canvas id="heat" aria-label="Heat map: domains by layers, counting neurons with a significant domain association"></canvas>
+        <div class="legend"><span><i style="background:#0f6f66"></i>few</span>
+          <span><i style="background:#a8481f"></i>many</span>
+          <span class="mono">hover a cell for the count</span></div>
+      </div>
+      <figcaption><span class="meas">Fig. 1</span> Rows are the <span id="capLabels">25</span> labels (<span id="capDomains">24</span> domains plus the
+        prose block), columns the <span id="capLayers">24</span> layers. Association is tested per (neuron, domain) pair;
+        this counts the pairs that pass. Topic signal is not confined to one depth.</figcaption>
+    </figure>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Pairs tested</div><div class="v" id="kPairs">—</div><div class="u">neuron × domain, with activation</div></div>
+      <div class="stat"><div class="k">Associated pairs</div><div class="v teal" id="kAssoc">—</div><div class="u">5% FDR and ≥1.5× ratio</div></div>
+      <div class="stat"><div class="k">Neurons involved</div><div class="v" id="kNeur">—</div><div class="u">at least one domain</div></div>
+      <div class="stat"><div class="k">Median ratio</div><div class="v" id="kRatio">—</div><div class="u">geometric mean, in vs out</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="secno">02 · the test</div>
+    <h2>Why a continuous test, and not a firing threshold</h2>
+    <p>
+      The obvious analysis is to binarise recruitment and run a proportion test. It fails
+      here, and it fails in a way worth recording: the median neuron is recruited on <span id="medFire">49</span> of the
+      <span data-fill="meta.n_prompts" data-fmt="int">963</span> prompts, so a handful of extra hits is enough to move a proportion test, and the test
+      then selects whichever neurons had a lucky run. That is the winner's curse, not a finding.
+    </p>
+    <p>
+      The test used here keeps the magnitude. For neuron <span class="mono">j</span> and domain
+      <span class="mono">c</span>, with <span class="mono">v = log(1 + share/τ)</span>:
+      a Welch t-test of <span class="mono">v[:,j]</span> inside vs outside
+      <span class="mono">c</span>, Benjamini–Hochberg over every tested pair, and a
+      geometric-mean ratio as the effect size. Selection needs all three: q &lt; 0.05,
+      ratio ≥ 1.5, and a minimum in-domain activation — a significant test on a silent
+      neuron is not an association.
+    </p>
+    <div class="note">
+      <b>A construct check.</b> Every neuron–domain pair selected on carriers 0–1 plus the
+      hand-written sentences is re-measured on carriers 2–3. If the association were an
+      artefact of the wording, the validation ratio would collapse to the permutation null.
+      It does not: discovery <b id="repD">—</b>, validation <b id="repV">—</b>, null
+      <b id="repN">—</b>.
+    </div>
+  </section>
+
+  <section class="bleed">
+    <h2>Fig. 2 · Does the map carry the topic?</h2>
+    <p style="max-width:var(--col)">
+      A linear probe (kernel ridge in the dual) reads a <span id="probeClasses">24</span>-way domain label out of the binary
+      recruitment pattern. Validation holds out an entire carrier phrasing, so every test
+      sentence is a shape the probe never trained on. The controls are chosen to kill the
+      boring explanations: density, dimensionality, and the words themselves.
+    </p>
+    <figure>
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">Balanced accuracy, leave-one-carrier-out</span>
+          <span class="figsub" id="probeSub">—</span></div>
+        <canvas id="probe" aria-label="Bar chart comparing the neuron probe with its nulls and baselines"></canvas>
+      </div>
+      <figcaption><span class="meas">Fig. 2</span> Dots are the four held-out phrasings. The
+        neuron map is far above chance and far above a density-matched random map — and slightly
+        <em>below</em> a character n-gram bag, which is the honest ceiling: the map localises the
+        topic, it does not add information beyond the words.</figcaption>
+    </figure>
+
+    <div class="grid2">
+      <figure>
+        <div class="figcard">
+          <div class="fighead"><span class="figtitle">Fig. 3 · replication by domain</span>
+            <span class="figsub">selection vs validation ratio</span></div>
+          <canvas id="repScatter" aria-label="Scatter of discovery ratio against validation ratio per domain"></canvas>
+          <div class="legend"><span class="mono">x = ratio on carriers 0–1 · y = ratio on carriers 2–3</span></div>
+        </div>
+        <figcaption><span class="meas">Fig. 3</span> Points on the diagonal are associations that
+          transfer to a new phrasing. The vertical gap at the top-left is the expected
+          regression from selecting on the discovery half.</figcaption>
+      </figure>
+      <figure>
+        <div class="figcard">
+          <div class="fighead"><span class="figtitle">Fig. 4 · where the probe confuses</span>
+            <span class="figsub" id="confDim">held-out folds, 24 × 24</span></div>
+          <canvas id="conf" aria-label="Confusion matrix of the domain probe on held-out phrasings"></canvas>
+        </div>
+        <figcaption><span class="meas">Fig. 4</span> Diagonal dominance is the result; the
+          off-diagonal pairs are the domains whose vocabulary the model treats as adjacent.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bleed">
+    <div class="secno">03 · the explorer</div>
+    <h2>One prompt, ten neurons</h2>
+    <p style="max-width:var(--col)">
+      The reverse index, for any prompt in the bank: the ten neurons it recruits hardest, placed
+      at their layer and neuron index. This is the rawest form of the claim — a sentence in, a
+      set of addresses out — and it is what the statistics above are computed over.
+    </p>
+    <div class="figcard">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <select id="domPick" aria-label="choose a domain"></select>
+        <select id="promptPick" aria-label="choose a prompt" style="flex:1;min-width:260px"></select>
+      </div>
+      <div class="fighead"><span class="figtitle" id="exTitle">—</span>
+        <span class="figsub" id="exSub">—</span></div>
+      <canvas id="exField" aria-label="Ten recruited neurons placed by layer and neuron index"></canvas>
+      <div class="legend"><span class="mono">x = layer · y = neuron index within the layer · disk area ∝ share of layer write</span></div>
+      <p class="small" id="exList" style="margin:10px 0 0"></p>
+    </div>
+  </section>
+
+  <section class="bleed">
+    <div class="secno">04 · the specialists</div>
+    <h2>A domain's strongest neurons, and what recruits them</h2>
+    <p style="max-width:var(--col)">
+      Top neurons by association ratio for one domain, each with the sentence that recruits it
+      hardest. Ratios are geometric-mean in/out; a ratio of 3 means the neuron's activation is
+      three times larger inside the domain than outside it.
+    </p>
+    <div class="figcard">
+      <select id="sigPick" aria-label="choose a domain for signatures"></select>
+      <table class="data" id="sigTable" style="margin-top:10px">
+        <thead><tr><th>layer · neuron</th><th class="num">ratio</th><th class="num">q</th>
+          <th>recruited on</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="secno">05 · reading it honestly</div>
+    <h2>What Fig. 2 does and does not license</h2>
+    <p>
+      It licenses: <em>the domain is linearly decodable from the map a prompt recruits — <span id="avgRecruit">4.7%</span> of
+      all neurons on an average prompt — on phrasings the probe has not seen</em>. It does not license: <em>the model represents topics in
+      neurons</em>. A linear read-out with <span data-fill="meta.n_neurons" data-fmt="int">116,736</span> free features can find structure that no
+      neuron individually carries, and the character n-gram baseline shows that most of what is
+      decoded is already in the surface form.
+    </p>
+    <p>
+      What makes the map more than a decoder is Fig. 3 and the community page: individual
+      neurons with replicating preferences, which can then be removed. That is a different and
+      stronger kind of claim, and it is tested there.
+    </p>
+  </section>
+</main>
+
+<footer><p>Neuron Cartography · topics · all values from <span class="mono" data-bundle>data/bundle.json</span>.</p></footer>
+
+<script>
+(async () => {
+  const B = await boot('topics.html');
+  const T = B.topics, m = B.meta;
+  if (!T) { document.querySelector('main').innerHTML = '<p>Topics stage missing from bundle.</p>'; return; }
+  const doms = T.domains.filter(d => d !== 'general');
+  document.title = `Topics — which prompt recruits which neuron, and does it replicate? (${m.model})`;
+  $('#capLabels').textContent = T.domains.length;
+  $('#capDomains').textContent = (T.probe.classes || doms.length);
+  $('#capLayers').textContent = m.n_layers;
+  $('#probeClasses').textContent = T.probe.classes;
+  $('#confDim').textContent = `held-out folds, ${T.probe.classes} × ${T.probe.classes}`;
+  $('#medFire').textContent = B.coverage && B.coverage.recruitment ? fmt(B.coverage.recruitment.median_fires, 0) : '—';
+  $('#avgRecruit').textContent = pct(B.coverage.recruitment.mean_per_prompt / m.n_neurons, 1);
+  $('#hmSub').textContent = `${T.association.pairs.toLocaleString()} pairs · ${T.association.neurons.toLocaleString()} neurons`;
+  $('#kPairs').textContent = fmt(T.association.tested_pairs, 0);
+  $('#kAssoc').textContent = fmt(T.association.pairs, 0);
+  $('#kNeur').textContent = fmt(T.association.neurons, 0);
+  $('#kRatio').textContent = fmt(T.association.ratio_median, 2) + '×';
+  $('#repD').textContent = fmt(T.replication.median_disc, 2) + '×';
+  $('#repV').textContent = fmt(T.replication.median_val, 2) + '×';
+  $('#repN').textContent = fmt(T.replication.null_median, 2) + '×';
+  $('#probeSub').textContent = `chance ${pct(T.probe.chance)} · 4 folds`;
+
+  // ---- heat map
+  const M = T.layers.domain_associated, labels = T.domains, L = m.n_layers;
+  const hv = $('#heat'), hs = setup(hv, 420);
+  const pad = { l: 118, r: 8, t: 8, b: 24 };
+  const cw = (hs.w - pad.l - pad.r) / L, ch = (hs.h - pad.t - pad.b) / labels.length;
+  let mx = 1;
+  M.forEach(row => row.forEach(v => mx = Math.max(mx, v)));
+  labels.forEach((d, i) => {
+    M[i].forEach((v, l) => {
+      const t = Math.pow(v / mx, 0.65);
+      hs.ctx.fillStyle = `rgba(15,111,102,${0.06 + 0.94 * t})`;
+      hs.ctx.fillRect(pad.l + l * cw, pad.t + i * ch, cw - 1, ch - 1);
+      if (v >= mx * 0.55) {
+        hs.ctx.fillStyle = 'rgba(255,253,248,.9)';
+        hs.ctx.font = '9px ui-monospace, monospace';
+        hs.ctx.fillText(v, pad.l + l * cw + 3, pad.t + i * ch + ch - 3);
+      }
+    });
+    label(hs.ctx, domainShort(d), pad.l - 6, pad.t + (i + 0.5) * ch + 3, { align: 'right', size: 9.5 });
+  });
+  for (let l = 0; l < L; l += 3) label(hs.ctx, 'L' + l, pad.l + (l + 0.5) * cw, hs.h - 8, { align: 'center', size: 9, mono: true });
+  hv.addEventListener('mousemove', ev => {
+    const b = hv.getBoundingClientRect();
+    const x = Math.floor((ev.clientX - b.left - pad.l) / cw), y = Math.floor((ev.clientY - b.top - pad.t) / ch);
+    if (x < 0 || y < 0 || x >= L || y >= labels.length) return hideTip();
+    showTip(ev, `<b>${domainShort(labels[y])}</b> · L${x}<br>${M[y][x]} associated neurons`);
+  });
+  hv.addEventListener('mouseleave', hideTip);
+
+  // ---- probe chart
+  const rows = [
+    ['neuron map', T.probe.neuron, TEAL],
+    ['character 3–4-grams', T.probe.char_ngram, GOLD],
+    ['random projection', T.probe.random_projection, VIOLET],
+    ['density-matched random', T.probe.density_matched, RUST],
+    ['chance', { mean: T.probe.chance, folds: [] }, '#9a8f80'],
+  ];
+  const pc = $('#probe'), ps = setup(pc, 190);
+  const p2 = { l: 170, r: 46, t: 10, b: 18 };
+  const bw = (ps.w - p2.l - p2.r) / rows.length;
+  rows.forEach((r, i) => {
+    const x = p2.l + i * bw, v = r[1].mean;
+    const wBar = v * (bw - 26);
+    ps.ctx.fillStyle = r[2]; ps.ctx.globalAlpha = .85;
+    ps.ctx.fillRect(x + 8, 26, wBar, 26);
+    ps.ctx.globalAlpha = 1;
+    label(ps.ctx, r[0], x + 8, 18, { size: 10.5 });
+    label(ps.ctx, pct(v), x + 8 + wBar + 6, 44, { size: 11, mono: true, color: r[2] });
+    (r[1].folds || []).forEach((f, k) => {
+      ps.ctx.beginPath();
+      ps.ctx.arc(x + 8 + f * (bw - 26), 58 + k * 0, 3.2, 0, Math.PI * 2);
+      ps.ctx.fillStyle = r[2]; ps.ctx.globalAlpha = .45; ps.ctx.fill(); ps.ctx.globalAlpha = 1;
+    });
+  });
+  axis(ps.ctx, p2.l, 68, ps.w - p2.r, 68);
+  [0, .25, .5, .75, 1].forEach(v => label(ps.ctx, pct(v, 0), p2.l + v * (bw - 26), 84, { size: 9, mono: true }));
+  label(ps.ctx, 'balanced accuracy on an unseen carrier phrasing', p2.l, 100, { size: 10 });
+
+  // ---- replication scatter
+  const sc = $('#repScatter'), ss = setup(sc, 260);
+  const sp = { l: 40, r: 12, t: 12, b: 30 };
+  const xmax = Math.max(...T.replication.per_domain.map(d => d.disc)) * 1.08;
+  const ymax = Math.max(...T.replication.per_domain.map(d => d.val)) * 1.15;
+  const sx = v => sp.l + (v / xmax) * (ss.w - sp.l - sp.r);
+  const sy = v => ss.h - sp.b - (v / ymax) * (ss.h - sp.t - sp.b);
+  axis(ss.ctx, sp.l, ss.h - sp.b, ss.w - sp.r, sp.t);
+  ss.ctx.save(); ss.ctx.setLineDash([4, 4]); ss.ctx.strokeStyle = RULE;
+  ss.ctx.beginPath(); ss.ctx.moveTo(sx(1), sy(1)); ss.ctx.lineTo(sx(Math.min(xmax, ymax)), sy(Math.min(xmax, ymax))); ss.ctx.stroke();
+  ss.ctx.restore();
+  T.replication.per_domain.forEach(d => {
+    ss.ctx.beginPath(); ss.ctx.arc(sx(d.disc), sy(d.val), 3.6, 0, Math.PI * 2);
+    ss.ctx.fillStyle = domColor(d.domain); ss.ctx.globalAlpha = .9; ss.ctx.fill(); ss.ctx.globalAlpha = 1;
+  });
+  [1, 2, 3, 4].forEach(v => { if (v < xmax) label(ss.ctx, v + '×', sx(v), ss.h - sp.b + 13, { align: 'center', size: 9, mono: true }); });
+  label(ss.ctx, 'validation', 6, sp.t + 6, { size: 9.5, mono: true });
+  label(ss.ctx, 'selection', ss.w - sp.r, ss.h - 6, { align: 'right', size: 9.5, mono: true });
+  sc.addEventListener('mousemove', ev => {
+    const b = sc.getBoundingClientRect(), mx2 = ev.clientX - b.left, my = ev.clientY - b.top;
+    let best = null, bd = 14;
+    T.replication.per_domain.forEach(d => {
+      const dx = sx(d.disc) - mx2, dy = sy(d.val) - my, dd = Math.hypot(dx, dy);
+      if (dd < bd) { bd = dd; best = d; }
+    });
+    if (!best) return hideTip();
+    showTip(ev, `<b>${domainShort(best.domain)}</b><br>selection ${best.disc}× · validation ${best.val}×<br>${(100 * best.replicated).toFixed(0)}% replicated`);
+  });
+  sc.addEventListener('mouseleave', hideTip);
+
+  // ---- confusion
+  const cf = T.confusion, cc = $('#conf'), cs = setup(cc, 300);
+  const nC = cf.labels.length, cell = Math.min((cs.w - 46) / nC, (cs.h - 34) / nC);
+  let cmx = 1; cf.matrix.forEach(r => r.forEach(v => cmx = Math.max(cmx, v)));
+  for (let i = 0; i < nC; i++) for (let j = 0; j < nC; j++) {
+    const v = cf.matrix[i][j];
+    cc.getContext('2d').fillStyle = `rgba(15,111,102,${0.04 + 0.96 * (v / cmx)})`;
+    cc.getContext('2d').fillRect(26 + j * cell, 6 + i * cell, cell - 0.6, cell - 0.6);
+  }
+  label(cc.getContext('2d'), 'predicted →', 26, cs.h - 4, { size: 9, mono: true });
+
+  // ---- explorer
+  const dp = $('#domPick'), pp = $('#promptPick');
+  doms.forEach(d => dp.insertAdjacentHTML('beforeend', `<option value="${d}">${domainShort(d)}</option>`));
+  function fillPrompts() {
+    const d = dp.value;
+    const rows2 = T.explorer.filter(r => r.domain === d);
+    pp.innerHTML = rows2.map((r, i) => `<option value="${i}">${r.text.slice(0, 110)}</option>`).join('');
+    drawEx();
+  }
+  function drawEx() {
+    const d = dp.value, rows2 = T.explorer.filter(r => r.domain === d);
+    const r = rows2[+pp.value || 0];
+    if (!r) return;
+    $('#exTitle').textContent = `“${r.text}”`;
+    $('#exSub').textContent = `${domainShort(d)} · model's next token: “${r.top1.trim()}”`;
+    const c2 = $('#exField'), s2 = setup(c2, 220);
+    const pad2 = { l: 44, r: 12, t: 12, b: 24 };
+    const sx2 = l => pad2.l + (l + 0.5) / m.n_layers * (s2.w - pad2.l - pad2.r);
+    const sy2 = n => s2.h - pad2.b - (n / m.d_mlp) * (s2.h - pad2.t - pad2.b);
+    axis(s2.ctx, pad2.l, s2.h - pad2.b, s2.w - pad2.r, s2.h - pad2.b);
+    for (let l = 0; l < m.n_layers; l += 4) label(s2.ctx, 'L' + l, sx2(l), s2.h - 8, { align: 'center', size: 9, mono: true });
+    label(s2.ctx, 'neuron index', 4, pad2.t + 6, { size: 9.5, mono: true });
+    const mxS = Math.max(...r.neurons.map(x => x.share));
+    r.neurons.forEach(x => {
+      const rad = 3 + 9 * Math.sqrt(x.share / mxS);
+      s2.ctx.beginPath(); s2.ctx.arc(sx2(x.layer), sy2(x.neuron), rad, 0, Math.PI * 2);
+      s2.ctx.fillStyle = domColor(d); s2.ctx.globalAlpha = .82; s2.ctx.fill(); s2.ctx.globalAlpha = 1;
+    });
+    $('#exList').innerHTML = r.neurons.map(x => `<span class="chip">L${x.layer} · n${x.neuron} · ${(x.share * 100).toFixed(2)}%</span>`).join(' ');
+  }
+  dp.addEventListener('change', fillPrompts);
+  pp.addEventListener('change', drawEx);
+  fillPrompts();
+
+  // ---- signatures
+  const sp2 = $('#sigPick');
+  doms.forEach(d => sp2.insertAdjacentHTML('beforeend', `<option value="${d}">${domainShort(d)}</option>`));
+  function fillSig() {
+    const d = sp2.value, rows3 = (T.signatures[d] || []);
+    const tb = $('#sigTable tbody');
+    tb.innerHTML = rows3.map(r => `<tr><td class="mono">L${r.layer} · n${r.neuron}</td>
+      <td class="num">${r.ratio.toFixed(2)}×</td><td class="num">${r.q < 1e-6 ? r.q.toExponential(1) : r.q.toFixed(4)}</td>
+      <td class="small">${escapeHtml((r.exemplars && r.exemplars[0] && r.exemplars[0].text) || '—')}</td></tr>`).join('');
+  }
+  sp2.addEventListener('change', fillSig);
+  fillSig();
+})();
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+</script>
+</body>
+</html>

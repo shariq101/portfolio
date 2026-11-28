@@ -1,0 +1,148 @@
+<div class="ch-body">
+
+<p class="epigraph">A circuit is a subgraph whose removal changes a behaviour and whose reinstatement restores it. Everything else is a diagram.</p>
+
+<p>The survey defines circuits in Section 4.5 and then spends Section 7 on how to find and check them. This chapter does the definitional work — what a node is, what an edge is, what "information flow" means when the stream is shared — and then sets up the two questions that organise Part V: what is the smallest subgraph that reproduces the behaviour, and how would you know it is the right one?</p>
+
+<div class="para" id="p7-1">
+  <div class="src">
+    <p class="pn">¶ 7.1 · Nodes and edges</p>
+    <p class="quote">A circuit is a subgraph of the model's computational graph whose nodes correspond to computational components or representational units and whose edges represent information flow between them.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Take the model's forward pass as a DAG <span class="term">G</span>. Its nodes are operations (an attention head, an MLP, a neuron, a feature); its edges are the data dependencies between them. A circuit <span class="term">C ⊆ G</span> is a subgraph, and the claim is that <span class="term">C</span> is sufficient for the behaviour on a distribution.</p>
+      <p>Two things must be specified for that claim to mean anything: the <b>node type</b> (head-level? neuron-level? feature-level?) and the <b>intervention semantics</b> (what does it mean to remove a node?). Different choices give different circuits for the same behaviour, and none is wrong a priori.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Edges are the harder half. In a residual stream, a head at layer 9 can read anything any earlier component wrote, so the graph is dense: naively, every earlier component has an edge to every later one. Circuit discovery is the problem of deciding which of those <span class="term">O(L²)</span> edges actually carry information for this behaviour — which is why attribution scores, not the graph structure, do the work.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That a sparse subgraph exists. If the behaviour is computed redundantly across many paths, the minimal sufficient subgraph may be large, and the "circuit" may be the whole model. Chapter 22's completeness dimension exists to detect this case, and it is more common than circuit papers suggest.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p7-2">
+  <div class="src">
+    <p class="pn">¶ 7.2 · Two kinds of circuit claim</p>
+    <p class="quote">Capability circuit discovery aims to identify minimal sets of architectural components that are sufficient to reproduce a given behaviour or capability... Query-level circuit discovery focuses on how internal features interact and propagate across the computational graph to produce the model's decision for a particular input query.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The distinction is between a <b>universal</b> and an <b>existential</b> claim. Capability circuits say: for all inputs in this task distribution, the same set of components carries the computation. Query-level circuits say: for this input, here is the path the information took. The first generalises and is harder to establish; the second is precise and does not generalise.</p>
+      <p>A paper that finds a query-level path and presents it as a capability circuit has made a quantifier error, and it is one of the most common in the literature.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The split also explains the tooling. Capability discovery tends to use edge pruning and attribution over a task dataset (ACDC, EAP); query-level discovery uses dictionaries and cross-layer transcoders to name the features on the path (circuit tracing). Chapter 19 covers the first, Chapter 20 the second.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That either claim is causal. Both are discovery procedures; verification is a separate step (Chapter 21). The survey's evaluation framework treats discovery and verification as distinct stages for exactly this reason.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p7-3">
+  <div class="src">
+    <p class="pn">¶ 7.3 · The induction circuit</p>
+    <p class="quote">Two attention heads cooperate to implement in-context learning: a previous-token head and an induction head.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Walk the computation on a repeated sequence <span class="term">[A B C D A B C ?]</span>. At the final position, the model should predict <span class="term">D</span>. Two operations are needed: find the earlier occurrence of the current token (<span class="term">C</span> at position 2), and copy what followed it (<span class="term">D</span> at position 3).</p>
+      <p>The previous-token head writes "the identity of the token before me" into each position's key. The induction head's query at position 6 encodes "the token at position 5 is B", which matches the key at position 1 ("the token before me was B"), so it attends to position 1 — whose value is <span class="term">B</span> — and the OV circuit copies the <em>next</em> token. The composition is QK-to-K, not QK-to-OV, and that is what makes it a circuit rather than two independent heads.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Induction is the best-studied mechanism in the field because it is clean, it appears across architectures, and it has a behavioural signature (the "induction score") that can be measured without knowing the mechanism. Olsson et al. found it emerges abruptly in training, coinciding with a jump in in-context learning — the first capability with an identified internal cause.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That in-context learning <em>is</em> induction. Induction explains a specific copying behaviour on repeated sequences; real in-context learning includes task inference, format following and retrieval. The circuit is a component of the story, not the whole of it — a distinction the popular account often loses.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p7-4">
+  <div class="src">
+    <p class="pn">¶ 7.4 · What counts as an edge</p>
+    <p class="quote">Edges represent information flow or transformation between nodes.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>In a shared residual stream, "information flow" is not a wire. It is a <b>subspace alignment</b>: component <span class="term">A</span> writes direction <span class="term">u</span>; component <span class="term">B</span> reads with a weight vector <span class="term">v</span>; the edge weight is <span class="term">u·v</span>, and its causal contribution scales with that projection. The edge exists to the extent that the write is legible to the read.</p>
+      <p>This is why path patching and attribution patching measure something real: they estimate the derivative of the output with respect to the <em>activation</em> being written, which is a proxy for how much the reader cares.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The subspace view explains a puzzle: why circuits found by different methods overlap only partly. Each method estimates a different functional of the same alignment — gradient, ablation effect, attention weight — and these functionals disagree when the downstream reader is nonlinear. Chapter 19 compares them directly.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the edge is necessary. A component can read a direction and be robust to its removal because another component writes the same direction. Redundancy is the norm in trained networks, and it is the reason "ablate and see" is weaker than it looks (Chapter 21).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p7-5">
+  <div class="src">
+    <p class="pn">¶ 7.5 · The mechanism behind the circuit</p>
+    <p class="quote">We use the term <b>mechanism</b> to refer to the organisation of model activations, their representational units, or the transformations applied to them that together produce a particular model behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A circuit is a <em>description</em> of a mechanism, not the mechanism itself. The mechanism is the causal organisation in the network; the circuit is our graph. Two circuits at different granularities can describe the same mechanism, and a circuit can be wrong about a mechanism that is nonetheless real.</p>
+      <p>This distinction matters because it blocks a common slide: from "the circuit is a useful description" to "the model literally contains this circuit". The second claim needs evidence that the model's computation is organised that way — which is what causal abstraction (Chapter 21) tests.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey is careful with the word for this reason. "Mechanism" is the thing; "circuit" is a representation of it. Chapter 20's attribution graphs are also representations, with a different granularity (features rather than heads). The question of which representation is right is the question of which one predicts interventions.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That there is a unique mechanism to describe. Underdetermination (Chapter 37) says multiple mechanisms can be consistent with all the interventions you ran. A circuit is always one description among the consistent set.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p7-6">
+  <div class="src">
+    <p class="pn">¶ 7.6 · Why the residual stream makes circuits possible</p>
+    <p class="quote">Transformer components can be viewed as reading from and writing to a shared residual stream, allowing information to persist and be incrementally transformed as it passes through successive layers.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>In a feedforward network without residuals, each layer's output is a function only of the previous layer's output, and information is repeatedly compressed through narrow bottlenecks. In a residual network, every layer has direct access to the original embedding plus everything written since. Information can <em>persist</em> without being recomputed, and it can be <em>read</em> by any later component without an explicit connection.</p>
+      <p>That is what makes long-range circuits (layer 1 writes, layer 20 reads) architecturally possible. It is also what makes the computational graph dense, and therefore what makes circuit discovery hard.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The persistence has a measurable consequence: patching an early activation can change a late prediction without any intermediate layer "passing" the information in a naive sense, because the early write is still present in the stream. This is the source of many surprising patching results.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That information is used just because it persists. The stream is full of directions nobody reads. Chapter 26's probe/use gap is the representation-level version of this, and it applies to circuits too.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box definition">
+  <span class="blabel">Circuit, operationally</span>
+  <p>A circuit claim is a triple: (i) a node set at a stated granularity, (ii) an edge set with a stated notion of flow, and (iii) a behavioural target on a stated distribution. To evaluate it, you need a removal operator, a restoration operator, and a control that matches the removed set's size and activation statistics. Without the control, "the circuit is necessary" is indistinguishable from "removing 5% of the model hurts".</p>
+</div>
+
+<h2><span class="s">7.7</span> Three circuits worth knowing</h2>
+
+<p><b>Induction</b> (above): two heads, one composition, a clean behavioural signature. The canonical example of a mechanism that is small, interpretable and causally validated.</p>
+
+<p><b>Indirect object identification.</b> On "When Mary and John went to the store, John gave a drink to ___", the model must output <em>Mary</em>. The circuit involves duplicate-token heads, S-inhibition heads and name-mover heads, and accounts for most of the logit difference between the two names. It is the field's best evidence that circuit analysis scales to natural language — and its best evidence for how partial the account is, since the residual logit difference is not zero.</p>
+
+<p><b>Modular addition.</b> A one-layer transformer trained on <span class="term">(a + b) mod p</span> learns to represent numbers as points on a circle and to add them with trigonometric identities. The mechanism is fully recovered, down to the Fourier bases — because the task has a compact algebraic structure and the model is tiny. It is the strongest existence proof in the field and the weakest evidence for transfer.</p>
+
+<div class="box warn">
+  <span class="blabel">The selection effect in circuit papers</span>
+  <p>Circuits are published when they are found. Tasks where no small circuit exists are published less often, and tasks where the circuit is large are often reported as "distributed". The literature therefore over-represents the cases where the method works, exactly as the neuron literature did. Lab 16 asks you to run discovery on a task you have not chosen for its tidiness, and to report the size of the circuit you get.</p>
+</div>
+
+<h2><span class="s">7.8</span> Exercises</h2>
+<ol>
+  <li><b>Quantifier check.</b> Take a circuit paper and identify whether its claim is capability-level or query-level. Does the experiment support the quantifier in the abstract?</li>
+  <li><b>Edge weight.</b> For a two-head composition, derive the edge weight from the QK and OV matrices. What happens to it when the residual stream is rescaled by layer norm?</li>
+  <li><b>Redundancy.</b> In a small model, find a head whose ablation changes nothing. Is it redundant, or does it have a behaviour you have not measured?</li>
+  <li><b>Granularity.</b> Describe induction at head level and at feature level. Which description predicts the effect of ablating a single SAE feature?</li>
+  <li><b>Mechanism vs description.</b> Give an example where two circuits describe the same mechanism. What experiment distinguishes them?</li>
+</ol>
+
+</div>

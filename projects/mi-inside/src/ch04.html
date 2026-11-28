@@ -1,0 +1,162 @@
+<div class="ch-body">
+
+<p class="epigraph">“The model learned the rule” and “the model implements the rule with this circuit” are different sentences. One can be true while the other is false.</p>
+
+<p>This chapter establishes the vocabulary the rest of the book uses, and then does something the survey does not have space for: it separates the levels at which a mechanistic claim can be made, and defines the evidence ladder used to grade every result that follows. The ladder is the reason later chapters can say "this is a rung-3 result" and mean something precise.</p>
+
+<div class="para" id="p4-1">
+  <div class="src">
+    <p class="pn">¶ 4.1 · Two definitions, side by side</p>
+    <p class="quote"><b>Behavioural interpretability</b> studies a model f<sub>θ</sub>: X → Y through input–output pairs (x, f<sub>θ</sub>(x)) for x ∈ D ⊆ X, where D is a finite test set. It treats the model as a black box. <b>Mechanistic interpretability</b> studies the same model by examining its internal computations, including activations and parameters θ, at different levels of granularity in relation to its behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The definitions differ in their <b>sample space</b>. Behavioural interpretability samples from <span class="term">X × Y</span>; mechanistic interpretability samples from <span class="term">(X, internal state) × Y</span>. Everything else follows from that: a larger sample space supports stronger claims, and costs more to obtain.</p>
+      <p>It also explains why the two are not rivals. They are measurements of the same object through different observables, and the right combination is usually both: behaviour to establish the phenomenon, internals to establish the mechanism.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The finite test set in the definition is doing quiet work. <span class="term">D</span> is chosen by the evaluator; the accompanying distribution is therefore also chosen by the evaluator. The mechanistic definition has no such freedom — the internal state is whatever the model produces on the input — which is exactly why it can see what behaviour cannot.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That internal observation is unbiased by the choice of input. It is not: you still choose prompts, positions and layers. The difference is that the evaluator no longer controls the <em>channel</em>, only the sampling of it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-2">
+  <div class="src">
+    <p class="pn">¶ 4.2 · Three levels, and why they are confused</p>
+    <p class="quote">Mechanistic interpretability characterises how a model's behaviour or output is computed.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Marr's three levels remain the cleanest hygiene. <b>Computational</b>: what problem is solved, and why that solution. <b>Algorithmic</b>: which representations and operations solve it. <b>Implementational</b>: how those operations are realised in matrices and floating point.</p>
+      <p>A claim at one level is not automatically a claim at another. "The head copies the previous token" is algorithmic. "The QK bilinear form has a particular rank structure" is implementational. "The task requires copying to solve it" is computational. All can be true, and none implies the others.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Most disputes in the field are level confusions wearing technical clothes. "Attention is not explanation" is a claim that an algorithmic-level artefact (weights) does not determine an implementational-level effect (contribution). "SAEs don't find features" is often a claim that an implementational decomposition does not recover computational units.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the levels are independent. They are linked by realisation: the algorithmic description must be implemented by something. The link is what a causal intervention tests, which is why the ladder below is about interventions rather than descriptions.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-3">
+  <div class="src">
+    <p class="pn">¶ 4.3 · What counts as a concept</p>
+    <p class="quote">A concept is a distinct, reusable unit of information or knowledge that can be identified across different instances or contexts. Concepts may correspond to familiar human categories, such as “a dog”, “the colour red”, or “words of praise”, but they need not admit a natural human description.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two conditions are packed into the definition: <b>reusability</b> (the same unit appears in more than one instance) and <b>cross-context identifiability</b> (you can recognise it as the same thing across contexts). The second is what makes the notion non-trivial. A pattern that appears once is not a concept; a pattern that appears everywhere is a bias, not a concept.</p>
+      <p>The <em>bank</em> example shows why identification may require context. The word is an information unit; the concept is disambiguated by the sentence. A concept is therefore a function of context, not a property of a token.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey's allowance for machine-specific concepts is important and usually skipped. A network may represent a unit that is coherent, reusable and causally efficacious but has no short English description — a "feature" in the dictionary sense that resists naming. Requiring human interpretability as a condition on concepthood would rule those out by definition, which is a bad reason to rule anything out.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the model's concepts are the ones we can name. Most of the interesting ones probably are not. This is the ontology problem in embryo (Chapter 37): our vocabulary is a prior over the model's, and the prior may be wrong.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-4">
+  <div class="src">
+    <p class="pn">¶ 4.4 · Features as the unit of analysis</p>
+    <p class="quote">We treat a feature technically as a geometric structure φ in the activation space R<sup>d</sup> of a model component... whose activation is predictive of, and causally relevant to, the presence or expression of c.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The definition has two clauses and both are necessary. <b>Predictive</b>: the activation of <span class="term">φ</span> carries information about <span class="term">c</span>. <b>Causally relevant</b>: intervening on <span class="term">φ</span> changes behaviour associated with <span class="term">c</span>. A direction that satisfies only the first is a probe; only the second is a lever; both is a feature in this sense.</p>
+      <p>Note the deliberate vagueness of "geometric structure". It covers a direction, a subspace, a manifold, or a set of coordinates. The survey stays agnostic because the evidence does not yet settle the form — and committing early would make the definition a hypothesis rather than a definition.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is where the linear representation hypothesis enters as a <em>choice of operationalisation</em> rather than an assumption about the world. Most methods approximate features as linear directions because linear objects are easy to find and easy to intervene on. Whether the approximation is good is Chapter 8's question.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Uniqueness. A concept may have many candidate structures — a direction, a manifold, a distributed code — and finding one does not mean it is the one the model uses. The refusal-direction caveat in the survey is the canonical example: a working steering direction does not exhaust the representation of refusal.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-5">
+  <div class="src">
+    <p class="pn">¶ 4.5 · The caveat that keeps the definition honest</p>
+    <p class="quote">An identified manipulable geometric structure may be only one of many possible internal representations associated with that concept... Other causally relevant structures (e.g., low-dimensional manifolds) may also exist but remain unidentified.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is a statement about <b>non-identifiability</b>, and it is the most important caveat in the book. Finding a direction <span class="term">φ</span> with <span class="term">φ<sup>⊤</sup>h ≈ c</span> and a causal effect establishes that <span class="term">φ</span> is <em>a</em> representation. It does not establish that <span class="term">φ</span> is <em>the</em> representation, because many structures can produce the same intervention effect on the behaviours you measured.</p>
+      <p>The analogy is a regression with collinear features: you can find a coefficient vector that predicts, but the individual coefficients are not identified. Interpretability's version is worse, because the "features" are not given.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is why the survey insists on causal abstraction (Chapter 21) as the standard for a feature claim: the test is not "does this direction work?" but "does the abstraction that names this variable commute with interventions?". A direction that works by accident of the probe dataset will fail commutation on a new intervention.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That features are therefore hopeless. It establishes that "we found a feature" is a weaker claim than it sounds, and that a feature paper needs a stability report and an out-of-distribution intervention to be convincing.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-6">
+  <div class="src">
+    <p class="pn">¶ 4.6 · Why the vocabulary has to be operational</p>
+    <p class="quote">At this stage, we remain agnostic about the precise mathematical form features take and how the model encodes them. Instead, we treat existing methods for identifying and manipulating features as operational approximations shaped by their methodological assumptions and constraints.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An operational definition ties a term to a procedure: "a feature is what this dictionary returns that survives this intervention". The advantage is testability; the cost is that the term now means different things under different procedures. The survey manages the cost by keeping the <em>definition</em> procedural and the <em>hypotheses</em> separate (Chapter 5).</p>
+      <p>This is the right structure for a young science. Definitions that presuppose the answer — "a feature is a linear direction" — make the central empirical question unaskable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>It also explains why the literature seems to talk past itself: an SAE paper, a probe paper and a circuit paper can all say "feature" and mean three different operational objects. Reading a claim requires knowing which procedure produced the term.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the procedures converge. If SAE features, probe directions and circuit nodes do not line up, the word is doing no work — and Chapter 22's completeness dimension is designed to detect exactly that.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">4.7</span> The evidence ladder</h2>
+
+<p>A mechanistic claim can be supported at very different strengths, and papers rarely say which. The ladder below is this edition's operationalisation of the survey's evaluation framework (Chapter 22); every result discussed in the book is labelled with the rung it reaches.</p>
+
+<table>
+  <thead><tr><th>Rung</th><th>Claim</th><th>Minimum evidence</th><th>Typical overclaim</th></tr></thead>
+  <tbody>
+    <tr><td class="num">R1</td><td>Correlation</td><td>A unit or direction co-varies with a property on held-out data</td><td>“The model represents X here”</td></tr>
+    <tr><td class="num">R2</td><td>Localisation</td><td>Ablation of the component moves the output more than matched controls</td><td>“X is computed by this component”</td></tr>
+    <tr><td class="num">R3</td><td>Necessity and sufficiency</td><td>Removal breaks; restoration recovers; both against controls</td><td>“This is the circuit for X”</td></tr>
+    <tr><td class="num">R4</td><td>Interchange intervention</td><td>Swapping the high-level variable produces the predicted effect</td><td>“The abstraction is correct”</td></tr>
+    <tr><td class="num">R5</td><td>OOD prediction</td><td>The mechanism predicts behaviour on inputs not used in discovery</td><td>“The mechanism generalises”</td></tr>
+    <tr><td class="num">R6</td><td>Safety guarantee</td><td>The mechanism supports a claim about what the model cannot do under a threat model</td><td>“The model is safe”</td></tr>
+  </tbody>
+</table>
+
+<div class="box definition">
+  <span class="blabel">Why the rungs are ordered this way</span>
+  <p>Each rung adds a counterfactual that the previous one does not require. R1 needs only observation. R2 adds "remove it and the output changes". R3 adds "put it back and the output returns". R4 adds "the change is the one your description predicted" — which tests the description, not just the subgraph. R5 adds a new distribution. R6 adds an adversary. You cannot skip a rung by arguing harder.</p>
+</div>
+
+<h2><span class="s">4.8</span> What a mechanism is, exactly</h2>
+
+<p>The survey defines a mechanism as "the organisation of model activations, their representational units, or the transformations applied to them that together produce a particular model behaviour." Four parts: units, transformations, organisation, behaviour. A circuit is one representation of that organisation — a subgraph of the computational DAG whose nodes are components or features and whose edges are information flow.</p>
+
+<p>Two consequences follow, and both matter later. First, a circuit is a <em>description</em>, so it can be more or less faithful, and faithfulness is testable (Chapter 22). Second, a circuit is a <em>choice of granularity</em>: at the level of heads, an induction circuit has two nodes; at the level of features it has dozens; at the level of weights it has thousands. The "right" granularity is the one at which the behaviour is predictable and the description is short — an MDL criterion, not a metaphysical one.</p>
+
+<div class="box principle">
+  <span class="blabel">The operational test for “mechanism”</span>
+  <p>Ask three questions. <b>Intervene</b>: what happens to the behaviour when you remove the proposed units? <b>Reinstate</b>: does putting them back restore it? <b>Predict</b>: does the proposal tell you what happens on a case you have not tried? A description that survives all three is a mechanism claim at R3 or above. One that survives only the first is a localisation result wearing a mechanism's clothes.</p>
+</div>
+
+<h2><span class="s">4.9</span> Exercises</h2>
+<ol>
+  <li><b>Level sorting.</b> Classify ten claims from a recent interpretability paper into computational, algorithmic and implementational. How many mix levels in a single sentence?</li>
+  <li><b>Concept or pattern?</b> Give an example of a network representation that is reusable but not cross-context identifiable, and one that is identifiable but not reusable. Does either qualify as a concept under the survey's definition?</li>
+  <li><b>Non-identifiability.</b> Construct a 2-D activation space where two different directions both perfectly predict a binary label and both have identical intervention effects on a linear readout. What would distinguish them?</li>
+  <li><b>Rung audit.</b> Take a circuit paper and assign a rung to each of its claims. Does the abstract claim a higher rung than the experiments support?</li>
+  <li><b>Granularity.</b> Describe the induction circuit at the head level, the feature level and the weight level. Which description is shortest per unit of predictive power?</li>
+</ol>
+
+</div>

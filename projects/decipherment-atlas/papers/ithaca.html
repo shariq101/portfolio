@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ithaca · The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="aeneas.html" aria-current="page">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="aeneas.html">Next: Aeneas →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="section tight">
+  <div class="wrap">
+    <p class="kicker">Paper study · Nature 603 · 2022</p>
+    <h1 style="max-width:18ch">Ithaca: restoring, placing, and dating Greek inscriptions.</h1>
+    <p class="lede">The first system to treat three epigraphic tasks as one learning problem, and the first to measure whether historians plus a model beat either alone. Aeneas is its direct descendant, so the residual chain starts here.</p>
+    <div class="btn-row" style="margin-top:20px">
+      <a class="btn" href="https://www.nature.com/articles/s41586-022-04448-z">Read the paper</a>
+      <a class="btn ghost" href="#experiments">Experiment map</a>
+      <a class="btn ghost" href="../labs/lab-04-alignment.html">Related lab</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap-narrow">
+    <h2>The problem it chose</h2>
+    <p>Ancient Greek inscriptions arrive damaged. Letters and whole spans are missing, the date is a range inferred from letterforms and formulae, and the provenance is often a guess based on dialect and findspot. Historians do all three at once, using a lifetime of parallels. Ithaca asks whether a single transformer can do the same three tasks from the text alone.</p>
+    <p>The choice of Greek matters. I.PHI contains 78,608 machine-actionable inscriptions — a large corpus by epigraphic standards, and a small one by NLP standards. The language and script are well attested, the metadata is curated, and there is a scholarly consensus to evaluate against. Ithaca is a test of the method under favourable conditions, not of decipherment under hostile ones.</p>
+
+    <h2>Architecture, in one page</h2>
+    <p>Ithaca is a transformer encoder over characters. The input is a transcription with gaps. Task-specific heads read the encoder representation:</p>
+    <ul>
+      <li><strong>Restoration</strong> predicts a distribution over characters at each masked position, ranked to produce top-k hypotheses.</li>
+      <li><strong>Geographical attribution</strong> predicts a distribution over regions.</li>
+      <li><strong>Chronological attribution</strong> predicts a distribution over date bins.</li>
+    </ul>
+    <p>The shared encoder is the architectural claim: the three tasks benefit from a common representation of the text. The heads are the task-specific claim: restoration needs character-level detail, while dating and provenance need a pooled, document-level summary.</p>
+
+    <div class="callout note" style="max-width:760px">
+      <span class="tag">What is genuinely new here</span>
+      <p>Not the transformer, and not masked language modelling. The contribution is the multitask formulation on epigraphic data, the scale of the curated corpus, and the human-in-the-loop evaluation. Those are the parts Aeneas inherits and extends.</p>
+    </div>
+
+    <h2>Reported results</h2>
+    <table class="prose-table">
+      <thead><tr><th>Task</th><th>Metric</th><th>Reported</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td>Restoration</td><td>Top-1 accuracy</td><td>62%</td><td>The single best guess is right about three times in five.</td></tr>
+        <tr><td>Restoration</td><td>Top-20 accuracy</td><td>78.3%</td><td>The right reading is in the shortlist about four times in five — the number that matters for a historian.</td></tr>
+        <tr><td>Geography</td><td>Top-1 / top-3</td><td>70.8% / 84.8%</td><td>Regional attribution from text alone, across the corpus's regions.</td></tr>
+        <tr><td>Dating</td><td>Mean / median error</td><td>28.7 / 3 years</td><td>A long tail: usually close, occasionally very wrong. The median hides the tail.</td></tr>
+      </tbody>
+    </table>
+    <p>These are the authors' numbers on their held-out split. They are not directly comparable to Aeneas's, which uses a different corpus, language, and task definition. Any comparison must state the split and the metric.</p>
+
+    <h2>The historian study</h2>
+    <p>Ithaca was evaluated with 29 historians on restoration, dating, and geographical attribution. The design had experts work alone and then with the model's top-20 hypotheses. The combination improved performance over either alone, and the paper reports that the model's suggestions were useful even when its top-1 was wrong.</p>
+    <p>This is the right way to evaluate an assistive tool. It does not ask "is the model better than a historian?" — a question with no operational meaning. It asks "does the pair outperform each member?" — a question that can be answered with a controlled study.</p>
+
+    <div class="callout fix">
+      <span class="tag">What Ithaca established</span>
+      <p>Multitask epigraphic modelling works; a curated corpus is a research asset; and human–AI complementarity can be measured rather than asserted.</p>
+    </div>
+    <div class="callout resid">
+      <span class="tag">What it left for Aeneas</span>
+      <p>Known-length gaps, no retrieval of parallels, text-only provenance, and internal evidence only. Aeneas addresses all four. That is the cleanest residual chain in the modern literature.</p>
+    </div>
+
+    <h2 id="experiments">Experiment map</h2>
+    <p>Ithaca is the baseline for four of the six protocols in this project:</p>
+    <table class="prose-table">
+      <thead><tr><th>Protocol</th><th>Question</th><th>Ithaca's role</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../experiments/PROTOCOL.html#e1">E1</a></td><td>Where does context help?</td><td>Reference restoration system; stratify its accuracy by formulaicness.</td></tr>
+        <tr><td><a href="../experiments/PROTOCOL.html#e2">E2</a></td><td>Is length the bottleneck?</td><td>Oracle-length ceiling; compare to length-marginalized search.</td></tr>
+        <tr><td><a href="../experiments/PROTOCOL.html#e4">E4</a></td><td>What does a date distribution mean?</td><td>Reference dating calibration; median vs mean decomposition.</td></tr>
+        <tr><td><a href="../experiments/PROTOCOL.html#e5">E5</a></td><td>Human + model?</td><td>Replication target with a new corpus and a pre-registered design.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Limitations, stated plainly</h2>
+    <ul>
+      <li><strong>Greek only.</strong> The corpus and the model are language-specific; the architecture is portable, the results are not.</li>
+      <li><strong>Known-length gaps.</strong> The restoration task assumes the number of missing characters is known, which is a substantial simplification of damaged material.</li>
+      <li><strong>No context retrieval.</strong> Ithaca can restore a text without finding the parallels that justify the restoration.</li>
+      <li><strong>Evaluation is corpus-bound.</strong> Held-out inscriptions come from the same curated collection; generalization to new regions, periods, or genres is not established.</li>
+      <li><strong>Human study scale.</strong> The number of participants and items is small by the standards of clinical trials, though large for epigraphy.</li>
+    </ul>
+
+    <p>The Aeneas paper cites Ithaca's limitations directly. That is unusual and worth noting: the residual chain in Chapter 9 is not an external critique. It is the authors' own next problem.</p>
+
+    <nav class="chapter-nav">
+      <a href="../book/09-the-epigraphic-turn.html">← Chapter 9</a>
+      <a href="aeneas.html">Aeneas →</a>
+    </nav>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Paper study</div>
+    <div><a href="../index.html">Home</a> · <a href="aeneas.html">Aeneas</a> · <a href="../experiments/PROTOCOL.html">Experiments</a></div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

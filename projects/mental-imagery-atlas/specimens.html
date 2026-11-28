@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specimens — The Mental Imagery Atlas</title>
+<meta name="description" content="Latent vectors with their probes, counterfactuals and Mirage scores.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="specimens">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html" class="active"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">02 · Specimens</p>
+  <h1>Every latent vector,<br>with its measurements</h1>
+  <p class="lede">Twenty-four vectors from the open condition of the organism: six examples, four steps each. Each card carries a projection of the vector, its held-out probe AUC, its own counterfactual, and its Mirage score.</p>
+</header>
+
+<div class="prov-banner measured">
+  <span class="dot measured"></span>
+  <span><b>MEASURED — MODEL ORGANISM.</b> These are real latents from a trained model. The task is a 6 × 6 direction judgment, not VSP maze planning; the checkpoint figures are staged separately.</span>
+</div>
+
+<div class="filter-row" id="filters">
+  <button class="chip-btn is-active" data-filter="all">All steps</button>
+  <button class="chip-btn" data-filter="epi">Epiphenomenal</button>
+  <button class="chip-btn" data-filter="used">Causally used</button>
+  <span class="filter-note" id="filter-note"></span>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<p class="caption gallery-caption">The mosaic is the latent vector itself — 64 dimensions, signed activation, vermilion negative and teal positive, normalised per vector. It is not a decoded image: Mirage has no image decoder, and adding one would answer a different question. What it shows is the pattern the next position reads.</p>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">02.1</span><h2>What the cards say together</h2></div>
+  <p>Read the cards as a group rather than one at a time. In the open condition the probe can read the answer out of every step, including steps whose removal costs nothing — that gap between readable and used is the quantity the atlas exists to measure. The intervention page counts it.</p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

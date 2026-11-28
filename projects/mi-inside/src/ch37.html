@@ -1,0 +1,133 @@
+<div class="ch-body">
+
+<p class="epigraph">A survey that only lists successes is a brochure. This is the part that says what the instruments cannot see.</p>
+
+<p>Everything up to here has been about what mechanistic interpretability can do. This chapter is about the negative space: six limits that will not be fixed by a better dictionary or a bigger budget, and two that might. The distinction matters, because the first group determines what safety arguments are available at all.</p>
+
+<h2><span class="s">37.1</span> Underdetermination</h2>
+
+<p>Even a carefully verified mechanistic explanation may not be the model's true and complete causal account. MI studies, even works of ambitious interpretability, operate under finite evidence. Multiple competing explanations can remain consistent with all available observations.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 37.1 · The claim</p>
+    <p class="quote">Even with extensive reverse engineering, intervention experiments, behavioural validation, and mathematical analysis, multiple competing explanations can still remain consistent with all available observations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is the Duhem–Quine problem for circuits. A hypothesis is never tested alone; it is tested with auxiliary assumptions about the data distribution, the intervention semantics and the metric. When a prediction fails, any of them could be wrong. When it succeeds, several hypotheses may predict the same success.</p>
+      <p>The formal version: two mechanisms <span class="term">M<sub>1</sub></span> and <span class="term">M<sub>2</sub></span> agree on every intervention in a finite set <span class="term">I</span>. No amount of analysis of <span class="term">I</span> distinguishes them; only an intervention outside <span class="term">I</span> can.</p>
+    </div>
+    <div class="ann-block ev"><h5>Why it cannot be engineered away</h5>
+      <p>Because the set of possible interventions is infinite and the set you ran is finite. You can shrink the equivalence class, never to a point. The practical consequence is that "the mechanism" is always "a mechanism consistent with the evidence", and the evidence should be reported with the claim.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">37.2</span> Proxy fidelity</h2>
+
+<p>Replacement models, crosscoders and distilled explainers all substitute a tractable object for the model. The substitution is only as good as its fidelity, and fidelity is measured on a distribution the analyst chose.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 37.2 · The claim</p>
+    <p class="quote">A proxy model can be causally correct on the interventions tested and wrong on the ones that matter for safety.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An attribution graph built on a cross-layer transcoder that matches 50% of top-1 predictions is a graph of a model that is wrong half the time. The graph can be internally consistent — its edges are the transcoder's edges — and the inference to the target requires a local fidelity assumption that the global number does not support.</p>
+      <p>The survey's proposed fix is causal abstraction: test whether the proxy commutes with interventions, not just whether it agrees on outputs. That is the right test, and it is expensive, which is why it is rare.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it means for safety</h5>
+      <p>A monitor built on a proxy inherits the proxy's blind spots. If the proxy was fitted on benign data, its errors are correlated with the benign distribution — exactly where an adversary will operate.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">37.3</span> The ontology question</h2>
+
+<p>MI assumes that human-interpretable descriptions map onto causal mechanisms. That assumption has several failure modes: the choice of abstraction level, the vocabulary, and the possibility that some computations have no natural-language description.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 37.3 · The claim</p>
+    <p class="quote">MI research often assumes how human-interpretable descriptions should map onto causal mechanisms. But these assumptions face several obstacles, one of which is subjectivity: choosing the level of abstraction depends on subjective priorities.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A circuit can be described at the level of attention routing, low-rank decomposition, or individual weights. Each description is true at its level and none is privileged by the model. The choice is a choice of what you want to predict — a pragmatic decision dressed as an ontological one.</p>
+      <p>Hewitt et al.'s stronger claim is that some computations may not admit faithful natural-language descriptions at all. If so, the requirement that explanations be human-readable is a lossy filter on the truth.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it means</h5>
+      <p>Interpretability may deliver descriptions that are faithful and unusable, or usable and unfaithful. The field has no theory of which concepts are nameable, and the selection effect in Chapter 5 suggests we mostly study the nameable ones.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">37.4</span> Scale and distribution</h2>
+
+<p>Most mechanistic results are on models of 1–10B parameters, on tasks with short horizons. Frontier models are mixture-of-experts, long-context, and trained on data no outsider can replicate. Three gaps follow.</p>
+
+<ul>
+  <li><b>Architectural.</b> GQA, MLA, MoE and gated MLPs change what a node is. Methods tuned to the canonical block may not apply.</li>
+  <li><b>Behavioural.</b> Circuit discovery is per-token; safety-relevant behaviour unfolds over trajectories, tool use and multi-turn interaction.</li>
+  <li><b>Statistical.</b> A mechanism that holds on a benchmark may not hold on the deployment distribution, and the difference is unmeasurable from outside.</li>
+</ul>
+
+<h2><span class="s">37.5</span> Adversarial robustness</h2>
+
+<p>Every interpretability result is conditional on the model not optimising against the interpretation. A model trained to be read can be trained to read well.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 37.5 · The claim</p>
+    <p class="quote">An adversary who knows the mechanism can route around it; interpretability is not robust to optimisation pressure.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If a concept can be represented in several subspaces, a model can be trained to use the one the monitor does not read. The attack is not hypothetical: fine-tuning after erasure restores the concept in a new direction (Chapter 35).</p>
+      <p>The general form is Goodhart's law applied to representation: any measure used as a target ceases to be a good measure.</p>
+    </div>
+    <div class="ann-block ev"><h5>Why it matters most</h5>
+      <p>Safety cases are adversarial by construction. A non-adversarial interpretability result is evidence about the model's current behaviour, not about what it would do under pressure — and pressure is the deployment condition.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">37.6</span> The missing completeness theorem</h2>
+
+<p>There is no theorem saying that a model's computation decomposes into a small set of human-interpretable parts. The field assumes it, and the assumption works on toy tasks. Without it, "we have not found the rest of the circuit" and "there is no rest" are indistinguishable.</p>
+
+<p>This is the deepest limit because it is not about instruments. If the computation is irreducibly distributed, then every circuit paper is a partial view and no amount of better tooling changes that.</p>
+
+<div class="box warn">
+  <span class="blabel">The two limits that might yield</span>
+  <p><b>Evaluation</b> could be fixed by standardised benchmarks with hidden ground truth (Chapter 38). <b>Identification</b> could be fixed by dictionaries that are stable by construction — if the identifiability results admit such a construction. Underdetermination, ontology and adversarial robustness are not engineering problems in the same sense.</p>
+</div>
+
+<h2><span class="s">37.7</span> What this means for safety claims</h2>
+
+<table>
+  <thead><tr><th>Limit</th><th>What it blocks</th><th>Can it be fixed?</th></tr></thead>
+  <tbody>
+    <tr><td>Underdetermination</td><td>“This is the mechanism”</td><td>No — only narrowed</td></tr>
+    <tr><td>Proxy fidelity</td><td>Claims about the target from a replacement</td><td>Partly — with IIA</td></tr>
+    <tr><td>Ontology</td><td>Guaranteed human-readable explanations</td><td>No</td></tr>
+    <tr><td>Scale</td><td>Transfer to frontier models</td><td>Maybe — architecture-specific work</td></tr>
+    <tr><td>Adversarial</td><td>Guarantees under optimisation pressure</td><td>No general fix known</td></tr>
+    <tr><td>Completeness</td><td>“We found the whole circuit”</td><td>Unknown — open theory</td></tr>
+  </tbody>
+</table>
+
+<p>The honest conclusion is narrower than the field's rhetoric and stronger than its critics allow. Mechanistic interpretability can produce local causal knowledge, with controls, at a cost. It cannot yet produce the kind of guarantee that a safety case would need, and several of the obstacles are structural rather than temporary. Chapter 38 turns what remains into a research agenda; Chapter 39 turns the agenda into ten experiments.</p>
+
+<h2><span class="s">37.8</span> Exercises</h2>
+<ol>
+  <li><b>Equivalence class.</b> Construct two mechanisms that agree on all single-component ablations and differ on a pairwise intervention. What does that imply for circuit verification?</li>
+  <li><b>Proxy audit.</b> Take a replacement model and find an input where it disagrees with the target. Is the disagreement safety-relevant?</li>
+  <li><b>Abstraction level.</b> Describe one circuit at three levels. Which description predicts the most interventions?</li>
+  <li><b>Adversary.</b> Design a fine-tuning objective that moves a concept to a new subspace. How many steps does it take?</li>
+  <li><b>Completeness.</b> State what evidence would convince you that a circuit is complete. Is it obtainable?</li>
+</ol>
+
+</div>

@@ -1,0 +1,141 @@
+<div class="ch-body">
+
+<p class="epigraph">If the same feature appears in every model that has seen enough of the world, a mechanism found once is a mechanism found everywhere. That would make interpretability cumulative.</p>
+
+<p>The fourth hypothesis is about transfer, and therefore about whether this field compounds or restarts with every model. The survey distinguishes weak from strong universality, gives the evidence for each, and reports the uncomfortable finding that the strong version rests on similarity metrics whose results are fragile. This chapter explains what would have to be true for mechanistic insight to be portable, and what the current evidence actually licenses.</p>
+
+<div class="para" id="p11-1">
+  <div class="src">
+    <p class="pn">¶ 11.1 · The hypothesis</p>
+    <p class="quote">Models independently trained on similar tasks tend to develop similar internal representations or algorithms, which often approximate a task-determined canonical form. The degree of convergence depends on factors such as model size, architecture, and training data.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The claim is a statement about a <b>pushforward</b>: different initialisations, data orders and architectures are mapped by training to a region of function space that is determined mostly by the task. If that region is small, mechanisms recur; if it is large, they do not. The hypothesis says the task dominates the optimiser and the architecture.</p>
+      <p>There is a plausible mechanism: any model that solves the task must compute the task's invariants, and the cheapest circuit for an invariant may be unique up to reparameterisation. The hypothesis is the claim that this "may be" is "is".</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The "platonic" framing comes from the observation that vision models trained on different objectives converge to similar representation geometries, and that language models converge on similar feature sets. The metaphor is that the data generates a canonical representation and training discovers it.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That convergence is caused by the task rather than by shared data. Two models trained on the same corpus share the corpus's correlations; that is enough to produce similar features without any task-determined canon. Separating the two requires training on different data for the same task — which is exactly what most studies do not do.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-2">
+  <div class="src">
+    <p class="pn">¶ 11.2 · Weak and strong</p>
+    <p class="quote"><b>Weak universality</b> refers to convergence in the algorithms or recurring computational patterns that models implement, even when these are encoded through different internal representations. <b>Strong universality</b> makes the stronger claim that the internal representations themselves converge towards a shared canonical form.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The distinction is between <b>algorithmic</b> and <b>representational</b> equivalence. Weak: both models implement induction, using different heads, different dimensions, different positions. Strong: both models represent the same feature with the same direction, up to a global rotation.</p>
+      <p>Weak universality is enough for mechanistic insight to transfer at the level of <em>explanations</em> ("look for a previous-token writer and a matching reader"). Strong universality is what would let you transfer a <em>dictionary</em> or a steering vector between models.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Most safety applications need the strong version. A monitor trained on model A's features does not help with model B unless the features align. A steering vector found in one model is a random direction in another unless the representations are shared. This is why the distinction is not academic.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That weak universality is easy to establish. "Both models implement induction" requires identifying the mechanism in each, which is the hard part. The claim is weaker, but the evidence is not cheap.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-3">
+  <div class="src">
+    <p class="pn">¶ 11.3 · The evidence for weak universality</p>
+    <p class="quote">Weak universality is supported by recurring attention patterns, features, and circuits across models, tasks, and scales.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The evidence is a set of existence proofs with a common shape: the same functional motif is found in different models, identified by behaviour rather than by coordinates. Induction heads, previous-token heads, duplicate-token heads, and the IOI circuit all recur. The motif is defined by what it computes, so the finding is robust to reparameterisation by construction.</p>
+      <p>That is both the strength and the weakness of the evidence: the motif is defined abstractly enough that finding it is partly a matter of looking.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The recurrence of induction across architectures is the best case, because it has a behavioural signature measurable without knowing the mechanism. The recurrence of more complex circuits is weaker evidence, because the identification procedure is more theory-laden.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the same motif is implemented the same way, or that unobserved motifs recur. The sample of motifs we can identify is biased toward the ones that are easy to recognise.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-4">
+  <div class="src">
+    <p class="pn">¶ 11.4 · The evidence for strong universality is fragile</p>
+    <p class="quote">Strong universality is less supported and is usually demonstrated through representational similarity metrics, where recent studies have found the results to be fragile. Divergent representations can arise from variations in architecture, data, or optimisation trajectories.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Similarity metrics (CKA, Procrustes, SVCCA) compare two representation spaces after an optimal linear alignment. The alignment is a free parameter, and the metrics are sensitive to it: two spaces can be highly similar under a rotation and dissimilar under a permutation, and the choice of metric decides which. "Fragile" means the ranking of model pairs changes with the metric and the layer.</p>
+      <p>There is also a null-model problem. Any two wide random feature maps are similar under CKA at high enough width; the metric needs a random-feature baseline to be interpretable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the methodological core of the Chapter 22 stability dimension. A universality claim is a stability claim across models, and it inherits every problem of stability within a model — seeds, layers, prompts — multiplied by the number of models compared.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That representations diverge. It establishes that the current metrics cannot reliably distinguish convergence from divergence, which is a claim about the instrument.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-5">
+  <div class="src">
+    <p class="pn">¶ 11.5 · What divergence looks like</p>
+    <p class="quote">Divergent representations can arise from variations in architecture, data, or optimisation trajectories.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three sources, with different implications. <b>Architecture</b>: a model with GQA has different head semantics, so its "induction head" is a different object. <b>Data</b>: a model trained on code represents different features than one trained on prose, and the difference is content, not just coordinates. <b>Optimisation</b>: two runs from different seeds can land in different basins with different circuits for the same behaviour.</p>
+      <p>The third is the most troubling for the hypothesis, because it means divergence can occur even when architecture and data are held fixed.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Seed variance is measurable and often large for small models: the same task can be solved by different circuits across seeds, and one seed's circuit may not exist in another. This is exactly the phenomenon that makes "we found the circuit" a weaker claim than it sounds.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That divergence is the norm at scale. Larger models may converge more, because the task constraints dominate; or less, because there is more capacity for redundant solutions. The evidence is not decisive either way.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-6">
+  <div class="src">
+    <p class="pn">¶ 11.6 · Why it matters for the whole programme</p>
+    <p class="quote">If strong universality holds, fine-grained mechanistic insights and the methods derived from them may transfer more readily across models. If only weak universality holds, such insights may remain contingent on factors such as model family and task, and even a complete mechanistic understanding of one model may fail to generalise to others.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is a statement about the <b>amortisation</b> of interpretability work. If mechanisms transfer, the cost of understanding a model is paid once per mechanism and shared across models; the field compounds. If they do not, the cost is paid per model, and the economics are grim: interpretability becomes a tax on every deployment, with no accumulation.</p>
+      <p>That is the strongest argument for the ambitious orientation (Chapter 31) and the strongest argument against relying on it for near-term safety.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey uses this to compare research orientations: an orientation that assumes strong universality is making a bet that may not pay off, and the bet should be priced into the evaluation of the orientation. Chapter 12's trade-off table does exactly that.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That weak universality is insufficient. A monitor built on a motif ("detect the induction-like copying pattern") can transfer even if the dictionary does not. The practical question is which level of abstraction transfers, and that is empirical.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box caveat">
+  <span class="blabel">The version worth betting on</span>
+  <p>Weak universality at the level of motifs, with strong universality holding only within a model family and only for low-level features. That is enough for interpretability to be a science of mechanisms, and not enough for it to be a drop-in safety tool across arbitrary models. Lab 10 tests the cross-model correlation directly, with a data-controlled comparison.</p>
+</div>
+
+<h2><span class="s">11.7</span> What would settle it</h2>
+
+<p>Three experiments, none of which the literature has run at scale. <b>Same task, different data</b>: train two models on disjoint corpora that both support the task, and compare mechanisms. <b>Same data, different seeds</b>: measure the variance of the circuit across seeds. <b>Cross-family transfer</b>: take a steering vector or a monitor from one family and test it on another, with a matched random-direction control.</p>
+
+<p>The third is the one that matters for safety, and it is the one that is easiest to run badly: a transfer test without a control direction will almost always show <em>some</em> effect, because any direction in a high-dimensional space perturbs the output.</p>
+
+<h2><span class="s">11.8</span> Exercises</h2>
+<ol>
+  <li><b>Metric dependence.</b> Compute CKA and Procrustes similarity for the same pair of layers. Do they rank the pair the same way?</li>
+  <li><b>Null model.</b> Compute CKA between two random feature maps of width 768. How high is it? What does that imply for published similarity scores?</li>
+  <li><b>Seed variance.</b> Train the same tiny model with five seeds and locate the induction heads in each. Do they appear at the same layer and position?</li>
+  <li><b>Transfer with a control.</b> Steer model B with a direction found in model A, and with a random direction of the same norm. Compare the effect sizes.</li>
+  <li><b>Data confound.</b> Design a universality study that separates task-driven convergence from data-driven convergence. What would you have to hold fixed?</li>
+</ol>
+
+</div>

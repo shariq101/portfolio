@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · The frontier program — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="../papers/aeneas.html">Read the papers</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 11 · Science</p>
+      <h1>The frontier program</h1>
+      <div class="meta">Isolates · six experiments · a definition of success · what would change our mind</div>
+    </header>
+
+    <p class="first">The hardest decipherment problems are not larger versions of the easy ones. They lack the resources that make the easy ones work: no bilingual, no secure language affiliation, a small corpus, a contested sign inventory, and no agreed criterion of success. This chapter turns that description into a research program.</p>
+
+    <p>The program is deliberately conservative. It does not promise to read an isolate. It asks what would have to be true for a claim to be credible, and it designs the experiments that could establish or refute each condition.</p>
+
+    <h2>Why isolates resist the current stack</h2>
+    <table class="prose-table">
+      <thead><tr><th>Resource</th><th>Available for Latin/Greek</th><th>Available for an isolate</th></tr></thead>
+      <tbody>
+        <tr><td>Corpus</td><td>10⁵–10⁶ inscriptions; metadata; images</td><td>10²–10⁴ tokens; contested readings; few images</td></tr>
+        <tr><td>Language model</td><td>Large corpora in the same language</td><td>None, or a related language with uncertain affiliation</td></tr>
+        <tr><td>Anchors</td><td>Names, formulae, bilinguals, known history</td><td>A few proper names at best; often disputed</td></tr>
+        <tr><td>Evaluation</td><td>Held-out inscriptions; scholarly consensus</td><td>No consensus; no held-out gold; no agreed task</td></tr>
+      </tbody>
+    </table>
+    <p>The absence of a language model is the binding constraint. Every statistical and neural method in this book scores a candidate reading against a model of the plaintext. For an isolate, the model must be learned from the corpus itself, which is small, or borrowed from a related language, which may not exist. This is not a scaling problem. It is a category problem, and it is why more compute has not produced a decipherment.</p>
+
+    <h2>Six experiments</h2>
+    <p>The full protocols, with hypotheses, splits, baselines, and power calculations, are in the <a href="../experiments/PROTOCOL.html">experiment program</a>. The summaries below state what each one would establish.</p>
+
+    <h3>E1 · Where does context actually help?</h3>
+    <p>Replicate restoration accuracy as a function of context order, training-corpus size, and formulaicness. The hypothesis is that most of the gain from large models is concentrated in formulaic text, and that the gain on non-formulaic text is much smaller. If true, the headline restoration numbers overstate progress on the historian's hardest cases.</p>
+
+    <h3>E2 · Is unknown length the real bottleneck?</h3>
+    <p>Compare three conditions: oracle length, predicted length, and length marginalized by beam search. Decompose errors into wrong-length and wrong-content. The hypothesis is that most unknown-length failures are length failures, and that a calibrated length model is worth more than a larger character model.</p>
+
+    <h3>E3 · Does the image add provenance, or photography?</h3>
+    <p>Compare text-only, image-only, and joint provenance models, with a control for image style (museum, archive, excavation photo) and a held-out-province split. The hypothesis is that some of the multimodal gain is a photographic artifact correlated with collection, and that a style-controlled evaluation reduces it.</p>
+
+    <h3>E4 · What does a date distribution mean?</h3>
+    <p>Evaluate dating with calibration, sharpness, and distributional metrics, not only mean distance. Test on the <em>Res Gestae</em> case and on held-out periods. The hypothesis is that the model's two-peaked distribution reflects genuine scholarly debate, but that its confidence is not calibrated out of distribution.</p>
+
+    <h3>E5 · Does the historian plus the model beat both?</h3>
+    <p>A pre-registered, blinded, within-subject study with 24 historians, 40 inscriptions, and three conditions. Primary outcome: restoration top-1. Secondary: provenance, date error, confidence calibration, time on task. The hypothesis is that complementarity holds for restoration but is weaker for dating, and that confidence gains can occur without accuracy gains.</p>
+
+    <h3>E6 · Can an LLM decipher without having read the answer?</h3>
+    <p>A contamination-controlled benchmark: synthetic ciphers with no public answer, plus held-out inscriptions that postdate model training. Compare LLM alone, LLM with tools, and a task-specific model. Score sign accuracy, held-out word accuracy, calibration, and cost. The hypothesis is that tools improve grounding but do not close the isolate gap, and that benchmark contamination explains a large share of published LLM successes.</p>
+
+    <div class="callout fix">
+      <span class="tag">What the program would establish</span>
+      <p>A map of which claims survive blind, held-out, ablation-controlled evaluation — and a set of reusable instruments (splits, baselines, calibration metrics, human-study design) for the next claim.</p>
+    </div>
+
+    <h2>What success would look like</h2>
+    <p>For an isolate, a credible decipherment would need at least five things.</p>
+    <ol>
+      <li><strong>A sign inventory and a reading.</strong> Not a translation of a few words, but a mapping that covers the corpus and predicts the reading of signs in new positions.</li>
+      <li><strong>A language model or a grammar.</strong> A generative account that predicts held-out sequences better than a non-linguistic baseline.</li>
+      <li><strong>External anchors.</strong> At least some proper names, formulae, or parallel content that are independently attested.</li>
+      <li><strong>A blind test.</strong> The reading must predict a text that was not used to build it, ideally a text discovered later.</li>
+      <li><strong>Independent confirmation.</strong> At least two scholars or teams, using different evidence, must converge on the same reading.</li>
+    </ol>
+    <p>None of these is sufficient alone. Together they define a minimum publishable decipherment — a standard the field does not currently have, and the absence of which is why claims proliferate without resolution.</p>
+
+    <h2>What would change our mind</h2>
+    <p>The program's premise is that the isolate gap is a resource gap, not merely a modelling gap, and that more data or a better prior is not sufficient without a falsification protocol. The premise fails if a method trained with no external anchors, on a small corpus, produces a reading that predicts held-out signs at a rate no baseline can match and survives independent review. That would be a genuine breakthrough, and the protocol is designed to recognize it rather than explain it away.</p>
+    <p>The opposite failure is equally informative. If a decade of scale produces no improvement on isolates while improving Latin and Greek, the field will have learned that the bottleneck is evidence, not parameters. That is a negative result worth publishing, and it is the most likely outcome of the current trajectory.</p>
+
+    <h2>The project's own limits</h2>
+    <p>This atlas is a survey and a teaching instrument, not a decipherment. The labs use a few thousand characters of teaching data. The experiments are designs, not completed studies. The numbers quoted from Ithaca and Aeneas are their authors' numbers, not replications. The honest summary is that the project maps the problem and builds the tools to investigate it; it does not solve it.</p>
+    <p>That is the right scale for the problem. Decipherment took centuries for the scripts we can read, and the isolates have resisted the best-resourced efforts of the last two decades. A project that claims otherwise should be read with the same suspicion this book recommends for every other claim.</p>
+
+    <div class="callout resid">
+      <span class="tag">The open problem</span>
+      <p>Meaning. Even a complete sign chart and a perfect grammar would leave the question of what the text was for. That question is hermeneutic, historical, and human. No architecture in this book answers it, and no architecture in the next one is likely to.</p>
+    </div>
+
+    <nav class="chapter-nav">
+      <a href="10-evaluation.html">← 10 · Evaluation and epistemics</a>
+      <a href="../experiments/PROTOCOL.html">The experiment program →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 11</div>
+    <div><a href="../experiments/PROTOCOL.html">Read the six protocols →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

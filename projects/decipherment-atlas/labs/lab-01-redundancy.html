@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1 · The redundancy budget — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="lab-02-substitution.html">Next lab →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 01 · Information</p>
+    <h1>The redundancy budget</h1>
+    <p class="sub">A cipher is breakable only because language is predictable. This lab measures the predictability directly, turns it into a budget for key search, and then breaks the budget by testing a model of the wrong language.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">≈ 3,000 characters</span><span class="pill">5 corpora</span><span class="pill">no dependencies</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>If a language were maximally random, a substitution cipher would be unbreakable: every key would produce an equally plausible string. Language is not random. The gap between a uniform alphabet and the actual entropy of the next character is the <em>redundancy</em>, and it is the resource every statistical decipherment spends.</p>
+    <p>How large is that resource, and how quickly does it run out?</p>
+
+    <h2>The setup</h2>
+    <p>The panel trains a character n-gram model on English (the Gettysburg Address plus a prose passage) and evaluates it on a corpus you choose. For English, the test text is held out. For Latin, Greek, and Hawaiian, the model is deliberately the wrong language: the predictions show what a decipherer faces when the only available language model does not match the text.</p>
+    <p>Two quantities are computed from the test text itself: the empirical conditional entropy <span class="math">H(Xₜ | Xₜ₋ₙ…Xₜ₋₁)</span>, and the index of coincidence. The first measures how many bits the next character costs given its context; the second measures how uneven the letter distribution is.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Start with <strong>English prose</strong> and order 1. Read the redundancy and the top-5 accuracy.</li>
+      <li>Raise the order to 4 or 5. The conditional entropy falls; accuracy rises. This is the return on context.</li>
+      <li>Switch the corpus to <strong>Latin formulae</strong> without retraining. Watch accuracy collapse even though the entropy of the text is low. A repetitive corpus is not the same as a predictable one under your model.</li>
+      <li>Read the <strong>key budget</strong>: the number of characters you would need to identify one of 26! substitution keys at the measured bits per character.</li>
+      <li>Try <strong>Hawaiian</strong>. Its alphabet is tiny, so its unigram entropy is low, but its redundancy is high in a different way. Compare the index of coincidence with English.</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>The conditional entropy falls with order and then flattens. The flattening is the honest limit of an n-gram model: beyond four or five characters, the corpus is too small to estimate the conditional distribution, and the plug-in estimator is biased downward. A neural model does not flatten at the same place, which is one reason transformers replaced n-grams — but it does not repeal the budget, it only changes the exchange rate.</p>
+    <p>The key budget is the important number. It converts "English is redundant" into "a 26-letter substitution key has about 88 bits of entropy, so at 1.5 bits of redundancy per character you need on the order of 60 characters — and in practice considerably more, because the search is not optimal and the model is not the truth."</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>Decipherment is possible only when the plaintext has structure the decipherer can model. The model, not the cipher, is the limiting resource.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>Switch to a corpus in another language and the same model becomes a liability: it confidently predicts the wrong characters. A wrong language model does not merely fail to help; it actively misleads the search.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>Nothing here tells you <em>which</em> language the text is in, and nothing handles an unknown script. The next lab assumes the alphabet is known and the language is English; Lab 3 removes the first assumption, and Lab 5 removes the second.</p></div>
+
+    <h2>Challenge</h2>
+    <p>Paste a paragraph of any language you know into the text box. Predict its index of coincidence before you look. Then ask: with a model trained only on English, how many characters of this text would you need before the top-5 accuracy exceeded chance? Is that number consistent with the key budget?</p>
+    <p class="footnote">Reads with <a href="../book/02-information-and-redundancy.html">Chapter 2 — Information and redundancy</a>. The next lab uses this scorer to break an actual cipher.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Instrument · entropy and prediction</span><span id="l1-status">ready</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l1-corpus">Test corpus</label><select id="l1-corpus"></select></div>
+          <div><label for="l1-order">Context order n</label><select id="l1-order">
+            <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+          </select></div>
+          <div class="fix"><button class="btn" id="l1-run">Measure</button></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat"><span class="k">H₀ · uniform</span><span class="v" id="l1-h0">—</span></div>
+          <div class="stat"><span class="k">Hₙ · conditional</span><span class="v" id="l1-hn">—</span></div>
+          <div class="stat"><span class="k">Redundancy</span><span class="v" id="l1-red">—</span></div>
+          <div class="stat"><span class="k">Index of coincidence</span><span class="v" id="l1-ic">—</span></div>
+        </div>
+        <div class="stat-row" style="margin-top:8px">
+          <div class="stat"><span class="k">Top-1 next char</span><span class="v" id="l1-top1">—</span></div>
+          <div class="stat"><span class="k">Top-5 next char</span><span class="v" id="l1-top5">—</span></div>
+          <div class="stat"><span class="k">Key budget · chars</span><span class="v" id="l1-budget">—</span></div>
+        </div>
+        <p class="note" id="l1-modelnote">Model trained on English.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Entropy vs. context order</span><span>bits / character</span></div>
+      <div class="pb tight"><canvas id="l1-chart" height="160"></canvas>
+        <div class="legend"><span><i style="background:#6fc7a6"></i> measured Hₙ</span><span><i style="background:#a3581c"></i> H₀ uniform</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Prediction samples · out of sample</span><span id="l1-samples">40 positions</span></div>
+      <div class="pb tight">
+        <table class="data" id="l1-table">
+          <thead><tr><th>context</th><th>gold</th><th>model top-5</th><th>rank</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Your own text</span><span>optional</span></div>
+      <div class="pb">
+        <label for="l1-text">Paste text; the corpus selector replaces it</label>
+        <textarea id="l1-text" spellcheck="false"></textarea>
+        <p class="note">Statistics are computed on this text. Prediction accuracy uses the English model, so a non-English text will show the cost of model mismatch.</p>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 01</div>
+    <div><a href="index.html">All labs</a> · <a href="../book/02-information-and-redundancy.html">Chapter 2</a> · <a href="lab-02-substitution.html">Next: break a substitution →</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab01.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

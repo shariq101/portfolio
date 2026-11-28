@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preconditioning and matrix optimizers · Pixels & Gradients</title>
+<meta name="description" content="Affine invariance, Newton and Gauss–Newton, the Fisher and natural gradient, K-FAC, Shampoo, SOAP, Muon and what it means for an optimizer to respect geometry.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="preconditioning" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link active" href="../optimization/preconditioning.html" aria-current="page"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Advanced optimization · chapter eleven</div><h1>Preconditioning and matrix optimizers</h1><p class="standfirst">Affine invariance, Newton and Gauss–Newton, the Fisher and natural gradient, K-FAC, Shampoo, SOAP, Muon and what it means for an optimizer to respect geometry.</p><div class="chips"><span class="chip part">Part III · Advanced optimization</span><span class="chip">11 min read</span><span class="chip accent">1 interactive</span><span class="chip">Advanced</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>Every optimizer in Part II makes a choice about geometry. SGD assumes that all directions are equally expensive. Adam assumes that the parameter axes are the right coordinates and rescales each one. Momentum assumes that the valley is roughly straight. None of these assumptions survives an arbitrary rotation of the parameter space, and neural network weight matrices have no preferred coordinate system.</p>
+<p>This chapter derives the methods that take geometry seriously. The central object is a <strong>preconditioner</strong>: a positive-definite matrix $P$ that turns the raw gradient into a direction adapted to the local curvature,</p>
+<div class="eq">$$
+\theta_{t+1}=\theta_t-\eta\,P_t\,g_t.
+$$</div>
+<p>The question is how to choose $P_t$ without paying for the full Hessian.</p>
+<h2 id="11-1-the-rotation-problem">11.1 The rotation problem</h2>
+<p>Take a quadratic $f(\theta)=\frac12\theta^\top H\theta$ and rotate the coordinates by an orthogonal matrix $Q$: $\theta=Q u$. In the new coordinates the Hessian is</p>
+<div class="eq">$$
+H_u=Q^\top H Q.
+$$</div>
+<p>Gradient descent transforms consistently: $g_u=Q^\top g_\theta$, and a step $u_{t+1}=u_t-\eta g_u$ is the same step as $\theta_{t+1}=\theta_t-\eta g_\theta$, just expressed in a rotated basis. Gradient descent is <strong>rotation equivariant</strong>.</p>
+<p>Adam is not. Its preconditioner is diagonal in the coordinate representation:</p>
+<div class="eq">$$
+P_{\mathrm{Adam}}=\operatorname{diag}\left(\frac{1}{\sqrt{\hat v_i}+\epsilon}\right).
+$$</div>
+<p>Under a rotation, the diagonal of $Q^\top H Q$ is not the rotation of the diagonal of $H$. Off-diagonal curvature becomes visible as different coordinate variances, and the preconditioner mixes eigendirections. The method is invariant to <strong>axis-aligned rescaling</strong> — multiply coordinate $i$ by $c_i$ and the update transforms consistently — but not to rotations.</p>
+<figure class="widget" data-widget="landscape" data-config="{&quot;title&quot;: &quot;Rotate the valley, keep the eigenvalues&quot;, &quot;hint&quot;: &quot;switch objective and angle · compare SGD, Adam and Newton&quot;, &quot;objective&quot;: &quot;rotated&quot;, &quot;objectiveSelect&quot;: true, &quot;condition&quot;: true, &quot;rotation&quot;: true, &quot;optimizers&quot;: [&quot;sgd&quot;, &quot;adam&quot;, &quot;newton&quot;], &quot;lr&quot;: 0.01, &quot;scale&quot;: {&quot;adam&quot;: 10}, &quot;start&quot;: [2, 9], &quot;steps&quot;: 300, &quot;draggable&quot;: true, &quot;note&quot;: &quot;At angle 0 the canyon is axis-aligned and Adam&#x27;s diagonal preconditioner is close to ideal. Rotate it: the eigenvalues are unchanged, so a rotation-invariant method should take the same number of steps. Adam does not. Newton does, because it uses the full Hessian.&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>This is the precise motivation for full-matrix and block-diagonal methods. It is not that diagonal methods are bad; they are cheap and robust. It is that their advantage depends on a coordinate system that the problem does not supply.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Affine invariance</span></div><div class="box-body"><p>A method is <strong>affine invariant</strong> if replacing $\theta$ by $A\theta$ for an invertible $A$ produces the same sequence of function values, up to the transformation. Newton's method is affine invariant. Gradient descent is invariant only under orthogonal transformations, and Adam only under diagonal rescalings. Affine invariance is a strong sanity check: a method that fails it can be slowed down by an irrelevant change of units.</p></div></aside>
+<h2 id="11-2-newton-s-method-derived-properly">11.2 Newton's method, derived properly</h2>
+<p>For a twice-differentiable $f$, the second-order Taylor model at $\theta_t$ is</p>
+<div class="eq">$$
+f(\theta_t+\Delta)\approx f(\theta_t)+g_t^\top\Delta+\frac12\Delta^\top H_t\Delta.
+$$</div>
+<p>Minimise the model: $g_t+H_t\Delta=0$, so</p>
+<div class="eq">$$
+\Delta=-H_t^{-1}g_t,\qquad
+\theta_{t+1}=\theta_t-H_t^{-1}g_t.
+$$</div>
+<p>For a positive-definite quadratic, $H$ is constant and the model is exact. One step reaches the minimum from any start. For a general smooth function, the model is local, and the update is a <strong>Newton step</strong>.</p>
+<h3 id="affine-invariance-proved">Affine invariance, proved</h3>
+<p>Let $\theta=A u$. Then $g_u=A^\top g_\theta$ and $H_u=A^\top H_\theta A$. The Newton direction in $u$ is</p>
+<div class="eq">$$
+-H_u^{-1}g_u
+=-\left(A^\top H_\theta A\right)^{-1}A^\top g_\theta
+=-A^{-1}H_\theta^{-1}g_\theta.
+$$</div>
+<p>Multiplying by $A$ gives $-H_\theta^{-1}g_\theta$, the Newton direction in $\theta$. The step is the same geometric step, independent of the coordinate system. No diagonal method has this property.</p>
+<h3 id="local-quadratic-convergence">Local quadratic convergence</h3>
+<p>If $H$ is Lipschitz in a neighbourhood of a strict minimum and the start is close enough, Newton's method satisfies</p>
+<div class="eq">$$
+\|\theta_{t+1}-\theta^\star\|\le C\|\theta_t-\theta^\star\|^2.
+$$</div>
+<p>The number of correct digits doubles per step. The price is that the guarantee is <strong>local</strong>: far from the minimum, $H$ can be indefinite, the Newton direction can point uphill, and the step can be arbitrarily large. Practical Newton methods add a line search, a trust region, or a damping term:</p>
+<div class="eq">$$
+\Delta=-(\lambda I+H)^{-1}g.
+$$</div>
+<p>As $\lambda\to\infty$ this becomes a small gradient step; as $\lambda\to0$ it becomes Newton. Levenberg–Marquardt chooses $\lambda$ adaptively.</p>
+<h3 id="the-cost">The cost</h3>
+<p>For $k$ parameters, storing $H$ is $O(k^2)$ and solving is $O(k^3)$. At $k=10^7$, $H$ in fp32 is 400 TB before you invert it. The methods in the rest of this chapter are approximations of Newton that keep the cost polynomial in the <strong>layer dimensions</strong>, not in the total parameter count.</p>
+<h2 id="11-3-gauss-newton-the-fisher-and-natural-gradients">11.3 Gauss–Newton, the Fisher, and natural gradients</h2>
+<p>For a least-squares objective</p>
+<div class="eq">$$
+f(\theta)=\frac12\|r(\theta)\|^2,
+$$</div>
+<p>the gradient is $J^\top r$ and the Hessian is</p>
+<div class="eq">$$
+H=J^\top J+\sum_i r_i\nabla^2 r_i.
+$$</div>
+<p>Dropping the second term gives the <strong>Gauss–Newton</strong> matrix $J^\top J$, which is positive semidefinite and requires only first derivatives. Levenberg–Marquardt uses</p>
+<div class="eq">$$
+\Delta=-(J^\top J+\lambda I)^{-1}J^\top r.
+$$</div>
+<p>For a probabilistic model $p(y\mid x,\theta)$, the <strong>Fisher information</strong> is</p>
+<div class="eq">$$
+F(\theta)=\mathbb{E}_{y\sim p_\theta}\left[\nabla_\theta\log p(y\mid x,\theta)\,
+\nabla_\theta\log p(y\mid x,\theta)^\top\right].
+$$</div>
+<p>The natural gradient is $F^{-1}g$. It is the steepest descent direction in the Riemannian metric defined by the KL divergence: moving a fixed KL distance in parameter space, rather than a fixed Euclidean distance. The Fisher is the Gauss–Newton matrix for the negative log-likelihood, so the two ideas coincide for common losses.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Adam is a diagonal, root-based Fisher approximation</span></div><div class="box-body"><p>Adam's second moment $v_t$ estimates the diagonal of the gradient outer product, which is the Fisher for a model whose per-example gradient is the score. The update divides by $\sqrt{\hat v}$, not by $\hat v$. That square root is what makes the scaling invariant to the gradient's magnitude: if every gradient is multiplied by $c$, both $m$ and $\sqrt{v}$ scale by $c$ and the update is unchanged. A root-free method would scale like $1/c$ and behave differently. The square root is not cosmetic; it is the difference between a preconditioner and a line search.</p></div></aside>
+<p>The Fisher is still $k\times k$. The practical approximations are diagonal (Adam, AdaGrad), block-diagonal (K-FAC), or Kronecker-factored (Shampoo). Each is a bet about which curvature correlations matter.</p>
+<h2 id="11-4-quasi-newton-and-k-fac">11.4 Quasi-Newton and K-FAC</h2>
+<p><strong>BFGS</strong> builds a matrix $B_t\approx H_t$ from gradient differences. It enforces the secant condition</p>
+<div class="eq">$$
+B_{t+1}s_t=y_t,\qquad s_t=\theta_{t+1}-\theta_t,\quad y_t=g_{t+1}-g_t,
+$$</div>
+<p>and updates $B$ by the smallest change in a weighted norm. <strong>L-BFGS</strong> stores only the last $m$ pairs $(s_t,y_t)$ and applies the inverse implicitly with the two-loop recursion, at $O(mk)$ memory and time per step.</p>
+<p>L-BFGS works well for deterministic, batch objectives. In the stochastic setting, $y_t$ is dominated by mini-batch noise, and the secant condition is satisfied by noise rather than curvature. There are stochastic quasi-Newton methods that use subsampled Hessian-vector products or variance reduction, but they have not replaced Adam at scale.</p>
+<p><strong>K-FAC</strong> (Kronecker-Factored Approximate Curvature) exploits the structure of a linear layer. For $s=Wa$ and backpropagated error $e=\partial L/\partial s$, the block of the Fisher for $W$ is approximated by</p>
+<div class="eq">$$
+F_W\approx \mathbb{E}[aa^\top]\otimes\mathbb{E}[ee^\top].
+$$</div>
+<p>If $A=\mathbb{E}[aa^\top]$ is $n\times n$ and $G=\mathbb{E}[ee^\top]$ is $m\times m$, the inverse is</p>
+<div class="eq">$$
+F_W^{-1}\approx A^{-1}\otimes G^{-1},
+$$</div>
+<p>because $(A\otimes G)^{-1}=A^{-1}\otimes G^{-1}$. The preconditioned gradient is</p>
+<div class="eq">$$
+\Delta W=-G^{-1}(\nabla_W L)A^{-1}.
+$$</div>
+<p>The cost is two small eigendecompositions or inverses plus matrix products: $O(m^3+n^3+mn(m+n))$, not $O((mn)^3)$. K-FAC assumes that activations and backprop errors are independent given the layer, which is false but often useful. It was influential for second-order training of CNNs and is still used in research on large-batch and distributed optimization.</p>
+<h2 id="11-5-shampoo-adagrad-for-matrices">11.5 Shampoo: AdaGrad for matrices</h2>
+<p>Shampoo (Gupta, Koren &amp; Singer, 2018) starts from the matrix structure of a weight. For $W\in\mathbb{R}^{m\times n}$ and gradient $G$, maintain</p>
+<div class="eq">$$
+L_t=L_{t-1}+G_tG_t^\top\in\mathbb{R}^{m\times m},
+\qquad
+R_t=R_{t-1}+G_t^\top G_t\in\mathbb{R}^{n\times n}.
+$$</div>
+<p>The update is</p>
+<div class="eq">$$
+W_{t+1}=W_t-\eta\,L_t^{-1/4}G_tR_t^{-1/4}.
+$$</div>
+<p>The matrices are small compared with the full Hessian: $m^2+n^2$ instead of $(mn)^2$. The exponent $-1/4$ has a simple sanity check. If the same scalar history $S=\sum g^2$ appears on both sides, the update is</p>
+<div class="eq">$$
+S^{-1/4}\,g\,S^{-1/4}=\frac{g}{\sqrt{S}},
+$$</div>
+<p>which is exactly AdaGrad's scalar step. The two quarter powers combine into the familiar inverse square root. Using $-1/2$ on each side would give $g/S$, a different and much more aggressive decay.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">What the fourth root buys</span></div><div class="box-body"><p>Flattening $W$ turns the update into a preconditioned gradient with the Kronecker factor $R^{-1/4}\otimes L^{-1/4}$. This is a structured approximation to the full AdaGrad preconditioner, and it preserves the $O(1/\sqrt{t})$ scale of accumulated-gradient methods. The derivation is a Löwner-order bound, not an exact identity: Shampoo chooses the factorised preconditioner that majorises the full one in the positive-definite order. That is why it is an approximation with a guarantee, not a heuristic.</p></div></aside>
+<p>Computing $L^{-1/4}$ requires an eigendecomposition: if $L=Q\Lambda Q^\top$, then $L^{-1/4}=Q\Lambda^{-1/4}Q^\top$. The cost is $O(m^3+n^3)$ per layer, amortised over several steps in practice. Shampoo also needs damping: add $\epsilon I$ before the root, and graft the update onto Adam's direction or scale when the matrix root is unstable.</p>
+<p><strong>SOAP</strong> (Vyas et al., 2024) addresses the instability by running Adam <strong>in the eigenbasis of Shampoo</strong>. If $L=Q_L\Lambda_LQ_L^\top$ and $R=Q_R\Lambda_RQ_R^\top$, rotate the gradient,</p>
+<div class="eq">$$
+\tilde G=Q_L^\top G Q_R,
+$$</div>
+<p>run an Adam update on $\tilde G$ (with its own moments), and rotate back:</p>
+<div class="eq">$$
+\Delta W=Q_L\,\tilde{\Delta}\,Q_R^\top.
+$$</div>
+<p>This combines Shampoo's basis with Adam's robust diagonal scaling. The preconditioner is no longer a fixed matrix power; it is an adaptive method in a learned coordinate system. The reported gains are on language-model pretraining, and the method is one of the stronger second-order candidates at scale.</p>
+<h2 id="11-6-muon-steepest-descent-in-the-spectral-norm">11.6 Muon: steepest descent in the spectral norm</h2>
+<p>Muon (Jordan, 2024) asks a different question: what is the steepest descent direction if the size of a matrix update is measured by its <strong>spectral norm</strong> (largest singular value), not its Euclidean norm?</p>
+<p>For a weight matrix $W$ with gradient $G$, solve the trust-region problem</p>
+<div class="eq">$$
+\min_{\|\Delta W\|_2\le \eta}\;\langle G,\Delta W\rangle.
+$$</div>
+<p>By duality, the minimum is $-\eta\|G\|_*$, attained at</p>
+<div class="eq">$$
+\Delta W=-\eta\,UV^\top,
+\qquad G=U\Sigma V^\top,
+$$</div>
+<p>the <strong>polar factor</strong> of the gradient. Every singular value of the update is one; only the directions survive. This is the matrix analogue of the sign update: it equalises the influence of all singular directions.</p>
+<p>Muon applies this to a momentum buffer:</p>
+<div class="eq">$$
+M_t=\mu M_{t-1}+G_t,\qquad
+W_{t+1}=W_t-\eta\,\operatorname{Orth}(M_t),
+$$</div>
+<p>where $\operatorname{Orth}(M)=UV^\top$ is the orthogonal polar factor. Computing an exact SVD per step is expensive, so implementations use a Newton–Schulz iteration. The cubic form</p>
+<div class="eq">$$
+X_{k+1}=\frac12X_k\left(3I-X_k^\top X_k\right)
+$$</div>
+<p>pushes singular values toward 1 when they start below $\sqrt{3}$; practical versions use a quintic polynomial with tuned coefficients and a few iterations. The result is an approximate polar factor, not an exact one.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">Muon is not a drop-in Adam replacement</span></div><div class="box-body"><p>Muon is defined for 2-D weight matrices. Embeddings, classifier heads, layer-norm scales, biases and scalar parameters need a separate rule, usually AdamW. The learning rate, weight decay and update scale interact differently from Adam's, and the method has no convergence guarantee for non-convex training. The empirical results at language-model scale are strong; the theory is thin.</p></div></aside>
+<p>Muon and Shampoo both whiten the gradient, but they use different information. Shampoo accumulates second-moment statistics and applies a matrix root; Muon uses only the current momentum and orthogonalises it. Shampoo adapts to the history of curvature; Muon imposes a uniform spectral scale every step. The first is closer to AdaGrad, the second to a sign method for matrices.</p>
+<h2 id="11-7-the-square-root-debate">11.7 The square-root debate</h2>
+<p>The exponent in an adaptive method is a modelling choice. Adam uses $\sqrt{v}$; Shampoo uses fourth roots; a <strong>root-free</strong> method uses the inverse second moment directly. SIRFShampoo (Lin et al., 2024) studies this choice from a second-order perspective. Its argument is that the square root is what separates adaptive methods from a true preconditioned Newton step, and that removing it can close the generalisation gap to SGD on convolutional architectures while preserving transformer performance.</p>
+<p>The practical appeal is numerical: matrix fourth roots and inverses are unstable in half precision, while root-free preconditioners avoid those decompositions. The trade-off is that the effective step no longer has the scale invariance of Adam. If you change the loss scale, a root-free method changes its step; a root-based method does not. Neither choice is universally right.</p>
+<p>This is a good example of how optimizer research actually works. A small algebraic change — one exponent — alters the implicit bias, the numerical stability, and the generalisation behaviour. The claim "we removed the square root and it generalises better" is not a free lunch; it is a different algorithm with a different invariant.</p>
+<h2 id="11-8-how-to-test-a-preconditioner">11.8 How to test a preconditioner</h2>
+<p>Do not compare only final accuracy. A preconditioner can win on one seed for reasons that have nothing to do with curvature. Five measurements make a credible claim:</p>
+<ol><li><strong>Rotation equivariance.</strong> Apply an orthogonal transformation to the parameters and the data. A method that respects geometry should produce the same loss curve; Adam will not, Shampoo and Muon should (up to numerical error).</li><li><strong>Condition-number sweep.</strong> On quadratics with $\kappa=1,10,100,1000$, measure steps to a fixed tolerance. A good preconditioner should flatten the curve.</li><li><strong>Memory and wall clock.</strong> A method that needs 4× the state and 3× the time is not better unless the sample efficiency gain exceeds the cost.</li><li><strong>Numerical stability.</strong> Run in bf16 and fp16. Do the matrix roots still exist? Does the preconditioner become indefinite? Does the update overflow?</li><li><strong>Ablation.</strong> Remove the preconditioner but keep the state, or keep the preconditioner but freeze it. The difference tells you which component is doing the work.</li></ol>
+<p>The lab for this chapter implements a 2×2 matrix quadratic and compares SGD, Adam, Shampoo and Muon at two rotations. The eigenvalues are held fixed; only the coordinate system changes. If a method is rotation equivariant, its step count is identical at both angles.</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+def matrix_quadratic(H, W):
+    return 0.5 * np.trace(W.T @ H @ W)
+
+def grad(H, W):
+    return H @ W
+
+def shampoo_step(W, G, L, R, lr=0.1, eps=1e-6):
+    L = L + G @ G.T
+    R = R + G.T @ G
+    def inv_root(A):
+        w, Q = np.linalg.eigh(A + eps * np.eye(A.shape[0]))
+        return Q @ np.diag(w ** -0.25) @ Q.T
+    return W - lr * inv_root(L) @ G @ inv_root(R), L, R
+
+def muon_step(W, M, G, lr=0.1, mu=0.9):
+    M = mu * M + G
+    U, _, Vt = np.linalg.svd(M, full_matrices=False)
+    return W - lr * U @ Vt, M</code></pre></div>
+<p>The code is deliberately small enough to audit. The production versions add grafting, damping schedules, distributed sharding and mixed-precision paths; the mathematics is the same.</p>
+<h2 id="11-9-open-problems">11.9 Open problems</h2>
+<p><strong>Which correlations matter?</strong> K-FAC assumes activations and errors are independent; Shampoo assumes a Kronecker factorisation. Both are wrong in detail. A method that learns which blocks of the Hessian are worth keeping would be a real advance.</p>
+<p><strong>Can matrix roots be made cheap and stable in bf16?</strong> This is an engineering problem with a large payoff: the second-order revival is currently limited by the cost and precision of eigendecompositions.</p>
+<p><strong>What is the right geometry for a transformer?</strong> Weight matrices, embeddings, attention logits and layer-norm scales have different invariances. A single optimizer for all of them is a compromise. Per-parameter geometry is the next step.</p>
+<p><strong>Does rotation invariance predict generalisation?</strong> Not necessarily. Two methods can be equally rotation-invariant and generalise differently. The connection between geometry, implicit bias and generalisation is still open.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> For $H=\operatorname{diag}(1,100)$ and a 45° rotation, compute $H_u=Q^\top HQ$. Show that the diagonal preconditioner in the rotated basis differs from the rotation of the original one.</p>
+<p><strong>★ 2.</strong> Verify that Newton's method is affine invariant by applying it to $f(x)=x^\top Hx$ under $x=Au$.</p>
+<p><strong>★★ 3.</strong> Implement Shampoo for a $2\times2$ matrix quadratic. Check that its step count is unchanged when $H$ and the start are rotated by 45°. Do the same for Adam.</p>
+<p><strong>★★ 4.</strong> Derive the K-FAC preconditioner for a linear layer with input covariance $A$ and error covariance $G$. What is the cost of applying it to a $512\times512$ weight matrix?</p>
+<p><strong>★★★ 5.</strong> Show that the polar factor $UV^\top$ is the solution of the spectral-norm steepest-descent problem. What happens if $G$ is rank deficient?</p>
+<p><strong>★★★ 6.</strong> Design a mixed-precision test for Shampoo. Which operation fails first in fp16, and what would you replace it with?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#11-1-the-rotation-problem">11.1 The rotation problem</a><a class="toc-h2" href="#11-2-newton-s-method-derived-properly">11.2 Newton's method, derived properly</a><a class="toc-h3" href="#affine-invariance-proved">Affine invariance, proved</a><a class="toc-h3" href="#local-quadratic-convergence">Local quadratic convergence</a><a class="toc-h3" href="#the-cost">The cost</a><a class="toc-h2" href="#11-3-gauss-newton-the-fisher-and-natural-gradients">11.3 Gauss–Newton, the Fisher, and natural gradients</a><a class="toc-h2" href="#11-4-quasi-newton-and-k-fac">11.4 Quasi-Newton and K-FAC</a><a class="toc-h2" href="#11-5-shampoo-adagrad-for-matrices">11.5 Shampoo: AdaGrad for matrices</a><a class="toc-h2" href="#11-6-muon-steepest-descent-in-the-spectral-norm">11.6 Muon: steepest descent in the spectral norm</a><a class="toc-h2" href="#11-7-the-square-root-debate">11.7 The square-root debate</a><a class="toc-h2" href="#11-8-how-to-test-a-preconditioner">11.8 How to test a preconditioner</a><a class="toc-h2" href="#11-9-open-problems">11.9 Open problems</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../optimization/convergence.html"><span class="pager-dir">← Previous</span><span class="pager-title">Convergence, honestly</span></a>
+        <a class="pager next" href="../optimization/zoo.html"><span class="pager-dir">Next →</span><span class="pager-title">The complete optimizer zoo</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

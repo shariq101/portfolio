@@ -1,0 +1,188 @@
+<div class="ch-body">
+
+<p class="epigraph">Five families of method all claim the word “interpretability”. They answer different questions, licence different claims, and fail in different ways.</p>
+
+<p>The survey's third section is a map, not a ranking. Its organising question is practical: <em>when does mechanistic analysis become necessary, and when does a cheaper method suffice?</em> The answer is a spectrum from <b>what</b> a model does, through <b>where</b> information sits, to <b>how</b> computation produces behaviour. This chapter draws that spectrum, gives each family its strongest case, and marks the joins where the families are routinely confused for one another.</p>
+
+<div class="para" id="p3-1">
+  <div class="src">
+    <p class="pn">¶ 3.1 · The question that organises the map</p>
+    <p class="quote">AI interpretability spans a broad range of approaches that differ in the evidence they provide, the strength of the claims they support, and the real-world scenarios in which they are useful. This raises a central question: when is mechanistic analysis necessary, and when do simpler interpretability methods suffice?</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The question is an <b>instrument-selection</b> problem, and it has the structure of any measurement decision: what claim do you need to support, what is the cheapest instrument that supports it at the required confidence, and what is the cost of being wrong? Framing it this way immediately rules out two bad answers — "always use the most mechanistic method" and "behaviour is enough".</p>
+      <p>The survey's table is best read as a cost/claim matrix: rows are method families, columns are the strength of claim each can carry and the intended use.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is a departure from how the field usually presents itself. Most surveys organise by technique (probes, SAEs, circuits); this one organises by the claim the technique can carry. The practical consequence is that a reader looking for "the best method" will not find one, and a reader looking for "the cheapest method for claim X" will.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the families are cleanly separable. In practice methods borrow machinery: an attribution method applied to internal features starts to look mechanistic; a probe with an amnesic control starts to look causal. The boundaries are gradients, and Chapters 3.3–3.6 mark where they blur.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p3-2">
+  <div class="src">
+    <p class="pn">¶ 3.2 · Behavioural methods</p>
+    <p class="quote">Behavioural methods evaluate and analyse models through their inputs and outputs... They are typically fast, inexpensive, and scalable, requiring only forward passes and comparisons between model outputs and reference answers.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Behavioural methods are the only family that requires no access to weights, activations or gradients. That makes them the only family that works on a deployed API, and the only one that scales linearly with the number of prompts rather than with model size. Their unit cost is a forward pass; their statistical unit is a prompt.</p>
+      <p>Their limitation is structural, not incidental: they measure a marginal over the prompt distribution. Any behaviour conditioned on a variable outside that distribution is invisible, by construction.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey's list of uses is worth taking seriously as a division of labour: rapid iteration during development, prioritising which behaviours deserve deeper investigation, and surface-level safety screening when mechanistic analysis is prohibitively expensive. Those are not consolation prizes. Triage is where most safety value is actually created.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Mechanism, and therefore anything about unseen conditions. It also does not establish absence: a behavioural test can confirm that a capability is present, but cannot confirm that it is absent, because the probe might simply have missed the eliciting condition. That asymmetry is one of the survey's sharper points (Chapter 3.6).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p3-3">
+  <div class="src">
+    <p class="pn">¶ 3.3 · Concept-based methods</p>
+    <p class="quote">Concept-based methods occupy a middle ground: they examine internal representations but typically establish correlational rather than causal claims. However, when combined with interventions such as steering along concept directions and ablating concept-associated components, they become mechanistic by the criteria discussed in Section 1.2.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A concept bottleneck model constrains the computation to pass through a layer whose coordinates are <em>human-specified</em>: <span class="term">f(x) = g(c(x))</span>, where <span class="term">c</span> is the concept vector. This buys exact interpretability of <span class="term">g</span> and moves the mystery into <span class="term">c</span>. If <span class="term">c</span> is itself computed by a network, the bottleneck relocates the problem rather than solving it.</p>
+      <p>The survey's distinction between <b>semantic</b> constraints (concepts fixed in advance) and <b>structural</b> constraints (sparsity, modularity, compositionality) is the key move. Semantic constraints answer "what does the model think in terms of?" only for the concepts you already named.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The lineage matters: CBMs (Koh et al. 2020) require a complete concept set and degrade when it is insufficiently expressive; Concept Embedding Models recover accuracy by letting non-interpretable information leak into the bottleneck; Causal Concept Graph Models and Stochastic CBMs relax concept independence. Each step buys capability by giving back some interpretability — a pattern that recurs in Chapter 30.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the model actually uses the named concepts when the bottleneck is removed. A CBM's accuracy is evidence about the concept set, not about the underlying network. Post-hoc concept vectors (CAVs) are probes by another name and inherit every limitation of Chapter 26.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p3-4">
+  <div class="src">
+    <p class="pn">¶ 3.4 · Attribution and saliency</p>
+    <p class="quote">These methods indicate which input features matter for a prediction, but not necessarily how the model processes and leverages them... Different attribution methods can produce substantially different explanations for the same prediction, and some have been shown to be insensitive to model parameters.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Attribution methods distribute a scalar output among input features. They differ in how they define "share": gradient at the input (saliency), gradient times input, integrated gradients along a path, Shapley values over feature coalitions, local surrogate fits. These are different axioms, not different estimates of one quantity, so disagreement between them is expected rather than pathological.</p>
+      <p>The Adebayo sanity check is the sharpest test: a saliency map should change when the model's parameters are randomised. Some do not, which means they are measuring something about the input, not about the model.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Applied to internal features rather than inputs, attribution machinery becomes a circuit-discovery tool — EAP is essentially attribution patching over edges (Chapter 19). The family boundary is therefore defined by what you attribute over, not by the algorithm.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Where the computation happens, or how. A saliency map is a statement about sensitivity at the input; it is silent about the layers in between. For safety triage it is useful; for a mechanistic claim it is not enough, and the survey says so.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p3-5">
+  <div class="src">
+    <p class="pn">¶ 3.5 · Probing</p>
+    <p class="quote">Probing classifiers assess whether a model's activations encode particular information by training lightweight classifiers on intermediate representations to predict a target property.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A probe estimates <span class="term">I(h; y)</span> — the mutual information between representation and label — up to the capacity of the probe family. With a linear probe, high accuracy means the label is linearly decodable. It says nothing about whether the model's downstream computation reads that direction; the probe is a new readout, not an existing one.</p>
+      <p>This makes probing the right tool for a specific job — detection and localisation of information — and the wrong tool for a different job — explaining use.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey lists layer-wise localisation and latent-behaviour detection (MacDiarmid's backdoor probe) as the successful applications. Both are detection. The critiques — probe complexity, selectivity, amnesic probing — are covered in Chapter 26 and are not minor: they determine whether a probe result means anything at all.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Causation. And, more subtly, it does not establish that the model represents the property <em>as a separable feature</em> rather than as an entangled direction that happens to be linearly separable from this dataset's other variation.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p3-6">
+  <div class="src">
+    <p class="pn">¶ 3.6 · Mechanistic methods</p>
+    <p class="quote">Mechanistic interpretability methods aim to causally understand model internals... They are largely human-centric in the sense that the desired mechanistic understanding is one that humans can interpret and reason about. Recent work, however, has questioned whether “machine languages” and human languages fully overlap.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The human-centric clause is not decoration; it is a constraint on what counts as success. A perfectly faithful description in a language no human can read is not an explanation for a safety engineer under time pressure. This creates a tension the field rarely states: the most faithful descriptions may be the least communicable, and the most communicable may be the least faithful.</p>
+      <p>Hewitt et al.'s point sharpens it: if some computations have no natural-language description, then "explain it in words" is not a neutral requirement — it is a lossy projection with an unknown kernel.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey names the three mainstream instruments and their characteristic defects: SAEs decompose activations but many features may be non-causal or illusory; circuit discovery finds subgraphs but may capture only a subset of the computation and can be hard to validate for sufficiency or identifiability. Those two sentences are the honest summary of the field's state.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That a mechanistic description is automatically a safety tool. The rest of the book is about the gap between "we can describe it" and "we can rely on it".</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p3-7">
+  <div class="src">
+    <p class="pn">¶ 3.7 · When mechanism becomes necessary</p>
+    <p class="quote">Mechanistic analysis becomes necessary when we need to verify how a model produces a behaviour — not just that it does under test conditions... identifying intents hidden from outputs; understanding the internal mechanism of a model behaviour; verifying the absence of a capability; or providing safety guarantees that must hold beyond the evaluated input distribution.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four conditions, and each has a distinct logical form. <b>Hidden intent</b>: the behaviour is conditioned on a variable outside the test distribution (Chapter 2). <b>Mechanism</b>: you need the causal path, not the correlation. <b>Absence</b>: behavioural tests can only confirm presence — this is the asymmetry between existential and universal claims. <b>Guarantees beyond the distribution</b>: this is the strongest requirement and the one almost nothing in the literature meets.</p>
+      <p>Notice that the first and third are information-theoretic necessities, while the second and fourth are engineering demands. That distinction explains why some of the survey's claims are near-certain and others are aspirational.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The absence condition deserves emphasis because it is under-appreciated. "This model cannot do X" is a universal claim over eliciting prompts; a benchmark is a finite sample of attempts. No number of failed attempts proves absence, so the only route is a structural argument about the mechanism — which requires the mechanism.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That mechanistic analysis can deliver on the fourth condition. The survey is explicit that the gap between explanation and reliable control is open (Chapter 3.7). The necessity claim is about what would be required, not about what has been achieved.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p3-8">
+  <div class="src">
+    <p class="pn">¶ 3.8 · The limitations of mechanistic analysis</p>
+    <p class="quote">Mechanistic explanations are often incomplete... Mechanistic analyses can scale poorly... Even when we identify and causally validate an internal mechanism, this does not automatically mean we can reliably control the corresponding behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three failure modes with different remedies. <b>Incompleteness</b> is a coverage problem: the analysis finds one causal pathway and misses others, so sufficiency is unknown. <b>Scale</b> is a cost problem: circuit discovery is typically per-token, while behaviours unfold over trajectories. <b>Control</b> is a robustness problem: the hydra effect — ablate one component and another takes over — means localisation does not imply a lever.</p>
+      <p>These are not the same kind of obstacle. The first two are empirical and improving; the third is structural and may not improve without a theory of compensation.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The hydra effect is worth internalising early. A network trained to a loss has many near-equivalent solutions; removing one pathway leaves the loss landscape able to route around it. This is why mean ablation and zero ablation can disagree, and why Chapter 21 treats intervention choice as part of the claim rather than a detail.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That control is impossible. The survey's phrasing is precise: these are "open challenges but not fundamental barriers". Chapter 35 collects the interventions that do work, with their scope conditions.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">3.9</span> The cost/claim matrix</h2>
+
+<p>The survey's Table 2, expanded. Read down the "claim" column to see what each family can support, and across to see what it costs.</p>
+
+<table>
+  <thead><tr><th>Family</th><th>Question answered</th><th>Strongest claim</th><th>Cost</th><th>Characteristic failure</th></tr></thead>
+  <tbody>
+    <tr><td>Behavioural</td><td>What does it do?</td><td>Behaviour on a sampled distribution</td><td>Forward passes</td><td>Blind to conditional behaviour</td></tr>
+    <tr><td>Attribution</td><td>Which inputs matter?</td><td>Input sensitivity</td><td>Gradients or perturbations</td><td>Insensitive to parameters; methods disagree</td></tr>
+    <tr><td>Concept-based</td><td>Which named concepts?</td><td>Decodability of the concept set</td><td>Labels + training</td><td>Concept set is the ceiling</td></tr>
+    <tr><td>Probing</td><td>What is encoded?</td><td>Information presence</td><td>Labels + a linear fit</td><td>Presence ≠ use</td></tr>
+    <tr><td>Mechanistic</td><td>How is it computed?</td><td>Causal role of a subgraph</td><td>Compute + researcher time</td><td>Incomplete; control not implied</td></tr>
+  </tbody>
+</table>
+
+<div class="box caveat">
+  <span class="blabel">The mistake this table prevents</span>
+  <p>Using a method from one row to answer a question from another. The most common instance: citing a probe's accuracy as evidence that the model <em>uses</em> the probed information (rows 4 → 5), or citing a saliency map as evidence about internal computation (rows 2 → 5). Both are category errors, and both appear in published work.</p>
+</div>
+
+<h2><span class="s">3.10</span> Exercises</h2>
+<ol>
+  <li><b>Pick the instrument.</b> For each claim, name the cheapest sufficient family and the control you would require: (a) the model represents the user's location; (b) the model uses the user's location to choose a dialect; (c) the model cannot compute a checksum; (d) the model is deceptive when it detects an evaluation.</li>
+  <li><b>Sanity check.</b> Take a saliency method and randomise the model's last layer. Does the map change? If not, what is it measuring?</li>
+  <li><b>Bottleneck relocation.</b> Build a CBM whose concept extractor is a two-layer network on MNIST. Where is the interpretability? What did you gain over an end-to-end classifier?</li>
+  <li><b>The absence problem.</b> Prove that no finite set of failed elicitation attempts establishes "cannot". Then say what kind of evidence could.</li>
+  <li><b>Hydra.</b> Ablate a head in a small transformer and measure the recovery after fine-tuning for 100 steps. Does the behaviour return via the same path?</li>
+</ol>
+
+</div>

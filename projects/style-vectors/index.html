@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style Is a Direction — a scaled replication of individual behaviour modelling</title>
+<meta name="description" content="A from-scratch replication of Omi et al.'s style-vector method on 197 real chess players.">
+<link rel="stylesheet" href="assets/style.css?v=15">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="glyph"></span> Style Vectors</a>
+    <nav>
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="theory.html">Theory</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="results.html">Results</a>
+      <a href="methods.html">Methods</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main>
+
+<section class="hero" id="top">
+  <div class="hero-stage">
+    <canvas id="hero" aria-hidden="true"></canvas>
+    <div class="hero-veil"></div>
+    <div class="hero-label">conceptual animation — not a measured figure</div>
+    <div class="hero-copy">
+      <div class="wrap">
+        <div class="hero-meta">
+          <span>Scaled replication</span>
+          <span>arXiv:2502.14998</span>
+          <span>Chess · 197 humans</span>
+          <span id="hero-date">2026</span>
+        </div>
+        <h1>Style is a <em>direction</em>.</h1>
+        <p class="dek">
+          A person’s play can be compressed into a small vector over shared skills — then
+          compared, averaged, and moved. We rebuilt the method from scratch and tested
+          every claim on real tournament players.
+        </p>
+        <div class="byline">
+          <span>After <b>Omi, Caccia, Sarkar, Ash &amp; Sen</b>, <i>Generative Modeling of Individual Behavior at Scale</i></span>
+          <span class="pill">n = <span data-fill="meta.n_players">—</span> players</span>
+          <span class="pill"><span data-fill="meta.n_games">—</span> games</span>
+          <span class="pill"><span data-fill="meta.n_positions">—</span> positions</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">At a glance</div>
+      <h2>Five questions, five measurements.</h2>
+      <p>
+        The paper claims that individual behaviour can be modelled as a point in a shared
+        low-dimensional space, and that this point — a <em>style vector</em> — is enough to
+        identify a person, to generate their moves, and to edit their behaviour. This site
+        re-implements the mechanism from scratch and tests each claim on real games from
+        <span data-fill="meta.n_players">—</span> titled Chess.com players.
+      </p>
+    </div>
+    <div class="cards">
+      <a class="card" href="results.html#stylometry">
+        <div class="k">Identification</div>
+        <div class="v"><span data-fill="sty.seen.acc_pct">—</span>%</div>
+        <div class="s">top-1 stylometry, 1 in <span data-fill="meta.n_seen">—</span> chance</div>
+      </a>
+      <a class="card" href="results.html#geometry">
+        <div class="k">Consistency</div>
+        <div class="v"><span data-fill="geometry.auc">—</span></div>
+        <div class="s">AUC separating same-player from different-player vectors</div>
+      </a>
+      <a class="card" href="results.html#generation">
+        <div class="k">Generation</div>
+        <div class="v"><span data-fill="gen.mhr_acc_pct">—</span>%</div>
+        <div class="s">exact next move, conditioned on the person</div>
+      </a>
+      <a class="card" href="results.html#steering">
+        <div class="k">Control</div>
+        <div class="v"><span data-fill="steering.target">—</span></div>
+        <div class="s">mean shift on the steered attribute, β = 1</div>
+      </a>
+      <a class="card" href="results.html#falsify">
+        <div class="k">Falsification</div>
+        <div class="v"><span data-fill="openings.mid_pct">—</span>%</div>
+        <div class="s">identification with openings removed</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="read">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">How to read this</div>
+      <h2>Four pages, one argument.</h2>
+    </div>
+    <div class="roadmap">
+      <a href="theory.html"><b>01 · Theory</b><span>What the paper actually proposes: behaviour as a
+        distribution, people as directions in an adapter inventory, identification as inversion,
+        editing as vector arithmetic. Includes the mechanism diagram.</span></a>
+      <a href="experiments.html"><b>02 · Experiments</b><span>The population, the six hypotheses,
+        the splits that prevent leakage, the falsification test, and the threats we could not
+        remove.</span></a>
+      <a href="results.html"><b>03 · Results</b><span>Every measured figure: stylometry, few-shot
+        curves, geometry, generation, steering, interpolation, openings, population scaling.</span></a>
+      <a href="methods.html"><b>04 · Methods</b><span>Architecture, training, the six board
+        attributes, the compute ledger, and exactly what was run to produce the bundle.</span></a>
+    </div>
+    <div class="prose" style="margin-top:26px">
+      <p class="small" style="color:var(--muted)">
+        Short version: the mechanism replicates — routing rows specialise, vectors are stable
+        within a player and identify them far above chance, and style arithmetic moves measured
+        board behaviour. The efficiency claim does <em>not</em> replicate at this scale: with
+        <span data-fill="meta.n_positions">—</span> positions, per-person conditioning buys
+        almost nothing in exact-move accuracy. Both halves are reported.
+      </p>
+    </div>
+    
+<nav class="pager" aria-label="Page">
+  <a href="#"><span>Previous</span>Overview</a>
+  <a href="theory.html" style="text-align:right"><span>Next</span>Theory</a>
+</nav>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand" style="margin-bottom:8px"><span class="glyph"></span> Style Vectors</div>
+      <div>A scaled replication of arXiv:2502.14998 · built <span data-build-date>2026</span></div>
+    </div>
+    <div style="max-width:38ch">
+      Every figure is drawn from one JSON bundle written by the experiment pipeline.
+      No number on these pages is hand-entered.
+    </div>
+  </div>
+</footer>
+
+<div class="hovercard" id="hovercard" role="status" aria-live="polite"></div>
+
+<dialog class="lightbox" id="lightbox">
+  <button class="lb-close" aria-label="Close">×</button>
+  <div class="lb-body" id="lb-body"></div>
+</dialog>
+
+<script src="assets/app.js?v=15"></script>
+</body>
+</html>

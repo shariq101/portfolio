@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 7 · Fill the gap — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="lab-08-retrieval.html">Next lab →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 07 · Restoration</p>
+    <h1>Fill the gap</h1>
+    <p class="sub">Restoration is language modelling under a mask. This lab restores damaged Latin with beam search and reproduces the three effects that define Aeneas: context helps, unknown gap length hurts, and retrieved parallels help.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">character n-gram LM</span><span class="pill">beam search</span><span class="pill">Top-k accuracy</span><span class="pill">unknown length</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>A damaged inscription is a sequence with a hole. If the hole's length is known — the standard assumption in computational restoration — the task is to rank candidate fills by how well they make the surrounding text probable. If the length is unknown, the model must also decide how many characters are missing, and the search space grows.</p>
+    <p>How much does each assumption cost?</p>
+
+    <h2>The setup</h2>
+    <p>The corpus is the Latin teaching corpus, split by inscription: the model is trained on three quarters and evaluated on the held-out quarter. The scorer is a character n-gram model with backoff; the search is beam search over candidate fills, ranked by the log-probability of the whole restored text. This is a small, transparent version of the decoder in Ithaca and Aeneas.</p>
+    <p><strong>Retrieval augmentation</strong> adds candidates found by matching the characters immediately before the gap against the training corpus. It is a crude parallel search, but it has the same purpose as Aeneas's embedding retrieval: inject evidence that the language model alone cannot supply.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Run 20 trials at gap length 4 with order 5. Record Top-1, Top-5, and Top-10.</li>
+      <li>Raise the gap to 10. Accuracy falls. A longer hole means less local context and a larger candidate space.</li>
+      <li>Tick <strong>unknown length</strong>. The model must choose the number of missing characters. Watch Top-1 fall even when the gap is short.</li>
+      <li>Tick <strong>retrieval</strong>. Compare. Where does the gain come from — better scoring, or memorised formulae?</li>
+      <li>Lower the n-gram order to 2. The model becomes context-blind and the fills become generic.</li>
+      <li>Run the sweep to see the curve rather than a single point.</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>The exact-gap numbers are much lower than Aeneas's 73% Top-20, because the training corpus here is three thousand characters, not sixteen million, and the model is an n-gram, not a transformer. At this scale exact Top-20 is often 0%; that is the honest ceiling of the toy. The graded signal is the character accuracy of the top fill (1 − edit distance ÷ gold length), and the sweep plots that. The shape is the result: exact-span accuracy collapses as the gap grows (in the Kaggle harness, Top-1 falls from 35% at two characters to 0% at ten), while character accuracy stays in the 40–50% range in the twenty-trial harness. The lab's paired sweep is noisier; read it as a trend, not a precise estimate.</p>
+    <p>Failure is instructive. When the model fills a gap with a plausible but wrong formula, it is doing exactly what a fluent language model does: optimizing local probability. The gold answer may be historically particular — a name, a number, a legion — and no amount of local context can recover it. That is why Aeneas retrieves parallels rather than relying on the decoder alone.</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>Restoration can be framed as masked language modelling and evaluated with held-out Top-k accuracy. Context, gap length, and external evidence are separable variables.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>Long gaps, unknown lengths, rare names, and formulae that are locally plausible but historically wrong. The model cannot know which of two equally fluent restorations is the real one.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>Restoration is not contextualization. A filled gap tells you what the text might say; it does not tell you which other inscriptions explain it. That is Lab 8, and the core of Aeneas.</p></div>
+
+    <h2>Challenge</h2>
+    <p>Find a trial where the model's top fill is fluent but wrong. What would a historian need to know to reject it? Then turn on retrieval: does it fix that case, or does it replace one plausible formula with another? Design the smallest change to the scorer that would encode the missing constraint.</p>
+    <p class="footnote">Reads with <a href="../book/09-the-epigraphic-turn.html">Chapter 9 — The epigraphic turn</a> and the <a href="../papers/aeneas.html">Aeneas deep dive</a>. The corpus is a teaching set, not the LED.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Instrument · masked restoration</span><span id="l7-status">training…</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l7-order">LM order</label><select id="l7-order">
+            <option value="2">2 · bigram</option><option value="3">3 · trigram</option>
+            <option value="5" selected>5 · 5-gram</option>
+          </select></div>
+          <div><label for="l7-gap">Gap length · <span id="l7-gapv">4</span></label><input id="l7-gap" type="range" min="1" max="14" step="1" value="4"></div>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <div class="fix"><label style="display:flex;gap:6px;align-items:center;text-transform:none;font-size:11px"><input type="checkbox" id="l7-unknown"> unknown length</label></div>
+          <div class="fix"><label style="display:flex;gap:6px;align-items:center;text-transform:none;font-size:11px"><input type="checkbox" id="l7-retrieval" checked> retrieval</label></div>
+          <div class="fix"><button class="btn" id="l7-run">Run 20 trials</button></div>
+          <div class="fix"><button class="btn ghost" id="l7-sweep">Sweep</button></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat"><span class="k">Gap Top-1</span><span class="v" id="l7-top1">—</span></div>
+          <div class="stat"><span class="k">Gap Top-5</span><span class="v" id="l7-top5">—</span></div>
+          <div class="stat"><span class="k">Gap Top-10</span><span class="v" id="l7-top10">—</span></div>
+          <div class="stat"><span class="k">Fill acc · top-1</span><span class="v" id="l7-ch1">—</span></div>
+          <div class="stat"><span class="k">Fill acc · best-5</span><span class="v" id="l7-ch5">—</span></div>
+          <div class="stat"><span class="k">Length correct</span><span class="v" id="l7-len">—</span></div>
+        </div>
+        <p class="note" id="l7-note">—</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Held-out inscription</span><span id="l7-meta">—</span></div>
+      <div class="pb tight"><div class="out" id="l7-sample" style="max-height:150px">—</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Ranked restorations</span><span>gold in green</span></div>
+      <div class="pb tight">
+        <table class="data" id="l7-cands">
+          <thead><tr><th>#</th><th>fill</th><th>len</th><th>score</th><th>gold</th></tr></thead>
+          <tbody><tr><td colspan="5" class="l">Run the trials.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Accuracy vs gap length</span><span>char accuracy</span></div>
+      <div class="pb tight"><canvas id="l7-chart" height="150"></canvas>
+        <div class="legend"><span><i style="background:#6fc7a6"></i> known length</span><span><i style="background:#a3581c"></i> unknown length</span></div>
+        <p class="note">Six paired cases per point; the sweep plots character accuracy of the top fill because exact-gap Top-k is near zero at this corpus size.</p>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 07</div>
+    <div><a href="index.html">All labs</a> · <a href="../book/09-the-epigraphic-turn.html">Chapter 9</a> · <a href="lab-08-retrieval.html">Next: find the parallels →</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab07.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

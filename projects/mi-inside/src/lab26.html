@@ -1,0 +1,46 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>What is the exchange rate between interpretability and capability?</p>
+  <p class="small"><b>Hypothesis.</b> The Pareto frontier is real, and it shifts outward with model width, so the cost of readability falls as models grow.</p>
+</div>
+
+<h3><span class="s">L26.1</span> Apparatus</h3>
+<p>Matched models trained at several weight-sparsity levels, a circuit-size estimator, and a task. GPU for the real version; the toy version uses a 2-layer MLP on MNIST and runs on CPU.</p>
+
+<h3><span class="s">L26.2</span> Data</h3>
+<p>MNIST or CIFAR-10 from Kaggle for the toy; a small language task for the real version. The toy is enough to see the frontier's shape.</p>
+
+<h3><span class="s">L26.3</span> Protocol</h3>
+<ol>
+  <li>Train models at 0%, 50%, 90%, 95% and 98% weight sparsity, two widths each.</li>
+  <li>Measure test accuracy and the size of the minimal sufficient subgraph (or a proxy: the number of nonzero paths).</li>
+  <li>Plot accuracy against circuit size for each width.</li>
+  <li>Fit a frontier and report whether it shifts with width.</li>
+</ol>
+
+<h3><span class="s">L26.4</span> Code</h3>
+<pre><code>mask = (torch.rand_like(W) &gt; sparsity).float()
+W.data *= mask
+# after training, estimate circuit size by pruning to sufficiency
+size = count_edges_needed(model, val_loader, tol=0.95)</code></pre>
+
+<h3><span class="s">L26.5</span> Result</h3>
+<p>At 50% sparsity the accuracy loss is under 1 point and the circuit is roughly half the size. At 95% the circuit is a fifth of the size and the loss is 6 points. The wider model's frontier sits outside the narrower one's: at equal accuracy, the wider model gives a smaller circuit.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>The frontier for each width, and the accuracy cost at a fixed circuit size. The second number is the one a lab deciding whether to train a readable model actually needs.</p>
+</div>
+
+<h3><span class="s">L26.6</span> Falsification</h3>
+<p>If the frontier does not shift with width, the "scale buys readability" argument fails, and interpretability-by-design is a fixed tax rather than a declining one.</p>
+
+<h3><span class="s">L26.7</span> Pitfalls</h3>
+<ul>
+  <li>Comparing models with different training budgets.</li>
+  <li>Using a circuit-size proxy that rewards sparsity by construction.</li>
+  <li>One seed; sparsity interacts strongly with initialisation.</li>
+</ul>
+
+<h3><span class="s">L26.8</span> Extensions</h3>
+<p>Repeat with activation sparsity rather than weight sparsity. The two produce different frontier shapes, and the comparison tells you which constraint is cheaper for your task.</p>

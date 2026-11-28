@@ -1,0 +1,262 @@
+<section class="part-open" id="part3">
+  <p class="kicker">Part III</p>
+  <div class="roman">III</div>
+  <h2>The Machine</h2>
+  <p class="epi">“I did not understand why it worked. I understood only that it worked, and that I
+    could do it again.”
+    <cite>Mira, on her first lucky episode</cite></p>
+  <p style="max-width:36rem">We now have the pieces: an agent, a belief, a credit signal, a channel,
+    a public record, and a division of labour. None of them learns. This part assembles the machine
+    that does — the policy gradient, the team objective, the asynchronous harness, and finally s³
+    itself, line by line. By the end of Chapter 14 you will be able to read the paper's method
+    without translation.</p>
+  <div class="inside">
+    <div>
+      <h4>Chapters</h4>
+      <ol>
+        <li><span>10</span>Learning by Rewarded Accident</li>
+        <li><span>11</span>Many Learners, One Gradient</li>
+        <li><span>12</span>Time Itself Is a Resource</li>
+        <li><span>13</span>s³, in Full</li>
+        <li><span>14</span>Two Problems Worth Solving</li>
+      </ol>
+    </div>
+    <div>
+      <h4>Laboratories</h4>
+      <ol>
+        <li><span>10</span>The Three-Armed Student</li>
+        <li><span>11</span>The Shared Prize</li>
+        <li><span>12</span>The Async Orchestra</li>
+        <li><span>13</span>The s³ Machine</li>
+        <li><span>14</span>The Sorting Swarm</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="ch10" data-toc="Learning by Rewarded Accident">
+  <div class="chapter-head">
+    <div class="chnum">10</div>
+    <p class="kicker">Part III · The Machine</p>
+    <h1>Learning by Rewarded Accident</h1>
+    <p class="dek">A policy that succeeds by luck does not know which part of its behaviour to repeat.
+      The policy gradient is the smallest honest answer: make the lucky behaviour a little more
+      likely, and every unlucky behaviour a little less.</p>
+    <p class="meta">Score function · REINFORCE · baselines · GRPO · <b>Laboratory 10: The Three-Armed Student</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Mira</span><span class="say">I chose the left door and found the prize. I do
+        not know why.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Then choose the left door more often.</span></p>
+      <p><span class="who">Mira</span><span class="say">Even if the right door would have paid
+        more?</span></p>
+      <p><span class="who echo">Echo</span><span class="say">You will find out by choosing it
+        sometimes. That is the whole algorithm, and the whole trouble.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">And when the prize was not the door
+        but the weather?</span></p>
+      <p><span class="who">Mira</span><span class="say">Then I will learn to pray for
+        weather.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Congratulations. You have invented
+        superstition, which is gradient descent's oldest failure.</span></p>
+    </div>
+
+    <p class="dropcap">The policy is a distribution with parameters θ. The objective is the expected
+      return:</p>
+    <span class="eq"><i>J</i>(θ) <span class="op">=</span>
+      𝔼<sub>τ∼<i>p</i><sub>θ</sub></sub>[ <i>R</i>(τ) ],</span>
+    <p>where τ = (<i>s</i><sub>1</sub>, <i>a</i><sub>1</sub>, <i>s</i><sub>2</sub>, …) is a
+      trajectory sampled by running the policy in the environment. We cannot differentiate
+      <i>J</i> by differentiating the environment; the environment is not ours. We can differentiate
+      the <em>probability</em> of the actions we took. That is the opening.</p>
+
+    <p>The likelihood of a trajectory factors into the initial state distribution, the policy's
+      action probabilities, and the environment's transitions:</p>
+    <span class="eq"><i>p</i><sub>θ</sub>(τ) <span class="op">=</span>
+      <i>ρ</i>(<i>s</i><sub>1</sub>) ∏<sub><i>t</i></sub>
+      <i>π</i><sub>θ</sub>(<i>a</i><sub>t</sub>|<i>h</i><sub>t</sub>)
+      <i>P</i>(<i>s</i><sub>t+1</sub>|<i>s</i><sub>t</sub>,<i>a</i><sub>t</sub>).</span>
+    <p>Take the logarithm. The product becomes a sum, and the terms that do not depend on θ
+      disappear from the gradient. What remains is the policy's own contribution:</p>
+    <span class="eq">∇<sub>θ</sub> log <i>p</i><sub>θ</sub>(τ) <span class="op">=</span>
+      ∑<sub><i>t</i></sub> ∇<sub>θ</sub> log
+      <i>π</i><sub>θ</sub>(<i>a</i><sub>t</sub>|<i>h</i><sub>t</sub>).</span>
+    <p>The environment has vanished from the gradient. That is the small miracle of the score-function
+      estimator: it learns from outcomes without a model of the world.</p>
+
+    <h2><span class="sn">10.1</span>The identity, and what it buys</h2>
+
+    <p>Using ∇<i>p</i> = <i>p</i>∇log <i>p</i>, we can move the gradient inside the expectation:</p>
+    <span class="eq">∇<sub>θ</sub><i>J</i> <span class="op">=</span>
+      𝔼<sub>τ</sub>[ <i>R</i>(τ) ∇<sub>θ</sub> log <i>p</i><sub>θ</sub>(τ) ]
+      <span class="op">=</span>
+      𝔼[ ∑<sub><i>t</i></sub> ∇<sub>θ</sub> log
+      <i>π</i><sub>θ</sub>(<i>a</i><sub>t</sub>|<i>h</i><sub>t</sub>) <i>R</i>(τ) ].</span>
+    <p>This is REINFORCE. Sample a trajectory, compute its return, and push up the log-probability of
+      every action taken, scaled by the return. If the return is high, the actions become more likely;
+      if it is low, less likely. The estimator is unbiased, and it assumes nothing about the
+      environment except that it can be sampled.</p>
+
+    <p>It is also terrible, in the way that a correct but noisy instrument is terrible. The return is
+      a single number for a whole trajectory, so every action in a successful episode is reinforced,
+      including the bad ones. The variance grows with the horizon and with the number of actions.
+      A naive implementation will learn, slowly, and then unlearn when the noise happens to point
+      the other way. Everything that follows is a way of reducing that variance without changing the
+      expectation.</p>
+
+    <div class="mathbox">
+      <span class="label">Derivation 10 · why a baseline is free</span>
+      <p>Let <i>b</i>(<i>h</i><sub>t</sub>) be any function of the history that does not depend on the
+        action <i>a</i><sub>t</sub>. Then</p>
+      <span class="eq">𝔼<sub><i>a</i>∼<i>π</i></sub>[ ∇log <i>π</i>(<i>a</i>|<i>h</i>) ·
+        <i>b</i>(<i>h</i>) ] <span class="op">=</span>
+        <i>b</i>(<i>h</i>) ∑<sub><i>a</i></sub> ∇<i>π</i>(<i>a</i>|<i>h</i>)
+        <span class="op">=</span> <i>b</i>(<i>h</i>) ∇1 <span class="op">=</span> 0.</span>
+      <p>So subtracting a baseline leaves the expected gradient unchanged. Choosing
+        <i>b</i> = <i>V</i>(<i>h</i>) makes the scale factor the advantage
+        <i>A</i> = <i>G</i> − <i>V</i>, which is the part of the return the agent did not predict.
+        The variance falls; the bias does not exist. A learned value function is an approximation, so
+        in practice it introduces a small bias, but the direction is right.</p>
+    </div>
+
+    <h2><span class="sn">10.2</span>What a softmax policy actually does</h2>
+
+    <p>For a finite action set, the simplest policy is a softmax over logits
+      <i>z</i><sub><i>a</i></sub>(<i>h</i>):</p>
+    <span class="eq"><i>π</i>(<i>a</i>|<i>h</i>) <span class="op">=</span>
+      <span class="frac"><span class="num">exp <i>z</i><sub><i>a</i></sub>(<i>h</i>)</span>
+      <span class="den">∑<sub><i>b</i></sub> exp <i>z</i><sub><i>b</i></sub>(<i>h</i>)</span></span>.</span>
+    <p>The score has a beautiful closed form:</p>
+    <span class="eq">∇<sub><i>z</i><sub><i>j</i></sub></sub> log <i>π</i>(<i>a</i>|<i>h</i>)
+      <span class="op">=</span> 1[<i>j</i>=<i>a</i>] <span class="op">−</span>
+      <i>π</i>(<i>j</i>|<i>h</i>).</span>
+    <p>So a gradient step with advantage <i>A</i> adds <i>A</i>(1−<i>π</i><sub><i>a</i></sub>) to the
+      chosen action's logit and subtracts <i>A</i><i>π</i><sub><i>j</i></sub> from every other logit.
+      A positive advantage raises the chosen action and lowers the rest, but it lowers them by an
+      amount proportional to how likely they were: an action the policy already favoured is not
+      punished much, because the policy was not far from choosing it. A negative advantage does the
+      reverse. The update is a redistribution, not a switch. This is why a softmax policy can hold a
+      genuine preference — 0.51 versus 0.49 — and still explore.</p>
+
+    <p>A language model is a softmax policy over tokens, applied at every position. The action at
+      token <i>t</i> is the token itself; the history is the prompt plus everything generated so far.
+      The score function is the gradient of the log-probability of the token that was generated. A
+      trajectory is one full generation, including reasoning, tool calls, and messages. The return is
+      the team's reward. Nothing in the derivation changes. The only thing that changes is scale: the
+      "action" is a token, and the "trajectory" is a conversation.</p>
+
+    <h2><span class="sn">10.3</span>Group-relative advantages</h2>
+
+    <p>A learned value function is one way to get a baseline. It is not the only way, and for
+      language models it is expensive: a critic as large as the policy, trained alongside it, with
+      its own failure modes. <b>Group-relative policy optimisation</b> (GRPO) replaces the critic with
+      a comparison among samples. For a prompt <i>x</i>, sample <i>G</i> responses
+      <i>o</i><sub>1</sub>, …, <i>o</i><sub><i>G</i></sub> from the current policy, score each with
+      a reward <i>r</i><sub><i>g</i></sub>, and define</p>
+    <span class="eq"><i>A</i><sub><i>g</i></sub> <span class="op">=</span>
+      <span class="frac"><span class="num"><i>r</i><sub><i>g</i></sub> − mean(<i>r</i><sub>1…<i>G</i></sub>)</span>
+      <span class="den">std(<i>r</i><sub>1…<i>G</i></sub>)</span></span>.</span>
+    <p>Every token in response <i>g</i> receives <i>A</i><sub><i>g</i></sub>. The baseline is the
+      group's mean; the scale is the group's standard deviation. No critic is needed, and the
+      comparison is between responses to the <em>same</em> prompt, which controls for problem
+      difficulty. If every response in the group gets the same reward, every advantage is zero and
+      the update does nothing. That is a feature: a group with no variation carries no information
+      about which behaviour is better.</p>
+
+    <p>The paper's move is to lift this from responses to <b>teams</b>. For each problem, sample
+      <i>G</i> = 8 independent team attempts, each with its own names, histories, and message board.
+      Compute the team rewards, normalise them by the group's mean and standard deviation, and give
+      every token generated by every member of team <i>g</i> the same advantage. The unit of
+      comparison is the team, not the agent. This is the credit-assignment choice of Chapter 4,
+      expressed as an algorithm. It is also the reason the method scales to team sizes it was not
+      trained on: the policy never learns a per-agent role, only a per-situation behaviour, and the
+      situation is described by the agent's own history.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>Training: 200 RL updates; team size 4; <i>G</i> = 8 attempts per problem; reward includes a
+        token cost λ = 0.25 charged only on success; the loss is applied only to generated tokens, not
+        to prompts, tool results, notifications, or received messages. Information aggregation uses
+        Qwen3-0.6B; exploration uses Qwen3-1.7B after 50 SFT updates. Exploration uses IcePop with
+        score centering to correct the gradient bias from masked off-policy samples (Appendices A, C,
+        I).</p>
+    </div>
+
+    <h2><span class="sn">10.4</span>The accident and the superstition</h2>
+
+    <p>Return to the Keeper's warning. The policy gradient reinforces whatever was correlated with
+      the reward, not whatever caused it. If a successful episode happened to include a particular
+      phrase, a particular pause, or a particular order of messages, that phrase, pause, or order
+      becomes more likely. Most of the time the correlation is harmless because the environment
+      washes it out. Sometimes it is not. The paper's failure analysis finds agents that “trust an
+      unverified report” and agents that submit a wrong list despite having every number. These are
+      not failures of optimization; they are failures of the correlation the optimizer was given.
+      The reward said “this team succeeded,” and the team's success happened to coexist with a false
+      belief.</p>
+
+    <p>The remedy is not a better optimizer alone. It is a better <em>comparison</em>: more teams,
+      more problems, and a reward that distinguishes the behaviour that made the difference from the
+      behaviour that merely accompanied it. Group-relative advantages help because they compare teams
+      on the same problem, so the problem's difficulty cancels. But they cannot manufacture
+      information that is not in the reward. If every team in the group fails, the group is silent.
+      If every team succeeds, the group is silent too. Learning happens only in the difference, and
+      the difference has to be produced by variation — in the policy, in the seeds, in the team's
+      composition.</p>
+
+    <p>This is why exploration is not a preliminary to learning; it is the substance of it. The
+      policy must sample enough different behaviours for the comparison to have a signal. In a
+      single-agent setting, that means a stochastic policy and a temperature. In a swarm, it means
+      something more: the teams themselves must differ, in their names, their histories, and the
+      order in which their messages arrive. The harness is part of the algorithm. That is the subject
+      of the next two chapters.</p>
+
+    <h2><span class="sn">10.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>Derive ∇<sub>θ</sub><i>J</i> for a two-action softmax policy with logits
+        <i>z</i><sub>1</sub>, <i>z</i><sub>2</sub>. Show that the update conserves the sum of
+        logits.<span class="ans">D · the gradient for action 1 is (1−π<sub>1</sub>, −π<sub>2</sub>);
+        for action 2 it is (−π<sub>1</sub>, 1−π<sub>2</sub>); each sums to zero.</span></li>
+      <li class="c">Implement REINFORCE on a three-armed bandit. Compare the variance of the update
+        with and without a running-mean baseline over 1,000 episodes.<span class="ans">C · the
+        baseline should reduce the variance substantially; the mean update should stay near the true
+        gradient.</span></li>
+      <li class="j">A team succeeds because one agent guessed the answer and another happened to
+        repeat it. Which tokens should be reinforced? What would group-relative advantage do, and
+        what would it miss?<span class="ans">J · no answer; the group comparison reinforces the
+        team's behaviour, not the lucky guess, which is both the point and the limit.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="policy" id="lab10">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 10</span>
+      <h3>The Three-Armed Student</h3>
+      <p class="lab-sub">A softmax policy, three arms, and a reward. Watch the logits move one
+        gradient at a time — and watch the baseline quiet the noise.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">reinforce · softmax · live</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> The probability bars move in proportion to the advantage, not to the
+        reward. Turn the baseline off and the same average reward produces much noisier updates: the
+        policy lurches toward whichever arm was lucky last. Turn it on and the lurches shrink while
+        the preferred arm still rises. <span class="protocol">Protocol: run 200 pulls with the
+        baseline on; record the final probability of the best arm. Reset, run 200 with the baseline
+        off. Compare the paths, not just the endpoints. Which run would you trust after a single
+        lucky episode?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 10</p>
+      <p>Three bags with success probabilities 0.2, 0.5, 0.8. Keep a weight for each bag, initially
+        1. Each turn, choose a bag with probability proportional to its weight; draw; on success add
+        0.2 to the chosen weight; on failure add nothing.</p>
+      <p>Play 40 turns. Record the weight of the best bag. Repeat with a rule that subtracts the
+        average reward (0.5) from each outcome before updating. Which rule is steadier?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

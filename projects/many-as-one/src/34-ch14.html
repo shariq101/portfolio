@@ -1,0 +1,151 @@
+<section class="chapter" id="ch14" data-toc="Two Problems Worth Solving">
+  <div class="chapter-head">
+    <div class="chnum">14</div>
+    <p class="kicker">Part III · The Machine</p>
+    <h1>Two Problems Worth Solving</h1>
+    <p class="dek">One puzzle hides its answer in people. The other hides it in the world. Between
+      them they separate coordination from exploration — and make the best-of-N baseline honest.</p>
+    <p class="meta">Information aggregation · decentralized exploration · task design · <b>Laboratory 14: The Sorting Swarm</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Mira</span><span class="say">Two puzzles. In the first, each of us holds a
+        number and the answer is all of them. In the second, the answer is behind a door and any of us
+        can find it alone.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">The first is impossible without
+        speaking. The second is possible without listening.</span></p>
+      <p><span class="who">Mira</span><span class="say">Then why test both?</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Because a method that only works when
+        speech is compulsory has not shown that it can choose to speak. And a method that only works
+        when speech is optional has not shown that it can pool what cannot be guessed.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Also because one of them lets you
+        compare the swarm to N agents working alone, and the other does not. The comparison is the
+        experiment.</span></p>
+    </div>
+
+    <p class="dropcap">The paper uses two tasks, and the choice is as instructive as the results. The
+      first is an <b>information aggregation</b> task: each of <i>N</i> agents receives one private
+      integer from 1 to 99, written in English, and the swarm must return all <i>N</i> numbers in
+      ascending order, keeping equal numbers from different agents as separate entries. Any agent may
+      submit the full list, and the team succeeds if at least one submission is exactly right. The
+      agents cannot see each other's numbers, reasoning, or tool outputs.</p>
+
+    <p>The task is deliberately easy once the numbers are available. Ordering a list is trivial. The
+      challenge is the social part: share your own number, read the others, track who owns which
+      value so repeated messages do not create duplicates, and submit only after hearing from
+      everyone. The shared prompt explains these requirements and gives example message and read
+      calls. The agents must learn to carry them out reliably as messages arrive in an unpredictable
+      order.</p>
+
+    <p>Two numbers from the paper make the difficulty concrete. An agent's inbox can be in
+      2<sup><i>N</i>−1</sup> states depending on who has reported: 8 states with four agents, 32,768
+      with sixteen. And if every agent broadcasts once, the swarm exchanges <i>N</i>(<i>N</i>−1)
+      message deliveries; each agent receives <i>N</i>−1 messages, which take context space and leave
+      less room for its own reasoning. The task is a coordination problem with a combinatorial inbox
+      and a finite window.</p>
+
+    <h2><span class="sn">14.1</span>The world behind the doors</h2>
+
+    <p>The second task is <b>decentralized exploration</b>. Each agent explores an unknown tree of
+      rooms. Each junction has <i>b</i> = 3 doors leading deeper into the tree, with corridors
+      requiring ten moves between successive junctions or terminal rooms, down to depth <i>d</i>. One
+      of the <i>b</i><sup><i>d</i></sup> deepest terminal rooms is the exit. Passages can be traversed
+      in either direction. Room names are random, so they carry no information. Each room lists its
+      doors in an order fixed at generation and shared by all agents, so agents with similar search
+      habits retrace the same paths.</p>
+
+    <p>Every agent starts at the same room in its own copy of the tree and uses <code>move(room)</code>
+      and <code>look()</code> to observe its current room, its doors, and whether it is a dead end.
+      Moving never moves another agent. The first agent to reach the exit solves the task for the
+      swarm and ends the episode. This is the crucial asymmetry: the task can be solved by one agent
+      alone. Unlike aggregation, exploration has a meaningful solo baseline, and the team's advantage
+      must be an advantage over <i>N</i> independent explorers with the same budget.</p>
+
+    <p>The random room names are a design choice worth pausing on. If rooms were named “kitchen” or
+      “cellar,” a language model could use world knowledge to guess where the exit is. Random names
+      remove that shortcut and force the agents to explore. The fixed door order is the opposite kind
+      of choice: it makes the environment predictable in a way that creates the possibility of
+      duplication. Agents with similar search habits will choose the same first door. Communication
+      is the only way to break the tie.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>Aggregation: numbers 1–99 in English, duplicates preserved, success if any agent's sorted
+        list is exact; training problems have four numbers, evaluation problems sixteen (the first
+        <i>N</i> used). Exploration: <i>b</i> = 3, corridor length 10, depth <i>d</i>, random room
+        names, fixed door order, private positions; first agent to the exit ends the episode. Training
+        uses 32 aggregation problems × 8 teams and 16 exploration problems × 8 teams per update.</p>
+    </div>
+
+    <h2><span class="sn">14.2</span>Why these two, and not twenty</h2>
+
+    <p>The pair is chosen to isolate two different reasons to communicate. In aggregation,
+      communication is <em>constitutive</em>: the answer cannot be assembled without it. A team that
+      does not speak cannot succeed, except by guessing. In exploration, communication is
+      <em>instrumental</em>: the answer can be found without it, but a communicating team may find it
+      faster, with less duplication, and with fewer agents. The first tests whether the method can
+      learn to pool private information. The second tests whether it can learn to divide a search.</p>
+
+    <p>The pair also disciplines the baselines. Aggregation has no solo baseline, because no single
+      agent can succeed without the others' numbers. The relevant controls are the communicating
+      ablations: individual reward, online SFT, no communication. Exploration has a strong solo
+      baseline — best-of-<i>N</i> independent agents — and the paper matches training and inference
+      budgets so that the swarm cannot win by simply running more attempts. Without both tasks, a
+      reader could not tell whether a gain came from coordination or from extra compute.</p>
+
+    <p>What the pair does not test is equally important. Both tasks are small, synthetic, and
+      single-turn in their dependencies. Neither requires tool use beyond move/look/message, neither
+      has an adversary, neither has a long horizon with delayed credit, and neither has heterogeneous
+      agents. The paper says so in its limitations: two tasks, small models, one training run per
+      condition. The results are a proof of possibility, not a benchmark of general swarm
+      intelligence.</p>
+
+    <h2><span class="sn">14.3</span>Exercises</h2>
+    <ol class="exlist">
+      <li>For <i>N</i> = 8, how many inbox states does an aggregation agent face? How many message
+        deliveries if everyone broadcasts once?<span class="ans">D · 2<sup>7</sup> = 128 states;
+        8 × 7 = 56 deliveries.</span></li>
+      <li class="c">Implement the exploration tree with <i>b</i> = 3, depth <i>d</i> = 4, and a random
+        exit. Run four independent depth-first searchers and measure the overlap in visited
+        rooms.<span class="ans">C · independent searchers that always take the first door will overlap
+        heavily; randomizing the door order reduces it.</span></li>
+      <li class="j">Why does the paper use random room names rather than descriptive ones? What would
+        descriptive names change about the role of communication?<span class="ans">J · no answer;
+        consider world knowledge as a shortcut that would confound the exploration result.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="sorting" id="lab14">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 14</span>
+      <h3>The Sorting Swarm</h3>
+      <p class="lab-sub">Private numbers, four protocols, one exact list. Run a thousand teams and
+        watch silence lose to a single broadcast.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">n agents · 1..99 · exact match</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> With silence, success falls roughly as (1/99)<sup>N−1</sup>; adding
+        agents does not help, because each new agent adds a number no one knows. With a single
+        broadcast each, success approaches one and the messages per team grow quadratically. The
+        direct-message protocol sits between them: each agent learns one extra number and guesses the
+        rest. <span class="protocol">Protocol: hold N = 6. Record success and messages per team for
+        all four protocols. Then compute success per message. Which protocol is most efficient, and
+        which is most effective? They are different questions.</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 14</p>
+      <p>Five people each write a number from 1 to 99 on a private slip. The team must announce all
+        five numbers in ascending order; any person may announce. Play three rounds: no speaking; each
+        person writes their number on a shared sheet once and reads it; each person may send one
+        private note to one other person.</p>
+      <p>Record success and the number of notes in each round. Why does the private-note protocol
+        need more rounds to succeed?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

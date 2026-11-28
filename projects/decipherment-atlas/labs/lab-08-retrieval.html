@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 8 · Find the parallels — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="../papers/aeneas.html">Read Aeneas →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 08 · Contextualization</p>
+    <h1>Find the parallels</h1>
+    <p class="sub">A restoration is a guess. A parallel is evidence. This lab retrieves the inscriptions most relevant to a damaged query, shows which words drove the match, and measures whether lexical similarity actually recovers provenance.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">TF-IDF</span><span class="pill">PPMI embeddings</span><span class="pill">saliency</span><span class="pill">provenance evaluation</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>Historians do not restore a text in isolation. They find parallels — inscriptions with shared phrasing, function, or setting — and use them as evidence. The bottleneck is search: a corpus of hundreds of thousands is too large to read, and literal string matching misses paraphrase and formulaic variation.</p>
+    <p>Can a similarity function replace the scholar's memory? And how would you know whether the retrieved parallels are the right ones?</p>
+
+    <h2>The setup</h2>
+    <p>The corpus is forty-two teaching inscriptions with province and date metadata. The query is one inscription with a fraction of its words removed. Two retrieval functions are compared: sparse TF-IDF, which rewards shared words weighted by rarity, and dense PPMI embeddings, which reward words that appear in similar contexts. The panel shows the top-ranked parallels, their metadata, and the tokens that drove the score.</p>
+    <p>Provenance is the extrinsic test. If a retrieved parallel is genuinely relevant, it should tend to come from the same province and a nearby date. That is a weak test — genre and formula dominate — but it is an external one, and it is the same logic Aeneas uses when it evaluates geographical attribution.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Query an inscription with 40% of its words removed. Read the top six parallels.</li>
+      <li>Switch from TF-IDF to PPMI. Does the ranking change? Dense similarity is not automatically better; it is sensitive to the corpus and the window.</li>
+      <li>Increase the damage to 70%. Retrieval degrades before restoration does, because the query loses the rare diagnostic words first.</li>
+      <li>Press <strong>Evaluate 20</strong>. Read top-1 province agreement and the mean date distance, and compare with the majority-class baseline.</li>
+      <li>Read the saliency line. A high score driven by DIS MANIBUS is a genre match, not a historical parallel.</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>Most of the top parallels will share a formula. That is both the strength and the weakness of the method: formulae are highly diagnostic of genre and often of region and date, but they can also make every epitaph look like every other epitaph. Aeneas's contribution is not that similarity is new; it is that a learned, contextual embedding retrieves deeper parallels than literal matching, at a scale no reader can match.</p>
+    <p>On this forty-two-inscription set, TF-IDF top-1 province agreement is about 24%, against a 36% majority baseline. Retrieval does <em>not</em> beat chance here. That is the honest result, and it is why the full study needs a corpus four orders of magnitude larger.</p>
+    <p>The evaluation is deliberately modest. Forty-two inscriptions cannot establish a retrieval benchmark. What it can show is the shape of the evidence: a number, a baseline, and a failure case you can inspect.</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>Contextualization can be operationalized as retrieval, ranked, and evaluated against external metadata. The evidence is inspectable in a way a generated translation is not.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>Lexical similarity is not historical relevance. Formulaic matches dominate, rare diagnostic words are lost under damage, and a dense space trained on a small corpus encodes its biases. Retrieval quality sets a ceiling on everything downstream.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>Retrieval gives you neighbours, not an argument. The historian still has to decide which parallel explains the text — and that decision is not in the similarity score. Chapter 10 takes up what would count as evidence for that judgement.</p></div>
+
+    <h2>Challenge</h2>
+    <p>Find a query where the top parallel is from the wrong province but shares the formula. Then find one where a lower-ranked parallel is from the right province and explains the text better. What feature would you add to the ranker to prefer the second? Is that feature linguistic, historical, or metadata leakage?</p>
+    <p class="footnote">Reads with <a href="../papers/aeneas.html">the Aeneas deep dive</a> and <a href="../book/10-evaluation.html">Chapter 10 — Evaluation and epistemics</a>. Corpus: teaching set only.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Instrument · parallels search</span><span id="l8-status">ready</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l8-query">Query inscription</label><select id="l8-query"></select></div>
+          <div><label for="l8-method">Similarity</label><select id="l8-method">
+            <option value="tfidf">TF-IDF · sparse</option>
+            <option value="ppmi">PPMI · dense</option>
+          </select></div>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <div><label for="l8-damage">Words removed · <span id="l8-damagev">40%</span></label><input id="l8-damage" type="range" min="10" max="80" step="10" value="40"></div>
+          <div class="fix"><button class="btn" id="l8-search">Search</button></div>
+          <div class="fix"><button class="btn ghost" id="l8-eval">Evaluate 42</button></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat"><span class="k">Top-1 province</span><span class="v" id="l8-prov">—</span></div>
+          <div class="stat"><span class="k">Top-3 province</span><span class="v" id="l8-prov3">—</span></div>
+          <div class="stat"><span class="k">Mean date gap</span><span class="v" id="l8-date">—</span></div>
+          <div class="stat"><span class="k">Chance</span><span class="v" id="l8-chance">—</span></div>
+        </div>
+        <p class="note" id="l8-note">The query's metadata is shown for evaluation only; the ranker does not use it.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Damaged query</span><span id="l8-qmeta">—</span></div>
+      <div class="pb tight"><div class="out" id="l8-qtext" style="max-height:150px">—</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Ranked parallels</span><span>text only</span></div>
+      <div class="pb tight">
+        <table class="data" id="l8-results">
+          <thead><tr><th>#</th><th>id</th><th>province</th><th>date</th><th>score</th></tr></thead>
+          <tbody><tr><td colspan="5" class="l">Search to rank.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Top parallel · shared tokens</span><span>saliency</span></div>
+      <div class="pb tight"><div class="out" id="l8-salience" style="max-height:150px">—</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Method comparison</span><span>same query</span></div>
+      <div class="pb tight"><canvas id="l8-chart" height="140"></canvas>
+        <div class="legend"><span><i style="background:#6fc7a6"></i> TF-IDF</span><span><i style="background:#a3581c"></i> PPMI</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 08</div>
+    <div><a href="index.html">All labs</a> · <a href="../papers/aeneas.html">Aeneas</a> · <a href="../book/10-evaluation.html">Evaluation</a> · <a href="lab-09-in-context.html">Next: in-context →</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab08.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

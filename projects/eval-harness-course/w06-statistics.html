@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6 · Error bars and inference — The Measurement Engine</title>
+<meta name="description" content="Standard errors, Wilson intervals, clustering, paired tests, McNemar, the bootstrap, multiple comparisons and power.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w06">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 06 <em>·</em> Part I · The Engine</p>
+    <h1>Error bars and inference
+      <span class="sub">The difference between two models is a statistical claim, and most published differences are not one.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Paper §3 (“Measure and report uncertainty”), §4.2; Miller (2024) §1–3</dd></div>
+      <div><dt>Lab</dt><dd>Confidence intervals that hold</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 7</dd></div>
+      <div><dt>Tools</dt><dd>Instrument 04</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 5</span>
+      <p class="small"><strong>1.</strong> Strings make the interface tokenizer-agnostic, so a task never has to know how a model segments text — that is the measurement argument, and it is what makes N benchmarks × M backends tractable. The cost is re-tokenising on every request and losing the ability to do exact token-level batching; it is worth paying whenever correctness matters more than throughput, which is always for a reported result and rarely for a sweep. <strong>2.</strong> With an index target, the scorer compares candidate log-probs positionally and never consults the label distribution; with a text target, the gold string is matched after generation, so an imbalanced label set lets a prior-favouring model score well by always emitting the majority label. <strong>3.</strong> Perplexity (geometric mean, not arithmetic), pass@k (a combinatorial estimator with its own variance), and any ratio or F-score (variance is not the SE of a mean; bootstrap or delta method).</p>
+    </div>
+
+    <p class="lead">
+      The paper's recommendation is modest: <em>“measure and report uncertainty”</em>, and the
+      harness “reports the standard error of most supported metrics, calculated by either
+      bootstrapping or dividing the sample standard deviation by the root of the sample size”. That
+      is a floor, not a ceiling. This week builds the ceiling: what that SE means, when it is
+      wrong, and how to compare two models without lying.
+    </p>
+
+    <h2>What the printed ± actually is</h2>
+    <p>
+      For a mean over <em>n</em> items, the standard error is <em>s</em>/√<em>n</em>. For binary
+      correctness this becomes √(p(1−p)/n). Three intervals are in common use and they disagree
+      precisely where evaluations live — near 0% and near 100%.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Interval</th><th>Formula / idea</th><th>Behaviour at p=1, n=100</th><th>When to use</th></tr></thead>
+        <tbody>
+          <tr><td>Normal (Wald)</td><td>p ± 1.96√(p(1−p)/n)</td><td>[1.00, 1.00] — zero width, obviously wrong</td><td>Never at the boundary; fine for 0.2 &lt; p &lt; 0.8</td></tr>
+          <tr><td>Wilson</td><td>Score interval, solves the quadratic</td><td>≈ [0.963, 1.00]</td><td>Default for proportions; robust and cheap</td></tr>
+          <tr><td>Clopper–Pearson</td><td>Exact, from the binomial CDF</td><td>≈ [0.964, 1.00]</td><td>Small n or extreme p; conservative</td></tr>
+          <tr><td>Bootstrap percentile</td><td>Resample items, take 2.5/97.5 quantiles</td><td>Degenerate without smoothing</td><td>Any statistic, including ratios; needs care at boundaries</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      At n = 1,000 and p = 0.95, the Wald interval is ±1.35 points while Wilson is asymmetric and
+      slightly wider on the low side. The difference is small. At n = 200 and p = 0.98 it is not:
+      Wald gives [0.956, 1.004], an interval that contains impossible values. The harness's
+      default is the SE of the mean, which is fine as a companion but should not be turned into a
+      Wald interval at the boundary.
+    </p>
+
+    <h2>Items are not independent</h2>
+    <p>
+      Every formula above assumes independent items. Benchmarks violate this constantly: MMLU has
+      57 subjects with dozens of items each; reading-comprehension sets have multiple questions
+      per passage; code benchmarks have multiple tests per problem; and even across subjects,
+      items share templates and surface forms.
+    </p>
+    <p>
+      If items cluster with intra-cluster correlation ρ and average cluster size <em>m</em>, the
+      design effect is
+    </p>
+    <div class="eq">
+      DEFF = 1 + (m − 1)ρ &nbsp;&nbsp;⟹&nbsp;&nbsp; n<sub>eff</sub> = n / DEFF
+      <span class="tag">(6.1)</span>
+    </div>
+    <p>
+      With m = 20 questions per passage and ρ = 0.15, DEFF = 3.85: your 1,000 items behave like
+      260. The printed ± is then too small by a factor of about 1.96. This is not a hypothetical;
+      it is the single most common reason a “significant” benchmark difference evaporates on a
+      held-out set.
+    </p>
+    <p>
+      Three repairs, in increasing order of effort: <strong>cluster bootstrap</strong> (resample
+      passages, not items); <strong>cluster-robust standard errors</strong> (sandwich estimator
+      with cluster-robust covariance); or <strong>report per-cluster means</strong> and treat the
+      cluster as the unit of analysis. The last one is the most honest and the least popular,
+      because it makes the interval wider.
+    </p>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        The harness computes the SE of the <em>mean over items</em>. When a task has subtask
+        groups and the aggregation is macro (average of subtask means), the SE it reports is for
+        the micro average and does not apply to the number in the table. Either report micro with
+        its SE, or compute the macro SE by bootstrapping over subtasks. Mixing the two is a
+        silent, extremely common error.
+      </p>
+    </div>
+
+    <h2>Comparing two models: pair or perish</h2>
+    <p>
+      Two models evaluated on the same items are not independent samples. They agree on most
+      items. Ignoring that agreement throws away the largest source of variance reduction
+      available to you.
+    </p>
+    <p>
+      Let <em>d<sub>i</sub></em> = <em>s<sub>i</sub></em><sup>A</sup> − <em>s<sub>i</sub></em><sup>B</sup>.
+      The estimand is E[d], and its SE is <em>s<sub>d</sub></em>/√n, where
+      <em>s<sub>d</sub></em> is the standard deviation of the <em>differences</em>. When the models
+      agree item-by-item, <em>s<sub>d</sub></em> is tiny even when each model's own variance is
+      large. This is why a 1-point difference can be highly significant on 1,000 items — and why
+      the marginal CIs in a results table are the wrong tool for the comparison.
+    </p>
+    <p>
+      For binary outcomes the paired test is McNemar's: discard the items where the models agree,
+      and test whether the discordant counts (<em>n</em><sub>01</sub>, <em>n</em><sub>10</sub>) are
+      symmetric. The exact two-sided p-value is a binomial test on the smaller count.
+    </p>
+    <div class="eq">
+      n<sub>01</sub> ~ Binom(n<sub>01</sub> + n<sub>10</sub>, ½)
+      &nbsp;&nbsp;under&nbsp;&nbsp; H<sub>0</sub> : equal accuracy
+      <span class="tag">(6.2)</span>
+    </div>
+
+    <div class="w" data-w="boot"></div>
+
+    <p>
+      Drag the “item agreement ρ” slider. The observed accuracies do not change, but the interval
+      narrows dramatically as agreement rises. That is the entire argument for paired designs,
+      and it is why the same 1.3-point difference can be noise in one experimental design and
+      decisive in another. The data have not changed; the design has.
+    </p>
+
+    <h2>The bootstrap, and its failure modes</h2>
+    <p>
+      The bootstrap is the workhorse because it works for statistics that have no closed-form
+      variance: F1, pass@k, win rates, ratios, differences of ratios. Resample the units with
+      replacement <em>B</em> times, recompute the statistic, take quantiles.
+    </p>
+    <p>
+      It fails in four specific ways, and you should be able to name them.
+    </p>
+    <ol>
+      <li><strong>Resampling the wrong unit.</strong> Resampling items when items are clustered
+      reproduces the same too-narrow interval. The bootstrap cannot fix a design error.</li>
+      <li><strong>Extreme proportions.</strong> At p = 1.0 the resampled statistic is constant; the
+      percentile interval collapses to a point. Use a smoothed or Bayesian bootstrap, or
+      Clopper–Pearson.</li>
+      <li><strong>Heavy tails / infinite variance.</strong> Win rates over a few models, or
+      ratios with small denominators, have unstable resampling distributions. Report medians and
+      quantiles, or use a hierarchical model.</li>
+      <li><strong>Too few units.</strong> With 20 clusters the percentile interval is badly
+      calibrated; below ~30, use a t-correction or an exact method.</li>
+    </ol>
+
+    <h2>Many comparisons</h2>
+    <p>
+      A leaderboard with 40 models and a “who is best” question is 780 pairwise tests. At α = 0.05
+      you expect 39 false positives if all models were equal. Two controls are standard:
+      Benjamini–Hochberg to control the false discovery rate, or a hierarchical model that shrinks
+      each model's estimate toward the mean. Either way, the raw “best” label on a dense
+      leaderboard is a multiple-comparisons artefact unless the gaps are large relative to the
+      intervals.
+    </p>
+    <div class="eq">
+      BH: reject H<sub>(i)</sub> while p<sub>(i)</sub> ≤ (i/m)·α
+      <span class="tag">(6.3)</span>
+    </div>
+
+    <h2>How many items do you need?</h2>
+    <p>
+      For an unpaired comparison of two proportions near 0.7, detecting a difference δ with 80%
+      power at α = 0.05 requires roughly
+    </p>
+    <div class="eq">
+      n ≈ 2 · (z<sub>0.975</sub> + z<sub>0.8</sub>)² · p(1−p) / δ² ≈ 2 · 7.85 · 0.21 / δ²
+      <span class="tag">(6.4)</span>
+    </div>
+    <p>
+      Evaluating the constant honestly: 2·7.84·0.21 = 3.29, so an unpaired design needs
+      n ≈ 3.29/δ² items <em>per model</em>. For δ = 0.02 that is about 8,200 items; for δ = 0.01,
+      about 32,900. This is roughly twice what casual calculations suggest, because the variance of
+      a difference of two proportions is <em>twice</em> the variance of one proportion — a factor that
+      is easy to drop, and frequently is.
+    </p>
+    <p>
+      Pairing changes the constant, not the form. Writing the per-item variance of the difference as
+      σ<sub>d</sub>² = Var(A) + Var(B) − 2Cov(A,B) = 2p(1−p)(1−ρ) under equal accuracies and
+      correlation ρ, the requirement becomes
+    </p>
+    <div class="eq">
+      n<sub>paired</sub> ≈ (z<sub>0.975</sub> + z<sub>0.8</sub>)² · 2p(1−p)(1−ρ) / δ²
+      = 7.84 · 0.42(1−ρ)/δ²
+      <span class="tag">(6.5)</span>
+    </div>
+    <p>
+      At ρ = 0.8 that is 0.66/δ², so δ = 0.02 requires about 1,650 items instead of 8,200 — a
+      five-fold saving that costs nothing but experimental design. At ρ = 0.5 (models that agree
+      half the time beyond chance) the requirement is 1,650·2 = 3,300: still a 2.5× saving.
+    </p>
+    <p>
+      Put the numbers in a table and the field's practices become legible. The right-hand column is
+      what a well-designed comparison can resolve; the middle column is what most published
+      comparisons actually have.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>n items</th><th class="num">SE at p=.7</th><th class="num">Unpaired detectable δ (80% power)</th><th class="num">Paired δ at ρ=.8</th></tr></thead>
+        <tbody>
+          <tr><td>200</td><td class="num">3.24</td><td class="num">12.8 pts</td><td class="num">5.7 pts</td></tr>
+          <tr><td>1,000</td><td class="num">1.45</td><td class="num">5.7 pts</td><td class="num">2.6 pts</td></tr>
+          <tr><td>5,000</td><td class="num">0.65</td><td class="num">2.6 pts</td><td class="num">1.1 pts</td></tr>
+          <tr><td>14,000</td><td class="num">0.39</td><td class="num">1.5 pts</td><td class="num">0.7 pts</td></tr>
+        </tbody>
+        <caption>δ computed from Eqs. 6.4–6.5 with p = 0.7. A 200-item benchmark cannot resolve anything smaller than 13 points unpaired; a paired design at ρ = 0.8 roughly halves every entry.</caption>
+      </table>
+    </div>
+
+    <h2>The paired variance, derived</h2>
+    <p>
+      Week 6 asserts that pairing is “the whole game”. Here is the algebra, because it also tells you
+      when pairing does <em>not</em> help.
+    </p>
+    <p>
+      Let a<sub>i</sub>, b<sub>i</sub> ∈ {0,1} and d<sub>i</sub> = a<sub>i</sub> − b<sub>i</sub>. Then
+      d<sub>i</sub> ∈ {−1, 0, +1} with probabilities p<sub>01</sub>, 1 − p<sub>01</sub> − p<sub>10</sub>,
+      p<sub>10</sub>. Since d<sub>i</sub>² = |d<sub>i</sub>|,
+    </p>
+    <div class="eq">
+      E[d] = p<sub>10</sub> − p<sub>01</sub>, &nbsp;&nbsp;
+      Var(d) = (p<sub>10</sub> + p<sub>01</sub>) − (p<sub>10</sub> − p<sub>01</sub>)²
+      <span class="tag">(6.6)</span>
+    </div>
+    <p>
+      The unpaired variance of the difference is Var(a)/n + Var(b)/n. Pairing wins exactly when
+      Var(d) &lt; Var(a) + Var(b), i.e. when 2Cov(a,b) &gt; 0. So pairing helps <em>iff</em> the two
+      models' correctness is positively correlated — which it always is for models evaluated on the
+      same items, because item difficulty dominates. Pairing can hurt only in the pathological case of
+      negatively correlated correctness, which happens when one model is systematically good at the
+      items the other fails, i.e. when they have complementary capabilities. That is rare, and when you
+      see it, it is a finding about the models rather than a nuisance.
+    </p>
+    <p>
+      Worked: p<sub>10</sub> = 0.07, p<sub>01</sub> = 0.04 (A wins 70 items, B wins 40, out of 1,000).
+      Var(d) = 0.11 − 0.0009 = 0.1091, SE = √(0.1091/1000) = 1.04 points. Unpaired, with accuracies
+      0.63 and 0.60, Var = 0.63·0.37/1000 + 0.60·0.40/1000 = 0.000473, SE = 2.18 points. The ratio
+      2.1 is entirely explained by the 560 items both models got right, which contribute variance to
+      each marginal but cancel in the difference.
+    </p>
+
+    <h2>Clustered errors, computed</h2>
+    <p>
+      The design-effect formula in the main text is a planning tool. When you have the data, compute the
+      cluster-robust standard error directly: average within clusters, then compute the standard
+      deviation of those cluster means,
+    </p>
+    <div class="eq">
+      SE<sub>cluster</sub> = sd(x̄<sub>1</sub>, …, x̄<sub>K</sub>) / √K
+      <span class="tag">(6.7)</span>
+    </div>
+    <p>
+      for K clusters with within-cluster means x̄<sub>k</sub>. Worked example: 40 MMLU subjects
+      (K = 40), 25 items each, overall accuracy 0.70, and the 40 subject means have standard deviation
+      0.16. Then SE<sub>cluster</sub> = 0.16/√40 = 0.0253, or 2.53 points. The item-level SE would be
+      √(0.7·0.3/1000) = 1.45 points. The ratio is 1.74, so DEFF = 3.05, and solving
+      1 + (m−1)ρ = 3.05 with m = 25 gives ρ = 0.085 — a modest intra-subject correlation that nearly
+      doubles the interval.
+    </p>
+    <p>
+      Two warnings. First, with fewer than about 30 clusters the cluster-robust SE is itself biased
+      downward; apply a t-correction with K−1 degrees of freedom, or use a wild cluster bootstrap.
+      Second, clustering is a property of the <em>sampling design</em>, not of the dataset's schema: if
+      you resample subjects but the estimand is over items, you have changed the question. Decide which
+      population you are inferring about before choosing the resampling unit.
+    </p>
+
+    <h2>Reporting template</h2>
+    <p>
+      Everything in weeks 6 and 12 collapses into one table. A comparison that cannot fill this table
+      is not ready to be published.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Field</th><th>Example</th><th>Why a reader needs it</th></tr></thead>
+        <tbody>
+          <tr><td>Estimand</td><td>Paired difference in accuracy, 0-shot, cloze prompt, item super-population</td><td>Fixes what the interval is about</td></tr>
+          <tr><td>Point estimate</td><td>+2.1 pts</td><td>The number, stated as a difference</td></tr>
+          <tr><td>Interval + method</td><td>95% paired bootstrap over items, B = 2,000, seed 7</td><td>Reproducible uncertainty</td></tr>
+          <tr><td>Clustering</td><td>None; items iid within subject, DEFF estimated at 1.9 and reported</td><td>Lets a reader widen it if they disagree</td></tr>
+          <tr><td>Test</td><td>McNemar exact, p = 0.004, discordant 40/70</td><td>The discordant counts are the whole test</td></tr>
+          <tr><td>Resolution</td><td>Smallest detectable difference at 80% power: 2.6 pts</td><td>Separates “no difference” from “cannot see one”</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When inference works, and when it fails</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Situation</th><th>Works</th><th>Suffers</th><th>Repair</th></tr></thead>
+        <tbody>
+          <tr><td>Two models, one benchmark</td><td>Paired bootstrap or McNemar</td><td>Marginal CIs used for a paired claim</td><td>Report the difference and its interval, not two ±'s</td></tr>
+          <tr><td>Many models, many tasks</td><td>Hierarchical model with partial pooling</td><td>Raw ranking; multiple comparisons</td><td>BH or shrinkage; report rank intervals</td></tr>
+          <tr><td>Clustered items</td><td>Cluster bootstrap</td><td>Item-level resampling</td><td>Resample the cluster; report DEFF</td></tr>
+          <tr><td>Saturated benchmark</td><td>Nothing — the instrument is out of range</td><td>Any interval, however computed, is uninformative</td><td>New items matched to the operating point (Week 12)</td></tr>
+          <tr><td>Judge-scored outputs</td><td>Paired comparisons with position swaps</td><td>Treating judge labels as ground truth; ignoring judge variance</td><td>Two-way bootstrap over items and judge calls; report agreement</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box lab">
+      <span class="label">Lab 6 · Intervals that survive</span>
+      <ol class="small">
+        <li>Take the per-item results matrix from Lab 4 (cells × items) and compute, for one cell: Wald, Wilson, Clopper–Pearson and percentile-bootstrap intervals. Tabulate them side by side.</li>
+        <li>Compute the cluster bootstrap over MMLU subjects and compare its width to the item bootstrap. Report DEFF.</li>
+        <li>Compare two models with (a) two marginal intervals, (b) a paired bootstrap on the difference, (c) McNemar. Report all three and state which claim each supports.</li>
+        <li>Simulate: generate 1,000 synthetic benchmarks where two models are exactly equal, and count how often each method declares a winner. Your false-positive rate should be ~5%; if it is not, explain why.</li>
+        <li><strong>Deliverable:</strong> a one-page “statistics desk” you could hand to a co-author, with the four intervals, the DEFF, and the paired test.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>Your model beats the baseline by 1.2 points with a paired p of 0.003, but the marginal intervals overlap heavily. Write the results sentence, then explain to a reviewer why the overlap does not contradict the p-value.</li>
+        <li>Show that macro-averaging over subtasks with equal weights but unequal sizes is a biased estimator of the pooled accuracy, and construct a case where the bias reverses a ranking.</li>
+        <li>You have 300 items and need to detect 2 points. Options: collect 2,700 more items; use a paired design with ρ = 0.85; evaluate 10 prompt templates and average. Rank them by information per unit of compute, and justify the ranking.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w07-reproducibility.html">Week 7</a>.</p>
+    </div>
+
+    <div class="box">
+      <span class="label">Coding problem · ponder before Week 7</span>
+      <p class="small">
+        Implement <code>cluster_bootstrap(records, cluster_key, statistic, B=2000)</code> and
+        <code>mcnemar_exact(a, b)</code>. Then write a simulation harness that takes a
+        <em>true</em> difference, a clustering structure, and a sample size, and reports the
+        empirical power of both methods over 500 replications. Produce a power curve. You will
+        need this curve in Week 12 to argue about benchmark size.
+      </p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Miller, E. (2024). Adding Error Bars to Evals. arXiv:2411.00640.
+        <span class="why">The clearest modern treatment; read §1–3 before any leaderboard argument.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Biderman et al. (2024), §3 and §4.2.
+        <span class="why">What the harness reports, and the reasoning behind reporting it prominently.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Efron (1979). Bootstrap methods: another look at the jackknife. <em>Ann. Stat.</em>
+        <span class="why">The original; still the best explanation of why resampling works.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Benjamini &amp; Hochberg (1995). Controlling the false discovery rate.
+        <span class="why">For leaderboards with more than two entrants.</span></span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 6 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/widgets.js"></script>
+</body>
+</html>

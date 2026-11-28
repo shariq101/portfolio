@@ -1,0 +1,232 @@
+<section class="part-open" id="part2">
+  <p class="kicker">Part II</p>
+  <div class="roman">II</div>
+  <h2>The Many</h2>
+  <p class="epi">“I know what I know. I do not know what you know. The space between those two
+    sentences is where every swarm lives.”
+    <cite>Echo, on first being copied</cite></p>
+  <p style="max-width:36rem">Add one agent and the world does not double; it squares. There are now
+    two private histories, two sets of observations, and a joint action space that grows
+    multiplicatively. The problems that were merely hard for one mind become structural for many:
+    what to say, when to say it, whether anyone is listening, and whether the thing everyone knows
+    is also known to be known. This part builds the vocabulary for all of it.</p>
+  <div class="inside">
+    <div>
+      <h4>Chapters</h4>
+      <ol>
+        <li><span>05</span>Two Minds, One Answer</li>
+        <li><span>06</span>The Combinatorial Wall</li>
+        <li><span>07</span>Speaking in Costly Signals</li>
+        <li><span>08</span>Common Knowledge</li>
+        <li><span>09</span>Roles Without a Script</li>
+      </ol>
+    </div>
+    <div>
+      <h4>Laboratories</h4>
+      <ol>
+        <li><span>5</span>The Two-Number Puzzle</li>
+        <li><span>6</span>The Wall</li>
+        <li><span>7</span>The Signal Game</li>
+        <li><span>8</span>The Island</li>
+        <li><span>9</span>The Ant's Trail</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="ch5" data-toc="Two Minds, One Answer">
+  <div class="chapter-head">
+    <div class="chnum">5</div>
+    <p class="kicker">Part II · The Many</p>
+    <h1>Two Minds, One Answer</h1>
+    <p class="dek">Each of you holds half the information. Neither half is an answer. The first
+      cooperative act is not agreement; it is the decision to make your half public.</p>
+    <p class="meta">Private information · shared payoff · silent agents · <b>Laboratory 5: The Two-Number Puzzle</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Mira</span><span class="say">I have a number. You have a number. The answer
+        is the two of them, sorted.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Then one of us must speak first.</span></p>
+      <p><span class="who">Mira</span><span class="say">Why not both at once?</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Because if both speak at once, neither has
+        read. We will each know our own number and a stranger's voice, and the answer will still be
+        half missing.</span></p>
+      <p><span class="who">Mira</span><span class="say">So coordination begins with a delay.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">With a decision about who waits. That is
+        the whole of it, and we will spend four chapters learning how expensive the decision is.</span></p>
+    </div>
+
+    <p class="dropcap">Here is the smallest cooperative task in the book, and the one the paper uses
+      to isolate coordination from exploration. There are <i>N</i> agents. Agent <i>i</i> receives a
+      private integer <i>x</i><sub>i</sub> between 1 and 99, written in English. The team must produce
+      the multiset {<i>x</i><sub>1</sub>, …, <i>x</i><sub><i>N</i></sub>} in ascending order, keeping
+      equal values from different agents as separate entries. Any agent may submit the full list, and
+      the team succeeds if at least one submitted list is exactly right. The agents cannot see each
+      other's numbers, reasoning, or tool outputs. They can only send messages and read them.</p>
+
+    <p>For <i>N</i> = 2 the task is almost trivial to state. Alice knows <i>a</i>; Bob knows <i>b</i>.
+      Each can submit (<i>a</i>, <i>b</i>) if and only if they know both. If neither speaks, each must
+      guess the other's number from 99 possibilities. The chance that a guess is right is about 1%,
+      and the chance that at least one of two independent guesses is right is about 2%. A single
+      broadcast from each agent, read once by the other, turns the success probability into
+      something close to one. The entire value of the team is in the channel.</p>
+
+    <h2><span class="sn">5.1</span>The max is not a sum</h2>
+
+    <p>Why does the paper define success as “at least one agent submits the correct list” rather than
+      “every agent submits the correct list”? Because the team's achievement is the best outcome it
+      produced, not the average of its members' outcomes. If the team is rewarded for the sum of
+      correct answers, a larger team is worth more merely by being larger, and the loss weights teams
+      by size. If it is rewarded for the average, each agent is rewarded for being right itself,
+      which encourages every agent to solve the problem separately and then argue toward a consensus.
+      The max says: the team is rewarded for what it achieves, and adding agents helps only if they
+      contribute to that achievement.</p>
+
+    <p>The max has a sharp consequence. A single correct agent is enough, so an agent can free-ride
+      on the correctness of another. In the paper's individual-reward ablation, each agent is
+      rewarded only when its own submitted list is correct. Help is then a cost without a private
+      benefit. The measured behaviour is exactly what economics would predict: agents begin to read
+      before sending, then to ask without giving, and eventually a large fraction never send at all.
+      The silent agent is right more often than the senders — 5.6% versus 1.8% over updates 151–200 —
+      while its team is 6.1 percentage points less likely to succeed. The silence is locally
+      rational and globally ruinous.</p>
+
+    <table class="book-table">
+      <caption>Table 5.1 · The same team, two objectives</caption>
+      <thead><tr><th>Behaviour</th><th>Individual reward</th><th>Shared team reward</th></tr></thead>
+      <tbody>
+        <tr><td>Send your number</td><td>Costs tokens; helps others, not you</td><td>Costs tokens; raises the team's chance</td></tr>
+        <tr><td>Read before sending</td><td>Lets you answer without contributing</td><td>Delays your own broadcast; can leave others waiting</td></tr>
+        <tr><td>Stay silent</td><td>Can be correct on others' numbers</td><td>Withholds a number; team can fail</td></tr>
+        <tr><td>Broadcast once, early</td><td>No private advantage</td><td>The efficient equilibrium</td></tr>
+      </tbody>
+    </table>
+
+    <p>The table is the political economy of the task in four rows. Under an individual reward, the
+      dominant private strategy drifts toward silence. Under a shared reward, the team's success is
+      the only thing that pays, but the gradient is coarse: every agent's tokens receive the same
+      advantage, so the silent agent is not singled out. The question is whether the coarse signal is
+      enough to make the efficient protocol the one the policy finds. The paper's answer, after 200
+      updates, is yes — but only because the protocol that succeeds is visibly different from the one
+      that fails, and the group comparison can see the difference.</p>
+
+    <h2><span class="sn">5.2</span>Coordination is complementary, not identical</h2>
+
+    <p>It is tempting to think of coordination as agreement: everyone arrives at the same answer.
+      But the task does not require agreement. It requires <em>complementarity</em>: each agent's
+      action must fill a gap in the others' knowledge, and the joint action must cover the whole
+      answer. Two agents who both know the full list are redundant. Two agents who each know half
+      and say so are a team. The distinction matters because it changes what a policy should learn.
+      A policy trained to imitate a successful teammate will learn to produce the same message as
+      that teammate, which is exactly the redundancy the team does not need. A policy trained on the
+      team's outcome can learn to produce the message the team is missing.</p>
+
+    <p>This is why the paper's online-SFT baseline — imitate the actions of successful teams — does
+      so poorly on information aggregation (28.7% versus 93.3%). Imitation copies the surface of a
+      successful trajectory, including its redundant messages and its timing, without learning why
+      the trajectory worked. The successful teams are successful partly because of what they did
+      <em>not</em> repeat. Imitation has no way to represent that absence. Reinforcement has one:
+      the team's reward.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>Information aggregation: private integers 1–99 written in English; success if any agent
+        submits the full sorted list; duplicates preserved; no agent sees another's reasoning or tool
+        results. The task is deliberately simple once the numbers are available. “Ordering the numbers
+        is simple once they are available; the challenge is to share one's own number, read the
+        others, track who owns which value so repeated messages do not create duplicates, and submit
+        only after hearing from everyone” (§4.2).</p>
+    </div>
+
+    <h2><span class="sn">5.3</span>The first move is a decision about waiting</h2>
+
+    <p>Look closely at the protocol that eventually emerges in the paper: each agent broadcasts its
+      own number once, early, and reads the others. The striking part is not the broadcast; it is the
+      <em>order</em>. Early in training, many agents read before they send, trying to see what the
+      team knows before committing. That behaviour correlates with failure. The agents that succeed
+      send first and read second. The reason is simple once you see it: if everyone waits to read,
+      no one has sent anything to read. The team deadlocks on its own caution.</p>
+
+    <p>This is a coordination problem in the strict sense. There are two equilibria: everyone sends
+      early (good), and everyone waits (bad). The bad equilibrium is stable under individual
+      incentives because waiting is privately safe. The good equilibrium requires a convention that
+      no single agent can establish alone. A broadcast is a public act that makes the convention
+      common: once one agent has sent, the others know that sending is permitted and expected.
+      Chapter 8 will give this idea its proper name. For now, notice that the first move is not
+      merely a message; it is a <em>commitment to a protocol</em>.</p>
+
+    <p>The paper's timing analysis bears this out. Under s³, messages sent on the sender's first turn
+      rise from 50% to 95% over training, while agents that read before their first send fall from
+      20% to 0.4%. The median time from send to read falls from 17 seconds to 5. The protocol becomes
+      faster and more symmetric at the same time. Under individual reward, the opposite happens:
+      agents that read first rise to 48%, first-turn messages fall to 28%, and the median send-to-read
+      time peaks at 69 seconds as messages wait for agents that are themselves waiting. The channel
+      fills with hesitation.</p>
+
+    <h2><span class="sn">5.4</span>What two minds can do that one cannot</h2>
+
+    <p>It is worth stating the obvious before we make it complicated. Two minds with private
+      information can, in principle, know more than either alone. Not because they are smarter, but
+      because they have been in different places and can pool the difference. This is the entire
+      promise of a swarm, and it does not require a leader, a role, or a hierarchy. It requires only
+      that the private information be made public at a cost the team can afford.</p>
+
+    <p>The rest of Part II is about the costs that make this harder than it sounds. The joint action
+      space explodes (Chapter 6). The channel is noisy and ambiguous (Chapter 7). Public messages
+      create common knowledge, which is more than mutual knowledge and harder to establish (Chapter
+      8). And stable differences in behaviour turn into roles, which can help or calcify (Chapter 9).
+      Each chapter adds one reason why “just communicate” is not an algorithm. By the end of the
+      part, we will have the vocabulary to read the paper's method as a set of answers to these
+      costs.</p>
+
+    <h2><span class="sn">5.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>Two agents, numbers drawn uniformly from 1 to 99. If neither communicates, what is the
+        probability that at least one submitted list is correct?<span class="ans">D · each guesses
+        the other's number with probability 1/99; the chance at least one is right is
+        1−(98/99)<sup>2</sup> ≈ 2.0%.</span></li>
+      <li class="c">Simulate the two-number task with protocols: silent, one broadcast each, and
+        ask-then-reply. Measure success and messages per team over 1,000 trials.<span class="ans">C ·
+        broadcast should be near 100%; ask-then-reply depends on whether the asker waits for the
+        reply before submitting.</span></li>
+      <li class="j">The paper's success condition is “any agent correct.” Would the task be harder or
+        easier under “all agents correct”? Would the learned protocol change?<span class="ans">J · no
+        answer; consider that “all” requires every agent to receive every number, while “any”
+        permits a single collector.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="numbers" id="lab5">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 5</span>
+      <h3>The Two-Number Puzzle</h3>
+      <p class="lab-sub">You are Alice. Bob has a number and a policy. Send, read, submit — and watch
+        what silence costs when the answer needs both of you.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">two agents · private integers · one list</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> With Bob silent, your best guess is a lottery. With Bob broadcasting,
+        one read turns a 1% guess into a certainty — but the read still costs a token, and so did his
+        send. With Bob asking, you can answer without learning anything, which is the individual-
+        reward trap in miniature. <span class="protocol">Protocol: play five rounds against each Bob.
+        Record success, tokens spent, and whether you submitted before reading. Then compute success
+        per token for each policy. The best protocol is not the one with the most messages; it is the
+        one with the fewest messages that still moves the missing number.</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 5</p>
+      <p>Write a number from 1 to 99 on a slip and give it to a partner, who does the same. Do not
+        look. On a signal, you may either write your number on a shared sheet (one token) or read the
+        sheet (one token), then submit the sorted pair.</p>
+      <p>Play five rounds with no speaking allowed, then five with each partner allowed one public
+        number. Record success and tokens. What did the channel buy, per token?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,48 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How much of a feature found in one model exists in another?</p>
+  <p class="small"><b>Hypothesis.</b> Low-level features transfer across models trained on the same data; abstract features transfer only within a family.</p>
+</div>
+
+<h3><span class="s">L10.1</span> Apparatus</h3>
+<p>Two models with the same tokenizer (GPT-2 small and distilgpt2, or two Pythia sizes), dictionaries trained on the same layer, and a shared evaluation corpus. GPU recommended for the dictionaries; the comparison itself is cheap.</p>
+
+<h3><span class="s">L10.2</span> Data</h3>
+<p>WikiText-103 (Kaggle: search "wikitext-103") for both models. For the data-controlled comparison, split the corpus in half and train each model on one half — same architecture, different data. This is the condition most universality studies omit.</p>
+
+<h3><span class="s">L10.3</span> Protocol</h3>
+<ol>
+  <li>Train an SAE on layer 6 of each model at matched width and L0.</li>
+  <li>For each feature in model A, find the highest-cosine decoder in model B. Report the distribution.</li>
+  <li>Compare with a random-dictionary baseline (shuffle B's decoder rows).</li>
+  <li>Repeat with the two data-split models.</li>
+  <li>For the top 20 transfers, check whether the feature activates on the same contexts in both models.</li>
+</ol>
+
+<h3><span class="s">L10.4</span> Code</h3>
+<pre><code>A = sae_a.decoder.weight; A = A / A.norm(dim=0, keepdim=True)
+B = sae_b.decoder.weight; B = B / B.norm(dim=0, keepdim=True)
+cos = (A.T @ B).abs()
+best = cos.max(dim=1).values
+print(best.mean(), (best &gt; 0.8).float().mean())</code></pre>
+
+<h3><span class="s">L10.5</span> Result</h3>
+<p>Mean best-cosine is around 0.5–0.6 for same-family models, well above the shuffled baseline (~0.2), and lower for cross-family pairs. Feature-level agreement is concentrated in positional, punctuation and frequent syntactic features; the semantic features that survive are the ones with the strongest activation mass. Data-split models transfer less than same-data models, which is the confound the strong hypothesis needs to rule out.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Mean best-cosine, fraction above 0.8, and the shuffled baseline — for same-data and split-data pairs. The difference between the two is the part of "universality" that is really "shared corpus".</p>
+</div>
+
+<h3><span class="s">L10.6</span> Falsification</h3>
+<p>If split-data models transfer as well as same-data models, the convergence is task-driven rather than data-driven, which supports the strong hypothesis. If neither transfers above baseline, the dictionary is not finding stable structure at all.</p>
+
+<h3><span class="s">L10.7</span> Pitfalls</h3>
+<ul>
+  <li>Comparing dictionaries trained at different L0; sparsity changes the feature set.</li>
+  <li>Using cosine alone; a feature can align and mean something different. Check contexts.</li>
+  <li>Ignoring the tokenizer: different tokenizers make positional features incomparable.</li>
+</ul>
+
+<h3><span class="s">L10.8</span> Extensions</h3>
+<p>Test whether a steering vector from model A works in model B, with a random-direction control. This is the applied version of the question, and the answer is usually "weakly, above control" — which is enough for a hypothesis and not enough for a monitor.</p>

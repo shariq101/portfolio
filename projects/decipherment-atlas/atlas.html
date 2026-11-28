@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Technique Atlas — The Decipherment Atlas</title>
+<meta name="description" content="Thirty-two techniques for deciphering unknown languages and scripts, each with the assumption it adds, the failure it removed, and the residual it left.">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="atlas.html" aria-current="page">Atlas</a>
+      <a href="book.html">Book</a>
+      <a href="labs/index.html">Labs</a>
+      <a href="papers/aeneas.html">Papers</a>
+      <a href="experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="book/01-the-problem.html">Start reading</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="section tight">
+  <div class="wrap">
+    <p class="kicker">Survey · 32 techniques · six eras</p>
+    <h1 style="max-width:14ch">Thirty-two attempts to read the unreadable.</h1>
+    <p class="lede">Not a list of tools. A ledger of failures. Each entry records what the method needed, what it solved that its predecessor could not, and what it left broken for the next generation.</p>
+    <div class="grid g3" style="margin-top:32px">
+      <div class="callout wall" style="margin:0"><span class="tag">Assumes</span><p>The prior, data, or structure the technique cannot work without.</p></div>
+      <div class="callout fix" style="margin:0"><span class="tag">What it solved</span><p>The specific failure of the previous method that this one removed.</p></div>
+      <div class="callout resid" style="margin:0"><span class="tag">What it left broken</span><p>The residual: the reason a later method had to exist.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap">
+    <div class="atlas-toolbar">
+      <input id="atlas-search" type="search" placeholder="Search: Ugaritic, attention, unknown length, hallucination…" aria-label="Search techniques">
+      <div class="era-tabs" role="group" aria-label="Filter by era">
+        <button class="era-tab on" data-era="all">All eras</button>
+        <button class="era-tab" data-era="era1">I · Ruins</button>
+        <button class="era-tab" data-era="era2">II · Statistics</button>
+        <button class="era-tab" data-era="era3">III · Parallel text</button>
+        <button class="era-tab" data-era="era4">IV · Neural</button>
+        <button class="era-tab" data-era="era5">V · Foundation</button>
+        <button class="era-tab" data-era="era6">VI · Epigraphy</button>
+      </div>
+      <select id="atlas-era" aria-label="Era select" style="display:none">
+        <option value="all">All eras</option>
+        <option value="era1">I. Out of the ruins</option>
+        <option value="era2">II. Statistics</option>
+        <option value="era3">III. Parallel text</option>
+        <option value="era4">IV. Neural</option>
+        <option value="era5">V. Foundation models</option>
+        <option value="era6">VI. Epigraphy</option>
+      </select>
+      <select id="atlas-sort" aria-label="Sort order">
+        <option value="id">Order: argument</option>
+        <option value="year">Order: chronology</option>
+      </select>
+      <span class="count-note" id="atlas-count">32 of 32 techniques</span>
+    </div>
+    <p class="count-note">The default order is the argument's order, which is not always chronological: a technique enters where its predecessor fails, not when it was invented. Switch to chronology to see the same ledger in historical time.</p>
+    <div class="atlas-list" id="atlas-list">
+      <noscript><p>This page renders its ledger with JavaScript. The same material appears in Chapters 2–10 of the <a href="book.html">book</a>.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <div class="split" style="gap:56px">
+      <div>
+        <p class="kicker">How to read the ledger</p>
+        <h2 style="margin-top:0">Three questions per row.</h2>
+      </div>
+      <div>
+        <p><strong>What does it assume?</strong> Every method hides its data requirement in its math. Frequency analysis assumes a monoalphabetic cipher and a known language; IBM Model 1 assumes sentence-aligned parallel text; Aeneas assumes a machine-actionable corpus with trustworthy metadata. Find the assumption and you have found the boundary of the method.</p>
+        <p><strong>What did it solve?</strong> This is the only fair way to compare techniques across a century. Not "is it accurate?" but "which specific failure of the prior method did it remove?" Attention did not solve decipherment; it removed the fixed-length bottleneck and made alignment emergent.</p>
+        <p><strong>What did it leave broken?</strong> The residual is the most important field. A technique that leaves nothing broken is either trivial or overclaimed. The residuals are where the next chapter begins, and where this project's experiments are aimed.</p>
+        <p class="footnote">Where a technique's reported numbers appear, they are the paper's numbers, cited in the entry. The labs compute their own numbers from a teaching corpus and label them separately.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · a first-principles program in unknown-language decipherment.</div>
+    <div><a href="index.html">Home</a> · <a href="book.html">Book</a> · <a href="labs/index.html">Labs</a> · <a href="papers/aeneas.html">Papers</a> · <a href="experiments/PROTOCOL.html">Experiments</a></div>
+  </div>
+</footer>
+
+<script type="module">
+import { TECHNIQUES, ERAS } from "./assets/js/data/techniques.js";
+
+const eraLabel = Object.fromEntries(ERAS.map((e) => [e.id, e.label]));
+const list = document.getElementById("atlas-list");
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+list.innerHTML = TECHNIQUES.map((t) => {
+  const lab = t.lab
+    ? `<a class="pill verd" href="${t.lab}">Open the lab →</a>`
+    : `<span class="pill">No lab</span>`;
+  const tags = t.tags.map((x) => `<span class="pill">${esc(x)}</span>`).join("");
+  const search = [t.name, t.who, t.body, t.assumption, t.fix, t.residual, t.tags.join(" "), eraLabel[t.era]]
+    .join(" ").toLowerCase();
+  return `
+  <article class="tech" data-id="${t.id}" data-year="${t.year}" data-era="${t.era}" data-search="${esc(search)}">
+    <div class="idx"><b>${String(t.id).padStart(2, "0")}</b>${t.year}</div>
+    <div class="body">
+      <h3>${esc(t.name)}</h3>
+      <div class="who">${esc(t.who)} · ${esc(eraLabel[t.era])}</div>
+      <p>${esc(t.short)}</p>
+      <p class="dim" style="font-size:14px">${esc(t.body)}</p>
+      <div class="foot">${tags}</div>
+    </div>
+    <div class="ledger">
+      <div class="row wall"><span class="lbl">Assumes</span>${esc(t.assumption)}</div>
+      <div class="row fix"><span class="lbl">What it solved</span>${esc(t.fix)}</div>
+      <div class="row resid"><span class="lbl">What it left broken</span>${esc(t.residual)}</div>
+      <div class="row" style="margin:10px 0 0">${lab}</div>
+    </div>
+  </article>`;
+}).join("");
+</script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

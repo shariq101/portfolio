@@ -1,0 +1,150 @@
+<div class="ch-body">
+
+<p class="epigraph">Encoder, ReLU, decoder, unit-norm columns, an L1 penalty, a reconstruction loss. Every choice in that sentence is a bargain.</p>
+
+<p>The sparse autoencoder is the workhorse of modern feature extraction, and most of its reported failures can be traced to a design choice rather than to the data. This chapter walks through the anatomy — what each component does, why it is there, and what it costs — then gives the training recipe and the diagnostics that decide whether a dictionary is usable.</p>
+
+<div class="para" id="p13-1">
+  <div class="src">
+    <p class="pn">¶ 13.1 · The encoder</p>
+    <p class="quote">Sparse autoencoders decompose model representations into thousands of monosemantic features.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The encoder is a linear map followed by a threshold: <span class="term">f(h) = ReLU(W<sub>e</sub>h + b<sub>e</sub>)</span>. Each row of <span class="term">W<sub>e</sub></span> is a detector direction; the bias sets its threshold. The ReLU makes the code non-negative, which is what licenses the reading "feature absent / feature present with magnitude <span class="term">a</span>".</p>
+      <p>Non-negativity is a strong assumption. It rules out a feature that is represented as "the absence of X" or as a signed contrast; those must be encoded as separate positive features or lost.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>ReLU also creates the dead-feature problem: if a unit's pre-activation is negative on every input in the training distribution, its gradient is zero forever. Chapter 15 treats this as a first-class failure mode rather than an inconvenience.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That each row is a concept. A detector direction can be a superposition of several concepts that co-occur, and the ReLU will happily fire on all of them. Monosemanticity is an outcome to be measured, not a property of the architecture.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-2">
+  <div class="src">
+    <p class="pn">¶ 13.2 · The decoder and unit-norm columns</p>
+    <p class="quote">The SAE learns a dictionary of directions whose sparse combination reconstructs the activation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The decoder is <span class="term">ĥ = W<sub>d</sub>f(h)</span>, with columns <span class="term">φ<sub>i</sub></span> that are the feature directions. Constraining <span class="term">‖φ<sub>i</sub>‖ = 1</span> removes a degeneracy: otherwise the model can shrink a feature's code and grow its direction, changing the L1 penalty without changing the reconstruction. The constraint makes the code's magnitude comparable across features.</p>
+      <p>This is why "feature strength" is a meaningful quantity at all: with unit norms, the coefficient <span class="term">a<sub>i</sub></span> is the only scale.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Tying the decoder to the encoder transpose is common and reduces parameters, but it forces the detector and the direction to be the same vector. That is a strong assumption: the optimal detector for a direction is not always the direction itself when features are correlated.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the column is the model's feature. It is the direction that best reconstructs under the sparsity constraint, which is a different object (Chapter 15).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-3">
+  <div class="src">
+    <p class="pn">¶ 13.3 · The sparsity penalty</p>
+    <p class="quote">Standard L1 SAEs... remain the baseline against which newer variants are compared.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>L1 is the convex relaxation of L0. Its gradient is constant in magnitude, so it pushes every active coefficient toward zero by the same amount — the <b>shrinkage</b> effect. A feature with true magnitude 0.5 and a penalty of 0.1 is recovered at 0.4; a feature with true magnitude 0.05 disappears entirely.</p>
+      <p>That is not a bug in the optimiser; it is the estimator. The consequence is systematic: weak features are under-reported, and the features that survive are the strong ones.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Gated SAEs separate detection from magnitude to fix exactly this; Top-k fixes the number of active features instead of penalising magnitude; JumpReLU learns a threshold. Chapter 14 covers each, and the recurring theme is that fixing shrinkage changes the metric, so comparisons against the L1 baseline partly measure the baseline's bias.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That L1 is obsolete. It remains the cheapest, best-understood baseline, and it is the right choice when you want a conservative dictionary with few false positives.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-4">
+  <div class="src">
+    <p class="pn">¶ 13.4 · Width and the reconstruction–sparsity frontier</p>
+    <p class="quote">Increasing width generally improves the reconstruction–sparsity trade-off, though systematic scaling studies are limited.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Plot R² against mean L0 as you vary <span class="term">λ</span>. That curve is the dictionary's <b>frontier</b>. A better dictionary dominates: higher R² at the same L0. Width shifts the frontier outward because more directions let the code represent the same activation with fewer active units.</p>
+      <p>Two dictionaries can only be compared on this curve, not at a single point. Reporting one (λ, R², L0) triple is reporting one point on an unknown curve.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the correct way to read the SAE-variant literature: each paper reports a frontier, and the comparisons that matter are the ones that hold L0 fixed. Many apparent improvements vanish when the baseline is re-tuned to the same L0.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the frontier is the right objective. A dictionary with a better frontier can be worse for a downstream task if its features are less causal. The frontier is necessary, not sufficient.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-5">
+  <div class="src">
+    <p class="pn">¶ 13.5 · The training recipe</p>
+    <p class="quote">Sparse autoencoders provide a principled example of this approach.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The recipe that works in practice: collect activations at a fixed layer and position (often the final token), normalise by the activation's scale, train with Adam at a small learning rate, resample dead units periodically, and anneal <span class="term">λ</span> or use a target-L0 controller. Shuffle the data; do not train on a single pass.</p>
+      <p>Two choices matter more than the rest: the <b>layer</b> and the <b>position</b>. Residual-stream features at the last token are a summary of the whole context, which is convenient and lossy; per-position dictionaries capture more but cost more.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Dead-feature resampling is not cosmetic. Without it, a dictionary can lose 30–70% of its width to units that never fire, and the reported L0 is computed over the survivors. Lab 11 measures the dead fraction at each width; it is the first diagnostic to report.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the recipe generalises across layers. Early-layer activations are dominated by token identity and position; late-layer activations by the output distribution. A single hyperparameter setting rarely works for both.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-6">
+  <div class="src">
+    <p class="pn">¶ 13.6 · Reading a feature</p>
+    <p class="quote">Automated analysis pipelines aggregate highly activating inputs to infer the concept each feature captures.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The standard method: take the top-<span class="term">k</span> activating contexts, show them to a human or a model, and write a description. This is a <b>max-activation summary</b>, and it inherits every problem of the neuron-inspection era: selection bias, small samples for rare features, and confirmation by the describer.</p>
+      <p>A better protocol samples from the whole activation distribution, includes negative examples, and tests the description by predicting the feature's activation on held-out contexts.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Automated labelling has made million-feature dictionaries navigable, and it has also made it easy to produce a plausible label for a feature that has no coherent meaning. The label is a hypothesis about the feature, not a measurement of it.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the label is causal. A feature can be labelled "French" and have no effect on French output. The causal test is separate, and it is the one that matters.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 11</span>
+  <span class="metric">R² 1.00 at L0 16, but only 10 of 20 features recovered</span>
+  <p>On a 5-dimensional superposed toy model with 60 dictionary atoms, reconstruction is essentially perfect across the whole L1 sweep, while the number of true features recovered at cosine &gt; 0.9 ranges from 7 to 12 out of 20, and dead features range from 16 to 37. Perfect reconstruction coexists with poor feature recovery and a dictionary that is more than half dead — which is why R² alone is not a result.</p>
+</div>
+
+<h2><span class="s">13.7</span> The diagnostics that should be reported</h2>
+
+<table>
+  <thead><tr><th>Diagnostic</th><th>What it catches</th><th>Typical failure</th></tr></thead>
+  <tbody>
+    <tr><td>Reconstruction R² at matched L0</td><td>Lost information</td><td>Reported without L0</td></tr>
+    <tr><td>Dead-feature fraction</td><td>Wasted width</td><td>Silently excluded from L0</td></tr>
+    <tr><td>Seed stability (top-1 match)</td><td>Non-identifiability</td><td>One seed reported</td></tr>
+    <tr><td>Feature duplication rate</td><td>Dictionary redundancy</td><td>Miscounted as coverage</td></tr>
+    <tr><td>Absorption rate</td><td>Hierarchy collapse</td><td>Not measured at all</td></tr>
+    <tr><td>Causal effect under ablation</td><td>Illusory features</td><td>Replaced by “looks interpretable”</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">13.8</span> Exercises</h2>
+<ol>
+  <li><b>Shrinkage arithmetic.</b> For a feature with true coefficient <span class="term">a</span> and penalty <span class="term">λ</span>, derive the soft-threshold solution for an orthogonal design. At what <span class="term">a</span> does the feature vanish?</li>
+  <li><b>Unit norms.</b> Show that without the unit-norm constraint, the objective is invariant to <span class="term">(a<sub>i</sub>, φ<sub>i</sub>) → (ca<sub>i</sub>, φ<sub>i</sub>/c)</span> for the reconstruction term, and how L1 breaks the invariance.</li>
+  <li><b>Dead units.</b> Construct a ReLU unit that is dead from initialisation. What is its gradient? How does resampling fix it?</li>
+  <li><b>Frontier.</b> Train five dictionaries at different <span class="term">λ</span> and plot R² against L0. Is the frontier convex? What would a non-convex frontier imply?</li>
+  <li><b>Label audit.</b> Take 50 labelled features, sample random activating contexts rather than top ones, and re-label. How often does the label change?</li>
+</ol>
+
+</div>

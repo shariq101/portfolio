@@ -1,0 +1,84 @@
+{
+  "papers": [
+    {
+      "id": "aisurvey2025",
+      "era": "era6",
+      "year": 2025,
+      "title": "A Survey of AI Scientists",
+      "authors": "Guiyao Tie, Pan Zhou, Lichao Sun",
+      "venue": "arXiv:2510.23045",
+      "kind": "survey",
+      "tags": ["survey", "automated science"],
+      "link": {"label": "arXiv:2510.23045", "url": "https://arxiv.org/abs/2510.23045"},
+      "quote": null,
+      "central": "Maps the automated-research landscape with a six-stage methodological framework (literature review → ideation → experimental prep → execution → writing → paper generation) and a periodization: Foundational Modules (2022–23) → Closed-Loop Systems (2024) → Scalability, Impact, Human-AI Collaboration (2025–). Its core claim: the field crossed from pipelines to loops, and robustness and governance — not capability — are now the constraints.",
+      "mechanism": [
+        "Six-stage deconstruction of the scientific process as an agentic pipeline.",
+        "Stage-wise synthesis of methods and failure modes.",
+        "Roadmap: robustness (contamination, validity) and governance (authorship, safety)."
+      ],
+      "contribution": "Gave automated research its first canonical structure; read with the 2026 agentic-systems survey it completes the split of self-improvement into model-level and loop-level threads, each with its own evaluation culture.",
+      "limitation": "Snapshot of a fast-moving field; the frontier moves quarterly.",
+      "metrics": [],
+      "video": null,
+      "extraLinks": [],
+      "anim": "none",
+      "lineage": ["aiscientist2024", "selfevolutionsurvey2024"],
+      "sig": 1
+    },
+    {
+      "id": "reflectless2026",
+      "era": "era6",
+      "year": 2026,
+      "title": "Sample More, Reflect Less: Self-Refine and Reflexion Lose to Repeated Sampling at Equal Token Cost, from 1.5B to 7B",
+      "authors": "Iliya Mirzaei",
+      "venue": "arXiv:2607.28576",
+      "kind": "paper",
+      "tags": ["critique", "evaluation", "test-time compute"],
+      "link": {"label": "arXiv:2607.28576", "url": "https://arxiv.org/abs/2607.28576"},
+      "quote": "No method is reliably better than repeated sampling at equal cost anywhere. Ten are reliably worse, all of them methods where the model inspects its own output.",
+      "central": "A controlled re-audit of the self-improvement wave's foundational loops: with every generated token counted — critiques, reflections, debate turns — Self-Refine, Reflexion, and kin fall below plain repeated sampling at matched cost across 1.5B–7B models, with all 18 self-inspection comparisons negative. Reflexion's published setup, it turns out, degenerated into a single CoT on the smallest model because its self-judge never failed itself.",
+      "mechanism": [
+        "Seven methods × three model sizes × two math benchmarks, 150 questions each.",
+        "Token-exact cost accounting; paired statistics with multiplicity correction.",
+        "Baseline: repeated sampling + majority vote at equal cost.",
+        "Diagnosis: self-inspection consumes budget without adding information beyond majority voting."
+      ],
+      "contribution": "The wave's most sobering measurement, and a methodological upgrade: self-improvement gains must beat compute-matched baselines, not single-shot strawmen. It sharpens the evaluator-ceiling hypothesis — reflection only pays when the self-evaluator carries information the generator lacks — and explains why verification-grounded loops dominate every serious 2025–26 RSI result.",
+      "limitation": "Small models, math tasks; the authors note richer environments with external feedback may restore reflection's value — exactly the boundary worth mapping.",
+      "metrics": [{"k": "self-inspection", "v": "0/18 comparisons positive vs. equal-cost sampling"}],
+      "video": null,
+      "extraLinks": [],
+      "anim": "evaluator",
+      "lineage": ["selfrefine2023", "reflexion2023"],
+      "sig": 3
+    },
+    {
+      "id": "agentsurvey2026",
+      "era": "era6",
+      "year": 2026,
+      "title": "Self-Improvements in Modern Agentic Systems: A Survey",
+      "authors": "Self-Improving Agents community",
+      "venue": "arXiv:2607.13104 (+ Awesome-Self-Improving-Agents index)",
+      "kind": "survey",
+      "tags": ["survey", "taxonomy", "agents"],
+      "link": {"label": "arXiv:2607.13104 · curated index", "url": "https://arxiv.org/abs/2607.13104"},
+      "quote": null,
+      "central": "The field's current atlas: a formal abstraction of an FM-based agent (foundation model + scaffold) and a two-axis taxonomy of what gets improved — the foundation model (intrinsic generative demonstrations, intrinsic evaluative feedback, extrinsic exploratory experience) or the scaffold (prompts, memory, tools, full harness). Hundreds of works organized, benchmarks mapped to methods, and a timeline from Self-Instruct (2022) to the 2026 self-evolving generation.",
+      "mechanism": [
+        "Agent abstraction: LLM core + persistent scaffolding (prompts, memory, tools, control).",
+        "Improvement axes applied to every surveyed system.",
+        "Benchmark matrix: which evaluations gate which loops.",
+        "Trend synthesis: convergence toward composite loops touching both axes."
+      ],
+      "contribution": "Replaced the era's ad-hoc naming (self-evolution, self-play, reflection, autoresearch) with one orthogonal structure — the most useful map for seeing where each 2022–26 system sits and which components of a full RSI stack remain unexplored.",
+      "limitation": "Descriptive; it names but does not prioritize the missing pieces — evaluator dynamics, multi-generation stability, cross-domain transfer.",
+      "metrics": [],
+      "video": null,
+      "extraLinks": [{"label": "Awesome-Self-Improving-Agents (GitHub)", "url": "https://github.com/selfimproving-agent/awesome-Self-Improving-Agents"}],
+      "anim": "none",
+      "lineage": ["selfevolutionsurvey2024"],
+      "sig": 2
+    }
+  ]
+}

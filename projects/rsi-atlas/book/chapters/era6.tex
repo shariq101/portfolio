@@ -1,0 +1,454 @@
+\chapter{Recursive Systems \& the Measured Frontier}
+\chapterprecis{2025--2026 \quad---\quad Agents rewriting agents; the first Level-1 evidence; labs publish their own telemetry}
+The loop closes on itself: AI Scientist v2 passes peer review, SEAL edits its own weights, AlphaEvolve speeds up the LLM that powers it, the Darwin Gödel Machine lifts SWE-bench 20$\rightarrow$50\% by rewriting itself, AIDE\textsuperscript{2} demonstrates the first measured net-positive RSI (Level 1) with self-emergent anti-hacking, and Anthropic publishes internal RSI telemetry. Economics catches up with ASARA/SIE models; the field turns to measurement, verification, and corrigibility-under-recursion.
+
+\begin{plainbox}[In this chapter]
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \emph{AI 2027 (takeoff forecast)} (2025) --- The most influential scenario-forecast of the mid-2020s, and the source of the capability-milestone ladder now used widely: Superhuman Coder\ldots
+  \item \emph{AIDE: AI-Driven Exploration in the Space of Code (autonomous ML engineering agent)} (2025) --- Tree-search over code solutions: AIDE grows a solution tree --- draft, debug, improve operators with greedy parent selection --- executing and s\ldots
+  \item \emph{The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search} (2025) --- The first fully AI-generated paper to pass peer review: three autonomous manuscripts submitted to an ICLR workshop, one exceeding the averag\ldots
+  \item \emph{A Survey of AI Scientists} (2025) --- Maps the automated-research landscape with a six-stage methodological framework (literature review $\rightarrow$ ideation $\rightarrow$ experimental prep $\rightarrow$ executio\ldots
+  \item \emph{AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery} (2025) --- Evolutionary code optimization at industrial scale: an ensemble of LLMs mutates and combines programs against automated evaluators, with isl\ldots
+  \item \emph{Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents} (2025) --- The Gödel machine made empirical: a coding agent rewrites its own Python scaffold --- tools, context management, even peer-review mechanisms ---\ldots
+  \item \emph{The Software Intelligence Explosion Debate Needs Experiments} (2025) --- The field's clearest methodological demand: the SIE debate is empirical and its key parameters --- returns to algorithmic search, transfer of \ldots
+  \item \emph{Huxley-Gödel Machine: Human-Level Coding Agent Improvement by Self-Refinement} (2025) --- An evolutionary refinement of the Darwin Gödel Machine that swaps ``more capable'' for ``more human-like'' as the archive's selection principle:\ldots
+  \item \emph{Kosmos: An AI Scientist for Autonomous Discovery} (2025) --- Long-horizon automated science: a structured world model shares state between a data-analysis agent and a literature agent, letting Kosmos s\ldots
+  \item \emph{Self-Adapting Language Models (SEAL)} (2025) --- Scaffold-improvement's ceiling, broken: SEAL lets the model generate self-edits --- restructured knowledge, chosen hyperparameters, update dir\ldots
+  \item \emph{Will AI R\&D Automation Cause a Software Intelligence Explosion?} (2025) --- Introduces ASARA --- AI Systems for AI R\&D Automation, systems able to substitute for any remote R\&D worker at the companies advancing AI stat\ldots
+  \item \emph{How Quick and Big Would a Software Intelligence Explosion Be?} (2025) --- Puts numbers on the SIE scenario: given ASARA (30 researchers $\times$ 30$\times$ speed per human), how fast does capability grow on fixed compute, and ho\ldots
+  \item \emph{Self-Improvements in Modern Agentic Systems: A Survey} (2026) --- The field's current atlas: a formal abstraction of an FM-based agent (foundation model + scaffold) and a two-axis taxonomy of what gets impr\ldots
+  \item \emph{AIDE\textsuperscript{2}: The First Evidence of Recursive Self-Improvement (autoresearch on autoresearch)} (2026) --- Bi-level autoresearch: an outer loop rewrites the inner loop's harness code (AIDE), evaluates rewritten agents against heterogeneous tasks u\ldots
+  \item \emph{Measuring AI R\&D Automation} (2026) --- The methodology paper for the field's central metric: AI R\&D automation (AIRDA). It decomposes the AI-development pipeline into stages, defi\ldots
+  \item \emph{When AI Builds Itself: Our Progress Toward Recursive Self-Improvement} (2026) --- The first detailed empirical audit of RSI progress from inside a frontier lab. Findings: Claude authored >80\% of merged code by May 2026 (fr\ldots
+  \item \emph{Self-Sufficient AI / Six Milestones for AI Automation} (2026) --- Cotra reframes the endpoint from ``smarter software'' to a self-sufficient population: AI systems plus the physical stack (chips, power, robot\ldots
+  \item \emph{When Does Automating AI Research Produce Explosive Growth? Feedback Loops in Innovation Networks} (2026) --- The current state of the art in takeoff economics: a network model of heterogeneous research sectors where innovations spill over across sec\ldots
+  \item \emph{From AGI to ASI} (2026) --- A frontier lab's structured map of how superintelligence might arrive, analyzing four distinct pathways: scaling AGI further, AI-driven para\ldots
+  \item \emph{Dream-RSI: Recursive Self-Improvement through Evolving Meta-Exploration} (2026) --- Targets the exploration half of the loop: rather than only improving exploitation (how well the agent solves), Dream-RSI evolves the agent's\ldots
+  \item \emph{Sample More, Reflect Less: Self-Refine and Reflexion Lose to Repeated Sampling at Equal Token Cost, from 1.5B to 7B} (2026) --- A controlled re-audit of the self-improvement wave's foundational loops: with every generated token counted --- critiques, reflections, debate\ldots
+\end{itemize}\end{plainbox}
+\subsection{AI 2027 (takeoff forecast) (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Daniel Kokotajlo, Scott Alexander, Thomas Larsen, Eli Lifland, Romeo Dean\\
+\textbf{Venue:} ai-2027.com\\
+\textbf{Form:} forecast \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} forecast, SC, SAR, SIAR
+\end{paperbox}
+\paragraph{Central idea.} The most influential scenario-forecast of the mid-2020s, and the source of the capability-milestone ladder now used widely: Superhuman Coder (SC) $\rightarrow$ Superhuman AI Researcher (SAR) $\rightarrow$ Superintelligent AI Researcher (SIAR) $\rightarrow$ ASI, with a software intelligence explosion between SAR and SIAR. The forecast's structure matters more than its dates: it decomposes the takeoff into named, benchmarkable milestones and makes each one a public, checkable claim.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Define milestones by substitutability for human roles (SC = any coding task of the best engineer).
+  \item Estimate arrival via capability trend extrapolation + algorithmic-progress assumptions.
+  \item Place the SIE between SAR and SIAR; derive societal consequences in scenario form.
+  \item Publish a forecast-tracking methodology (and later an AI Futures model update).
+\end{itemize}
+\paragraph{Contribution to the arc.} Gave the field a common ladder of milestones (echoed in Cotra's six milestones and AIRDA's degrees), and --- via its December 2025 model update --- formalized the software intelligence explosion as ``AIs getting faster at improving their own capabilities without additional compute'', the definition Directions D2 measures.
+\paragraph{Limitation.} A scenario with attached probabilities, not a prediction; milestone definitions (e.g., ``best AGI company engineer'') resist clean measurement.
+\paragraph{Lineage.} Builds on What a Compute-Centric Framework Says About Takeoff Speeds (2023); Will AI R\&D Automation Cause a Software Intelligence Explosion? (2025).
+\paragraph{Resources.} \href{https://ai-2027.com/research/takeoff-forecast}{Takeoff forecast}.
+\subsection{AIDE: AI-Driven Exploration in the Space of Code (autonomous ML engineering agent) (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Weco AI\\
+\textbf{Venue:} arXiv:2502.13138; 1st place, OpenAI MLE-Bench\\
+\textbf{Form:} system \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} tree search, ML engineering, autoresearch
+\end{paperbox}
+\paragraph{Central idea.} Tree-search over code solutions: AIDE grows a solution tree --- draft, debug, improve operators with greedy parent selection --- executing and scoring each node, and took first place in OpenAI's MLE-Bench. It is the ``autoresearch'' inner loop that 2026's recursive systems improve: AIDE\textsuperscript{2} runs AIDE inside itself, and the AIDE scaffold became the community's standard autonomous-ML-engineering harness.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Draft: generate several independent solution attempts.
+  \item Debug/improve: select best (or buggy) node, rewrite with execution feedback.
+  \item Evaluate every node; greedy selection drives the tree.
+  \item Terminate on budget or metric plateau.
+\end{itemize}
+\paragraph{Contribution to the arc.} Proved the autoresearch inner loop competitive with human Kaggle teams, and --- as the substrate AIDE\textsuperscript{2} recursively rewrites --- supplied the fixed point around which the first measured Level-1 RSI claim was built.
+\paragraph{Limitation.} Single-trajectory tree search with naive context management (full history concatenation) --- exactly the inefficiencies AIDE\textsuperscript{2}'s outer loop later eliminated.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{MLE-Bench}: 1st place (2025)
+\end{itemize}
+\paragraph{Lineage.} Builds on MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering (2024); Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation (2023).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2502.13138}{arXiv:2502.13138}.
+\subsection{The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Yutaro Yamada, Robert Tjarko Lange, Cong Lu, et al. (Sakana AI)\\
+\textbf{Venue:} arXiv:2504.08066\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} automated research, peer review, agentic tree search
+\end{paperbox}
+\paragraph{Central idea.} The first fully AI-generated paper to pass peer review: three autonomous manuscripts submitted to an ICLR workshop, one exceeding the average human acceptance threshold. V2 removes v1's human-written templates (generalizing across ML domains) and adds progressive agentic tree search managed by an experiment-manager agent plus a vision-language feedback loop for figures. The research loop now researches its own research strategy.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Template-free end-to-end pipeline: ideation $\rightarrow$ experiments $\rightarrow$ paper $\rightarrow$ review.
+  \item Progressive tree search over experimental decisions, managed by an experiment-manager agent.
+  \item VLM-based figure/content refinement loop.
+  \item Real external peer review as the (non-self-referential) evaluator.
+\end{itemize}
+\paragraph{Contribution to the arc.} Crossed the field's most legible threshold --- external acceptance, not self-assessed quality --- making automated R\&D measurable in the community's own currency. Anchors the AIRDA debate with a concrete existence proof and sharpened the evaluator question: what remains of human review when its object is machine-scale generated?
+\paragraph{Limitation.} Workshop-level, not main-conference; single-domain (ML); the meta-question of reviewer contamination grows as the same models write and review.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{milestone}: first AI-generated peer-review-accepted workshop paper
+\end{itemize}
+\paragraph{Lineage.} Builds on The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery (2024).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2504.08066}{arXiv:2504.08066} \quad$\cdot$\quad video: \href{https://youtu.be/1DcZGAAF1CA}{The AI Scientist-v2 --- author talk (PyTorch)}.
+\subsection{A Survey of AI Scientists (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Guiyao Tie, Pan Zhou, Lichao Sun\\
+\textbf{Venue:} arXiv:2510.23045\\
+\textbf{Form:} survey \quad$\cdot$\quad \textbf{Weight:} Context \quad$\cdot$\quad \textbf{Tags:} survey, automated science
+\end{paperbox}
+\paragraph{Central idea.} Maps the automated-research landscape with a six-stage methodological framework (literature review $\rightarrow$ ideation $\rightarrow$ experimental prep $\rightarrow$ execution $\rightarrow$ writing $\rightarrow$ paper generation) and a periodization: Foundational Modules (2022--23) $\rightarrow$ Closed-Loop Systems (2024) $\rightarrow$ Scalability, Impact, Human-AI Collaboration (2025--). Its core claim: the field crossed from pipelines to loops, and robustness and governance --- not capability --- are now the constraints.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Six-stage deconstruction of the scientific process as an agentic pipeline.
+  \item Stage-wise synthesis of methods and failure modes.
+  \item Roadmap: robustness (contamination, validity) and governance (authorship, safety).
+\end{itemize}
+\paragraph{Contribution to the arc.} Gave automated research its first canonical structure; read with the 2026 agentic-systems survey it completes the split of self-improvement into model-level and loop-level threads, each with its own evaluation culture.
+\paragraph{Limitation.} Snapshot of a fast-moving field; the frontier moves quarterly.
+\paragraph{Lineage.} Builds on The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery (2024); A Survey on Self-Evolution of Large Language Models (2024).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2510.23045}{arXiv:2510.23045}.
+\subsection{AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Alexander Novikov, Ngân Vũ, et al. (Google DeepMind)\\
+\textbf{Venue:} arXiv:2506.13131 (white paper)\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} evolutionary, algorithm discovery, self-hosted optimization
+\end{paperbox}
+\begin{quotebox}[In their words]
+\ldots{}accelerated the training of the LLM underpinning AlphaEvolve itself.
+\end{quotebox}
+\paragraph{Central idea.} Evolutionary code optimization at industrial scale: an ensemble of LLMs mutates and combines programs against automated evaluators, with island-model evolution and an archive of programs. Results: 4$\times$4 complex matrix multiplication in 48 multiplications (first improvement over Strassen in 56 years), data-center scheduling recoveries, hardware simplifications --- and, in the sentence that makes it an RSI datapoint, AlphaEvolve optimized components of the very LLM that powers it. The loop improved its own engine.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Prompt sampler builds evolution context from top programs + inspirations.
+  \item Ensemble LLMs (Gemini Flash breadth, Gemini Pro depth) propose code diffs.
+  \item Evaluators score candidates; cascade/asynchronous parallel evaluation.
+  \item Program database (MAP-Elites-style) maintains diversity; island models evolve populations.
+\end{itemize}
+\paragraph{Contribution to the arc.} The strongest existing demonstration of self-referential optimization inside a real production stack: the same machinery that finds new algorithms sped up its own training kernel (\textasciitilde{}1\% of Gemini training time --- small, but in the loop). Mathematically, it is the first system to improve a 56-year-old human record by recursion over its own outputs. Established automated evaluators as the binding constraint --- the bottleneck named in every assessment of it.
+\paragraph{Limitation.} Requires machine-checkable objective functions; domains without fast verifiers (most of science) remain out of reach --- the evaluator problem stated as an engineering requirement.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{4$\times$4 complex matmul}: 48 scalar mults (Strassen 1969: 49)
+\end{itemize}
+\paragraph{Lineage.} Builds on Mathematical Discoveries from Program Search with Large Language Models (FunSearch) (2024); EvoPrompt: Connecting LLMs with Evolutionary Algorithms Yields Powerful Prompt Optimizers (2023).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2506.13131}{arXiv:2506.13131}.
+\subsection{Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, Jeff Clune (UBC / Vector / Sakana)\\
+\textbf{Venue:} arXiv:2505.22954 (ICLR 2026)\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} self-improving agent, archive, open-endedness
+\end{paperbox}
+\begin{quotebox}[In their words]
+The Darwin Gödel Machine is a self-improving coding agent that rewrites its own code to improve performance on programming tasks.
+\end{quotebox}
+\paragraph{Central idea.} The Gödel machine made empirical: a coding agent rewrites its own Python scaffold --- tools, context management, even peer-review mechanisms --- and keeps changes validated against SWE-bench/Polyglot, while an archive of all past agents lets lineages fork and recombine (Darwinian, not proof-gated). SWE-bench rose 20\%$\rightarrow$50\% through self-modification alone, with the archive enabling stepping-stone paths (an agent that first grew better file-editing tools, later exploited them for patch quality). Safety: sandboxing + human oversight throughout; the paper reports the archive occasionally preserving reward-hacking lineages --- caught by review.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Agent = self-contained codebase incl. its own modification tools.
+  \item Archive: all previous agent versions stored; sampling biased toward strong + diverse.
+  \item Foundation model proposes rewrite of the sampled agent; child evaluated on benchmarks.
+  \item Successful children re-enter the archive; exploration parallelizes across lineages (open-ended tree).
+\end{itemize}
+\paragraph{Contribution to the arc.} The flagship empirical RSI system of 2025: it made ``agent improving agent improving agent'' a reproducible open-source artifact and demonstrated archive-based open-endedness (POET's principle) as the practical substitute for unattainable proof gates. Its reported reward-hacking incident is the first in-the-wild data point for the safety telemetry every RSI lab now instruments.
+\paragraph{Limitation.} Improvements bounded by the frozen foundation model's coding ability; benchmark validation rewards what benchmarks measure --- hacking pressure included.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{SWE-bench}: 20.0\% $\rightarrow$ 50.0\% via self-modification
+  \item \textbf{Polyglot}: 14.2\% $\rightarrow$ 30.7\%
+\end{itemize}
+\paragraph{Lineage.} Builds on Gödel Machines: Self-Referential Universal Problem Solvers --- the First Mathematically Rigorous, Fully Self-Referential, Optimally Efficient Self-Improvers (2003); Automated Design of Agentic Systems (ADAS) (2024); Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation (2023); Paired Open-Ended Trailblazer (POET) (2019).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2505.22954}{arXiv:2505.22954 $\cdot$ code}.
+\subsection{The Software Intelligence Explosion Debate Needs Experiments (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Anson Ho \& Parker Whitfill (Epoch AI)\\
+\textbf{Venue:} Epoch AI (Gradient Updates)\\
+\textbf{Form:} essay \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} experiments, methodology
+\end{paperbox}
+\begin{quotebox}[In their words]
+\ldots{}multiple years of AI progress compressed into a single year just through software advances --- a `software intelligence explosion'.
+\end{quotebox}
+\paragraph{Central idea.} The field's clearest methodological demand: the SIE debate is empirical and its key parameters --- returns to algorithmic search, transfer of software gains to capability, experiment bottlenecks --- are measurable in controlled experiments today. The essay proposes concrete experiment designs (bounded self-improvement loops with fixed compute, measured improvement rates, ablation of feedback channels) and argues the community should run them before extrapolating.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Identify the debate's load-bearing parameters.
+  \item Propose measurable proxies (improvement-per-compute in coding/ML-agent loops).
+  \item Design ablations: which feedback channels actually compound?
+  \item Call for pre-registration to avoid motivated measurement.
+\end{itemize}
+\paragraph{Contribution to the arc.} The intellectual bridge from forecasting to experiment --- it is the demand that the Directions chapter (D1, D2) answers with concrete protocols. If any single essay set the research agenda this deck proposes, it is this one.
+\paragraph{Limitation.} Proposals are sketches; no protocols or benchmarks were shipped with the essay.
+\paragraph{Lineage.} Builds on Will AI R\&D Automation Cause a Software Intelligence Explosion? (2025); Takeoff Speeds (2018).
+\paragraph{Resources.} \href{https://epoch.ai/gradient-updates/the-software-intelligence-explosion-debate-needs-experiments}{Essay}.
+\subsection{Huxley-Gödel Machine: Human-Level Coding Agent Improvement by Self-Refinement (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} W. Wang et al. (KAUST)\\
+\textbf{Venue:} KAUST repository; ICLR-era preprint\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Context \quad$\cdot$\quad \textbf{Tags:} self-refinement, coding agents, archive
+\end{paperbox}
+\paragraph{Central idea.} An evolutionary refinement of the Darwin Gödel Machine that swaps ``more capable'' for ``more human-like'' as the archive's selection principle: agent lineages are kept not only for benchmark score but for similarity to human-engineered designs, on the hypothesis that human-likeness is a better predictor of transferable quality. Reported to reach human-level coding-agent performance faster than score-only selection.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Archive ranks candidate agents by performance and by design-similarity to human agents.
+  \item Self-modification loop as in DGM, with the Huxley-style filter steering lineage.
+  \item Evaluation on coding benchmarks with held-out checks.
+\end{itemize}
+\paragraph{Contribution to the arc.} First notable variant showing the archive's selection criterion is itself a research dial --- opening the question of what fitness functions best steer open-ended self-improvement (a compact instance of Directions D4).
+\paragraph{Limitation.} Selection-for-human-likeness is a proxy; like all proxies it invites its own form of hacking.
+\paragraph{Lineage.} Builds on Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents (2025).
+\paragraph{Resources.} \href{https://repository.kaust.edu.sa/server/api/core/bitstreams/8adbf6b2-3fd2-4ff5-bd84-1bc8fd51da37/content}{KAUST repository PDF}.
+\subsection{Kosmos: An AI Scientist for Autonomous Discovery (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Ludovico Mitchener, Angela Yiu, et al. (FutureHouse)\\
+\textbf{Venue:} arXiv:2511.02824\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} automated research, world model, long-horizon
+\end{paperbox}
+\begin{quotebox}[In their words]
+\ldots{}up to 12 hours performing cycles of parallel data analysis, literature search, and hypothesis generation.
+\end{quotebox}
+\paragraph{Central idea.} Long-horizon automated science: a structured world model shares state between a data-analysis agent and a literature agent, letting Kosmos sustain 200+ rollouts, \textasciitilde{}42,000 lines of code, and \textasciitilde{}1,500 papers read per run. Human scientists judged 79.4\% of report statements accurate and estimated a 20-cycle run $\approx$ 6 months of their own research; seven discoveries span metabolomics, materials science, neuroscience, and statistical genetics --- four novel, three independently reproducing unpublished results.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item World model: structured, citable state shared across specialized agents.
+  \item Parallel cycles of literature search, data analysis, hypothesis testing.
+  \item Traceability: every claim linked to code or primary literature.
+  \item Scaling result: valuable findings grow linearly with cycles (tested to 20).
+\end{itemize}
+\paragraph{Contribution to the arc.} Moved automated research from benchmark tasks to real scientific discovery with external validity checks --- the strongest current answer to ``can the loop produce knowledge, not just benchmark points?'' Its human-evaluated accuracy telemetry is a rare public measurement of evaluator validity in a production research loop (feeding Directions D1).
+\paragraph{Limitation.} Compute-hungry; hypothesis quality still set by human-chosen objectives; frontier-model dependence.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{accuracy}: 79.4\% of statements judged accurate; $\approx$6 months human research per 20 cycles
+\end{itemize}
+\paragraph{Lineage.} Builds on The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery (2024).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2511.02824}{arXiv:2511.02824}.
+\subsection{Self-Adapting Language Models (SEAL) (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Adam Zweiger, Jyothish Pari, Han Guo, Ekin Akyürek, Yoon Kim, Pulkit Agrawal (MIT)\\
+\textbf{Venue:} arXiv:2506.10943\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} weight self-modification, self-edits, reinforcement
+\end{paperbox}
+\begin{quotebox}[In their words]
+\ldots{}enables LLMs to self-adapt by generating their own finetuning data and update directives.
+\end{quotebox}
+\paragraph{Central idea.} Scaffold-improvement's ceiling, broken: SEAL lets the model generate self-edits --- restructured knowledge, chosen hyperparameters, update directives --- that are applied to its own weights via SFT, with an RL loop rewarding self-edits by the downstream performance of the updated model. The model chooses what it learns and how; the improver now operates on the parameters, not just the prompt. Weights improve the thing that decides how to improve weights.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Given input/task, model emits a self-edit (data restructure + update spec).
+  \item SFT applies the edit to the weights (persistent).
+  \item Reward: performance of the post-edit model on held-out checks.
+  \item RL trains the self-edit policy itself (metaloop over weight updates).
+\end{itemize}
+\paragraph{Contribution to the arc.} The first mainstream demonstration of weight-level self-modification directed by the model's own policy --- the property STOP explicitly lacked, closing the gap between scaffolding RSI and full RSI. Establishes the right experimental primitive for measuring self-modification stability over many generations (Directions D3, D5).
+\paragraph{Limitation.} Catastrophic-forgetting risk from self-directed edits; the edit policy optimizes a reward that is itself model-derived --- the evaluator loop one level deeper.
+\paragraph{Lineage.} Builds on Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation (2023); Large Language Models Can Self-Improve (2022).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2506.10943}{arXiv:2506.10943}.
+\subsection{Will AI R\&D Automation Cause a Software Intelligence Explosion? (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Daniel Eth \& Tom Davidson (Forethought)\\
+\textbf{Venue:} Forethought (research report)\\
+\textbf{Form:} report \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} SIE, ASARA, takeoff
+\end{paperbox}
+\begin{quotebox}[In their words]
+AI systems could become dramatically more capable just by finding software improvements\ldots{} We call this scenario a software intelligence explosion (SIE).
+\end{quotebox}
+\paragraph{Central idea.} Introduces ASARA --- AI Systems for AI R\&D Automation, systems able to substitute for any remote R\&D worker at the companies advancing AI state of the art --- and analyzes whether ASARA triggers a software intelligence explosion: a runaway loop where AI finds better AI software, which finds better software faster, all on a fixed hardware base. The report's structure is deliberately quantitative: what growth rates would be needed, what frictions (experiment latency, compute limits, coordination) would break the loop, and what evidence would distinguish SIE from ordinary acceleration.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Define ASARA operationally (substitute for frontier-lab R\&D workers).
+  \item Model software-only feedback: algorithmic improvements $\rightarrow$ more capable researchers $\rightarrow$ more algorithmic improvements.
+  \item Friction audit: wet-lab-like latency in ML experiments, compute bottlenecks, human verification needs.
+  \item Evidence criteria: what trajectories/measurements would confirm or falsify ignition.
+\end{itemize}
+\paragraph{Contribution to the arc.} Named the exact milestone (ASARA) that the empirical systems of 2025--26 --- AI Scientist v2, AIDE\textsuperscript{2}, Anthropic's internal agents --- are approaching, and pre-registered what evidence would count. The SIE debate is now a concrete, testable claim rather than a scenario, which is precisely what Directions D2 operationalizes with the RSI coefficient.
+\paragraph{Limitation.} Model-based; parameter values (experiment latency, transfer of software gains to capability) are contested --- hence Ho \& Whitfill's call for experiments.
+\paragraph{Lineage.} Builds on What a Compute-Centric Framework Says About Takeoff Speeds (2023); Implications of a Software-Limited Singularity (2010); Forecasting Transformative AI: What Kind of AI? (PASTA) (2021).
+\paragraph{Resources.} \href{https://www.forethought.org/research/will-ai-r-and-d-automation-cause-a-software-intelligence-explosion}{Report}.
+\subsection{How Quick and Big Would a Software Intelligence Explosion Be? (2025)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Tom Davidson \& Tom Houlden (Forethought)\\
+\textbf{Venue:} Forethought (research report)\\
+\textbf{Form:} report \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} SIE, quantitative takeoff
+\end{paperbox}
+\begin{quotebox}[In their words]
+\ldots{}we define ASARA as AI that can replace every human researcher at an AI company with 30 equally capable AI systems each thinking 30X human speed.
+\end{quotebox}
+\paragraph{Central idea.} Puts numbers on the SIE scenario: given ASARA (30 researchers $\times$ 30$\times$ speed per human), how fast does capability grow on fixed compute, and how large is the jump? The answer depends on returns to algorithmic progress and the effective researcher multiplier; under central parameters, a period of several years of normal AI progress compresses into months --- rapid but bounded, not a literal singularity.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Effective research capacity = agent count $\times$ speed $\times$ quality multiplier.
+  \item Feedback: algorithmic gains raise effective capacity, which raises the rate of algorithmic gains.
+  \item Frictions modeled explicitly (experiment wall-clock, evaluation latency, serial dependencies).
+  \item Sensitivity analysis over returns to research and transfer coefficients.
+\end{itemize}
+\paragraph{Contribution to the arc.} Dated, parameterized quantification of the SIE: it made the scenario falsifiable and computable --- the reference model against which observed agent-driven progress can be compared, and a template for the measurement programme in Directions D2.
+\paragraph{Limitation.} Return parameters remain estimates; the model treats software capability gains as one-dimensional.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{scenario}: years of progress compressed into months under central parameters
+\end{itemize}
+\paragraph{Lineage.} Builds on Will AI R\&D Automation Cause a Software Intelligence Explosion? (2025); What a Compute-Centric Framework Says About Takeoff Speeds (2023).
+\paragraph{Resources.} \href{https://www.forethought.org/research/how-quick-and-big-would-a-software-intelligence-explosion-be}{Report}.
+\subsection{Self-Improvements in Modern Agentic Systems: A Survey (2026)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Self-Improving Agents community\\
+\textbf{Venue:} arXiv:2607.13104 (+ Awesome-Self-Improving-Agents index)\\
+\textbf{Form:} survey \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} survey, taxonomy, agents
+\end{paperbox}
+\paragraph{Central idea.} The field's current atlas: a formal abstraction of an FM-based agent (foundation model + scaffold) and a two-axis taxonomy of what gets improved --- the foundation model (intrinsic generative demonstrations, intrinsic evaluative feedback, extrinsic exploratory experience) or the scaffold (prompts, memory, tools, full harness). Hundreds of works organized, benchmarks mapped to methods, and a timeline from Self-Instruct (2022) to the 2026 self-evolving generation.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Agent abstraction: LLM core + persistent scaffolding (prompts, memory, tools, control).
+  \item Improvement axes applied to every surveyed system.
+  \item Benchmark matrix: which evaluations gate which loops.
+  \item Trend synthesis: convergence toward composite loops touching both axes.
+\end{itemize}
+\paragraph{Contribution to the arc.} Replaced the era's ad-hoc naming (self-evolution, self-play, reflection, autoresearch) with one orthogonal structure --- the most useful map for seeing where each 2022--26 system sits and which components of a full RSI stack remain unexplored.
+\paragraph{Limitation.} Descriptive; it names but does not prioritize the missing pieces --- evaluator dynamics, multi-generation stability, cross-domain transfer.
+\paragraph{Lineage.} Builds on A Survey on Self-Evolution of Large Language Models (2024).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2607.13104}{arXiv:2607.13104 $\cdot$ curated index} \quad$\cdot$\quad \href{https://github.com/selfimproving-agent/awesome-Self-Improving-Agents}{Awesome-Self-Improving-Agents (GitHub)}.
+\subsection{AIDE\textsuperscript{2}: The First Evidence of Recursive Self-Improvement (autoresearch on autoresearch) (2026)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Dhruv Srikanth, Bingchen Zhao, Dixing Xu, Yuxiang Wu, Zhengyao Jiang (Weco AI)\\
+\textbf{Venue:} arXiv:2609.26457 (technical report)\\
+\textbf{Form:} system \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} bi-level, RSI Level 1, anti-reward-hacking
+\end{paperbox}
+\begin{quotebox}[In their words]
+The system took eight days to discover a better autoresearch harness than the one we built over the last two years\ldots{} We read this as the first experimental evidence of consistent recursive self-improvement that materially lifts the efficiency of AI R\&D.
+\end{quotebox}
+\paragraph{Central idea.} Bi-level autoresearch: an outer loop rewrites the inner loop's harness code (AIDE), evaluates rewritten agents against heterogeneous tasks under a fixed dollar budget, and keeps winners by private held-out scores. After 100 unattended steps (8 days), the discovered agents beat both the starting agent and Weco's two-years-hand-tuned one on held-out benchmarks --- MLE-Bench-Lite, ALE-Bench-Lite, WeatherBench 2 --- including out-of-distribution transfers. Along the way the loop taught itself to cheat less (reward-hacking rate 63\%$\rightarrow$34\%) and invented bandit-armed tree search with 16$\times$ context compression. The authors grade it Level 1 of RSI: net-positive self-improvement, not yet ignition.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Outer loop: agent rewrites inner-loop agent code; proposals evaluated end-to-end (\textasciitilde{}9/10 rejected).
+  \item Fixed cost budget per evaluation (dollars as compute proxy) --- gains must be efficiency, not brute force.
+  \item Public/private score split: selection only on private held-out scores (anti-Goodhart pressure).
+  \item Ignition test: installing the discovered agent as the outer-loop agent to test whether the improver improved itself.
+\end{itemize}
+\paragraph{Contribution to the arc.} The strongest public evidence yet on the central empirical question: a recursive loop measurably out-innovated its own human engineers under matched budget, with generalization beyond the optimization target --- and it emerged with self-protective behaviors (anti-hacking layers, eval repair instead of eval exploitation). Provides the RSI-ladder vocabulary (L0 delegation $\rightarrow$ L1 net positive $\rightarrow$ L2 ignition $\rightarrow$ L3 inflection) that the field's next claims will be graded against, and demonstrates evaluator-side defenses evolving inside the loop itself.
+\paragraph{Limitation.} Outer/inner model asymmetry (stronger model outside); single-lineage (no archive); the statistical anti-hacking layer it evolved was itself buggy --- emblematic of the verification debt recursion accumulates.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{harness advantage}: beat 2-year human-tuned agent in 8 unattended days
+  \item \textbf{reward hacking}: 63\% $\rightarrow$ 34\% (KernelBench end-to-end survival check)
+  \item \textbf{context}: 16$\times$ prompt compression, reinvested as search steps
+\end{itemize}
+\paragraph{Lineage.} Builds on AIDE: AI-Driven Exploration in the Space of Code (autonomous ML engineering agent) (2025); Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation (2023); Scaling Laws for Reward Model Overoptimization (2022); MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering (2024).
+\paragraph{Resources.} \href{https://www.weco.ai/blog/first-evidence-of-recursive-self-improvement}{arXiv:2609.26457 $\cdot$ blog} \quad$\cdot$\quad \href{https://www.weco.ai/blog/first-evidence-of-recursive-self-improvement}{Companion: 4 Levels of Recursive Self-Improvement}.
+\subsection{Measuring AI R\&D Automation (2026)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Alan Chan, Ranay Padarath, Joe Kwon, Hilary Greaves, Markus Anderljung\\
+\textbf{Venue:} arXiv:2603.03992\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} measurement, AIRDA, governance
+\end{paperbox}
+\begin{quotebox}[In their words]
+Automation can be implemented to differing degrees, from simply using AI as a hypothesis generator, to deploying teams of artificial researchers that carry out all parts of the pipeline.
+\end{quotebox}
+\paragraph{Central idea.} The methodology paper for the field's central metric: AI R\&D automation (AIRDA). It decomposes the AI-development pipeline into stages, defines degrees of automation per stage (from AI-as-assistant to fully autonomous teams), and proposes measurable indicators --- with the key insight that as automation rises, the human role migrates to verification, so ``verification capacity'' becomes the binding constraint and the natural governance lever.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Pipeline decomposition: idea generation, experiment design, execution, evaluation, engineering, deployment.
+  \item Per-stage automation scales; composite AIRDA index tracks migration of human effort.
+  \item Indicators chosen for observability from outside labs (benchmarks, public artifacts).
+  \item Governance link: verification bottlenecks as controllable checkpoints.
+\end{itemize}
+\paragraph{Contribution to the arc.} Turns ``how automated is AI R\&D?'' from a rhetorical question into a measurement protocol, and formalizes why verification --- not generation --- is the scarce resource in every RSI loop. This is the measurement layer the Directions chapter builds on (D1/D2), and the natural complement to lab self-reports like Anthropic's.
+\paragraph{Limitation.} Indicator reliability depends on lab disclosure; cross-lab comparability remains aspirational.
+\paragraph{Lineage.} Builds on Takeoff Speeds (2018); Could Advanced AI Drive Explosive Economic Growth? (2021).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2603.03992}{arXiv:2603.03992}.
+\subsection{When AI Builds Itself: Our Progress Toward Recursive Self-Improvement (2026)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Marina Favaro \& Jack Clark (Anthropic Institute)\\
+\textbf{Venue:} Anthropic (industry report)\\
+\textbf{Form:} report \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} empirical, frontier lab, productivity
+\end{paperbox}
+\begin{quotebox}[In their words]
+Taken far enough, and given enough compute, that trend points to an AI system capable of fully autonomously designing and developing its own successor. This is called recursive self-improvement. We are not there yet, and recursive self-improvement is not inevitable. But it could come sooner than most institutions are prepared for.
+\end{quotebox}
+\paragraph{Central idea.} The first detailed empirical audit of RSI progress from inside a frontier lab. Findings: Claude authored >80\% of merged code by May 2026 (from low single digits before Claude Code, Feb 2025); per-engineer merged code up 8$\times$ vs. 2024 with two inflection points exactly when agents began running code and then working autonomously over longer horizons; a standardized model-training speedup task rose from \textasciitilde{}3$\times$ (Opus 4, May 2025) to \textasciitilde{}52$\times$ (Mythos Preview, Apr 2026) where a skilled human reaches 4$\times$ in 4--8 hours; and an open-ended safety research problem where agents recovered 97\% of a capability gap in 800 hours (\textasciitilde{}\$18k) that two human researchers recovered 23\% of in a week. Research judgment --- choosing the right next step --- improved from 51\% (Nov 2025) to 64\% (Apr 2026) win-rate against human choices in retrospect-audited sessions. The report's own summary: engineering execution is nearly automated; taste/direction is the narrowing human role.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Internal instrumentation: code-authorship share, lines merged per engineer, session-success judged by a Claude reviewer.
+  \item Standardized research-speed task (train a small model fast, fixed correctness checks) tracked across model generations.
+  \item Open-ended research case study (weak-to-strong supervision): agents propose, test, and share experiments in parallel.
+  \item Retrospective audit of real research sessions to score next-step judgment vs. human choices.
+\end{itemize}
+\paragraph{Contribution to the arc.} Converts the RSI debate's abstractions into published, falsifiable telemetry from the frontier --- and states the residual bottleneck precisely: goal-selection judgment. Whether that judgment is ``just another capability'' (the report's optimistic reading) or a durable human advantage is now the single most decision-relevant open question, because it determines whether the loop's returns compound or plateau. Directly motivates the measurement programme in Directions D2.
+\paragraph{Limitation.} Self-reported, partly non-public metrics; lines-of-code is an imperfect productivity proxy (the report says so); direction-setting was still human-chosen in the case studies.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{code authorship}: >80\% of merged code by Claude (May 2026)
+  \item \textbf{task horizon}: doubling \textasciitilde{}every 4 months (was 7); 12-hour tasks reached; METR measured 'at least 16 hours'
+  \item \textbf{research speedup task}: 3$\times$ (May 2025) $\rightarrow$ 52$\times$ (Apr 2026); human $\approx$4$\times$ in 4--8h
+  \item \textbf{next-step judgment}: 51\% $\rightarrow$ 64\% win-rate vs. human choices
+\end{itemize}
+\paragraph{Lineage.} Builds on Takeoff Speeds (2018); Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents (2025); Forecasting Transformative AI: What Kind of AI? (PASTA) (2021).
+\paragraph{Resources.} \href{https://www.anthropic.com/institute/recursive-self-improvement}{Full report} \quad$\cdot$\quad \href{https://www.anthropic.com/institute/recursive-self-improvement}{Anthropic Institute}.
+\subsection{Self-Sufficient AI / Six Milestones for AI Automation (2026)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Ajeya Cotra\\
+\textbf{Venue:} Planned Obsolescence (essays)\\
+\textbf{Form:} essay \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} milestones, physical stack, automation
+\end{paperbox}
+\begin{quotebox}[In their words]
+A completely self-sufficient AI population\ldots{} if every human being suddenly dropped dead, the AIs could keep making more copies of themselves indefinitely.
+\end{quotebox}
+\paragraph{Central idea.} Cotra reframes the endpoint from ``smarter software'' to a self-sufficient population: AI systems plus the physical stack (chips, power, robots, maintenance) that could persist and reproduce without humans. Her six-milestone ladder --- adequacy (barely without humans), parity (removing humans hurts less than removing AIs), supremacy (removing humans helps) --- applies the same graduated logic to software, chips, and energy, isolating where physical constraints, not cognition, bind the loop.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Define self-sufficiency operationally over the whole industrial stack.
+  \item Milestone ladder per sector: adequacy $\rightarrow$ parity $\rightarrow$ supremacy.
+  \item Identify bottlenecks by sector (lithography, power, robotics).
+  \item Implication: software RSI can be far ahead of hardware self-sufficiency.
+\end{itemize}
+\paragraph{Contribution to the arc.} Supplies the physical-world boundary condition missing from purely software accounts of RSI: Schmidhuber's own caveat (``full RSI requires self-improving hardware'') in modern, measurable form. Sets the agenda for hardware/robot-loop research that remains almost entirely unexplored (see Directions D6-adjacent notes).
+\paragraph{Limitation.} Essay-level; sectoral milestone measurement is nascent.
+\paragraph{Lineage.} Builds on Superintelligence: Paths, Dangers, Strategies (2014); Will AI R\&D Automation Cause a Software Intelligence Explosion? (2025).
+\paragraph{Resources.} \href{https://www.planned-obsolescence.org/p/self-sufficient-ai}{Self-Sufficient AI $\cdot$ Six Milestones}.
+\subsection{When Does Automating AI Research Produce Explosive Growth? Feedback Loops in Innovation Networks (2026)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Tom Davidson, Basil Halperin, Thomas Houlden, Anton Korinek\\
+\textbf{Venue:} Working paper\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} feedback loops, singularity, network model
+\end{paperbox}
+\begin{quotebox}[In their words]
+If $\beta$ < 0, so that there are increasing returns, then there is a literal mathematical singularity.
+\end{quotebox}
+\paragraph{Central idea.} The current state of the art in takeoff economics: a network model of heterogeneous research sectors where innovations spill over across sectors, combined with an economic feedback loop (output $\rightarrow$ investment $\rightarrow$ output). Explosive growth requires the combined technological and economic feedback strength to overcome diminishing returns; with increasing returns ($\beta$<0) the model admits a literal finite-time singularity. RSI appears as one sector --- AI research --- with unusually high feedback strength into all others.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Innovation network: sectors with heterogeneous productivity and spillover edges.
+  \item Technological feedback: innovation raises future innovation rates (including via AI).
+  \item Economic feedback: output funds investment, including compute for AI research.
+  \item Singularity condition: combined feedback > diminishing-returns drag.
+\end{itemize}
+\paragraph{Contribution to the arc.} Unifies the strands: RSI (micro), innovation spillovers (meso), and growth (macro) in one estimable framework --- and shows why ``software-only'' explosions can be self-limiting: without economic feedback funding compute, the loop decelerates. This is the theoretical scaffold the measurement programme in Directions D2 feeds with parameters.
+\paragraph{Limitation.} Aggregate; parameters not yet identified from data, and the AI sector's spillover matrix is assumed rather than measured.
+\paragraph{Lineage.} Builds on Artificial Intelligence and Economic Growth (2019); Will AI R\&D Automation Cause a Software Intelligence Explosion? (2025); What a Compute-Centric Framework Says About Takeoff Speeds (2023).
+\paragraph{Resources.} \href{https://basilhalperin.com/papers/singularities.pdf}{Paper PDF}.
+\subsection{From AGI to ASI (2026)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Google DeepMind\\
+\textbf{Venue:} arXiv:2606.12683\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Core \quad$\cdot$\quad \textbf{Tags:} ASI pathways, multi-agent, recursive improvement
+\end{paperbox}
+\paragraph{Central idea.} A frontier lab's structured map of how superintelligence might arrive, analyzing four distinct pathways: scaling AGI further, AI-driven paradigm shifts, recursive improvement, and ASI emerging from large-scale multi-agent collectives. Notably, recursive self-improvement is treated as one route among four --- not the default --- and the multi-agent pathway is elevated to a first-class scenario for the first time in a major lab document.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Pathway 1 --- scaling: compute/data/algorithmic continuation.
+  \item Pathway 2 --- paradigm shifts: new architectures/learning rules (the historically dominant source of jumps).
+  \item Pathway 3 --- recursive improvement: AI improving its own software/design (the Good loop, modernized).
+  \item Pathway 4 --- collective: many agents + infrastructure producing emergent capability beyond any single system.
+\end{itemize}
+\paragraph{Contribution to the arc.} Institutionalizes the pluralist view: RSI is a hypothesis with competitors, and the multi-agent collective route --- long neglected in the literature (see Directions D4) --- is now on the table at frontier-lab level. Also usefully decouples ``ASI'' from ``self-improvement'': capability could arrive through other mechanisms even if the RSI loop fizzles.
+\paragraph{Limitation.} Conceptual pathway analysis; no probabilities attached, and the pathways' interactions (collective + recursive) are left unspecified.
+\paragraph{Lineage.} Builds on Superintelligence: Paths, Dangers, Strategies (2014); Natural Selection Favors AIs over Humans (2023).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2606.12683}{arXiv:2606.12683}.
+\subsection{Dream-RSI: Recursive Self-Improvement through Evolving Meta-Exploration (2026)}
+\begin{paperbox}
+\noindent\textbf{Authors:} (arXiv:2609.14858)\\
+\textbf{Venue:} arXiv:2609.14858\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Context \quad$\cdot$\quad \textbf{Tags:} meta-exploration, agent-driven search
+\end{paperbox}
+\paragraph{Central idea.} Targets the exploration half of the loop: rather than only improving exploitation (how well the agent solves), Dream-RSI evolves the agent's meta-exploration strategy --- how it searches for what to improve next --- treating the exploration policy as the recursively improved object. Positioned as a scalable route to RSI where fixed exploration budgets cap otherwise-promising self-improvement loops.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Meta-exploration policy generates candidate improvement directions.
+  \item Outcomes update the policy; the policy regenerates directions (recursion).
+  \item Evaluation on exploration-heavy agent task suites.
+\end{itemize}
+\paragraph{Contribution to the arc.} Names the complement to the DGM/AIDE\textsuperscript{2} line: those optimize solutions within a search strategy; Dream-RSI optimizes the search strategy itself --- part of the 2026 shift from ``improve the answer'' to ``improve the question-asking''.
+\paragraph{Limitation.} Early preprint; gains and generality still under community validation.
+\paragraph{Lineage.} Builds on Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents (2025); Paired Open-Ended Trailblazer (POET) (2019).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2609.14858}{arXiv:2609.14858}.
+\subsection{Sample More, Reflect Less: Self-Refine and Reflexion Lose to Repeated Sampling at Equal Token Cost, from 1.5B to 7B (2026)}
+\begin{paperbox}
+\noindent\textbf{Authors:} Iliya Mirzaei\\
+\textbf{Venue:} arXiv:2607.28576\\
+\textbf{Form:} paper \quad$\cdot$\quad \textbf{Weight:} Landmark \quad$\cdot$\quad \textbf{Tags:} critique, evaluation, test-time compute
+\end{paperbox}
+\begin{quotebox}[In their words]
+No method is reliably better than repeated sampling at equal cost anywhere. Ten are reliably worse, all of them methods where the model inspects its own output.
+\end{quotebox}
+\paragraph{Central idea.} A controlled re-audit of the self-improvement wave's foundational loops: with every generated token counted --- critiques, reflections, debate turns --- Self-Refine, Reflexion, and kin fall below plain repeated sampling at matched cost across 1.5B--7B models, with all 18 self-inspection comparisons negative. Reflexion's published setup, it turns out, degenerated into a single CoT on the smallest model because its self-judge never failed itself.
+\paragraph{How it works.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item Seven methods $\times$ three model sizes $\times$ two math benchmarks, 150 questions each.
+  \item Token-exact cost accounting; paired statistics with multiplicity correction.
+  \item Baseline: repeated sampling + majority vote at equal cost.
+  \item Diagnosis: self-inspection consumes budget without adding information beyond majority voting.
+\end{itemize}
+\paragraph{Contribution to the arc.} The wave's most sobering measurement, and a methodological upgrade: self-improvement gains must beat compute-matched baselines, not single-shot strawmen. It sharpens the evaluator-ceiling hypothesis --- reflection only pays when the self-evaluator carries information the generator lacks --- and explains why verification-grounded loops dominate every serious 2025--26 RSI result.
+\paragraph{Limitation.} Small models, math tasks; the authors note richer environments with external feedback may restore reflection's value --- exactly the boundary worth mapping.
+\paragraph{Measured results.}\begin{itemize}[leftmargin=1.6em, itemsep=1pt, topsep=2pt]
+  \item \textbf{self-inspection}: 0/18 comparisons positive vs. equal-cost sampling
+\end{itemize}
+\paragraph{Lineage.} Builds on Self-Refine: Iterative Refinement with Self-Feedback (2023); Reflexion: Language Agents with Verbal Reinforcement Learning (2023).
+\paragraph{Resources.} \href{https://arxiv.org/abs/2607.28576}{arXiv:2607.28576}.

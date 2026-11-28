@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 · Foundation models and LLMs — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="09-the-epigraphic-turn.html">Next chapter →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 8 · Foundation models</p>
+      <h1>Foundation models and LLMs</h1>
+      <div class="meta">Multilingual priors · in-context hypothesis · contamination · grounding · the evaluation illusion</div>
+    </header>
+
+    <p class="first">A foundation model removes the training run. It arrives with a prior over hundreds of languages, scripts, genres, and historical periods, and it can be asked to hypothesize in ordinary language. For decipherment this is a genuine change in the economics of the problem: a scholar can test a reading in seconds rather than training a model for weeks.</p>
+
+    <p>It is not a change in the epistemics. A model with a broad prior can produce a plausible reading of an isolate, and it can do so with no evidence that the reading is correct. This chapter separates the two.</p>
+
+    <h2>Multilingual pretraining: a shared space, unevenly shared</h2>
+    <p>Multilingual encoders such as mBERT and XLM-R are trained on text from many languages with a shared subword vocabulary. The shared parameters encourage representations of similar meanings to land near each other, which enables zero-shot transfer: a classifier or a translation head trained in one language can work, imperfectly, in another.</p>
+    <p>Massively multilingual translation systems such as NLLB-200 extended this to 200 languages in one model, with mined data and a mixture of experts. For the first time, a low-resource pair with no direct parallel corpus could be translated through the model's shared capacity rather than through a hand-built pivot.</p>
+    <p>The coverage is real and uneven. A language with millions of tokens gets a rich representation; a language with thousands gets a thin one; a script absent from pretraining gets tokenized into fragments that carry little meaning. For an unknown language, the relevant question is not "is it in the model?" — it is not — but "is anything close enough to transfer?" Sometimes the answer is yes: a related language, a shared script, a known formulary. Sometimes it is no, and the model's confidence does not distinguish the cases.</p>
+
+    <div class="callout fix">
+      <span class="tag">What multilingual models solved</span>
+      <p>Per-language training. A single model can transfer across languages and scripts, and a low-resource language no longer needs its own system. For decipherment, the prior over related languages is a resource that classical scholars had to supply from memory.</p>
+    </div>
+    <div class="callout wall">
+      <span class="tag">What they assumed</span>
+      <p>That the target is represented in pretraining, or close enough to something that is. An isolate violates this. The model will still answer, and the answer will look like the languages it knows.</p>
+    </div>
+
+    <h2>In-context decipherment</h2>
+    <p>A large language model can be given a corpus, a sign inventory, a few cribs, and a request: propose a mapping, test it on these held-out words, and revise. The model brings a broad prior over what writing systems look like, what languages do with morphology, and what historical formulae recur. It can generate hypotheses that a task-specific model would never propose, and it can explain them.</p>
+    <p>The reported results are strongest on scripts the model has effectively seen: Greek, Latin, Egyptian, and well-documented syllabaries. They are much weaker on genuine isolates, where the model has no anchor and must rely on pattern induction from a small prompt. This is not surprising. The prior that makes the model useful on known scripts is exactly the prior that can mislead on an unknown one.</p>
+
+    <h2>Three failure modes</h2>
+    <p><strong>Contamination.</strong> If the model was trained on the decipherment literature, it may recall the answer rather than derive it. A benchmark built from published readings cannot distinguish remembering from reasoning. The defence is to use held-out texts that postdate the training cutoff, or synthetic ciphers with no public answer, and to report the model's reasoning separately from its final answer.</p>
+    <p><strong>Hallucination.</strong> A model optimized for fluent continuation will produce a translation even when the evidence is insufficient. The output may be internally consistent, stylistically plausible, and historically wrong. Fluency is the failure mode, not the success criterion.</p>
+    <p><strong>Uncalibrated confidence.</strong> Language models are notoriously poor at saying "I do not know" in a way that correlates with accuracy. A confident reading and a hesitant one may have the same probability of being correct. Without calibration, the model's uncertainty cannot be used as evidence.</p>
+
+    <div class="callout wall">
+      <span class="tag">The evaluation illusion</span>
+      <p>A model that has read the answer can appear to decipher. A model that has not can appear to fail. Neither result tells you whether the method works. The only defence is a blind, contamination-controlled task with a scoring rule fixed in advance.</p>
+    </div>
+
+    <h2>Grounding: tools, retrieval, and constraint checks</h2>
+    <p>The most promising response to these failures is not a better prompt. It is to give the model tools that supply evidence it cannot invent: a corpus search that returns real parallels, a constraint solver that checks a proposed sign mapping, an n-gram scorer that reports whether a reading is probable, a database of known names and formulae. The model proposes; the tools dispose.</p>
+    <p>This is the agentic turn, and it is the natural descendant of the classical toolkit. Champollion had a stone and a Coptic lexicon; Ventris had a grid and a list of place names. An agent has a retrieval index and a solver. The difference is speed and scale, not logic.</p>
+    <p>Grounding also changes what a claim looks like. Instead of "the model translates this text", the claim becomes "the model proposed this mapping; it is supported by these three parallels; it fails this held-out word; the solver finds no inconsistency". That is a scholarly object, not a oracle.</p>
+
+    <h2>What an LLM is good for in this program</h2>
+    <p>Three uses are defensible today. First, <strong>hypothesis generation</strong>: propose candidate readings, segmentations, or language affiliations for a human to test. Second, <strong>tool orchestration</strong>: decide which corpus to search, which constraint to check, which experiment to run next. Third, <strong>explanation</strong>: turn a set of statistical results into an argument a historian can inspect.</p>
+    <p>One use is not defensible: treating a generated translation as a decipherment. It may be a useful hypothesis. It is not evidence.</p>
+
+    <h2>The bridge to Chapter 9</h2>
+    <p>Foundation models bring a prior but no corpus-specific evidence. The epigraphic models bring the opposite: a curated corpus, a task-specific architecture, and a retrieval mechanism that grounds every prediction in real inscriptions. Ithaca and Aeneas are not attempts to scale a language model. They are attempts to build a scholarly instrument.</p>
+    <p>That is why they matter for this book. They show what decipherment looks like when the prior, the corpus, and the human are all part of the design — and they show, precisely, where the design still stops.</p>
+
+    <div class="callout resid">
+      <span class="tag">What this leaves broken</span>
+      <p>Grounding and evaluation. A model can be given tools and still converge on a confident wrong reading; a benchmark can be contaminated and still look clean. Chapter 10 turns to the science of knowing whether a decipherment is real.</p>
+    </div>
+
+    <p class="footnote">Run <a href="../labs/lab-09-in-context.html">Lab 9 — decipher from demonstrations</a> to separate what the demonstrations supply from what a pretrained prior supplies, and to see pattern transfer fail confidently.</p>
+
+    <nav class="chapter-nav">
+      <a href="07-unsupervised-decipherment.html">← 7 · Unsupervised decipherment</a>
+      <a href="09-the-epigraphic-turn.html">9 · The epigraphic turn →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 8</div>
+    <div><a href="../experiments/PROTOCOL.html">Experiment program</a> · <a href="09-the-epigraphic-turn.html">Next chapter →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

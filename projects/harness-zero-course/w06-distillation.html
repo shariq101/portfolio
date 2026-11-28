@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6 — Distillation signals and privileged guidance</title>
+<meta name="description" content="Seven ways to build a trajectory dataset, why a stronger teacher can be worse than a reviewer, and what privileged information can and cannot transfer.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="w06">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 06</span><span class="dot"></span><span>Part I · Foundations</span><span class="dot"></span><span>≈ 10 h</span></div>
+    <h1>Distillation signals</h1>
+    <p class="dek">Everything in the paper reduces to a choice of training data. Seven
+    choices are compared on the same 500 tasks, and the ranking is not the one intuition
+    predicts.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 05 — detectors before trainers, answered</summary>
+      <div class="ans">
+        A detector firing on 92% of trajectories before training is <b>saturated</b> and therefore
+        useless as a measure of what SFT added. This is why the paper's method is more careful than
+        "count the behaviour": for each detector, the support set is defined as tasks where the base
+        model exhibits the pattern <em>under h* and not under h</em>. That construction forces the
+        baseline to 0% and the teacher to 100% <em>by definition</em>, so the only free quantity is
+        the student's rate.
+        <br><br>
+        The cost of that construction: you can only measure behaviours the base model <em>can</em>
+        exhibit under some harness. Behaviours that are entirely absent from the model — chemistry
+        knowledge, for instance — have no support set at all, and so are invisible to this metric.
+        This is a real blind spot, and it is why the paper's strongest evidence (Table 4) and its
+        weakest domain (USPTO, 30%) coexist without contradiction.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this lecture</p><ol>
+      <li><a href="#signals">Seven ways to make a dataset</a></li>
+      <li><a href="#results">The ranking, and why it inverts intuition</a></li>
+      <li><a href="#priv">Privileged information: what it can and cannot buy</a></li>
+      <li><a href="#scatter">Instrument: signal comparator</a></li>
+      <li><a href="#knife">Knife-edge: distillation data</a></li>
+      <li><a href="#lab">Lab 6 · Problems</a></li>
+    </ol></div>
+
+    <h2 id="signals">1 · Seven ways to make a dataset</h2>
+    <p>
+      You have a base student (Qwen3.5-9B), a strong teacher (GPT-5.6 Sol), an evolved harness
+      <span class="mono">h*</span>, a target harness <span class="mono">h</span>, and a bag of
+      USPTRO retrosynthesis tasks. You need trajectories. There are at least seven defensible
+      things to do, and Table 3 runs six of them plus the baseline.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:34px">#</th><th>Signal</th><th>Who acts</th><th>Under which harness</th><th>What the student sees</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td><strong>Teacher rollout</strong></td><td>GPT-5.6 Sol</td><td><span class="mono">h</span></td><td>An expert's actions in the right space</td></tr>
+          <tr><td class="n">2</td><td><strong>Teacher under h*</strong></td><td>GPT-5.6 Sol</td><td><span class="mono">h*</span></td><td>Expert actions in the <em>wrong</em> space</td></tr>
+          <tr><td class="n">3</td><td><strong>Student under h*</strong></td><td>The 9B student</td><td><span class="mono">h*</span></td><td>Its own actions, scaffolded</td></tr>
+          <tr><td class="n">4</td><td><strong>Review, empty K</strong></td><td>Student + reviewer, no guidance</td><td><span class="mono">h</span></td><td>Generic corrections</td></tr>
+          <tr><td class="n">5</td><td><strong>Review, oracle answer</strong></td><td>Student + reviewer with the answer</td><td><span class="mono">h</span></td><td>Corrections that know the destination</td></tr>
+          <tr><td class="n">6</td><td><strong>Harness-Zero (K)</strong></td><td>Student + reviewer with the harness's procedure</td><td><span class="mono">h</span></td><td>Corrections that know the <em>method</em></td></tr>
+          <tr><td class="n">7</td><td><strong>Base (untrained)</strong></td><td>—</td><td><span class="mono">h</span></td><td>Nothing</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="results">2 · The ranking, and why it inverts intuition</h2>
+    <p>
+      Two numbers per condition: <em>collection success</em> (how often the trajectory generator
+      solved the task) and <em>test pass@1</em> (how good the resulting student is under
+      <span class="mono">h</span>). Intuition says these should track. They do not.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Trajectory source</th><th class="n">Collection success</th><th class="n">Test pass@1</th><th class="n">Δ vs base</th></tr></thead>
+        <tbody>
+          <tr class="base"><td>Base (untrained)</td><td class="n">—</td><td class="n">12.0</td><td class="n zero">—</td></tr>
+          <tr><td>Teacher rollout</td><td class="n">52.0</td><td class="n">12.0</td><td class="n">0.0</td></tr>
+          <tr class="worst"><td>Teacher under h*</td><td class="n">62.0</td><td class="n">3.0</td><td class="n dn">−9.0</td></tr>
+          <tr><td>Student under h*</td><td class="n">39.4</td><td class="n">12.0</td><td class="n">0.0</td></tr>
+          <tr><td>Review with empty K</td><td class="n">44.2</td><td class="n">11.0</td><td class="n dn">−1.0</td></tr>
+          <tr><td>Review with oracle answer</td><td class="n">98.6</td><td class="n">15.0</td><td class="n">+3.0</td></tr>
+          <tr class="best"><td>Harness-Zero (K)</td><td class="n">59.4</td><td class="n">30.0</td><td class="n up">+18.0</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">Table 3. All conditions start from Qwen3.5-9B, use the same 500-task collection
+      split and training recipe, and evaluate the 2-epoch checkpoint under h.</p>
+    </div>
+
+    <h3>Three inversions, each worth a lecture</h3>
+    <p>
+      <strong>(a) The best generator is not the best teacher.</strong> GPT-5.6 Sol solves 52% of
+      the collection tasks; training on its trajectories leaves the student at exactly the baseline,
+      12.0. The teacher is a better agent and a worse curriculum. Why? Because its actions are
+      conditioned on capabilities the student does not have. The student learns the <em>shape</em>
+      of an expert move without the <em>competence</em> that makes it correct, and at test time the
+      shape is all it has.
+    </p>
+    <p>
+      <strong>(b) Mounting the evolved harness makes everything worse.</strong> The teacher under
+      <span class="mono">h*</span> is the best generator in the table — 62.0% — and produces the
+      <em>worst</em> student, 3.0. This is the cleanest demonstration of action-space mismatch in
+      the paper: the student "extensively attempts unavailable harness-tool calls, and many trials
+      thus exhaust the turn limit." Performance of the generator and usefulness of its data are
+      anti-correlated here, and the reason is representational.
+    </p>
+    <p>
+      <strong>(c) Knowing the answer is worth less than knowing the method.</strong> Oracle-answer
+      review reaches 98.6% collection success — near-perfect data by the standard criterion — and
+      yields 15.0. Harness-guided review succeeds on only 59.4% of collection tasks and yields
+      30.0. The oracle teaches the student what the answer was; <span class="mono">𝒦</span> teaches
+      it how to find one. On a task with a large candidate space, only the second generalises.
+    </p>
+
+    <div class="callout gold">
+      <span class="lbl">The sentence to remember</span>
+      <p>Dataset quality for distillation is not "how often did the generator succeed" but "how
+      much of the demonstrated behaviour is <em>reproducible by this student in this action
+      space</em>". Every number in Table 3 is an instance of that principle.</p>
+    </div>
+
+    <h2 id="priv">3 · Privileged information: what it can and cannot buy</h2>
+    <p>
+      The literature this paper sits in is about <em>learning under privileged information</em>:
+      train with access to something unavailable at test time, and hope the student internalises
+      the <em>use</em> of it. Classic examples are a teacher's soft labels, a plan-then-solve
+      workflow, a draft-verify cascade.
+    </p>
+    <p>
+      Two failure modes are well known, and Table 3 contains both:
+    </p>
+    <ul>
+      <li><strong>Leakage of the privileged channel.</strong> If the student learns to depend on
+      information it will not have, performance collapses at deployment. Oracle-answer review is
+      a mild version: 15 vs 11 for empty guidance. The student learns <em>that the answer exists</em>
+      and to look for confirmation rather than to search.</li>
+      <li><strong>Non-transfer of the privileged mechanism.</strong> If the privileged information
+      arrives through a mechanism (a tool, a validator, a planner) rather than as content, the
+      student can imitate the mechanism's <em>outputs</em> but not run it. This is the chemistry
+      case: 30.0 for the distilled student against 38.0 for the harness that supplies RDKit.</li>
+    </ul>
+    <p>
+      The paper's design choice is to keep the privileged channel <em>procedural</em>: <span
+      class="mono">𝒦</span> contains "how to build a student-native command that checks…", not the
+      check's answer. That is why the same reviewer that never sees a solution can outperform one
+      that does.
+    </p>
+
+    <div class="callout">
+      <span class="lbl">A formal way to say it</span>
+      <p>A trajectory is a sequence of (state, action) pairs. Privileged <em>content</em> changes
+      which actions are optimal; privileged <em>procedure</em> changes which actions are
+      <em>reachable</em>. SFT can learn reachability — it is a function of the visible state.
+      It cannot learn optimality that depends on hidden variables, because at test time those
+      variables are absent from the input.</p>
+    </div>
+
+    <h2 id="scatter">4 · Instrument: signal comparator</h2>
+    <p>
+      Click a condition to see it on both axes. The x-axis is generator success, the y-axis is
+      student performance after SFT. If the intuitive story were true, the points would line up.
+    </p>
+    <div class="widget" id="sig-widget">
+      <div class="widget-head"><h4>SIGNAL COMPARATOR</h4><span class="whisper">Table 3 · USPTO · n=500</span></div>
+      <div class="controls" id="sig-btns"></div>
+      <div id="sig-out"></div>
+    </div>
+
+    <h2 id="knife">5 · Knife-edge: distillation data</h2>
+    <div class="knife">
+      <div class="knife-h">KNIFE-EDGE · supervision signals</div>
+      <div class="knife-grid">
+        <div class="good"><h5>Works well when</h5>
+          <ul>
+            <li>The generator is <strong>only slightly better</strong> than the student, or operates in the <strong>same action space</strong>.</li>
+            <li>Supervision is <strong>procedural</strong>: what to check, in what order, before finishing.</li>
+            <li>Corrections are <strong>minimal and local</strong>, so the student's own style survives.</li>
+            <li>You measure <strong>test-time behaviour after the guidance is gone</strong>, not collection success.</li>
+          </ul></div>
+        <div class="bad"><h5>Quietly fails when</h5>
+          <ul>
+            <li>You select data by <strong>generator success</strong> — the 62%→3% trap.</li>
+            <li>The teacher's advantage is <strong>capability</strong>, not procedure; the student imitates confidence it cannot back.</li>
+            <li>Oracle or verifier feedback leaks in, teaching <strong>answer recognition</strong> rather than search.</li>
+            <li>Review becomes <strong>rewriting</strong>: the student's trajectory is the reviewer's, and SFT learns a policy the student cannot reach.</li>
+          </ul></div>
+        <div class="fix"><h5>How to fix it</h5>
+          <ul>
+            <li>Score each candidate signal by <strong>held-out student performance</strong>, never by its own success rate.</li>
+            <li>Constrain the reviewer to the <strong>student's action space</strong> and require <strong>minimal edits</strong>; measure edit distance.</li>
+            <li>Keep an <strong>empty-guidance control</strong>. If generic review does not help, your gains are not from review.</li>
+            <li>Partition behaviours into <strong>procedure</strong> and <strong>capability</strong>, and predict transfer for each before you run.</li>
+          </ul></div>
+      </div>
+    </div>
+
+    <h2 id="lab">6 · Lab 6 — seven signals, one toy task</h2>
+    <div class="problem">
+      <div class="ph"><span>LAB 06</span><span>·</span><span>CPU · 3 h</span></div>
+      <h3>Reproduce the shape of Table 3 without a frontier model</h3>
+      <p>Use a deterministic toy task (string rewriting with a verifier) and a small local model.
+      Implement all seven conditions at 200 tasks each, with a "teacher" that is your best
+      prompted configuration rather than a frontier API. Train a tiny adapter per condition.</p>
+      <p><strong>Produce:</strong> the 7×2 table. Then answer: which inversions did you reproduce,
+      and which are artefacts of your toy domain? Specifically, does oracle review still beat
+      procedural review when the task has a unique answer reachable in one step?</p>
+      <div class="meta">The last question matters: the paper's oracle result (15 vs 30) depends on
+      the candidate space being wide. Narrow it and the ordering should flip. Show that.</div>
+    </div>
+
+    <h3>Ponder</h3>
+    <details class="qa"><summary><span class="qn">Q6.1</span> The teacher under h* is the best generator and the worst teacher. Could you rescue it by filtering to its successful trajectories only?</summary>
+      <div class="ans">Not really — the failures are not the problem; the successes are. A successful teacher trajectory under h* succeeds <em>using tools the student will not have</em>. Filtering removes the messy failures and keeps the well-executed unavailable calls, which is worse: cleaner supervision of an unreachable policy. You would need to rewrite each step into the target action space, at which point you have built an adapter — and the paper's point is that a good adapter must be conditioned on the student's state at that moment, which is exactly agent-as-harness.</div></details>
+    <details class="qa"><summary><span class="qn">Q6.2</span> Why is "review with empty K" (44.2% collection, 11.0 test) <em>below</em> the untrained baseline on test?</summary>
+      <div class="ans">Because generic review adds a second distribution the student did not produce. With no domain guidance, the reviewer's corrections are stylistic: rephrase, restructure, add a sentence. The student learns <em>the reviewer's register</em> without learning any new procedure, and that register is slightly worse for the task than its own. The −1.0 is small, but the direction is the useful part: <b>review is not free</b>. It perturbs the policy even when it has nothing to teach, and the perturbation costs a point. Any claimed gain from review must clear that floor.</div></details>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 06</span><span>·</span><span>answered in Week 7</span></div>
+      <h3>The reviewer's edit distance</h3>
+      <p>Implement a token-level edit distance between a student proposal and the reviewer's
+      replacement, normalised by proposal length. Run it over the 300 reviewed turns in
+      <code>labs/w06/reviews.jsonl</code>.</p>
+      <p>Plot the distribution. Then state a threshold above which a replacement should be
+      <em>discarded</em> rather than trained on, and justify it in terms of what SFT can learn.
+      The paper's protocol says the reviewer "makes the smallest coherent correction" — your job
+      is to turn that sentence into a number.</p>
+      <div class="meta">A bimodal distribution is the expected result. Explain both modes.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var rows = HZ.table3;
+  var sel = rows.length - 1;
+  var btns = document.getElementById("sig-btns");
+  var out = document.getElementById("sig-out");
+
+  rows.forEach(function(r, i){
+    var b = document.createElement("button");
+    b.className = "btn" + (i === sel ? " on" : "");
+    b.textContent = r.src;
+    b.addEventListener("click", function(){
+      sel = i;
+      Array.prototype.forEach.call(btns.children, function(c){ c.classList.remove("on"); });
+      b.classList.add("on");
+      render();
+    });
+    btns.appendChild(b);
+  });
+
+  function render(){
+    var r = rows[sel];
+    // axes: x = collection success 0..100, y = test 0..35
+    var W = 520, H = 300, pad = 46;
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:620px;height:auto;display:block">';
+    // grid
+    for (var gx = 0; gx <= 100; gx += 25) {
+      var x = pad + (gx/100)*(W-pad-16);
+      svg += '<line x1="'+x+'" y1="10" x2="'+x+'" y2="'+(H-pad)+'" stroke="#232733" stroke-width="1"/>';
+      svg += '<text x="'+x+'" y="'+(H-pad+16)+'" font-family="ui-monospace,monospace" font-size="9" fill="#726e65" text-anchor="middle">'+gx+'</text>';
+    }
+    for (var gy = 0; gy <= 30; gy += 10) {
+      var y = (H-pad) - (gy/35)*(H-pad-14);
+      svg += '<line x1="'+pad+'" y1="'+y+'" x2="'+(W-16)+'" y2="'+y+'" stroke="#232733" stroke-width="1"/>';
+      svg += '<text x="'+(pad-8)+'" y="'+(y+3)+'" font-family="ui-monospace,monospace" font-size="9" fill="#726e65" text-anchor="end">'+gy+'</text>';
+    }
+    svg += '<text x="'+(W/2)+'" y="'+(H-10)+'" font-family="ui-monospace,monospace" font-size="9" fill="#a5a093" text-anchor="middle">COLLECTION SUCCESS (%)</text>';
+    svg += '<text x="12" y="'+(H/2)+'" font-family="ui-monospace,monospace" font-size="9" fill="#a5a093" transform="rotate(-90 12 '+(H/2)+')" text-anchor="middle">TEST PASS@1 (%)</text>';
+    // points
+    rows.forEach(function(d, i){
+      if (d.collection == null) return;
+      var x = pad + (d.collection/100)*(W-pad-16);
+      var y = (H-pad) - (d.test/35)*(H-pad-14);
+      var isSel = i === sel;
+      var col = d.fam === "review" ? "#ab9df2" : "#6fd7c9";
+      svg += '<circle cx="'+x+'" cy="'+y+'" r="'+(isSel?7:4.5)+'" fill="'+col+'" opacity="'+(isSel?1:.55)+'"/>';
+      if (isSel) {
+        svg += '<circle cx="'+x+'" cy="'+y+'" r="12" fill="none" stroke="'+col+'" opacity=".5"/>';
+        svg += '<text x="'+x+'" y="'+(y-18)+'" font-family="-apple-system,Helvetica" font-size="10.5" fill="#ece8de" text-anchor="middle">'+d.src+'</text>';
+      }
+    });
+    svg += '</svg>';
+    var note = r.collection == null
+      ? "No dataset at all. The floor every method must beat."
+      : "Collection success "+r.collection.toFixed(1)+"% → test "+r.test.toFixed(1)+"%."
+        + (r.src === "Harness-Zero (K)"
+            ? " The best student in the table, from the <em>third</em>-best generator."
+            : (r.src === "Review with oracle answer"
+               ? " Near-perfect data, and the student barely improves: answers teach recognition, not search."
+               : (r.src === "Teacher under h*"
+                  ? " The best generator in the table, and the worst student. Action-space mismatch, measured."
+                  : "")));
+    out.innerHTML = svg + '<p class="small" style="margin:12px 0 0;color:#c4bfb2;line-height:1.55">'+note+'</p>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>

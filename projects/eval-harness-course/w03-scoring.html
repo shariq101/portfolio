@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 3 · Three ways to ask — The Measurement Engine</title>
+<meta name="description" content="Loglikelihood, rolling perplexity and generation: the three request primitives, their normalisations, and the metrics built on them.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w03">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 03 <em>·</em> Part 0 · Instrumentation</p>
+    <h1>Three ways to ask
+      <span class="sub">Every evaluation in the literature is built from three primitives. Learn them exactly and most papers become readable.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Paper §4.1 and Appendix A</dd></div>
+      <div><dt>Lab</dt><dd>Implement <code>acc</code>, <code>acc_norm</code>, PMI</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 4</dd></div>
+      <div><dt>Tools</dt><dd>Instrument 03</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 2</span>
+      <p class="small"><strong>1.</strong> Perplexity alone cannot settle it; convert both to bits per byte. If A's bytes/token is higher, A's lower perplexity may be entirely a tokenizer artefact — and after conversion the ordering sometimes reverses. <strong>2.</strong> Correct answers are longer, so their total log-probability is mechanically lower: the bias runs <em>against</em> the correct answer, deflating accuracy. A fix that is not length normalisation: score all candidates as single letters (equal length), or score a fixed-length suffix, or use a discriminative head trained on the format. <strong>3.</strong> Only when no merge rule crosses the boundary — in practice, when the boundary falls on a character class the tokenizer never merges across (e.g. a space that begins a new pre-token), and even then only for specific vocabularies. Never assume it; assert it.</p>
+    </div>
+
+    <p class="lead">
+      The paper's Section 4.1 makes a claim that sounds modest and is actually the architectural
+      thesis of the whole field: <em>“provided with these three primitive operations, we are able
+      to implement the major ways in the literature that have been used to evaluate LMs.”</em>
+      The three are conditional log-likelihood, rolling log-likelihood, and generation. If you can
+      implement those three against a backend, you can implement essentially every benchmark in
+      the field. If you cannot, no amount of benchmark-specific code will save you.
+    </p>
+
+    <h2>Primitive 1 · Conditional log-likelihood</h2>
+    <p>
+      Given a context <em>x</em> and a continuation <em>y</em> = (y<sub>1</sub>, …, y<sub>m</sub>),
+    </p>
+    <div class="eq">
+      LL(x, y) = Σ<sub>j=1..m</sub> log P(y<sub>j</sub> | x, y<sub>&lt;j</sub>)
+      <span class="tag">(3.1)</span>
+    </div>
+    <p>
+      Everything about multiple-choice evaluation follows from this one line plus a choice of
+      aggregation over candidates. If the item has candidate answers <em>a</em><sub>1..k</sub>,
+      the model's choice is argmax<sub>i</sub> LL(x, a<sub>i</sub>). Accuracy is the fraction of
+      items where that argmax is the gold answer. That is the whole of <code>acc</code>.
+    </p>
+
+    <h3>The four normalisations, and what each one assumes</h3>
+    <p>
+      The paper's Appendix A.2 lists the alternatives. They are usually presented as
+      implementation details; they are actually four different theories of what a multiple-choice
+      answer <em>is</em>.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Metric</th><th>Formula</th><th>Assumption it encodes</th><th>Typical pathology</th></tr></thead>
+        <tbody>
+          <tr><td><code>acc</code></td><td>argmax<sub>i</sub> LL(x, a<sub>i</sub>)</td><td>Answers are compared on their joint likelihood, and the model's preference is what matters</td><td>Short, high-frequency strings win; a one-token distractor beats a three-token truth</td></tr>
+          <tr><td><code>acc_norm</code></td><td>argmax<sub>i</sub> LL(x, a<sub>i</sub>) / |a<sub>i</sub>|<sub>bytes</sub></td><td>Answers are equally good evidence per byte; length is a nuisance parameter</td><td>Penalises legitimately long answers; byte length is a crude proxy for information</td></tr>
+          <tr><td>token-mean</td><td>argmax<sub>i</sub> LL(x, a<sub>i</sub>) / m<sub>i</sub></td><td>Per-token fluency is the criterion</td><td>Favours answers whose tokens are individually likely but jointly wrong</td></tr>
+          <tr><td><code>acc_mutual_info</code></td><td>argmax<sub>i</sub> [log P(a<sub>i</sub>|x) − log P(a<sub>i</sub>|null)]</td><td>The item should <em>change</em> the answer's probability; prior preference is a confound</td><td>Noisy when the null context is not meaningful; doubles the compute</td></tr>
+        </tbody>
+        <caption>Normalisation is not a bug fix. It is a statement about what the item is testing — and different statements produce different winners on the same data.</caption>
+      </table>
+    </div>
+
+    <p>
+      The mutual-information variant deserves a sentence of derivation because it is the
+      principled one. <code>acc</code> conflates two things: how much the model likes the answer
+      string in general, and how much the <em>question</em> raises that liking. PMI subtracts the
+      prior. Written out:
+    </p>
+    <div class="eq">
+      PMI(a; x) = log P(a | x) − log P(a | null) = log [ P(a|x) / P(a|null) ]
+      <span class="tag">(3.2)</span>
+    </div>
+    <p>
+      If a model assigns high probability to “Sydney” in every context, PMI discounts that. It is
+      the same logic as TF-IDF, applied to conditional probabilities. The paper notes that this
+      option is non-standard but is provided in the harness, and that Brown et al. (2020) used it
+      selectively. You should know it exists because it is the right tool when you suspect a
+      prior-preference confound — which, as Week 4 shows, is most of the time for small models.
+    </p>
+
+    <div class="w" data-w="norm"></div>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        The three cases in that instrument are not three examples of the same phenomenon. In the
+        capital case, raw likelihood is wrong because of string frequency. In the continuation
+        case, per-byte normalisation is wrong because length <em>is</em> information. In the
+        HellaSwag case both agree, and neither is evidence that the other is safe. <strong>The
+        methodological lesson is that you cannot choose a normalisation once and apply it
+        everywhere.</strong> The harness exposes it per task for exactly this reason, and any
+        paper that reports a single “MC accuracy” across heterogeneous tasks is averaging four
+        different measurement theories.
+      </p>
+    </div>
+
+    <h2>Primitive 2 · Rolling log-likelihood</h2>
+    <p>
+      For a document with no context, score every token given its own prefix:
+      LL<sub>rolling</sub>(d) = Σ<sub>j</sub> log P(d<sub>j</sub> | d<sub>&lt;j</sub>). This is
+      the primitive behind perplexity. Three details decide whether your number is comparable to
+      anyone else's.
+    </p>
+    <p>
+      <strong>Chunking.</strong> Documents longer than the context window must be split. The
+      simple approach is non-overlapping windows of length <em>L</em>. Its bias is the “early
+      token curse” (Press et al., 2020): the first tokens of each window have no context, so they
+      are expensive, and a model with a larger <em>L</em> has proportionally fewer such tokens.
+      Perplexity therefore rewards long context windows for a reason that has nothing to do with
+      modelling quality.
+    </p>
+    <p>
+      <strong>Striding.</strong> Overlapping windows with stride <em>s</em> &lt; <em>L</em> score
+      only the <em>s</em> new tokens per window and reduce the curse. It costs <em>L/s</em> times
+      the compute in the naive implementation (KV-cache reuse can recover much of it). The paper
+      is explicit that the harness follows Gao et al. (2020) with non-overlapping windows, and
+      that users comparing to strided numbers are comparing different estimators.
+    </p>
+    <p>
+      <strong>Normalisation.</strong> Report bits per byte, token perplexity, and word perplexity
+      — and say which tokenizer. The harness reports all three for this reason. A perplexity
+      table without a tokenizer column is not a table; it is a rumour.
+    </p>
+
+    <h2>Primitive 3 · Generation</h2>
+    <p>
+      <code>generate_until</code> sends the context and decodes until a stop condition. It
+      introduces four new degrees of freedom that log-likelihood evaluation does not have:
+      decoding parameters (temperature, top-p, max tokens), stop sequences, the parser, and the
+      matcher.
+    </p>
+    <p>
+      The paper is unusually blunt about the parser, and the bluntness is the most useful thing
+      in Appendix A.4:
+    </p>
+    <blockquote>
+      <p>“These custom heuristic approaches make the release of evaluation code ... even more
+      crucial. Without knowledge of the extent to what extraction code is used, how it may be
+      tailored to a model, or without access to model outputs, it is difficult to separate models'
+      compliance with the evaluation format from their answer correctness.”</p>
+    </blockquote>
+    <p>
+      Read that twice. A generative benchmark measures two things at once: whether the model can
+      produce the answer, and whether it can produce it in the shape your regex expects. Those
+      are different capabilities, and the second is frequently the binding constraint. When you
+      tune the regex until your model's score goes up, you have improved format compliance and
+      you are reporting it as reasoning. The harness's <code>Filter</code> component makes this
+      explicit and composable, which at least makes the choice visible.
+    </p>
+
+    <div class="box def">
+      <span class="label">Practical rule</span>
+      <p>
+        Always report the <strong>parse rate</strong> alongside the accuracy of a generative
+        benchmark: the fraction of samples where the filter extracted anything at all. If parse
+        rate differs between models by more than a point or two, the accuracy comparison is
+        contaminated and must be reported both with and without the unparseable samples.
+      </p>
+    </div>
+
+    <h2>Deriving the length bias properly</h2>
+    <p>
+      Week 3's central quantity deserves a derivation rather than an intuition, because the intuition
+      (“longer is less likely”) is only half true and the correction depends on which half you
+      believe.
+    </p>
+    <p>
+      Let the per-token log-probabilities of a candidate be independent draws from a distribution with
+      mean μ and variance σ². For a candidate of <em>m</em> tokens, LL = Σ log p<sub>j</sub> has
+      expectation <em>m</em>μ and variance <em>m</em>σ². Comparing two candidates of lengths
+      <em>m</em><sub>1</sub> and <em>m</em><sub>2</sub> with the same per-token quality μ, the
+      expected difference in raw LL is (m<sub>1</sub> − m<sub>2</sub>)μ — negative whenever
+      m<sub>1</sub> &gt; m<sub>2</sub>, because μ &lt; 0 for any real model. So raw-sum scoring has a
+      systematic bias against long answers, of size (m<sub>1</sub> − m<sub>2</sub>)|μ| nats.
+    </p>
+    <div class="eq">
+      E[LL<sub>1</sub> − LL<sub>2</sub>] = (m<sub>1</sub> − m<sub>2</sub>)μ,
+      &nbsp;&nbsp;Var[LL<sub>1</sub> − LL<sub>2</sub>] = (m<sub>1</sub> + m<sub>2</sub>)σ² − 2Cov
+      <span class="tag">(3.3)</span>
+    </div>
+    <p>
+      Two things follow that the informal treatment misses. First, the bias is <em>linear in the
+      length difference</em>, so a three-token answer competing with a one-token distractor faces a
+      bias of about 2|μ| nats — with μ = −0.6, that is 1.2 nats, a factor of 3.3 in probability. Second,
+      the variance also grows with length, so long-answer scores are both lower and noisier. The
+      normalisations in the main text attack the first term and leave the second alone, which is why
+      per-byte scoring can still be unstable for very long candidates.
+    </p>
+    <p>
+      What would remove the bias without changing the information? Score the candidate minus a
+      calibrated baseline for the same length, estimated from a null context:
+    </p>
+    <div class="eq">
+      s(a) = LL(x, a) − E<sub>m</sub>[LL(null, a′)] &nbsp;&nbsp;where |a′| = |a|
+      <span class="tag">(3.4)</span>
+    </div>
+    <p>
+      This is a length-matched version of PMI. It is rarely used because estimating the baseline costs a
+      second forward pass per candidate length, and because the null distribution is itself a modelling
+      choice. But it is the right mental model: every normalisation is an attempt to estimate a
+      nuisance function of length, and the choice of estimator (divide by m, divide by bytes, subtract
+      a baseline) is a modelling assumption you should be able to state.
+    </p>
+
+    <h2>Choosing the primitive: a decision procedure</h2>
+    <p>
+      In practice the primitive is often chosen by habit. Here is a procedure that forces the choice to
+      follow from the task, in the order the constraints bind.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Question</th><th>If yes</th><th>If no</th></tr></thead>
+        <tbody>
+          <tr><td>Is the answer space finite and known in advance?</td><td>Conditional log-likelihood over candidates</td><td>Generation with a parser or verifier</td></tr>
+          <tr><td>Are the candidates of comparable length?</td><td>Raw sum</td><td>Normalise, or use a length-matched baseline</td></tr>
+          <tr><td>Does the model have a strong prior over candidate strings?</td><td>PMI or lettered answers</td><td>Raw sum is fine</td></tr>
+          <tr><td>Is the deployed behaviour generative?</td><td>Generation, with parse rate reported</td><td>Log-likelihood is a legitimate proxy — say so</td></tr>
+          <tr><td>Is the text unlabelled and long?</td><td>Rolling log-likelihood, strided, BPB</td><td>Item-level scoring</td></tr>
+          <tr><td>Does the API return log-probs?</td><td>Prefer likelihood where it answers the question</td><td>Generation only; parse rate becomes a headline metric (Week 14)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The last row is worth internalising early. A large fraction of frontier evaluation is now forced
+      into generation because the interface does not expose likelihoods, which converts a cheap exact
+      measurement into an expensive noisy one and promotes the parser from plumbing to a first-class
+      source of error.
+    </p>
+
+    <h2>The generative pipeline, end to end</h2>
+    <p>
+      A generation-based score is a chain of five decisions, and each one can move the number by more
+      than the effect you are trying to detect.
+    </p>
+    <ol>
+      <li><strong>Decoding.</strong> Greedy or sampled; temperature, top-p, max tokens, stop sequences.
+      Sampling without a fixed seed makes the run unreproducible; greedy without a repetition penalty
+      makes some models loop until the token cap.</li>
+      <li><strong>Truncation.</strong> If the cap is hit, the answer is incomplete. This is not a parse
+      failure — the parser may extract a plausible wrong answer — so log <code>hit_max_tokens</code>
+      separately.</li>
+      <li><strong>Extraction.</strong> Regex, bracket matching, key search, or a model. Each has a
+      precision/recall trade-off, and the trade-off is a decision about which errors you prefer.</li>
+      <li><strong>Normalisation.</strong> Case, whitespace, LaTeX, Unicode, units, numeric tolerance.
+      Where two answers are “equal” is a modelling choice; <code>1/2</code> and <code>0.5</code> and
+      <code>50%</code> are the same answer only if you say so.</li>
+      <li><strong>Matching.</strong> Exact, canonical-form, or semantic. Semantic matching reintroduces
+      the Key Problem and should be reported as such.</li>
+    </ol>
+    <p>
+      The parser's quality is measurable, and measuring it is the difference between an evaluation and
+      a guess. Build a labelled set of 100 raw outputs, hand-label the correct answer, and report
+      extraction precision, extraction recall, and the accuracy of the end-to-end system. Then report
+      the accuracy you would get if every unparsed sample were correct, and if every unparsed sample
+      were wrong. Those two numbers bound the true score, and the width of the bound is a direct
+      measure of how much your parser matters.
+    </p>
+    <div class="eq">
+      acc<sub>lo</sub> = correct<sub>parsed</sub> / n &nbsp;≤&nbsp; acc &nbsp;≤&nbsp;
+      (correct<sub>parsed</sub> + unparsed) / n = acc<sub>hi</sub>
+      <span class="tag">(3.5)</span>
+    </div>
+    <p>
+      Worked example. Model A: 61.2% accuracy, 88% parse rate, on 1,000 items — so 612 correct and
+      120 unparsed, giving bounds [61.2%, 73.2%]. Model B: 58.4%, 96% parse rate — 584 correct and
+      40 unparsed, bounds [58.4%, 62.4%]. The point estimates favour A by 2.8 points, but A's
+      identification interval is 12 points wide and B's is 4. A responsible table reports both bounds
+      and notes that the comparison is not identified: A's score could plausibly be anywhere from a
+      2.8-point win to a 12-point loss depending on what its 120 unparsed samples actually contained.
+      The width of that interval is precisely the signal that format compliance is destroying.
+    </p>
+
+    <h2>Worked example: the same items, three primitives</h2>
+    <p>
+      One hundred four-way items, one model, three ways of asking. Invented numbers, but the pattern
+      is the one you will see.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Primitive</th><th class="num">Score</th><th class="num">Items</th><th>What it measures</th><th>What it hides</th></tr></thead>
+        <tbody>
+          <tr><td>Log-likelihood, raw</td><td class="num">61.0</td><td class="num">100</td><td>Preference over four candidate strings</td><td>Length; prior; format compliance</td></tr>
+          <tr><td>Log-likelihood, per-byte</td><td class="num">64.0</td><td class="num">100</td><td>Preference per unit of text</td><td>Whether the model can produce the string at all</td></tr>
+          <tr><td>PMI</td><td class="num">57.0</td><td class="num">100 (2 passes)</td><td>How much the question raises the answer</td><td>Items where the null baseline is meaningless</td></tr>
+          <tr><td>Generation, greedy</td><td class="num">52.0</td><td class="num">100</td><td>Deployed behaviour including format</td><td>Reasoning that the format destroyed</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The 9-point spread between the best and worst primitive is not model uncertainty; it is
+      definitional. Each number answers a different question, and none of them is “the model's accuracy
+      on this benchmark”. If you report only one, you have chosen a definition — and the choice should
+      appear in the method section, not in a config file.
+    </p>
+
+    <h2>When each primitive is the right instrument</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Question</th><th>Primitive</th><th>Why it works</th><th>When it misleads</th><th>Repair</th></tr></thead>
+        <tbody>
+          <tr><td>Does the model know X?</td><td>Conditional LL over candidate answers</td><td>No decoding variance; cheap; exactly computable</td><td>Prior preference; format cues; candidates not exhaustive</td><td>PMI, balanced candidate sets, option rotation</td></tr>
+          <tr><td>Is the model a good language model?</td><td>Rolling LL</td><td>Uses all tokens; no labels needed</td><td>Tokenizer and context-window confounds; data contamination</td><td>BPB, fixed tokenizer, held-out decontaminated text</td></tr>
+          <tr><td>Can the model do the task?</td><td>Generation</td><td>Measures the deployed behaviour, including format</td><td>Parser effects, decoding settings, verbosity</td><td>Report parse rate; fix decoding; use a verifier</td></tr>
+          <tr><td>Is one model better than another?</td><td>Paired comparison under a fixed protocol</td><td>Variance reduction; directly estimates the contrast</td><td>If the protocol favours one family</td><td>Multi-prompt sweep; report the distribution (Week 4)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box lab">
+      <span class="label">Lab 3 · Build the four metrics</span>
+      <ol class="small">
+        <li>Implement <code>acc</code>, <code>acc_norm</code> (byte), token-mean, and <code>acc_mutual_info</code> over a 4-way MC task with a small model.</li>
+        <li>Report all four scores. Then compute the <em>disagreement matrix</em>: for each pair of metrics, the fraction of items where they choose different answers.</li>
+        <li>Find the items where <code>acc</code> and <code>acc_norm</code> disagree and read ten of them. Classify the cause: length confound, prior preference, or genuinely ambiguous item.</li>
+        <li>Now corrupt the protocol deliberately: prepend a space to only the correct answer. Measure the score change. This is the size of a bug you would never notice.</li>
+        <li><strong>Deliverable:</strong> the disagreement matrix plus a one-paragraph recommendation for which metric this task should use, with the argument, not the number.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>Derive the bias of raw-sum scoring when the correct answer has <em>m</em> tokens and distractors have one. Express the bias in nats as a function of the average per-token log-probability. When does it vanish?</li>
+        <li>PMI doubles your compute. Construct a task where PMI is clearly worth it and one where it is clearly harmful, and state the diagnostic that distinguishes them before you run the experiment.</li>
+        <li>A generative benchmark reports 62% accuracy and a 91% parse rate for model A, 60% and 78% for model B. Who is better? What would you report, and what would you refuse to report?</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w04-prompts.html">Week 4</a>.</p>
+    </div>
+
+    <div class="box">
+      <span class="label">Coding problem · ponder before Week 4</span>
+      <p class="small">
+        Write a <code>Request</code> dataclass with three subtypes (<code>Loglikelihood</code>,
+        <code>Rolling</code>, <code>Generate</code>) and a single <code>execute(backend, request)</code>
+        dispatcher. Then write a task that can be evaluated under all three primitives, and run it
+        all three ways on the same 100 items. The scores will differ. Explain the ordering of the
+        three scores before you look at the numbers, then check.
+      </p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Biderman et al. (2024), §4.1 and Appendix A.1–A.4.
+        <span class="why">The formal definitions. This is the most cited part of the paper in practice.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Brown et al. (2020), §2.4 and Appendix.
+        <span class="why">Where cloze-style evaluation and PMI scoring were popularised at scale.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Holtzman et al. (2020). The Curious Case of Neural Text Degeneration.
+        <span class="why">Why decoding parameters are not a detail when the metric is generation.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Hoffmann et al. (2022). Training Compute-Optimal LLMs, §4.
+        <span class="why">A production example of tokenization-aware likelihood comparison.</span></span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 3 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/widgets.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3 · The assumption that breaks — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="lab-04-alignment.html">Next lab →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 03 · Periodicity</p>
+    <h1>The assumption that breaks</h1>
+    <p class="sub">Monoalphabetic tools fail on a Vigenère cipher, and they fail measurably: the index of coincidence collapses toward random. Recovering the key period restores the old assumption, column by column.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">Vigenère</span><span class="pill">Kasiski</span><span class="pill">Friedman IC</span><span class="pill">chi-square</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>al-Kindī's method assumes that one cipher sign always stands for the same plaintext letter. A polyalphabetic cipher breaks that assumption by cycling through several shifts. The frequency profile is flattened, and the ranking heuristic has nothing to rank.</p>
+    <p>Can the assumption be recovered rather than abandoned? If the key repeats, the cipher is a sequence of monoalphabetic ciphers, and the period is the thing to find.</p>
+
+    <h2>The setup</h2>
+    <p>The lab encrypts an English passage with a repeating Vigenère key. Three measurements follow. The <strong>index of coincidence of the whole cipher</strong> tells you whether a single alphabet is in play. The <strong>IC by candidate period</strong> looks for the length at which columns become internally consistent. <strong>Kasiski's repeated trigrams</strong> supply an independent estimate from the distances between repeated sequences.</p>
+    <p>Once the period is known, each column is a Caesar shift and falls to a chi-square test against English letter frequencies. This is not a new decipherment principle; it is the old one applied k times.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Generate a cipher with key length 5. Look at the whole-cipher IC. It is near 1.0 (normalised), i.e. near random. Try the monoalphabetic decode button: it should produce noise.</li>
+      <li>Find the period. The IC curve peaks at 5 and at its multiples. Kasiski's distances should be divisible by 5.</li>
+      <li>Break it. Compare the recovered key with the true key and the letter accuracy.</li>
+      <li>Reduce the text length to 200 and repeat. The period estimate becomes unreliable before the cipher itself does — the diagnostic is the first thing to fail, not the last.</li>
+      <li>Increase the key length to 10 while keeping the text at 400 characters. Now each column has only 40 characters; frequency analysis per column is starved.</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>The whole-cipher IC is the diagnostic. English is about 0.066; a uniform 26-letter distribution is 0.0385. A Vigenère cipher with a long key sits near 0.0385, which is the statistical signature of "one sign, many plaintext letters". The period curve then recovers the structure the cipher tried to hide.</p>
+    <p>This is the general shape of progress in decipherment: a method fails, a diagnostic reveals why, and the diagnostic suggests the repair. The repair here is cheap because the cipher is periodic. A one-time pad has no period, and no amount of IC will save you.</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>Violated assumptions can sometimes be recovered by finding the structure that violated them. Periodicity converts one hard problem into k easy ones.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>Non-periodic keys, short texts, and long keys relative to the text. More fundamentally: none of this touches the unknown-language problem. The method still assumes you know the plaintext language and the alphabet.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>Everything about an unknown script. The next lab drops the assumption that the signs are letters at all, and with it the entire frequency-ranking approach.</p></div>
+
+    <h2>Challenge</h2>
+    <p>Set the key length to 12 and the text to 600 characters. Before you press break, predict whether the period estimator or the per-column frequency attack will fail first. Then check. Explain the result in terms of the number of observations per column, not in terms of "the cipher is harder".</p>
+    <p class="footnote">Reads with <a href="../book/03-classical-toolkit.html">Chapter 3 — The classical toolkit</a>. The frequency assumptions here are exactly what Ventris could not use on Linear B.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Instrument · Vigenère analysis</span><span id="l3-status">ready</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l3-keylen">True key length · <span id="l3-keylenv">5</span></label><input id="l3-keylen" type="range" min="3" max="12" step="1" value="5"></div>
+          <div><label for="l3-len">Text length · <span id="l3-lenv">700</span></label><input id="l3-len" type="range" min="200" max="1400" step="50" value="700"></div>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <div><label for="l3-key">Key (editable)</label><input id="l3-key" type="text" value="verdi"></div>
+          <div class="fix"><button class="btn" id="l3-gen">Encrypt</button></div>
+          <div class="fix"><button class="btn" id="l3-period">Find period</button></div>
+          <div class="fix"><button class="btn" id="l3-break">Break it</button></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat"><span class="k">Whole-cipher IC</span><span class="v" id="l3-ic">—</span></div>
+          <div class="stat"><span class="k">English IC</span><span class="v">1.71</span></div>
+          <div class="stat"><span class="k">Estimated period</span><span class="v" id="l3-est">—</span></div>
+          <div class="stat"><span class="k">Recovered key</span><span class="v" id="l3-rkey">—</span></div>
+        </div>
+        <p class="note" id="l3-note">IC is normalised: uniform random = 1.00, English ≈ 1.71.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Index of coincidence by candidate period</span><span>normalised</span></div>
+      <div class="pb tight"><canvas id="l3-chart" height="150"></canvas>
+        <div class="legend"><span><i style="background:#6fc7a6"></i> IC(k)</span><span><i style="background:#a3581c"></i> best k</span><span><i style="background:#4b5a63"></i> random baseline</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Kasiski repetitions</span><span>trigram distances</span></div>
+      <div class="pb tight">
+        <table class="data" id="l3-kasiski">
+          <thead><tr><th>trigram</th><th>positions</th><th>distances</th><th>gcd</th></tr></thead>
+          <tbody><tr><td colspan="4" class="l">Press “Find period”.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Ciphertext</span><span id="l3-cmeta">—</span></div>
+      <div class="pb tight"><div class="out" id="l3-cipher" style="max-height:130px"></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Monoalphabetic attack on the whole cipher</span><span>expected: noise</span></div>
+      <div class="pb tight"><div class="out" id="l3-mono" style="max-height:110px">Press “Encrypt”, then try this.</div>
+        <div class="row" style="margin-top:8px"><div class="fix"><button class="btn ghost" id="l3-trymono">Try one Caesar shift</button></div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Recovered plaintext</span><span id="l3-acc">—</span></div>
+      <div class="pb tight"><div class="out" id="l3-out" style="max-height:200px"></div></div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 03</div>
+    <div><a href="index.html">All labs</a> · <a href="../book/03-classical-toolkit.html">Chapter 3</a> · <a href="lab-04-alignment.html">Next: the grid and the crib →</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab03.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embeddings, retrieval and memory · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html" class="on"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch44">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p12.html">Part XII · Extensions</a></p>
+    <p class="ch-num" aria-hidden="true">44</p>
+    <h1>Embeddings, retrieval and memory</h1>
+    <p class="lede">A retrieval system is a mechanism the model did not write, wired into a computation it did. Retrieved text is indistinguishable from instructions, and that is an architectural fact, not a prompt-engineering bug.</p>
+    <p class="ch-meta">
+      <span>663 words</span><span>≈2 pages</span><span>4 annotated paragraphs</span>
+      
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch44"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>The context interface</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Retrieval and memory as part of the mechanism" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch44" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch44" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch44" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch44" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridfl44)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">THE CONTEXT INTERFACE</text><text x="856" y="26" class="d-mono" text-anchor="end">SEQUENCE</text><rect x="24" y="92" width="832" height="76" rx="6" class="d-plot"/><text x="28.0" y="86" class="d-mono" text-anchor="start">01</text><rect x="28.0" y="102" width="191.0" height="56" rx="4" class="d-block"/><text x="123.5" y="134.0" class="d-node-label" text-anchor="middle">query</text><text x="123.5" y="147.0" class="d-sub" text-anchor="middle" font-size="9">user turn</text><path d="M219.0 130 L239.0 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch44)"/><text x="239.0" y="86" class="d-mono" text-anchor="start">02</text><rect x="239.0" y="102" width="191.0" height="56" rx="4" class="d-block"/><text x="334.5" y="134.0" class="d-node-label" text-anchor="middle">retrieve</text><text x="334.5" y="147.0" class="d-sub" text-anchor="middle" font-size="9">similarity search</text><path d="M430.0 130 L450.0 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch44)"/><text x="450.0" y="86" class="d-mono" text-anchor="start">03</text><rect x="450.0" y="102" width="191.0" height="56" rx="4" class="d-block"/><text x="545.5" y="134.0" class="d-node-label" text-anchor="middle">inject</text><text x="545.5" y="147.0" class="d-sub" text-anchor="middle" font-size="9">into context</text><path d="M641.0 130 L661.0 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch44)"/><text x="661.0" y="86" class="d-mono" text-anchor="start">04</text><rect x="661.0" y="102" width="191.0" height="56" rx="4" class="d-node-acc"/><text x="756.5" y="134.0" class="d-node-label" text-anchor="middle">read</text><text x="756.5" y="147.0" class="d-sub" text-anchor="middle" font-size="9">as if user text</text><line x1="24" y1="188" x2="856" y2="188" class="d-rule-faint"/><text x="24" y="210" class="d-mono" text-anchor="start">ORDER OF OPERATIONS</text><text x="24" y="238" class="d-caption-2" text-anchor="start">Retrieved text and instructions are the same tokens; that is an architectural fact.</text></svg></div><figcaption>The interface is where prompt injection lives, and it is invisible to weight-level analysis.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">Retrieval is a mechanism the model did not write, wired into a computation it did.</p>
+
+<p>Embeddings, vector stores and retrieval-augmented generation are usually discussed as engineering, not interpretability. That is a mistake. A retrieval system puts text into the context window on the basis of a similarity the model never sees, and the model's behaviour then depends on a component outside its weights. This chapter treats retrieval as part of the mechanism.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 44.1 · The embedding is a linear map with a metric</p>
+    <p class="quote">Embeddings place tokens in a space where distance is supposed to mean similarity.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An embedding matrix <span class="term">E ∈ R^{V×d}</span> maps a token to a vector; the model then learns to read those vectors. Nothing forces the geometry to be interpretable: the map is trained end-to-end, so directions can be rotated and rescaled freely as long as downstream computation compensates.</p>
+      <p>The <b>anisotropy</b> of the space is measurable: the mean pairwise cosine of random token pairs is far from zero, and most of the variance sits in a few directions. That is the cone effect, and it means "nearest neighbour" in the raw space is partly a measure of frequency, not meaning.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That cosine similarity is a semantic metric. It is a metric on the trained space, and the space is optimised for prediction, not for the similarity judgements a retrieval system assumes.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 44.2 · Retrieval changes the causal graph</p>
+    <p class="quote">Retrieved text enters the context window, where it is indistinguishable from text the user wrote.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The model cannot tell a retrieved document from an instruction. Both are tokens. That is the prompt-injection surface, and it is a direct consequence of the architecture: there is no privileged channel for trusted content.</p>
+      <p>Mechanistically, a retrieved passage contributes to the residual stream exactly as a user turn does. Any circuit that reads the context reads the passage. The only defence inside the model is a learned distinction — if one exists — between content that came from the system and content that came from the world.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is why instruction hierarchy and spotlighting are architectural proposals rather than prompt tricks: they try to create the privileged channel the transformer does not have.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 44.3 · Memory as a write</p>
+    <p class="quote">Long-context and memory systems extend the state beyond a single forward pass.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A memory system is a read-write interface: the model writes summaries into a store and reads them back later. Each write is a lossy compression chosen by the model, and each read is an attention over retrieved items.</p>
+      <p>Interpretability questions follow directly: what does the model choose to write, what does it fail to write, and does the read reconstruct the original computation or a plausible substitute? A memory that reconstructs plausibly rather than faithfully is a confabulation engine with a database attached.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That memory improves faithfulness. It improves capability, which is a different claim, and the two can diverge.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 44.4 · What to measure</p>
+    <p class="quote">The interface between the model and its context is where most deployed behaviour is determined.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four measurements. <b>Anisotropy</b>: the mean cosine baseline, which every similarity claim must beat. <b>Attribution</b>: which retrieved passage changed the answer, by patching. <b>Injection resistance</b>: whether an instruction inside a document behaves like an instruction. <b>Memory faithfulness</b>: whether a read returns the written content or a rewrite.</p>
+      <p>Each is cheap, and each is rarely reported.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Retrieval is the largest deployed interpretability-adjacent system in the world, and it is almost never analysed with the instruments of this book. That is an opportunity, not a gap in the theory.</p>
+    </div>
+  </div>
+</div>
+
+</div><figure class="fig" data-fig="vision"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>An image is a sequence of patches</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Image patches feeding selection and colour heads in a vision transformer" preserveAspectRatio="xMidYMid meet"><defs><marker id="arvision" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aavision" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abvision" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridvision" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridvis)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">AN IMAGE IS A SEQUENCE OF PATCHES</text><rect x="60" y="70" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.49"/><rect x="60" y="116" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.40"/><rect x="60" y="162" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.50"/><rect x="60" y="208" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.49"/><rect x="106" y="70" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.35"/><rect x="106" y="116" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.33"/><rect x="106" y="162" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.47"/><rect x="106" y="208" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.41"/><rect x="152" y="70" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.34"/><rect x="152" y="116" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.60"/><rect x="152" y="162" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.55"/><rect x="152" y="208" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.31"/><rect x="198" y="70" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.37"/><rect x="198" y="116" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.58"/><rect x="198" y="162" width="44" height="44" rx="2" class="d-fill-gold" style="fill-opacity:0.44"/><rect x="198" y="208" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.54"/><rect x="244" y="70" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.41"/><rect x="244" y="116" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.64"/><rect x="244" y="162" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.60"/><rect x="244" y="208" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.26"/><rect x="60" y="70" width="228" height="182" fill="none" class="d-plot"/><text x="60" y="272" class="d-caption-2" text-anchor="start">16×16 patches → tokens</text><rect x="360" y="80" width="120" height="46" rx="4" class="d-node-acc"/><text x="420.0" y="107.0" class="d-node-label" text-anchor="middle">[CLS]</text><path d="M300 110 L360 110" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aavision)"/><rect x="540" y="60" width="280" height="54" rx="4" class="d-node-blue"/><text x="680.0" y="91.0" class="d-node-label" text-anchor="middle">shape-selection head</text><text x="680.0" y="104.0" class="d-sub" text-anchor="middle" font-size="9">attends to the named shape</text><rect x="540" y="140" width="280" height="54" rx="4" class="d-node-moss"/><text x="680.0" y="171.0" class="d-node-label" text-anchor="middle">colour-readout head</text><text x="680.0" y="184.0" class="d-sub" text-anchor="middle" font-size="9">copies that patch's colour</text><path d="M480 100 L540 88" class="d-edge-dim" stroke-width="1.3" marker-end="url(#arvision)"/><path d="M480 120 L540 166" class="d-edge-dim" stroke-width="1.3" marker-end="url(#arvision)"/><rect x="540" y="224" width="280" height="50" rx="4" class="d-node"/><text x="680.0" y="253.0" class="d-node-label" text-anchor="middle">answer: blue</text><path d="M680 194 L680 224" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aavision)"/><text x="360" y="260" class="d-caption-2" text-anchor="start">No residual stream language applies unchanged.</text><text x="360" y="282" class="d-caption-2" text-anchor="start">The questions do.</text></svg></div><figcaption>Selection, copy, readout — the same three stages as IOI, on a different substrate.</figcaption></figure><div class="ch-body"><h2><span class="s">44.5</span> Exercises</h2>
+<ol>
+  <li><b>Anisotropy.</b> Compute the mean cosine of random token pairs. How much of a nearest-neighbour result is frequency?</li>
+  <li><b>Attribution.</b> Patch out each retrieved passage. Which one changed the answer?</li>
+  <li><b>Injection.</b> Put an instruction in a document. Does the model follow it, and does a probe separate it from user text?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch43.html"><span>Previous</span><b>43 · Beyond the transformer</b></a><a class="next" href="ch45.html"><span>Next</span><b>45 · Fine-tuning and model diffing</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

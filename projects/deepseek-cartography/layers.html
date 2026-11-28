@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One subject, three layer maps · DeepSeek Cartography</title>
+<meta name="description" content="Each run's units placed by layer and index, with the partition's communities for a chosen subject lit one at a time.">
+<link rel="stylesheet" href="assets/styles.css?v=9">
+</head><body>
+<div id="banner" class="banner"></div>
+<header class="masthead">
+  <a class="brand" href="index.html">DeepSeek <span>Cartography</span></a>
+  <nav><a href="index.html" class="">Overview</a>
+<a href="census.html" class="">Census</a>
+<a href="topics.html" class="">Topics</a>
+<a href="communities.html" class="">Communities</a>
+<a href="compare.html" class="">Compare</a>
+<a href="layers.html" class="on">Layers</a>
+<a href="causal.html" class="">Intervention</a>
+<a href="mining.html" class="">Mining</a>
+<a href="polysemy.html" class="">Polysemy</a>
+<a href="method.html" class="">Method</a>
+<a href="runs.html" class="">Runs</a></nav>
+</header>
+<div class="hero">
+  <div class="kicker">03 · layers</div>
+  <h1>One subject, <em>three layer maps</em></h1>
+  <p class="dek">Each run's units placed by layer and index, with the partition's communities for a chosen subject lit one at a time.</p>
+</div>
+<main>
+
+<section class="bleed" style="padding-top:0">
+  <p>Rows are layers, labelled down the left edge; a unit sits at its own index
+  inside its layer. The links are the co-recruitment edges of the same graph the
+  sphere page draws: the faint web is the whole drawn slice, the pale teal links join
+  two units that both carry the chosen subject, and the teal links are the ones
+  inside the lit group. Marks read the same way — faint for the slice, pale teal for
+  the subject, dark for one community the partition found for that subject, lit alone
+  for a moment before the next one. Every run is partitioned the same way, so the
+  same subject yields a different set of groups in a 0.5B model, a 3B model and a
+  mixture — and the band shows the layers that group actually occupies.</p>
+  <div class="cmp-head">
+    <div class="cmp-now"><span class="cmp-k">subject</span><span id="lay-subject">—</span></div>
+    <div class="btns">
+      <button id="lay-step" class="mini" type="button">Next group</button>
+      <button id="lay-play" class="mini" type="button">Pause</button>
+    </div>
+  </div>
+  <div class="cmp" id="lay"></div>
+  <div class="chips" id="lay-chips"></div>
+  <p class="note" id="lay-note">—</p>
+  <p class="small">A link means the two units were recruited by the same prompts more
+  often than their individual rates predict, conditioned on both experts being routed;
+  it is the edge set of the co-recruitment graph, not a physical connection. The layer
+  map on the Qwen site plots all of a layer's units; these panels plot only the units
+  in the drawn slice, so a row is a scatter, not a field. The community counts here
+  belong to the slice's partition and are not the numbers on the Communities page,
+  which partitions the full graph.</p>
+</section>
+
+</main>
+<footer>
+  <p>DeepSeek Cartography · all values are queries over <span class="mono">site/data/bundle.json</span>,
+  assembled from the measurement artifacts in <span class="mono">results/</span>. No number is typed in.</p>
+</footer>
+<script src="assets/layers.js?v=3"></script>
+</body></html>

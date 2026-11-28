@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contents · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet contents-page" id="main"><header class="contents-head"><p class="eyebrow">The book</p><h1>Contents</h1><p class="lede">73 chapters in 13 parts, plus 28 labs and 18 appendices. Every chapter is one page; every paragraph of the survey is annotated in place.</p></header><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part I</p><h2><a href="part-p1.html">The wager</a></h2><p>Why interpretability, and what would count as an answer</p></div><ol class="toc-list"><li><a href="ch01.html"><span class="n">01</span><span class="t">The safety question</span><span class="g">The wager</span><span class=lab>Lab 1</span></a></li><li><a href="ch02.html"><span class="n">02</span><span class="t">What behaviour cannot tell you</span><span class="g">The limits of evaluation</span><span class=lab>Lab 2</span></a></li><li><a href="ch03.html"><span class="n">03</span><span class="t">The interpretability landscape</span><span class="g">A map, not a hierarchy</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part II</p><h2><a href="part-p2.html">Foundations</a></h2><p>The objects, and the words we use for them</p></div><ol class="toc-list"><li><a href="ch04.html"><span class="n">04</span><span class="t">Behavioural versus mechanistic understanding</span><span class="g">Two kinds of claim</span><span class=lab>Lab 3</span></a></li><li><a href="ch05.html"><span class="n">05</span><span class="t">Neurons are not concepts</span><span class="g">Polysemanticity</span><span class=lab>Lab 4</span></a></li><li><a href="ch06.html"><span class="n">06</span><span class="t">The transformer, written out</span><span class="g">Computation</span><span class=lab>Lab 5</span></a></li><li><a href="ch07.html"><span class="n">07</span><span class="t">Circuits</span><span class="g">Mechanism</span><span class=lab>Lab 6</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part III</p><h2><a href="part-p3.html">Four hypotheses</a></h2><p>The assumptions the whole programme stands on</p></div><ol class="toc-list"><li><a href="ch08.html"><span class="n">08</span><span class="t">The linear representation hypothesis</span><span class="g">Hypothesis one</span><span class=lab>Lab 7</span></a></li><li><a href="ch09.html"><span class="n">09</span><span class="t">Superposition</span><span class="g">Hypothesis two</span><span class=lab>Lab 8</span></a></li><li><a href="ch10.html"><span class="n">10</span><span class="t">Privileged access</span><span class="g">Hypothesis three</span><span class=lab>Lab 9</span></a></li><li><a href="ch11.html"><span class="n">11</span><span class="t">Universality and the platonic hypothesis</span><span class="g">Hypothesis four</span><span class=lab>Lab 10</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part IV</p><h2><a href="part-p4.html">Dictionaries</a></h2><p>The vocabulary a network actually uses</p></div><ol class="toc-list"><li><a href="ch12.html"><span class="n">12</span><span class="t">The sparse coding problem</span><span class="g">Why dictionaries</span><span class=lab>Lab 11</span></a></li><li><a href="ch13.html"><span class="n">13</span><span class="t">Anatomy of a sparse autoencoder</span><span class="g">The instrument</span><span class=lab>Lab 11</span></a></li><li><a href="ch14.html"><span class="n">14</span><span class="t">Variants and the shrinkage wars</span><span class="g">Better dictionaries</span><span class=lab>Lab 12</span></a></li><li><a href="ch15.html"><span class="n">15</span><span class="t">How dictionaries fail</span><span class="g">Failure modes</span><span class=lab>Lab 13</span></a></li><li><a href="ch16.html"><span class="n">16</span><span class="t">Transcoders, crosscoders, cross-layers</span><span class="g">Beyond one layer</span><span class=lab>Lab 14</span></a></li><li><a href="ch17.html"><span class="n">17</span><span class="t">Case study: induction heads in a dictionary</span><span class="g">Worked example</span><span class=lab>Lab 15</span></a></li><li><a href="ch18.html"><span class="n">18</span><span class="t">What a dictionary owes you</span><span class="g">Alternatives</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part V</p><h2><a href="part-p5.html">Circuits</a></h2><p>How units compose into a mechanism</p></div><ol class="toc-list"><li><a href="ch19.html"><span class="n">19</span><span class="t">Discovery on the computational graph</span><span class="g">Circuits I</span><span class=lab>Lab 16</span></a></li><li><a href="ch20.html"><span class="n">20</span><span class="t">Replacement models and attribution graphs</span><span class="g">Circuits II</span><span class=lab>Lab 17</span></a></li><li><a href="ch21.html"><span class="n">21</span><span class="t">Causal verification</span><span class="g">Circuits III</span><span class=lab>Lab 18</span></a></li><li><a href="ch22.html"><span class="n">22</span><span class="t">A framework for evaluating mechanistic claims</span><span class="g">The five dimensions</span><span class=lab>Lab 19</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part VI</p><h2><a href="part-p6.html">Reading a representation</a></h2><p>Decoding, verbalising, and the limits of both</p></div><ol class="toc-list"><li><a href="ch23.html"><span class="n">23</span><span class="t">Logit lens and tuned lens</span><span class="g">Decoding I</span><span class=lab>Lab 20</span></a></li><li><a href="ch24.html"><span class="n">24</span><span class="t">The Jacobian lens</span><span class="g">Decoding II</span></a></li><li><a href="ch25.html"><span class="n">25</span><span class="t">Verbalisation: Patchscopes and LatentQA</span><span class="g">Decoding III</span><span class=lab>Lab 21</span></a></li><li><a href="ch26.html"><span class="n">26</span><span class="t">Probing and its discontents</span><span class="g">Readability is not use</span><span class=lab>Lab 22</span></a></li><li><a href="ch27.html"><span class="n">27</span><span class="t">Diffing, localisation, and steering</span><span class="g">Compare, find, push</span><span class=lab>Lab 23</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part VII</p><h2><a href="part-p7.html">Time and data</a></h2><p>Where mechanisms come from, and what put them there</p></div><ol class="toc-list"><li><a href="ch28.html"><span class="n">28</span><span class="t">Learning dynamics</span><span class="g">Mechanisms have histories</span><span class=lab>Lab 24</span></a></li><li><a href="ch29.html"><span class="n">29</span><span class="t">Training data attribution</span><span class="g">Which examples did this?</span><span class=lab>Lab 25</span></a></li><li><a href="ch30.html"><span class="n">30</span><span class="t">Interpretability by design</span><span class="g">Build it readable</span><span class=lab>Lab 26</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part VIII</p><h2><a href="part-p8.html">Orientations</a></h2><p>Six ways to do this work, and how to choose</p></div><ol class="toc-list"><li><a href="ch31.html"><span class="n">31</span><span class="t">Six orientations</span><span class="g">Contracts, not tribes</span></a></li><li><a href="ch32.html"><span class="n">32</span><span class="t">Automated interpretability and agents</span><span class="g">Scaling the instrument</span><span class=lab>Lab 27</span></a></li><li><a href="ch33.html"><span class="n">33</span><span class="t">Choosing an orientation</span><span class="g">The decision framework</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part IX</p><h2><a href="part-p9.html">Safety</a></h2><p>From understanding to intervention, and the risks of the attempt</p></div><ol class="toc-list"><li><a href="ch34.html"><span class="n">34</span><span class="t">Why internals, for safety</span><span class="g">The case for intervention</span></a></li><li><a href="ch35.html"><span class="n">35</span><span class="t">Erasure, editing, steering, monitoring</span><span class="g">Interventions</span><span class=lab>Lab 28</span></a></li><li><a href="ch36.html"><span class="n">36</span><span class="t">The risks of interpretability</span><span class="g">When the instrument lies</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part X</p><h2><a href="part-p10.html">The edge of the map</a></h2><p>What these techniques cannot prove, and where the work goes next</p></div><ol class="toc-list"><li><a href="ch37.html"><span class="n">37</span><span class="t">What these techniques cannot prove</span><span class="g">The negative space</span></a></li><li><a href="ch38.html"><span class="n">38</span><span class="t">The future of the work</span><span class="g">Where it goes</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part XI</p><h2><a href="part-p11.html">A research programme</a></h2><p>Ten experiments, designed to be run</p></div><ol class="toc-list"><li><a href="ch39.html"><span class="n">39</span><span class="t">Ten experiments</span><span class="g">The research programme</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part XII</p><h2><a href="part-p12.html">Extensions</a></h2><p>Where the survey stops, and what lies just past it</p></div><ol class="toc-list"><li><a href="ch40.html"><span class="n">40</span><span class="t">When the input is an image</span><span class="g">Multimodal interpretability</span></a></li><li><a href="ch41.html"><span class="n">41</span><span class="t">Reasoning traces and their faithfulness</span><span class="g">Chain-of-thought</span></a></li><li><a href="ch42.html"><span class="n">42</span><span class="t">Agents, tools, and long horizons</span><span class="g">Beyond one token</span></a></li><li><a href="ch43.html"><span class="n">43</span><span class="t">Beyond the transformer</span><span class="g">Architecture transfer</span></a></li><li><a href="ch44.html"><span class="n">44</span><span class="t">Embeddings, retrieval and memory</span><span class="g">The context interface</span></a></li><li><a href="ch45.html"><span class="n">45</span><span class="t">Fine-tuning and model diffing</span><span class="g">Comparative interpretability</span></a></li><li><a href="ch46.html"><span class="n">46</span><span class="t">Editing, unlearning and control</span><span class="g">Interventions</span></a></li><li><a href="ch47.html"><span class="n">47</span><span class="t">Evaluation infrastructure</span><span class="g">How the field checks itself</span></a></li><li><a href="ch48.html"><span class="n">48</span><span class="t">A field guide</span><span class="g">Starting work</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Part XIII</p><h2><a href="part-p13.html">Case studies</a></h2><p>Mechanisms, taken apart</p></div><ol class="toc-list"><li><a href="ch49.html"><span class="n">49</span><span class="t">Induction, end to end</span><span class="g">Case study 1</span></a></li><li><a href="ch50.html"><span class="n">50</span><span class="t">Indirect object identification</span><span class="g">Case study 2</span></a></li><li><a href="ch51.html"><span class="n">51</span><span class="t">Grokking and progress measures</span><span class="g">Case study 3</span></a></li><li><a href="ch52.html"><span class="n">52</span><span class="t">Refusal is a direction</span><span class="g">Case study 4</span></a></li><li><a href="ch53.html"><span class="n">53</span><span class="t">Backdoors, triggers and probes</span><span class="g">Case study 5</span></a></li><li><a href="ch54.html"><span class="n">54</span><span class="t">Steering, and what it does not show</span><span class="g">Case study 6</span></a></li><li><a href="ch55.html"><span class="n">55</span><span class="t">Superposition in a toy model</span><span class="g">Case study 7</span></a></li><li><a href="ch56.html"><span class="n">56</span><span class="t">Dictionaries at scale</span><span class="g">Case study 8</span></a></li><li><a href="ch57.html"><span class="n">57</span><span class="t">What a fine-tune changes</span><span class="g">Case study 9</span></a></li><li><a href="ch58.html"><span class="n">58</span><span class="t">Reading a reasoning trace</span><span class="g">Case study 10</span></a></li><li><a href="ch59.html"><span class="n">59</span><span class="t">The paraphrase gap</span><span class="g">Case study 11</span></a></li><li><a href="ch60.html"><span class="n">60</span><span class="t">Logit lens and tuned lens</span><span class="g">Case study 12</span></a></li><li><a href="ch61.html"><span class="n">61</span><span class="t">Feature absorption</span><span class="g">Case study 13</span></a></li><li><a href="ch62.html"><span class="n">62</span><span class="t">Q and K composition</span><span class="g">Case study 14</span></a></li><li><a href="ch63.html"><span class="n">63</span><span class="t">Retrieval heads in long context</span><span class="g">Case study 15</span></a></li><li><a href="ch64.html"><span class="n">64</span><span class="t">The MLP as a key-value memory</span><span class="g">Case study 16</span></a></li><li><a href="ch65.html"><span class="n">65</span><span class="t">Copy suppression</span><span class="g">Case study 17</span></a></li><li><a href="ch66.html"><span class="n">66</span><span class="t">Bias, located</span><span class="g">Case study 18</span></a></li><li><a href="ch67.html"><span class="n">67</span><span class="t">A vision circuit, replicated</span><span class="g">Case study 19</span></a></li><li><a href="ch68.html"><span class="n">68</span><span class="t">Heads or features: two accounts of one behaviour</span><span class="g">Case study 20</span></a></li><li><a href="ch69.html"><span class="n">69</span><span class="t">A replication that failed</span><span class="g">Case study 21</span></a></li><li><a href="ch70.html"><span class="n">70</span><span class="t">A monitor, costed</span><span class="g">Case study 22</span></a></li><li><a href="ch71.html"><span class="n">71</span><span class="t">Agents that do the interpreting</span><span class="g">Case study 23</span></a></li><li><a href="ch72.html"><span class="n">72</span><span class="t">A classifier that is not a language model</span><span class="g">Case study 24</span></a></li><li><a href="ch73.html"><span class="n">73</span><span class="t">The state of the field, read honestly</span><span class="g">Case study 25</span></a></li></ol></section><section class="toc-part"><div class="toc-head"><p class="eyebrow">Apparatus</p><h2>Labs and appendices</h2><p>Twenty-eight runnable experiments and the reference material needed to read the claims.</p></div><ol class="toc-list"><li><a href="../labs/lab01.html"><span class="n">L01</span><span class="t">The safety case audit</span><span class="g">What evidence does a safety claim actually rest on?</span></a></li><li><a href="../labs/lab02.html"><span class="n">L02</span><span class="t">A backdoor you can see, and one you cannot</span><span class="g">When does behavioural evaluation fail to detect a hidden objective?</span></a></li><li><a href="../labs/lab03.html"><span class="n">L03</span><span class="t">Two models, one behaviour</span><span class="g">Can identical accuracy hide different mechanisms?</span></a></li><li><a href="../labs/lab04.html"><span class="n">L04</span><span class="t">The polysemantic neuron</span><span class="g">How much of a neuron&#x27;s variance is one concept?</span></a></li><li><a href="../labs/lab05.html"><span class="n">L05</span><span class="t">Attention as a lookup table</span><span class="g">How close is a real head to its QK/OV description?</span></a></li><li><a href="../labs/lab06.html"><span class="n">L06</span><span class="t">A circuit you can break</span><span class="g">Does removing a subgraph remove the behaviour?</span></a></li><li><a href="../labs/lab07.html"><span class="n">L07</span><span class="t">Directions that mean something</span><span class="g">Is a concept linearly separable, and is the direction causal?</span></a></li><li><a href="../labs/lab08.html"><span class="n">L08</span><span class="t">Superposition in 2D</span><span class="g">When does a toy model pack more features than dimensions?</span></a></li><li><a href="../labs/lab09.html"><span class="n">L09</span><span class="t">Can it tell you what it knows?</span><span class="g">How calibrated is a model&#x27;s self-report about its own activations?</span></a></li><li><a href="../labs/lab10.html"><span class="n">L10</span><span class="t">Do features transfer?</span><span class="g">How much of a feature found in one model exists in another?</span></a></li><li><a href="../labs/lab11.html"><span class="n">L11</span><span class="t">Train a dictionary</span><span class="g">What does an SAE recover, and at what cost?</span></a></li><li><a href="../labs/lab12.html"><span class="n">L12</span><span class="t">The baseline moved</span><span class="g">Do SAE variants improve dictionaries, or improve metrics?</span></a></li><li><a href="../labs/lab13.html"><span class="n">L13</span><span class="t">Absorption, by hand</span><span class="g">How often does a specific feature hide inside a general one?</span></a></li><li><a href="../labs/lab14.html"><span class="n">L14</span><span class="t">Transcoders versus SAEs</span><span class="g">Which unit is better for circuit work?</span></a></li><li><a href="../labs/lab15.html"><span class="n">L15</span><span class="t">Induction, through a dictionary</span><span class="g">Does a dictionary find the induction mechanism?</span></a></li><li><a href="../labs/lab16.html"><span class="n">L16</span><span class="t">Prune the graph</span><span class="g">How small a subgraph preserves the behaviour?</span></a></li><li><a href="../labs/lab17.html"><span class="n">L17</span><span class="t">Rebuild the model, then read it</span><span class="g">How faithful is a replacement model?</span></a></li><li><a href="../labs/lab18.html"><span class="n">L18</span><span class="t">Four ways to verify a circuit</span><span class="g">Do necessity, sufficiency and abstraction agree?</span></a></li><li><a href="../labs/lab19.html"><span class="n">L19</span><span class="t">Score a claim</span><span class="g">Can the five-dimension protocol separate good claims from bad?</span></a></li><li><a href="../labs/lab20.html"><span class="n">L20</span><span class="t">The lens that lies early</span><span class="g">Where does the logit lens become trustworthy?</span></a></li><li><a href="../labs/lab21.html"><span class="n">L21</span><span class="t">Ask the model about its own state</span><span class="g">When does verbalisation beat a probe, and when does it confabulate?</span></a></li><li><a href="../labs/lab22.html"><span class="n">L22</span><span class="t">The probe that reads nothing useful</span><span class="g">How often is decodable information unused?</span></a></li><li><a href="../labs/lab23.html"><span class="n">L23</span><span class="t">Steer, and check the side effects</span><span class="g">What else changes when you push a direction?</span></a></li><li><a href="../labs/lab24.html"><span class="n">L24</span><span class="t">Watch a mechanism appear</span><span class="g">Can you see induction form before it works?</span></a></li><li><a href="../labs/lab25.html"><span class="n">L25</span><span class="t">Which example did this?</span><span class="g">How faithful is an influence estimate?</span></a></li><li><a href="../labs/lab26.html"><span class="n">L26</span><span class="t">Buy interpretability with accuracy</span><span class="g">What is the exchange rate?</span></a></li><li><a href="../labs/lab27.html"><span class="n">L27</span><span class="t">An agent that explains features</span><span class="g">How often is an automated explanation right?</span></a></li><li><a href="../labs/lab28.html"><span class="n">L28</span><span class="t">Erase, edit, and break it</span><span class="g">Does an intervention survive an adversary?</span></a></li><li><a href="../appendix/app-notation.html"><span class="n">¶</span><span class="t">Notation and symbols</span><span class="g">Appendix A</span></a></li><li><a href="../appendix/app-evidence.html"><span class="n">¶</span><span class="t">The evidence ladder</span><span class="g">Appendix B</span></a></li><li><a href="../appendix/app-glossary.html"><span class="n">¶</span><span class="t">Glossary</span><span class="g">Appendix C</span></a></li><li><a href="../appendix/app-repro.html"><span class="n">¶</span><span class="t">Reproduction and compute</span><span class="g">Appendix D</span></a></li><li><a href="../appendix/app-math.html"><span class="n">¶</span><span class="t">The mathematics, written out</span><span class="g">Appendix F</span></a></li><li><a href="../appendix/app-worked.html"><span class="n">¶</span><span class="t">Twelve worked analyses</span><span class="g">Appendix G</span></a></li><li><a href="../appendix/app-kaggle.html"><span class="n">¶</span><span class="t">The Kaggle field guide</span><span class="g">Appendix H</span></a></li><li><a href="../appendix/app-data.html"><span class="n">¶</span><span class="t">Datasets, models and tools</span><span class="g">Appendix I</span></a></li><li><a href="../appendix/app-questions.html"><span class="n">¶</span><span class="t">Forty questions for a mechanistic claim</span><span class="g">Appendix J</span></a></li><li><a href="../appendix/app-method.html"><span class="n">¶</span><span class="t">How this edition was made</span><span class="g">Appendix K</span></a></li><li><a href="../appendix/app-labs.html"><span class="n">¶</span><span class="t">The twenty-eight labs, at a glance</span><span class="g">Appendix L</span></a></li><li><a href="../appendix/app-history.html"><span class="n">¶</span><span class="t">A short history</span><span class="g">Appendix M</span></a></li><li><a href="../appendix/app-objections.html"><span class="n">¶</span><span class="t">Fifteen objections, answered</span><span class="g">Appendix N</span></a></li><li><a href="../appendix/app-course.html"><span class="n">¶</span><span class="t">A twelve-week course</span><span class="g">Appendix O</span></a></li><li><a href="../appendix/app-map.html"><span class="n">¶</span><span class="t">The survey, mapped to this book</span><span class="g">Appendix P</span></a></li><li><a href="../appendix/app-writing.html"><span class="n">¶</span><span class="t">Writing it up</span><span class="g">Appendix Q</span></a></li><li><a href="../appendix/app-summary.html"><span class="n">¶</span><span class="t">The book on one page</span><span class="g">Appendix R</span></a></li><li><a href="../appendix/app-refs.html"><span class="n">¶</span><span class="t">References</span><span class="g">Appendix E</span></a></li></ol></section></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

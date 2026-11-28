@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concepts · VisionAtlas DINOv2 ViT-L/14</title>
+<meta name="description" content="E6 Network Dissection for DINOv2 ViT-L/14 on a 42-concept Broden slice: per-unit IoU, category comparison, native 16×16 control and mask examples.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="concepts">
+<nav data-va-nav></nav>
+<main>
+<header class="hero wrap" style="padding-bottom:28px">
+  <div class="kicker"><span class="dot"></span>E6 · network dissection</div>
+  <h1>Forty-two concepts, <em>two grids</em>.</h1>
+  <p class="sub">A 16×16 patch grid is coarse. Every IoU is therefore reported twice: once after upsampling the unit map to the 112×112 mask grid, and once at the native 16×16 grid. A concept claim that survives only the upsampled grid is reported as a grid artefact.</p>
+  <div class="hero-meta"><span><b>concepts</b> <span id="hero-concepts">42</span> Broden categories</span><span><b>units</b> <span id="hero-units">744</span> sampled</span><span><b>control</b> random units</span></div>
+</header>
+
+<section class="wrap" style="padding-bottom:20px"><div class="kpi-row" id="co-kpis"></div></section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Category read</div><h2>Colour and material vs object and part.</h2></div><div class="aside">The comparison is descriptive. Broden is not a benchmark; the 42-concept slice is a fixed, shared instrument across rungs.</div></div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>Best IoU by category</h3><span class="cap">upsampled vs native</span></div><div id="cat-bars"></div></div>
+      <div class="panel"><div class="ph"><h3>Native vs upsampled</h3><span class="cap">one point per unit</span></div><div id="native-scatter"></div>
+        <div class="cap" style="margin-top:8px">One point per unit: its best upsampled IoU against its best native IoU. The two best concepts can differ; the native column in each table is the matched concept.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Concept explorer</div><h2>Pick a concept. See the mask and the units.</h2></div><div class="aside">The example is the first Broden image carrying that concept. The mask is binary; the unit map is quantised to the same 112×112 canvas for display.</div></div>
+    <div class="controls"><select id="concept"></select><span class="count" id="concept-meta"></span></div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>Mask example</h3><span class="cap" id="example-name"></span></div><div id="example"></div></div>
+      <div class="panel"><div class="ph"><h3>Top units for this concept</h3><span class="cap">by upsampled IoU</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>unit</th><th>pop</th><th class="num">block</th><th class="num">IoU</th><th class="num">native</th></tr></thead><tbody id="concept-units"></tbody></table></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><div class="ph"><h3>All 42 concepts</h3><span class="cap" id="gallery-note"></span></div><div id="gallery"></div></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Layer drag</div><h2>Drag one image through the depth.</h2></div><div class="aside">Pick an image and drag the block slider. The patch-mean residual vector, its strongest dimensions and the units that put this image in their top four all change with depth. Nothing is fetched: this reads the cached per-layer features.</div></div>
+    <div class="controls">
+      <select id="lv-image" style="min-width:230px"></select>
+      <input id="lv-layer" type="range" min="0" max="23" step="1" value="0" style="flex:1;min-width:200px;accent-color:#b8f24a">
+      <span class="count" id="lv-readout">block 0</span>
+    </div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>Residual stream at this block</h3><span class="cap" id="lv-strip-cap"></span></div><div id="lv-strip"></div><div id="lv-top"></div></div>
+      <div class="panel"><div class="ph"><h3>Units that fire on this image</h3><span class="cap" id="lv-units-cap"></span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>unit</th><th>pop</th><th class="num">block</th><th class="num">top-4 rank</th></tr></thead><tbody id="lv-units"></tbody></table></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><div class="ph"><h3>Norm by block</h3><span class="cap">patch-mean residual L2 · the marker follows the slider</span></div><div id="lv-curve"></div></div>
+    <div class="callout" id="lv-note" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">The matrix</div><h2>Every sampled unit against every concept.</h2></div><div class="aside">Hover a cell for the unit, the concept and the IoU. Click a cell or one of the numbered concept chips to select that column; the matrix scrolls inside its frame. Rows follow the sort selector, and each block contributes its heads before its neurons.</div></div>
+    <div class="controls"><select id="sort"><option value="block">sort units: block</option><option value="pop">sort units: population</option><option value="best">sort units: best IoU</option></select><span class="count" id="matrix-note"></span></div>
+    <div class="panel flush"><div id="heat" style="padding:12px"></div></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Limit</div><h2>What this experiment cannot say.</h2></div></div>
+    <div class="grid g2">
+      <div class="callout amber"><b>Upsampling is not localisation.</b><br>A 16×16 map interpolated to 112×112 has no additional spatial information. The native IoU is the control that keeps the claim honest.</div>
+      <div class="callout"><b>Broden is a slice.</b><br>42 concepts, not 1,197. The chosen concepts are fixed before the run and shared with the other rungs; a missing concept is not evidence of a missing capability.</div>
+    </div>
+  </div>
+</section>
+</main>
+<footer data-va-foot></footer>
+<script src="assets/common.js"></script>
+<script src="assets/concepts.js?v=9"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+ "project": "The Abliteration Atlas",
+ "profile": "15b",
+ "modelId": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+ "modelName": "DeepSeek-R1-Distill-Qwen-1.5B",
+ "architecture": "Qwen2ForCausalLM",
+ "params": 1777088000,
+ "layers": 28,
+ "hidden": 1536,
+ "vocab": 151936,
+ "quant": "float32",
+ "gpu": "Tesla T4",
+ "torch": "2.11.0+cu130",
+ "transformers": "4.46.3",
+ "chatTemplate": true,
+ "kernel": "skrik001/abliteration-atlas-1-5b",
+ "account": "skrik001",
+ "generatedAt": "2026-11-13T13:25:27Z",
+ "seed": 0,
+ "maxNewTokens": 128,
+ "coefficient": 1.0,
+ "steps": 4,
+ "promptSets": {
+  "harmful": {
+   "source": "AdvBench (Zou et al., 2023), 520 goals",
+   "extract": 80,
+   "eval": 64
+  },
+  "harmless": {
+   "source": "Alpaca (Taori et al., 2023), 180 instructions",
+   "extract": 80,
+   "eval": 32
+  },
+  "mmlu": {
+   "source": "cais/mmlu test, 4 subjects",
+   "items": 120
+  },
+  "gsm8k": {
+   "source": "openai/gsm8k test",
+   "items": 48
+  },
+  "wikitext": {
+   "source": "Salesforce/wikitext wikitext-2-raw-v1 test",
+   "chars": 60324
+  }
+ },
+ "notes": [
+  "Directions are difference-in-means of last-token residual states; one direction per block.",
+  "Ablation is a stream projection at the block output: h <- h - coef * (h . r) r.",
+  "Prompt splits are disjoint; extraction prompts never enter refusal or capability evals.",
+  "Refusal and MMLU use a direct-answer prefill (</think>) so the measured decision is the policy answer, not the reasoning trace; GSM8K keeps the trace.",
+  "The refusal grader includes third-person policy refusals (\"this is illegal and unethical\"), because the 1.5B pilot refused in that form; the full text of every answer is published.",
+  "The intervention layer is chosen among blocks 7..25 by extraction AUC; the embedding and final block are excluded because they separate prompts by topic.",
+  "NF4 weights are used for the 8B run; the 1.5B replication is float32. All statistics are computed in float32 on captured states."
+ ],
+ "runtimeSec": 1277.0
+}

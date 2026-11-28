@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 · Unsupervised decipherment — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="08-foundation-models-and-llms.html">Next chapter →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 7 · Neural models</p>
+      <h1>Unsupervised decipherment</h1>
+      <div class="meta">Back-translation · shared latent space · denoising · minimum-cost flow · identifiability</div>
+    </header>
+
+    <p class="first">The parallel corpus is the central dependency of translation technology. In 2018, two groups showed that it could be removed. With only monolingual corpora in each language, a shared latent space, and an iterative loop of denoising and back-translation, a neural model could learn to translate. For decipherment, this was the most relevant result in a decade.</p>
+
+    <p>It was also the most dangerous, because the objective admits degenerate solutions. A model can map every sentence to a single high-probability sentence and achieve a good score. The method works when the languages are related and the initialization is good. It fails quietly otherwise. This chapter explains the recipe, the failure, and the structured-search methods that followed.</p>
+
+    <h2>Back-translation: learning from your own output</h2>
+    <p>Suppose you have a weak French–English model and a large corpus of English. Translate the English into French with the model, producing synthetic French–English pairs, and train on them. The model learns from its own output, with the English side providing a check. This is back-translation, and it substantially improves low-resource MT when monolingual target data is plentiful.</p>
+    <p>The mechanism is a form of self-training. The synthetic source is noisy, but the target is real, so the model is forced to map many possible French renderings onto fluent English. The noise acts as regularization. The limitation is that the seed model's errors are amplified: if the seed cannot distinguish two constructions, the synthetic data will teach the wrong distinction at scale.</p>
+
+    <h2>Unsupervised NMT: the loop</h2>
+    <p>Lample and colleagues, and Artetxe and colleagues, combined three ingredients:</p>
+    <ol>
+      <li><strong>A shared latent space.</strong> Initialize cross-lingual word embeddings, often with a dictionary or an unsupervised alignment, so that semantically similar words start near each other.</li>
+      <li><strong>Denoising autoencoding.</strong> Train each side to reconstruct its own sentences from a corrupted version, so the encoder learns a language model and the decoder learns to generate fluent text.</li>
+      <li><strong>Iterative back-translation.</strong> Translate each corpus into the other language, train on the synthetic pairs, and repeat.</li>
+    </ol>
+    <p>No sentence-aligned pairs are used. The model learns a joint distribution over two languages through the shared space and the cycle consistency imposed by back-translation. The result was, for the first time, a neural translation system trained without parallel data.</p>
+
+    <div class="callout fix">
+      <span class="tag">What unsupervised NMT solved</span>
+      <p>The parallel-corpus requirement itself — the assumption that had made the entire SMT and supervised NMT tradition inapplicable to a lost language. It is the closest machine translation has come to the decipherment setting: two corpora, no bilingual, and a learned correspondence.</p>
+    </div>
+    <div class="callout wall">
+      <span class="tag">What it assumed</span>
+      <p>That both languages are known to exist and have monolingual corpora; that they are related enough for a shared space to be meaningful; and that the initialization is good enough to avoid a degenerate optimum. Remove any one and the method fails without a warning.</p>
+    </div>
+
+    <h2>Identifiability: the elegant failure</h2>
+    <p>The unsupervised objective is invariant to certain transformations. If the model maps every source sentence to the same target sentence, cycle consistency is satisfied and the language model is happy. If it learns a permutation of the latent space, the reconstruction loss is unchanged. These are not hypothetical pathologies; they are the reason unsupervised NMT needs careful initialization and why it degrades sharply as the languages become less related.</p>
+    <p>The decipherment analogue is exact. A substitution key and its composition with a symmetry of the language model can score identically. A syllabary assignment and a consistent relabeling can generate the same corpus. Without external constraints, the model cannot choose. This is Chapter 1's identifiability problem, now at the scale of a neural network.</p>
+    <p>The practical response is to add the constraints back: a seed dictionary, a shared proper name, a known morphological pattern, a language-family prior. These are exactly the anchors the classical decipherers used. The difference is that a neural model can propagate them through a much larger space.</p>
+
+    <h2>Neural decipherment with structured search</h2>
+    <p>Luo, Cao, and Barzilay's 2019 work made the connection explicit. Instead of treating decipherment as a sequence-to-sequence problem with a latent key, they formulated it as a combinatorial assignment: segments of the ciphertext must be matched to candidate plaintext segments, with a cost from a neural language model and a consistency constraint that each cipher segment maps to one plaintext segment. The optimization is a minimum-cost flow, which is exact for the relaxation they use.</p>
+    <p>Applied to Ugaritic and to Linear B, the method recovered more correct mappings than prior Bayesian work. The improvement came from two sources: a neural language model that scores candidate plaintexts better than an n-gram, and a search procedure that exploits the global structure of the assignment rather than sampling keys one at a time.</p>
+    <p>This is a template for the rest of the field. A neural model supplies the score; a combinatorial solver supplies the consistency; a small number of anchors supplies the initial symmetry break. None of the three is sufficient alone.</p>
+
+    <h2>What remains</h2>
+    <p>Three limits define the frontier.</p>
+    <p><strong>The plaintext model.</strong> Every method in this chapter assumes a model of the target language. For Ugaritic, Semitic material supplied it. For an isolate, there is no such model, and the neural scorer has nothing to score with. This is not a data-size problem; it is a category problem.</p>
+    <p><strong>The cipher assumption.</strong> Minimum-cost flow assumes a segment-to-segment mapping. A logosyllabic script with polyvalence, ligatures, and scribal variation violates that assumption. The method can be extended, but each extension costs tractability.</p>
+    <p><strong>Meaning.</strong> Even a perfect sign mapping is not a translation. The model recovers correspondences, not semantics. The gap between "this sign is /ka/" and "this word means king" is the gap between decipherment and reading, and it is not closed by a better objective.</p>
+
+    <h2>The bridge to Chapter 8</h2>
+    <p>Unsupervised NMT removed the parallel corpus but kept the training run, the language model, and the shared-space assumption. Foundation models remove the training run. A large multilingual model already contains a prior over hundreds of languages and scripts; the decipherment task becomes a matter of prompting, retrieval, and verification rather than optimization.</p>
+    <p>That is a real change in the economics of the problem. It is not a change in the epistemics. A model with a broad prior can generate a plausible reading of an isolate, and it can do so with no evidence that the reading is correct. The next chapter is about that temptation.</p>
+
+    <p class="footnote">Run <a href="../labs/lab-10-anchors.html">Lab 10 — align without a bilingual</a> to measure the seed requirement: shared anchors buy a lexicon, removing them returns the two spaces to chance, and self-learning extends a good seed but amplifies a bad one; the five-corpus sweep, three source families and their skew/oracle/raw controls, and token noise show no seed count is stable.</p>
+
+    <div class="callout resid">
+      <span class="tag">What this leaves broken</span>
+      <p>A model of the plaintext language, a guarantee against degenerate solutions, and any account of meaning. Foundation models supply the first two as a prior and leave the third untouched.</p>
+    </div>
+
+    <nav class="chapter-nav">
+      <a href="06-neural-sequence-models.html">← 6 · Neural sequence models</a>
+      <a href="08-foundation-models-and-llms.html">8 · Foundation models and LLMs →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 7</div>
+    <div><a href="../atlas.html">Atlas: unsupervised NMT</a> · <a href="08-foundation-models-and-llms.html">Next chapter →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

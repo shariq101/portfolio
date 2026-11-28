@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone &amp; assessment — The Measurement Engine</title>
+<meta name="description" content="Weeks 15–16: evaluate something unevaluated, write the eval card, and have a stranger reproduce one number from your artefacts.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="capstone">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Weeks 15–16 <em>·</em> Part IV · Practice</p>
+    <h1>Capstone &amp; assessment
+      <span class="sub">Evaluate something nobody has evaluated, defend the number, and let a stranger reproduce it.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Weight</dt><dd>30% of the course</dd></div>
+      <div><dt>Form</dt><dd>Artefact + eval card + 20-minute defence</dd></div>
+      <div><dt>Team size</dt><dd>Two, or solo with instructor approval</dd></div>
+      <div><dt>Hard requirement</dt><dd>Independent reproduction of one number</dd></div>
+    </div>
+
+    <p class="lead">
+      The capstone is not “run a benchmark”. It is: find a question about a system that nobody has
+      answered with evidence, design the measurement, execute it, and produce artefacts good enough
+      that someone else can recompute your headline number without your help. The last part is what
+      distinguishes this from every other course project you have done.
+    </p>
+
+    <h2>The three archetypes</h2>
+    <p>
+      Pick one. Each has a different failure mode, and you should choose the one whose failure mode
+      you are most prepared to handle.
+    </p>
+    <h3>A · The audit</h3>
+    <p>
+      Take a published claim — a paper, a leaderboard entry, a vendor's blog post — and attempt to
+      reproduce it. Report the gap, localise it, and characterise the sensitivity of the claim to
+      the protocol. <em>Failure mode:</em> you cannot get access to the model or the data, and the
+      project becomes a literature review. <em>Mitigation:</em> choose a claim with an open-weight
+      checkpoint or a published samples file.
+    </p>
+    <h3>B · The instrument</h3>
+    <p>
+      Build an evaluation for a capability that has no benchmark: a specific domain task, a
+      specific failure mode, a specific deployment decision. You must produce the item pool, the
+      scoring rule, the contamination story, and the validity argument. <em>Failure mode:</em>
+      the benchmark is too easy, too small, or measures format compliance.
+      <em>Mitigation:</em> pilot on 30 items and read every output before scaling.
+    </p>
+    <h3>C · The infrastructure</h3>
+    <p>
+      Extend a harness in a way that changes what can be measured: cluster-robust intervals
+      everywhere, a trajectory recorder with replay, a contamination probe with a reported ROC, an
+      adapter for a backend whose API lacks log-probs. <em>Failure mode:</em> the contribution is
+      invisible because there is no demonstration. <em>Mitigation:</em> pair it with a small
+      evaluation that the infrastructure makes possible and that was not possible before.
+    </p>
+
+    <h2>Timeline</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>When</th><th>Milestone</th><th>What is due</th><th>Feedback</th></tr></thead>
+        <tbody>
+          <tr><td>Week 10</td><td>Proposal</td><td>One page: decision, construct, observable, contamination story, compute budget</td><td>Written, within a week</td></tr>
+          <tr><td>Week 12</td><td>Pilot</td><td>30 items, read by hand, with the parser fixed at least twice</td><td>15-minute meeting</td></tr>
+          <tr><td>Week 13</td><td>Pre-registration</td><td>Primary metric, comparison, sample size, stopping rule — frozen</td><td>Automatic if on time</td></tr>
+          <tr><td>Week 15</td><td>Full run</td><td>Samples, eval card draft, variance components</td><td>Desk check</td></tr>
+          <tr><td>Week 16</td><td>Defence</td><td>Artefacts, eval card, reproduction report from a peer</td><td>Panel</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box watch">
+      <span class="label">The pre-registration is binding</span>
+      <p>
+        After week 13 you may change the primary metric only by writing a paragraph explaining what
+        you saw that made you change it, and that paragraph is graded. Changing a metric after
+        seeing the results is the most common form of self-deception in empirical work, and the
+        only defence is to make the change expensive and visible. This is not bureaucracy; it is the
+        course's central skill applied to you.
+      </p>
+    </div>
+
+    <h2>Deliverables</h2>
+    <ol>
+      <li><strong>The artefact.</strong> Repository, pinned environment, one command that
+      reproduces the headline number from the samples file alone.</li>
+      <li><strong>The eval card.</strong> Every field filled or explicitly marked unknown with a
+      reason (Week 7's schema).</li>
+      <li><strong>The samples.</strong> Per-item records for every reported number, with rendered
+      contexts, per-candidate or per-turn data, and the metric values.</li>
+      <li><strong>The report.</strong> Six pages maximum: claim, design, results with intervals,
+      sensitivity analysis, contamination analysis, limitations.</li>
+      <li><strong>The reproduction report.</strong> Written by a peer who was given only your
+      artefacts. What they could reproduce, what they could not, and what they had to guess. This
+      document is graded as part of <em>your</em> project.</li>
+    </ol>
+
+    <h2>Rubric</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Criterion</th><th class="num">Weight</th><th>Distinction</th><th>Pass</th></tr></thead>
+        <tbody>
+          <tr><td>Construct &amp; design</td><td class="num">25%</td><td>The decision is real; the construct is defined against alternatives; the sample size follows from a power calculation</td><td>The task is sensible and the metric matches the answer space</td></tr>
+          <tr><td>Execution</td><td class="num">20%</td><td>Per-item logs, pinned environment, replayable; parser validated</td><td>Runs end to end; samples exist</td></tr>
+          <tr><td>Inference</td><td class="num">25%</td><td>Paired, clustered where needed; variance components reported; rank intervals</td><td>An interval is reported and is not obviously wrong</td></tr>
+          <tr><td>Sensitivity &amp; contamination</td><td class="num">15%</td><td>Protocol sweep with the interaction shown; probe with reported sensitivity</td><td>One alternative protocol and one probe attempted</td></tr>
+          <tr><td>Reproducibility</td><td class="num">15%</td><td>Peer reproduced the headline number with no questions; the one gap is documented</td><td>Peer reproduced it after one round of questions</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box def">
+      <span class="label">The distinction criterion, stated plainly</span>
+      <p>
+        A distinction capstone contains at least one sentence of the form: “we expected X, we
+        observed Y, and the difference is explained by Z, which we verified by W”. Everything else
+        is execution. The sentence is the project.
+      </p>
+    </div>
+
+    <h2>Examples that worked</h2>
+    <dl class="kv">
+      <dt>Audit</dt><dd>Reproducing a vendor's “92% on a medical QA benchmark” and finding that 61% of the gain came from a parser that accepted the first mentioned option regardless of the model's stated answer. The contribution was the parser audit, not the number.</dd>
+      <dt>Instrument</dt><dd>A 400-item benchmark for whether a model follows a multi-step data-transformation instruction, with items generated from programs so that the gold answer is computable and contamination is bounded. The contribution was the difficulty-matched item pool plus the finding that accuracy is dominated by instruction length, not by reasoning depth.</dd>
+      <dt>Infrastructure</dt><dd>A trajectory recorder that replays an agent against a recorded tool layer, enabling deterministic re-scoring. The paired demonstration showed that 40% of an agent benchmark's variance came from environment flakiness rather than model behaviour.</dd>
+    </dl>
+
+    <h2>Examples that did not</h2>
+    <ul>
+      <li><strong>“We evaluate model X on benchmark Y.”</strong> No decision, no construct argument, no new evidence.</li>
+      <li><strong>“We build a benchmark and rank 12 models.”</strong> The ranking is the least interesting output; without item analysis and sensitivity it is a leaderboard entry, not a contribution.</li>
+      <li><strong>“We improve the harness's speed by 8×.”</strong> Real engineering, but no measurement claim, and therefore nothing to defend.</li>
+    </ul>
+
+    <h2>Defence format</h2>
+    <p>
+      Twenty minutes: eight of presentation, twelve of questions. The panel will ask, in this
+      order: What decision does this inform? What is the estimand? Why is that interval the right
+      one? What would change your conclusion? Show me one item's full record. What did your
+      contamination probe miss? The last question is the one most projects cannot answer, and
+      answering it well is worth more than any number in the report.
+    </p>
+
+    <div class="box ponder">
+      <span class="label">The three questions from Week 14, answered</span>
+      <ol class="small">
+        <li><strong>Why is the construct-validity disclaimer unavailable for agentic evals?</strong> Because an agent's success predicate is a statement about the world — files changed, tests passing, constraints respected — not about a string. Whoever writes the verifier has made a construct claim, and the harness cannot delegate it to the user the way a multiple-choice task can. The implication is that agentic benchmark authors need to publish validity arguments, not just environments.</li>
+        <li><strong>Can a metric be invariant to sampling budget?</strong> Not for a system whose success probability rises with attempts. The least-gameable normalisation is success at the <em>production</em> budget, reported alongside the cost, plus pass@k at a stated k for the diversity question. Reporting pass@k without the budget is the actual error, not the existence of the budget.</li>
+        <li><strong>Three products, two profiles.</strong> Autocomplete: pass@1 is everything (40% beats 45%? no — take 45%), and neither pass@20 matters. Code review bot: pass@1 dominates but a second opinion is cheap, so 45%/60% wins. Autonomous refactoring agent: 40%/75% means it can eventually get there and a human can select among attempts, which is often the better economics despite lower reliability — but only if attempts are cheap and selectable, which is a product question the metric cannot answer.</li>
+      </ol>
+    </div>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Capstone · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

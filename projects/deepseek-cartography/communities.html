@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experts that route together, units that fire together · DeepSeek Cartography</title>
+<meta name="description" content="Two graphs: co-routing among the 64 experts, and communities of units compared only on prompts where both experts could act.">
+<link rel="stylesheet" href="assets/styles.css?v=9">
+</head><body>
+<div id="banner" class="banner"></div>
+<header class="masthead">
+  <a class="brand" href="index.html">DeepSeek <span>Cartography</span></a>
+  <nav><a href="index.html" class="">Overview</a>
+<a href="census.html" class="">Census</a>
+<a href="topics.html" class="">Topics</a>
+<a href="communities.html" class="on">Communities</a>
+<a href="compare.html" class="">Compare</a>
+<a href="layers.html" class="">Layers</a>
+<a href="causal.html" class="">Intervention</a>
+<a href="mining.html" class="">Mining</a>
+<a href="polysemy.html" class="">Polysemy</a>
+<a href="method.html" class="">Method</a>
+<a href="runs.html" class="">Runs</a></nav>
+</header>
+<div class="hero">
+  <div class="kicker">03 · structure</div>
+  <h1>Experts that route together, units that fire together</h1>
+  <p class="dek">Two graphs: co-routing among the 64 experts, and communities of units compared only on prompts where both experts could act.</p>
+</div>
+<main>
+
+<section>
+  <div class="secno">01 · the gate</div>
+  <h2>Expert co-routing</h2>
+  <p>An edge means two experts are routed by the same prompts more often than their
+  individual loads predict (Jaccard ≥ 0.25). There is no dense analogue of this
+  graph: it describes the router, not the units.</p>
+  <div id="graph-cards" class="cards"></div>
+  <div class="figcard"><div id="expert-graph"></div></div>
+</section>
+<section class="bleed">
+  <div class="secno">02 · units</div>
+  <h2>Communities of co-active units</h2>
+  <p>Nodes are units with a domain association. The expectation is conditioned on
+  routing: a pair is compared only on prompts where both experts were routed.
+  Partitioning is Leiden CPM, swept over resolution, then tested against a
+  same-size random-set null for coherence and a weight-shuffling null for
+  modularity.</p>
+  <div class="figcard"><div id="neuron-graph"></div></div>
+</section>
+<section class="bleed">
+  <div class="secno">03 · stability</div>
+  <h2>Do these groups survive a different draw of prompts?</h2>
+  <p>The partition is a single fit on a single prompt bank. This check resamples the
+  bank twelve times — with replacement, and at 80% without replacement — recomputes
+  the same routing-conditioned graph and repartitions with identical settings, then
+  scores agreement with the reported partition by adjusted Rand index. The second
+  arm exists because the edge gate is a count: duplicated prompts raise co-fire
+  counts and let edges through that the full bank rejects.</p>
+  <div id="stability"></div>
+</section>
+
+</main>
+<footer>
+  <p>DeepSeek Cartography · all values are queries over <span class="mono">site/data/bundle.json</span>,
+  assembled from the measurement artifacts in <span class="mono">results/</span>. No number is typed in.</p>
+</footer>
+<script src="assets/app.js?v=17"></script>
+</body></html>

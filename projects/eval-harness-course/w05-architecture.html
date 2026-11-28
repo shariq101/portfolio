@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5 · Anatomy of a harness — The Measurement Engine</title>
+<meta name="description" content="The Task object, the LM interface, three request types, filters, aggregation, caching — and a 300-line harness you write yourself.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w05">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 05 <em>·</em> Part I · The Engine</p>
+    <h1>Anatomy of a harness
+      <span class="sub">An evaluation harness is an operating system for measurements. Its job is to make the rigorous path the easy path.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Paper §4 and §4.2; <code>lm-eval</code> <code>api/task.py</code></dd></div>
+      <div><dt>Lab</dt><dd>Write a 300-line harness</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 6</dd></div>
+      <div><dt>Tools</dt><dd>Instrument 06</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 4</span>
+      <p class="small"><strong>1.</strong> (a) Mistral-family models were instruction-tuned on lettered multiple-choice data, so MMLU-style formatting matches their training distribution; (b) the cloze format requires continuation scoring, where Mistral's tokenizer or its base-model priors are poorly matched. Distinguish by testing a third format (answer strings with an instruction) and by checking whether the gain survives when the base model is evaluated with the same template. <strong>2.</strong> Template variation usually dominates order variation, so (a) buys more information about the model's <em>level</em>, but (b) buys more information about the model's <em>stability</em>, and stability is what predicts deployment behaviour. If the decision is “which to ship”, buy (b) at 1,000 items and accept a wider absolute CI. <strong>3.</strong> On a benchmark where the model's prior already favours the wrong label, calibration can shift mass onto the gold label for reasons unrelated to the input; accuracy rises while the model's actual discrimination is unchanged. The metric rewards a marginal correction, not understanding.</p>
+    </div>
+
+    <p class="lead">
+      The paper's Section 4 names the problem the harness exists to solve: the
+      <strong>orchestration problem</strong>. Before a shared harness, “evaluate on ARC” meant
+      re-implementing ARC from a paper description, introducing subtle divergences, and then
+      comparing your numbers to numbers produced by a different implementation. The harness
+      converts a thousand local re-implementations into one shared implementation with one
+      protocol.
+    </p>
+
+    <h2>Two extension points, no more</h2>
+    <p>
+      The design is deliberately narrow. There are exactly two ways to extend it: a
+      <strong>Task</strong> (a dataset plus the logic to turn it into requests and scores) and an
+      <strong>LM</strong> (an adapter from the primitive operations to some inference stack).
+      Everything else — caching, batching, aggregation, reporting — is the harness's business, not
+      the user's.
+    </p>
+    <p>
+      That constraint is the architectural insight. If tasks and backends are the only extension
+      points, then an <em>N</em>×<em>M</em> problem (N benchmarks, M models) becomes N + M work,
+      and — more importantly — the measurement logic is written once, by people thinking about
+      measurement, instead of N times by people thinking about their benchmark.
+    </p>
+
+    <div class="w" data-w="flow"></div>
+
+    <h2>The Task lifecycle</h2>
+    <p>
+      The paper's Figure 2 describes a Task as four operations, and it is worth memorising them
+      because every harness in every language implements the same four.
+    </p>
+    <ol>
+      <li><strong>Data source.</strong> A dataset and split, loaded through a standard interface
+      (<code>datasets</code> in the reference implementation). The task declares the name, the
+      configuration, and the split.</li>
+      <li><strong>Prompt and format.</strong> A mapping from a dataset row to a context string, and
+      from the row to a target. In the reference implementation these are Jinja templates
+      (<code>doc_to_text</code>, <code>doc_to_target</code>, <code>doc_to_choice</code>), which is
+      a good choice because a template is data, and data can be hashed, diffed and reviewed.</li>
+      <li><strong>Requests.</strong> The context plus each candidate continuation becomes one or
+      more of the three primitive requests. The number of requests per document is a design
+      decision (one per candidate for MC; one for generation).</li>
+      <li><strong>Post-processing and metrics.</strong> A filter chain turns raw outputs into
+      answers; a metric list turns answers into numbers; an aggregation rule turns per-document
+      numbers into a score with a standard error.</li>
+    </ol>
+
+    <h3>A task, as data</h3>
+    <pre><code><span class="c"># arc_challenge.yaml — a task is a declarative bundle</span>
+<span class="k">task</span>: arc_challenge
+<span class="k">dataset_path</span>: allenai/ai2_arc
+<span class="k">dataset_name</span>: ARC-Challenge
+<span class="k">split</span>: test
+<span class="k">fewshot_split</span>: train
+<span class="k">num_fewshot</span>: 0
+
+<span class="k">doc_to_text</span>: |
+  Question: {{question}}
+  Answer:
+<span class="k">doc_to_choice</span>: <span class="s">"{{choices.text}}"</span>
+<span class="k">doc_to_target</span>: <span class="s">"{{choices.label.index(answerKey)}}"</span>
+
+<span class="k">metric_list</span>:
+  - <span class="k">metric</span>: acc
+    <span class="k">aggregation</span>: mean
+    <span class="k">higher_is_better</span>: true
+  - <span class="k">metric</span>: acc_norm
+    <span class="k">aggregation</span>: mean
+    <span class="k">higher_is_better</span>: true
+</code></pre>
+    <p>
+      Every line in that file is a measurement decision. <code>num_fewshot: 0</code> is a claim
+      about the regime. <code>doc_to_choice</code> decides whether the model sees words or
+      letters. <code>doc_to_target</code> decides how the gold label is represented — and note the
+      subtlety that it is an <em>index into the choice list</em>, not the answer text, because the
+      scorer compares continuations positionally. Changing it to the text is a one-line change
+      that silently changes the metric's meaning.
+    </p>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        The <code>fewshot_split</code> and <code>num_fewshot</code> keys are the most
+        under-reported fields in the entire ecosystem. They determine which demonstrations are
+        sampled, and the sampling is seeded by a global RNG whose default is not part of the
+        results table. Two runs with the same YAML and different seeds can differ by more than a
+        point on a small task. Always record the resolved shot indices, not just the count.
+      </p>
+    </div>
+
+    <h2>The LM interface is the contract</h2>
+    <p>
+      The reference implementation abstracts the tokenizer away: an LM is “a neural language model
+      combined with its tokenizer, treated as a single system”. That is exactly right for
+      measurement, because a score is a property of the pair. It also means the interface must be
+      small enough that a new backend can implement it in an afternoon:
+    </p>
+    <pre><code><span class="k">class</span> Backend(Protocol):
+    <span class="k">def</span> loglikelihood(self, ctx: <span class="k">str</span>, cont: <span class="k">str</span>) -> tuple[<span class="k">float</span>, <span class="k">bool</span>]:
+        <span class="s">"""sum of log P(cont_j | ctx + cont_&lt;j); is_greedy flag"""</span>
+
+    <span class="k">def</span> loglikelihood_rolling(self, text: <span class="k">str</span>) -> tuple[<span class="k">float</span>, <span class="k">bool</span>]:
+        <span class="s">"""sum of log P(t_j | t_&lt;j) over the whole document"""</span>
+
+    <span class="k">def</span> generate(self, ctx: <span class="k">str</span>, stop: <span class="k">Sequence</span>[<span class="k">str</span>],
+                 max_toks: <span class="k">int</span>) -> <span class="k">str</span>:
+        <span class="s">"""decoded continuation"""</span>
+</code></pre>
+    <p>
+      The <code>is_greedy</code> flag is a detail that repays attention. It reports whether the
+      continuation would have been produced by greedy decoding, which lets a harness detect
+      tasks that are being scored on an impossible prefix. If a filter or a scorer assumes the
+      model “would have said” the target, <code>is_greedy</code> is the check that the assumption
+      holds.
+    </p>
+
+    <h2>Filters are where correctness leaks</h2>
+    <p>
+      A generative task needs a parser. The reference implementation exposes a composable
+      <code>Filter</code> chain — take the first line, strip whitespace, match a regex, extract a
+      numeric value, normalise units. Composition is the right design because it makes the parser
+      inspectable, but it also makes it easy to add a filter that quietly rescues one model.
+    </p>
+    <p>
+      The discipline that prevents this is simple and rarely followed: <strong>evaluate the parser
+      as its own component.</strong> Build a small labelled set of raw outputs, run the filter
+      chain, and report precision/recall of extraction. If the filter changes between models, the
+      comparison is invalid. If the filter is tuned on the test set, the score is optimistic.
+    </p>
+
+    <h2>What the harness does behind your back</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Behaviour</th><th>Why it exists</th><th>How it corrupts a result</th><th>What to log</th></tr></thead>
+        <tbody>
+          <tr><td>Request batching</td><td>Throughput</td><td>Different padding → different logprobs at the 1e-3 level; occasionally changes argmax on near-ties</td><td>Batch size, padding side, per-request hash</td></tr>
+          <tr><td>Context truncation</td><td>Fit the window</td><td>Silently drops the few-shot prefix on long items</td><td>Tokenised length per request; count of truncated items</td></tr>
+          <tr><td>Result caching</td><td>Cost</td><td>Stale cache serves an old template's score under a new task name</td><td>Cache key = hash(rendered request) + model revision</td></tr>
+          <tr><td>Few-shot sampling</td><td>Convenience</td><td>Unrecorded seed → unreproducible demonstrations</td><td>The resolved indices of the shots</td></tr>
+          <tr><td>Chat templating</td><td>Match deployment</td><td>Adds a system prompt and special tokens that change the task</td><td>The fully rendered string, including specials</td></tr>
+          <tr><td>Metric aggregation</td><td>One number</td><td>Macro vs micro changes the score by points; stderr computed on the wrong unit</td><td>Per-subtask n and mean</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Build one: three hundred lines</h2>
+    <p>
+      The fastest way to understand a harness is to write the smallest one that is honest. The
+      skeleton below is complete enough to run a real multiple-choice task and produce a score
+      with a bootstrap interval. It is deliberately naive about performance and deliberately
+      pedantic about logging.
+    </p>
+    <pre><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+<span class="k">from</span> typing <span class="k">import</span> Iterable, Protocol, Sequence
+<span class="k">import</span> hashlib, json, random, statistics
+
+<span class="k">@dataclass</span>(frozen=<span class="k">True</span>)
+<span class="k">class</span> Item:
+    id: <span class="k">str</span>; ctx: <span class="k">str</span>; choices: tuple[<span class="k">str</span>, ...]; gold: <span class="k">int</span>
+
+<span class="k">@dataclass</span>(frozen=<span class="k">True</span>)
+<span class="k">class</span> Record:
+    item_id: <span class="k">str</span>; scores: tuple[<span class="k">float</span>, ...]; nbytes: tuple[<span class="k">int</span>, ...]
+    pred: <span class="k">int</span>; gold: <span class="k">int</span>
+    <span class="k">def</span> metric(self, kind: <span class="k">str</span> = <span class="s">"acc"</span>) -&gt; <span class="k">float</span>:
+        cand = self.scores <span class="k">if</span> kind == <span class="s">"acc"</span> <span class="k">else</span> [
+            s / <span class="k">max</span>(1, b) <span class="k">for</span> s, b <span class="k">in</span> <span class="k">zip</span>(self.scores, self.nbytes)
+        ]
+        <span class="k">return</span> <span class="k">float</span>(<span class="k">max</span>(<span class="k">range</span>(<span class="k">len</span>(cand)), key=cand.__getitem__) == self.gold)
+
+<span class="k">def</span> request_hash(ctx: <span class="k">str</span>, cont: <span class="k">str</span>, model: <span class="k">str</span>) -&gt; <span class="k">str</span>:
+    h = hashlib.sha256()
+    h.update((ctx + <span class="s">"\x00"</span> + cont + <span class="s">"\x00"</span> + model).encode())
+    <span class="k">return</span> h.hexdigest()[:16]
+
+<span class="k">def</span> evaluate(task: Iterable[Item], backend, model_id: <span class="k">str</span>,
+             metric: <span class="k">str</span> = <span class="s">"acc"</span>, seed: <span class="k">int</span> = 0) -&gt; <span class="k">dict</span>:
+    records, log = [], []
+    <span class="k">for</span> it <span class="k">in</span> task:
+        lls = [backend.loglikelihood(it.ctx, <span class="s">" "</span> + c)[0] <span class="k">for</span> c <span class="k">in</span> it.choices]
+        rec = Record(it.id, <span class="k">tuple</span>(lls), <span class="k">tuple</span>(<span class="k">len</span>(c.encode()) <span class="k">for</span> c <span class="k">in</span> it.choices),
+                     <span class="k">max</span>(<span class="k">range</span>(<span class="k">len</span>(lls)), key=lls.__getitem__), it.gold)
+        records.append(rec)
+        log.append({<span class="s">"id"</span>: it.id, <span class="s">"req"</span>: [request_hash(it.ctx, c, model_id) <span class="k">for</span> c <span class="k">in</span> it.choices],
+                    <span class="s">"ll"</span>: lls, <span class="s">"pred"</span>: rec.pred})
+    xs = [r.metric(metric) <span class="k">for</span> r <span class="k">in</span> records]
+    point = statistics.fmean(xs)
+    rng = random.Random(seed)
+    boots = sorted(statistics.fmean(rng.choices(xs, k=<span class="k">len</span>(xs))) <span class="k">for</span> _ <span class="k">in</span> <span class="k">range</span>(2000))
+    <span class="k">return</span> {<span class="s">"score"</span>: point, <span class="s">"n"</span>: <span class="k">len</span>(xs),
+            <span class="s">"ci95"</span>: (boots[50], boots[1949]),
+            <span class="s">"se"</span>: statistics.stdev(boots), <span class="s">"records"</span>: log}
+</code></pre>
+    <p>
+      Note what is <em>not</em> here: no batching, no retries, no cache, no chat template, no
+      filter. Those are engineering, and you should add them — but add them after you can point at
+      the twelve lines that determine the number. The single biggest cause of irreproducible
+      evaluations is that the twelve lines are buried under four thousand lines of orchestration.
+    </p>
+
+    <div class="box lab">
+      <span class="label">Lab 5 · A harness you would defend</span>
+      <ol class="small">
+        <li>Implement the skeleton above against a real backend. Run a 500-item MC task.</li>
+        <li>Add a cache keyed on <code>request_hash</code>. Prove it works by changing the prompt template by one space: the cache must miss, and the score must change.</li>
+        <li>Add per-sample JSONL logging including the fully rendered context, the per-candidate log-probs, and the token counts. Then recompute the score <em>from the log alone</em>, with no model calls, and confirm it matches.</li>
+        <li>Add a conformance test from Lab 2 and a truncation counter. Deliberately set <code>max_len</code> low and observe how many items are truncated and how the score moves.</li>
+        <li><strong>Deliverable:</strong> the repo, plus a 200-word “what I would have got wrong without per-sample logs” note.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>Why is the LM interface defined over strings rather than token ids? Give the measurement argument and the performance cost, and say when the cost is worth paying.</li>
+        <li>Design a task config where changing <code>doc_to_target</code> from an index to the answer text produces identical scores on a balanced dataset but different scores on an imbalanced one. Explain the mechanism.</li>
+        <li>The harness reports a standard error for “most supported metrics”. Name three metrics for which the SE of the mean is not the right uncertainty, and what you would report instead.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w06-statistics.html">Week 6</a>.</p>
+    </div>
+
+    <div class="box">
+      <span class="label">Coding problem · ponder before Week 6</span>
+      <p class="small">
+        Extend your harness with a <code>--limit</code> flag and a <code>--samples</code> JSONL
+        writer, then implement <em>re-scoring</em>: a function that takes a samples file and a
+        metric name and returns the score without touching the model. Verify on 1,000 items that
+        re-scoring reproduces the original score exactly. Then change the metric from
+        <code>acc</code> to <code>acc_norm</code> on the same logs and report the delta. This
+        function is the single most useful thing a harness can give a reader.
+      </p>
+    </div>
+
+    <h2>The evaluate loop, in full</h2>
+    <p>
+      The twelve lines in the main text are honest but too small to ship. Here is the loop a real
+      harness needs, with the four things that are always forgotten: truncation accounting, batching,
+      retries, and a record per request rather than per item.
+    </p>
+    <pre><code><span class="k">def</span> evaluate(task, backend, batch_size=<span class="n">32</span>, max_len=<span class="k">None</span>, cache=<span class="k">None</span>):
+    records = []
+    <span class="k">for</span> batch <span class="k">in</span> chunk(task.instances(), batch_size):
+        reqs, meta = [], []
+        <span class="k">for</span> inst <span class="k">in</span> batch:
+            ctx = task.render_context(inst)
+            n_tok = len(backend.encode(ctx))
+            truncated = max_len <span class="k">is not</span> <span class="k">None</span> <span class="k">and</span> n_tok &gt; max_len
+            <span class="k">if</span> truncated:                      <span class="c"># log it; do not silently drop</span>
+                ctx = backend.truncate(ctx, max_len, side=<span class="s">"left"</span>)
+            <span class="k">for</span> cand <span class="k">in</span> task.candidates(inst):
+                reqs.append((ctx, cand)); meta.append((inst.id, truncated, n_tok))
+
+        <span class="k">if</span> cache:
+            hits = {i: cache.get(request_hash(*r, backend.id))
+                    <span class="k">for</span> i, r <span class="k">in</span> <span class="k">enumerate</span>(reqs)}
+            misses = [i <span class="k">for</span> i, h <span class="k">in</span> hits.items() <span class="k">if</span> h <span class="k">is</span> <span class="k">None</span>]
+        <span class="k">else</span>:
+            hits, misses = {}, <span class="k">range</span>(len(reqs))
+
+        <span class="k">for</span> i <span class="k">in</span> misses:
+            <span class="k">for</span> attempt <span class="k">in</span> <span class="k">range</span>(<span class="n">3</span>):
+                <span class="k">try</span>:
+                    ll, greedy = backend.loglikelihood(*reqs[i])
+                    <span class="k">break</span>
+                <span class="k">except</span> TransientError:
+                    <span class="k">if</span> attempt == <span class="n">2</span>: ll, greedy = <span class="k">None</span>, <span class="k">None</span>
+            hits[i] = (ll, greedy)
+            <span class="k">if</span> cache: cache.put(request_hash(*reqs[i], backend.id), hits[i])
+
+        <span class="k">for</span> (iid, trunc, n_tok), group <span class="k">in</span> group_by_item(meta):
+            lls = [hits[i][<span class="n">0</span>] <span class="k">for</span> i <span class="k">in</span> group]
+            records.append({<span class="s">"id"</span>: iid, <span class="s">"ll"</span>: lls, <span class="s">"truncated"</span>: trunc,
+                            <span class="s">"ctx_tokens"</span>: n_tok, <span class="s">"pred"</span>: argmax_skip_none(lls)})
+    <span class="k">return</span> records
+</code></pre>
+    <p>
+      Three details carry most of the weight. <code>truncated</code> is recorded rather than handled:
+      a truncated item is still scored, so excluding it post hoc is a decision someone can audit, while
+      silent truncation is a decision nobody can see. The cache is keyed on the <em>rendered</em> request
+      and the backend revision, so a template change misses. And failed requests produce a record with
+      <code>None</code> log-probabilities rather than an exception that kills the run — a missing item
+      is data, and it must appear in the denominator or the report must say it does not.
+    </p>
+
+    <h2>Metrics, implemented correctly</h2>
+    <p>
+      The two metrics every harness ships are the two most often implemented wrong, because both are
+      one line and both have a subtle normalisation. Here is the reference behaviour, byte
+      normalisation included:
+    </p>
+    <pre><code><span class="k">def</span> acc(records):
+    <span class="k">return</span> mean(<span class="k">float</span>(r[<span class="s">"pred"</span>] == r[<span class="s">"gold"</span>]) <span class="k">for</span> r <span class="k">in</span> records)
+
+<span class="k">def</span> acc_norm(records, choices):
+    <span class="c"># divide each candidate's logprob by ITS OWN length in bytes — not by the</span>
+    <span class="c"># length of the chosen one, and not by token count unless you say so</span>
+    out = []
+    <span class="k">for</span> r <span class="k">in</span> records:
+        scaled = [ll / <span class="k">max</span>(<span class="n">1</span>, len(c.encode(<span class="s">"utf-8"</span>)))
+                  <span class="k">for</span> ll, c <span class="k">in</span> zip(r[<span class="s">"ll"</span>], choices(r))]
+        out.append(<span class="k">float</span>(argmax(scaled) == r[<span class="s">"gold"</span>]))
+    <span class="k">return</span> mean(out)
+
+<span class="k">def</span> aggregate(records, group_key=<span class="k">None</span>, mode=<span class="s">"micro"</span>):
+    <span class="k">if</span> mode == <span class="s">"micro"</span> <span class="k">or</span> group_key <span class="k">is</span> <span class="k">None</span>:
+        <span class="k">return</span> mean(r[<span class="s">"score"</span>] <span class="k">for</span> r <span class="k">in</span> records)
+    groups = defaultdict(list)
+    <span class="k">for</span> r <span class="k">in</span> records: groups[r[group_key]].append(r[<span class="s">"score"</span>])
+    <span class="k">return</span> mean(mean(v) <span class="k">for</span> v <span class="k">in</span> groups.values())   <span class="c"># equal weight per group</span>
+</code></pre>
+    <p>
+      Note what <code>aggregate</code> does not return: an interval. If the mode is macro, the interval
+      must be bootstrapped over <em>groups</em>, not items, because the macro estimand is a mean of group
+      means and its sampling unit is the group. Most implementations return the item-level standard
+      error regardless, which is how a macro average acquires an interval that describes a different
+      statistic.
+    </p>
+
+    <h2>What a mature harness adds</h2>
+    <p>
+      The gap between your three hundred lines and a production harness is not cleverness; it is a
+      list of features that each exist because someone was burned by their absence.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Feature</th><th>Failure it prevents</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>Adaptive batching</td><td>OOM on long prompts; silent truncation at the batch boundary</td><td>Medium — requires a length-aware sampler</td></tr>
+          <tr><td>Chat templating</td><td>Evaluating a base-model string against an instruct checkpoint</td><td>Low, but must be logged</td></tr>
+          <tr><td>Grouped few-shot sampling</td><td>Shot sets that differ across tasks in the same run</td><td>Low</td></tr>
+          <tr><td>Task version pinning</td><td>“Same task” resolving to a different YAML revision</td><td>Low</td></tr>
+          <tr><td>Decontamination hooks</td><td>Scoring items that are in the training set</td><td>High — needs corpus access</td></tr>
+          <tr><td>Per-sample JSONL</td><td>Any post-hoc analysis, re-scoring, or audit</td><td>Almost zero; storage only</td></tr>
+          <tr><td>Bootstrap SE</td><td>Reporting a difference with no uncertainty</td><td>Low; make the seed explicit</td></tr>
+          <tr><td>Resume from partial results</td><td>Losing a 10,000-item run at item 9,998</td><td>Medium</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Reading a results artefact</h2>
+    <p>
+      A harness's output is a data structure, and you should be able to read it without running the code.
+      The reference format is roughly:
+    </p>
+    <pre><code>{
+  <span class="s">"results"</span>: {
+    <span class="s">"arc_challenge"</span>: {
+      <span class="s">"acc,none"</span>: 0.6234, <span class="s">"acc_stderr,none"</span>: 0.0142,
+      <span class="s">"acc_norm,none"</span>: 0.5901, <span class="s">"acc_norm_stderr,none"</span>: 0.0144,
+      <span class="s">"alias"</span>: <span class="s">"arc_challenge"</span>, <span class="s">"samples"</span>: 1172
+    }
+  },
+  <span class="s">"configs"</span>: { <span class="s">"arc_challenge"</span>: { <span class="s">"num_fewshot"</span>: 0, <span class="s">"template"</span>: <span class="s">"..."</span> } },
+  <span class="s">"versions"</span>: { <span class="s">"arc_challenge"</span>: 0.4 },
+  <span class="s">"n-samples"</span>: { <span class="s">"arc_challenge"</span>: { <span class="s">"effective"</span>: 1172, <span class="s">"original"</span>: 1172 } }
+}
+</code></pre>
+    <p>
+      Four fields decide whether you can defend the number. <code>samples</code> gives the denominator.
+      <code>configs</code> gives the protocol. <code>versions</code> gives the task revision, without which
+      “the same task” is a rumour. And <code>n-samples.effective</code> is the one nobody reads: when it
+      differs from <code>original</code>, items were filtered, and the filter is part of the method.
+    </p>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Biderman et al. (2024), §4.1–4.2 and Figure 2.
+        <span class="why">The task lifecycle and the two-extension-point argument.</span></span></li>
+      <li><span class="r">CORE</span><span class="t"><code>EleutherAI/lm-evaluation-harness</code>: <code>lm_eval/api/task.py</code>, <code>lm_eval/api/metrics.py</code>.
+        <span class="why">Read the source. It is the specification.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Liang et al. (2022). Holistic Evaluation of Language Models, §2.
+        <span class="why">A different architectural bet: prescribe the scenarios instead of orchestrating them.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Bach et al. (2022). PromptSource. arXiv:2202.01279.
+        <span class="why">Templates as first-class, shareable artefacts.</span></span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 5 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/widgets.js"></script>
+</body>
+</html>

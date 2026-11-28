@@ -1,0 +1,104 @@
+<div class="ch-body">
+
+<p class="epigraph">Faithfulness, completeness, stability, causal validity, human interpretability. The list is easy; the protocol is the contribution.</p>
+
+<p>The survey proposes a unified framework for evaluating mechanistic claims. This chapter reconstructs it as a procedure you can run: what to measure, in what order, and what counts as a pass. It also gives the failure modes each dimension is designed to catch — because a framework that cannot fail is a checklist.</p>
+
+<div class="para" id="p22-1">
+  <div class="src">
+    <p class="pn">¶ 22.1 · Faithfulness</p>
+    <p class="quote">Faithfulness asks whether the explanation reflects the computation that actually produced the behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Operationally: perturb the explanation, not the model. If the explanation says feature <span class="term">f</span> drives the output, then removing <span class="term">f</span> should change the output more than removing a feature the explanation ranks lower. Faithfulness is a correlation between the explanation's ranking and the intervention's effect.</p>
+      <p>It is the dimension most often measured, and the one most often measured badly: a single example with a hand-picked perturbation is an anecdote, not a faithfulness score.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Faithfulness is necessary but weak: a saliency map can be faithful to the gradient and still say nothing about the mechanism. That is why the framework needs the other four dimensions.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p22-2">
+  <div class="src">
+    <p class="pn">¶ 22.2 · Completeness</p>
+    <p class="quote">Completeness asks whether the explanation captures all the computation relevant to the behaviour, or only part of it.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The test: how much of the behaviour survives when the explanation is removed, and how much returns when only the explanation is kept. The residual is the unexplained computation.</p>
+      <p>Completeness is where circuit papers most often fail, because they report sufficiency on a task dataset and call it completeness. A circuit that gets 90% of the logit difference is not complete, and the missing 10% may be the safety-relevant part.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey's warning about incompleteness is not a counsel of despair. A partial mechanism can be enough for a specific decision — a monitor needs a signal, not a full account. The error is claiming the full account.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p22-3">
+  <div class="src">
+    <p class="pn">¶ 22.3 · Stability</p>
+    <p class="quote">Stability asks whether the explanation is robust to changes that should not matter: seeds, prompts, layers, and model size.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four perturbations, each testing a different invariance. <b>Seed</b>: retrain, find the same feature? <b>Prompt</b>: paraphrase, find the same circuit? <b>Layer</b>: move one layer, does the story survive? <b>Scale</b>: a larger model, same mechanism?</p>
+      <p>Each failure is informative. A seed failure means non-identifiability; a prompt failure means the explanation was about the surface form; a layer failure means the localisation was arbitrary; a scale failure means the mechanism is not universal.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Stability is the dimension that SAE papers most often omit, and the one that most changes the conclusion (Chapter 15). It is cheap to measure — retrain and compare — and expensive to satisfy.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p22-4">
+  <div class="src">
+    <p class="pn">¶ 22.4 · Causal validity</p>
+    <p class="quote">Causal validity asks whether interventions on the explanation produce the effects the explanation predicts.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is the causal abstraction test (Chapter 21) in evaluation form: intervene on the high-level variable, and check that the low-level effect matches the prediction. It is stronger than necessity because it tests the <em>description</em>, not just the subgraph.</p>
+      <p>A claim can be faithful, complete and stable and still fail causal validity — if the variable it names is not the variable the model computes with.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>IIA is the operational version, and it needs counterfactual data. That requirement is why causal validity is rare: it costs a dataset design, not just a compute budget.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p22-5">
+  <div class="src">
+    <p class="pn">¶ 22.5 · Human interpretability</p>
+    <p class="quote">Human interpretability asks whether a human can use the explanation to reason about the model.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is the dimension the field measures worst, usually by asking an author whether a feature "looks interpretable". A usable measurement needs a task: can a human, given the explanation, predict the model's behaviour on a new input better than without it? That is a controlled experiment with a baseline.</p>
+      <p>Without the baseline, "interpretable" means "I recognised the pattern", which is a statement about the author.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Automated interpretability (Chapter 32) makes this measurable at scale: if an agent's explanation lets another agent predict behaviour, that is a score. It is also the dimension where governance concerns are sharpest, because a plausible explanation can be worse than none.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The protocol, in order</span>
+  <p>(1) State the claim and its rung. (2) Measure faithfulness against randomised perturbations. (3) Measure completeness by removal and reinstatement. (4) Measure stability across seeds and prompts. (5) Run one causal-validity test. (6) Only then ask whether a human can use it. Papers that skip to (6) are reporting an impression.</p>
+</div>
+
+<h2><span class="s">22.6</span> Scoring published claims</h2>
+
+<p>Lab 19 applies the protocol to three published circuit claims. The exercise is deliberately uncomfortable: each paper is strong on the dimension its authors cared about and weak on the others, and the ranking depends on which dimension you weight. That is not a defect in the framework; it is the point — a claim is strong <em>for a purpose</em>, and the purpose should be stated.</p>
+
+<h2><span class="s">22.7</span> Exercises</h2>
+<ol>
+  <li><b>Faithfulness.</b> Build a faithfulness score using random feature subsets as controls, not hand-picked perturbations.</li>
+  <li><b>Completeness.</b> Compute the residual logit difference your circuit leaves unexplained. Is it safety-relevant?</li>
+  <li><b>Stability.</b> Retrain with three seeds and score feature replication. Report the number you would need to change your conclusion.</li>
+  <li><b>Human use.</b> Design a task where a human must predict behaviour from an explanation, with and without it.</li>
+</ol>
+
+</div>

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Causal tests — necessity and sufficiency of a community</title>
+<meta name="description" content="Zero-ablation necessity, keep-only sufficiency, layer necessity, frequency-matched and random controls, paired tests and dose-response for twelve neuron communities.">
+<link rel="stylesheet" href="assets/styles.css?v=3">
+<script src="assets/app.js?v=7"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="index.html">Neuron <span>Cartography</span></a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="map.html">The map</a>
+    <a href="topics.html">Topics</a>
+    <a href="graph.html">Communities</a>
+    <a href="causal.html">Causal tests</a>
+    <a href="polysemy.html">Polysemy</a>
+    <a href="scale.html">3B</a>
+    <a href="method.html">Method</a>
+  </nav>
+  <div class="progress" id="prog"></div>
+</header>
+
+<div class="hero" style="padding-bottom:0">
+  <div class="kicker">04 · intervention</div>
+  <h1 style="max-width:min(24ch,100%)">Does removing the group <em>matter?</em></h1>
+  <p class="dek">
+    A community is a description until it is intervened on. Three interventions, each on
+    held-out prompts of the community's own domain: zero the community, keep only the
+    community, and remove the whole MLP across its layers — with a random and a
+    frequency-matched control of the same size and shape.
+  </p>
+</div>
+
+<main>
+  <section>
+    <div class="secno">01 · the interventions</div>
+    <h2>Three questions, one ablation site</h2>
+    <p>
+      Every intervention zeroes the scalar entering <span class="mono">down_proj</span> — the
+      neuron's write into the residual stream — at the prediction position. Attention is never
+      touched. Let <span class="mono">S</span> be the set of layers the community spans and
+      <span class="mono">K</span> the <b>constitutive</b> neurons: those materially active on at
+      least 95% of the bank (there are <span id="nConstit">—</span> of them). They must survive
+      the sufficiency test, or "keep only the community" means "delete the layer", which tests
+      nothing.
+    </p>
+    <table class="data">
+      <thead><tr><th>intervention</th><th>what is kept</th><th>what it measures</th></tr></thead>
+      <tbody>
+        <tr><td><b>necessity</b></td><td>everything except the community</td><td>how much removing C changes the next-token distribution</td></tr>
+        <tr><td><b>sufficiency</b></td><td>C + constitutive neurons inside S; all else in S zeroed</td><td>how much is lost when C is all that is left of those layers</td></tr>
+        <tr><td><b>layer</b></td><td>constitutive neurons only, inside S</td><td>the total MLP cost of the layers C lives in — the scale</td></tr>
+      </tbody>
+    </table>
+    <p>
+      The statistic is KL between the model's clean next-token distribution and the intervened
+      one, at the final position. Because KL is heavy-tailed across prompts, every summary is a
+      median with a bootstrap interval, and every comparison is paired by prompt and tested
+      with a Wilcoxon signed-rank.
+    </p>
+    <div class="note">
+      <b>An instrumentation result worth keeping.</b> The first run of this stage reported KL = 0
+      for every intervention, including removing all <span data-fill="meta.d_mlp" data-fmt="int">4,864</span> neurons in a layer. The ablation mask
+      was being applied only while the capture hooks were active, so the "intervention" was a
+      no-op and the null result would have been published as a finding. The stage now opens by
+      zeroing one entire layer and refuses to run if that costs nothing — that check reads
+      <span class="mono" id="sanity">—</span>.
+    </div>
+  </section>
+
+  <section class="bleed">
+    <figure>
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">Fig. 1 · necessity, against two controls</span>
+          <span class="figsub" id="f1Sub">—</span></div>
+        <canvas id="bars" aria-label="Grouped bars of median KL for community, random and frequency-matched ablation"></canvas>
+        <div class="legend">
+          <span><i style="background:#0f6f66"></i>community removed</span>
+          <span><i style="background:#a8481f"></i>frequency-matched random</span>
+          <span><i style="background:#c9a35f"></i>uniform random</span>
+          <span><i style="background:#5b4b8a"></i>single best member</span>
+        </div>
+      </div>
+      <figcaption><span class="meas">Fig. 1</span> log₁₀ KL, medians per community. A community
+        that is a real unit should sit above both controls; if only the frequency-matched control
+        were beaten, the effect would just be "these neurons are busy".</figcaption>
+    </figure>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Communities tested</div><div class="v" id="kC">—</div><div class="u">of <span id="kEnriched">—</span> domain-enriched</div></div>
+      <div class="stat"><div class="k">Necessity vs random</div><div class="v teal" id="kR">—</div><div class="u">median ratio of medians</div></div>
+      <div class="stat"><div class="k">Necessity vs frequency</div><div class="v" id="kF">—</div><div class="u">the control that matters</div></div>
+      <div class="stat"><div class="k">Share of layer cost</div><div class="v rust" id="kS">—</div><div class="u">median, at most <span id="kSmax">—</span></div></div>
+      <div class="stat"><div class="k">Pass, absolute</div><div class="v" id="kP">—</div><div class="u">τ<sub>N</sub> = 0.7, τ<sub>S</sub> = 0.2</div></div>
+      <div class="stat"><div class="k">Pass, relative</div><div class="v" id="kPr">—</div><div class="u">half of layer cost</div></div>
+    </div>
+  </section>
+
+  <section class="bleed">
+    <h2>Fig. 2 · the scale problem, drawn to scale</h2>
+    <p style="max-width:var(--col)">
+      Necessity is real but small. The question is small <em>relative to what</em>. The
+      comparison that matters is against the cost of removing every MLP neuron in the same
+      layers: that is the total computation the community could possibly be carrying.
+    </p>
+    <figure>
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">Share of the layer's MLP necessity</span>
+          <span class="figsub">median KL(community) ÷ median KL(whole span)</span></div>
+        <canvas id="share" aria-label="Horizontal bars: share of layer necessity carried by each community, and sufficiency cost"></canvas>
+        <div class="legend"><span><i style="background:#0f6f66"></i>necessity share</span>
+          <span><i style="background:#a8481f"></i>sufficiency cost, same scale</span></div>
+      </div>
+      <figcaption><span class="meas">Fig. 2</span> <span id="figShareText">—</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="bleed">
+    <h2>Fig. 3 · dose–response</h2>
+    <p style="max-width:var(--col)">
+      If a community is a unit, damage should rise with the fraction of it removed. If its
+      neurons are interchangeable, the curve should be flat until the very end. Three random
+      subsets per fraction, three communities.
+    </p>
+    <figure>
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">KL vs fraction of the community removed</span>
+          <span class="figsub" id="doseSub">—</span></div>
+        <canvas id="dose" aria-label="Dose-response curves for three communities"></canvas>
+        <div class="legend" id="doseLegend"></div>
+      </div>
+      <figcaption><span class="meas">Fig. 3</span> Error bars are the standard error over three
+        draws. A rising curve means the community's effect is distributed over its members, not
+        concentrated in one neuron.</figcaption>
+    </figure>
+  </section>
+
+  <section class="bleed">
+    <div class="secno">05 · the table</div>
+    <h2>Every tested community, every number</h2>
+    <div class="figcard">
+      <table class="data" id="cTable">
+        <thead><tr><th>community</th><th>domain</th><th class="num">size</th><th class="num">layers</th>
+          <th class="num">nec</th><th class="num">random</th><th class="num">freq</th>
+          <th class="num">layer</th><th class="num">nec/layer</th><th class="num">suf/layer</th>
+          <th class="num">Wilcoxon p vs freq</th><th class="num">top-1 flips</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="secno">06 · the honest reading</div>
+    <h2>Necessary, not sufficient, and smaller than the discourse suggests</h2>
+    <p>
+      <b>The claim that survives.</b> Removing a community damages the next-token distribution
+      more than removing a matched random group: <span id="cR">—</span> against uniform random and
+      <span id="cF">—</span> against frequency-matched neurons, in
+      <span id="cWin">—</span> of <span id="cN">—</span> communities. That is a real causal
+      effect of a specific, replicable group.
+    </p>
+    <p>
+      <b>The claim that does not.</b> That the community is <em>sufficient</em> — that keeping it
+      preserves the behaviour. Sufficiency fails everywhere: keeping only the community inside its
+      layers still costs <span id="cSuf">—</span> of the layer's full MLP cost, and no community
+      meets the paper's thresholds. The grouping is informative; the group is not the computation.
+    </p>
+    <p>
+      <b>Why this is not a contradiction.</b> A neuron's necessity is not additive: when other
+      neurons are removed, the ones that remain can partially compensate, and the residual stream
+      has <span data-fill="meta.d_model" data-fmt="int">896</span> dimensions of slack. Necessity measures marginal contribution in the intact model;
+      sufficiency measures whether the rest of the layer is redundant with the community. At this
+      scale the answer to the second is no.
+    </p>
+  </section>
+</main>
+
+<footer><p>Neuron Cartography · causal tests · all values from <span class="mono" data-bundle>data/bundle.json</span>.</p></footer>
+
+<script>
+(async () => {
+  const B = await boot('causal.html');
+  const C = B.causal;
+  if (!C) { document.querySelector('main').innerHTML = '<p>Causal stage missing from bundle.</p>'; return; }
+  const m = B.meta;
+  const cs = C.communities, S = C.summary;
+  $('#nConstit').textContent = fmt(C.constitutive, 0);
+  $('#sanity').textContent = 'KL ' + fmt(C.sanity_kl, 2) + ' when every neuron in layer 0 is zeroed';
+  $('#kEnriched').textContent = B.graph ? fmt(B.graph.n_enriched ?? B.graph.communities.filter(c => c.domain_ok).length, 0) : '—';
+  $('#kC').textContent = cs.length;
+  $('#kR').textContent = fmt(S.median_ratio_rnd, 1) + '×';
+  $('#kF').textContent = fmt(S.median_ratio_freq, 1) + '×';
+  $('#kS').textContent = pct(S.median_share_nec, 2);
+  $('#kSmax').textContent = pct(S.max_share_nec, 1);
+  $('#kP').textContent = `${S.n_pass_abs} / ${cs.length}`;
+  $('#kPr').textContent = `${S.n_pass_rel} / ${cs.length}`;
+  $('#f1Sub').textContent = `${cs.length} communities · median of per-prompt KL`;
+  $('#cR').textContent = fmt(S.median_ratio_rnd, 1) + '×';
+  $('#cF').textContent = fmt(S.median_ratio_freq, 1) + '×';
+  $('#cWin').textContent = S.n_nec_gt_rnd;
+  $('#cN').textContent = cs.length;
+  $('#cSuf').textContent = pct(S.median_share_suf, 0);
+  const sz = cs.map(c => c.size);
+  $('#figShareText').textContent = `On ${m.model}, a community of ${Math.min(...sz)}–${Math.max(...sz)} ` +
+    `neurons carries ${pct(S.median_share_nec, 2)} of the MLP cost of its own layers at the median, and at most ${pct(S.max_share_nec, 1)}. ` +
+    `The absolute threshold τN = 0.7 used in the 8B literature is unreachable here by arithmetic, not by bad luck.`;
+
+  const L10 = v => Math.log10(Math.max(v, 1e-6));
+
+  // ---- grouped bars
+  const bv = $('#bars'), bs = setup(bv, 300);
+  const pad = { l: 46, r: 10, t: 10, b: 46 };
+  const groups = cs.length, gw = (bs.w - pad.l - pad.r) / groups;
+  const vals = cs.flatMap(c => [c.med.nec, c.med.freq, c.med.rnd, c.med.single]);
+  const lo = Math.min(...vals.map(L10)) - 0.2, hi = Math.max(...vals.map(L10)) + 0.2;
+  const Y = v => bs.h - pad.b - (L10(v) - lo) / (hi - lo) * (bs.h - pad.t - pad.b);
+  axis(bs.ctx, pad.l, bs.h - pad.b, bs.w - pad.r, pad.t);
+  for (let e = Math.ceil(lo); e <= Math.floor(hi); e++) {
+    const y = bs.h - pad.b - (e - lo) / (hi - lo) * (bs.h - pad.t - pad.b);
+    bs.ctx.strokeStyle = 'rgba(23,20,16,.06)'; bs.ctx.beginPath(); bs.ctx.moveTo(pad.l, y); bs.ctx.lineTo(bs.w - pad.r, y); bs.ctx.stroke();
+    label(bs.ctx, '10^' + e, pad.l - 6, y + 3, { align: 'right', size: 9, mono: true });
+  }
+  const series = [['nec', TEAL], ['freq', RUST], ['rnd', '#c9a35f'], ['single', VIOLET]];
+  cs.forEach((c, i) => {
+    const x = pad.l + i * gw + 5;
+    const bw = (gw - 12) / series.length;
+    series.forEach(([key, col], k) => {
+      const y = Y(c.med[key]);
+      bs.ctx.fillStyle = col; bs.ctx.globalAlpha = .9;
+      bs.ctx.fillRect(x + k * bw, y, Math.max(1.2, bw - 1.4), bs.h - pad.b - y);
+      bs.ctx.globalAlpha = 1;
+    });
+    bs.ctx.save(); bs.ctx.translate(x + gw / 2 - 6, bs.h - pad.b + 8); bs.ctx.rotate(0.6);
+    label(bs.ctx, domainShort(c.domain).slice(0, 12), 0, 0, { size: 9 });
+    bs.ctx.restore();
+  });
+  label(bs.ctx, 'KL (log scale)', 4, pad.t + 6, { size: 9.5, mono: true });
+  bv.addEventListener('mousemove', ev => {
+    const b = bv.getBoundingClientRect();
+    const i = Math.floor((ev.clientX - b.left - pad.l) / gw);
+    if (i < 0 || i >= groups) return hideTip();
+    const c = cs[i];
+    showTip(ev, `<b>${c.id} · ${domainShort(c.domain)}</b><br>${c.size} neurons · ${c.n_layers} layers<br>` +
+      `community ${sci(c.med.nec)}<br>freq ${sci(c.med.freq)}<br>random ${sci(c.med.rnd)}<br>single ${sci(c.med.single)}`);
+  });
+  bv.addEventListener('mouseleave', hideTip);
+
+  // ---- share bars
+  const sv = $('#share'), ss = setup(sv, 320);
+  const p2 = { l: 150, r: 60, t: 8, b: 30 };
+  const rows = [...cs].sort((a, b) => b.share_nec - a.share_nec);
+  const mx = Math.max(...rows.map(c => Math.max(c.share_nec, c.share_suf))) * 1.1;
+  const rh = (ss.h - p2.t - p2.b) / rows.length;
+  rows.forEach((c, i) => {
+    const y = p2.t + i * rh;
+    const w1 = c.share_nec / mx * (ss.w - p2.l - p2.r);
+    const w2 = c.share_suf / mx * (ss.w - p2.l - p2.r);
+    ss.ctx.fillStyle = TEAL; ss.ctx.globalAlpha = .85;
+    ss.ctx.fillRect(p2.l, y + 2, w1, rh - 5);
+    ss.ctx.fillStyle = RUST; ss.ctx.globalAlpha = .35;
+    ss.ctx.fillRect(p2.l, y + 2, w2, rh - 5);
+    ss.ctx.globalAlpha = 1;
+    label(ss.ctx, `${c.id} · ${domainShort(c.domain)}`.slice(0, 22), p2.l - 6, y + rh / 2 + 3, { align: 'right', size: 9.5 });
+    label(ss.ctx, pct(c.share_nec, 2), p2.l + Math.max(w1, w2) + 6, y + rh / 2 + 3, { size: 9, mono: true, color: TEAL });
+  });
+  axis(ss.ctx, p2.l, ss.h - p2.b, ss.w - p2.r, p2.t);
+  [0, .01, .02, .03].forEach(v => { if (v <= mx) label(ss.ctx, (v * 100).toFixed(0) + '%', p2.l + v / mx * (ss.w - p2.l - p2.r), ss.h - p2.b + 14, { align: 'center', size: 9, mono: true }); });
+  label(ss.ctx, 'share of the layers’ total MLP necessity', ss.w - p2.r, ss.h - 4, { align: 'right', size: 9.5, mono: true });
+
+  // ---- dose
+  const dv = $('#dose'), ds = setup(dv, 260);
+  const p3 = { l: 48, r: 90, t: 12, b: 30 };
+  const all = C.dose.flatMap(d => d.curve.map(x => x.kl));
+  const ymax = Math.max(...all) * 1.2, ymin = 0;
+  const DX = f => p3.l + f * (ds.w - p3.l - p3.r);
+  const DY = v => ds.h - p3.b - (v - ymin) / (ymax - ymin) * (ds.h - p3.t - p3.b);
+  axis(ds.ctx, p3.l, ds.h - p3.b, ds.w - p3.r, p3.t);
+  const cols = [TEAL, RUST, VIOLET];
+  $('#doseSub').textContent = `${C.dose.length} communities · 3 draws per point`;
+  C.dose.forEach((d, di) => {
+    ds.ctx.strokeStyle = cols[di % 3]; ds.ctx.lineWidth = 1.6;
+    ds.ctx.beginPath();
+    d.curve.forEach((pt, i) => { const x = DX(pt.frac), y = DY(pt.kl); i ? ds.ctx.lineTo(x, y) : ds.ctx.moveTo(x, y); });
+    ds.ctx.stroke();
+    d.curve.forEach(pt => {
+      const x = DX(pt.frac), y = DY(pt.kl);
+      ds.ctx.beginPath(); ds.ctx.arc(x, y, 3, 0, Math.PI * 2); ds.ctx.fillStyle = cols[di % 3]; ds.ctx.fill();
+      ds.ctx.strokeStyle = cols[di % 3]; ds.ctx.lineWidth = 1;
+      ds.ctx.beginPath(); ds.ctx.moveTo(x, y - pt.se / (ymax - ymin) * (ds.h - p3.t - p3.b));
+      ds.ctx.lineTo(x, y + pt.se / (ymax - ymin) * (ds.h - p3.t - p3.b)); ds.ctx.stroke();
+    });
+    const last = d.curve[d.curve.length - 1];
+    label(ds.ctx, `${d.id} · ${domainShort(d.domain)}`.slice(0, 18), ds.w - p3.r + 6, DY(last.kl) + 3, { size: 9, color: cols[di % 3] });
+  });
+  [0.25, 0.5, 0.75, 1].forEach(f => label(ds.ctx, Math.round(f * 100) + '%', DX(f), ds.h - p3.b + 14, { align: 'center', size: 9, mono: true }));
+  label(ds.ctx, 'KL', 6, p3.t + 6, { size: 9.5, mono: true });
+
+  // ---- table
+  const tb = $('#cTable tbody');
+  cs.forEach(c => {
+    const p = c.wil_freq && c.wil_freq.p;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono">${c.id}</td>
+      <td><span class="chip" style="border-color:${domColor(c.domain)};color:${domColor(c.domain)}">${domainShort(c.domain)}</span></td>
+      <td class="num">${c.size}</td><td class="num">${c.n_layers}</td>
+      <td class="num">${sci(c.med.nec)}</td><td class="num">${sci(c.med.rnd)}</td><td class="num">${sci(c.med.freq)}</td>
+      <td class="num">${sci(c.med.layer)}</td>
+      <td class="num">${pct(c.share_nec, 2)}</td><td class="num">${pct(c.share_suf, 0)}</td>
+      <td class="num">${p === null || p === undefined ? '—' : (p < 0.001 ? p.toExponential(1) : p.toFixed(3))}</td>
+      <td class="num">${pct(c.top1_change, 0)}</td>`;
+    tb.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>

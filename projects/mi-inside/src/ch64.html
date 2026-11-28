@@ -1,0 +1,43 @@
+<div class="ch-body">
+
+<p class="epigraph">A fact is a key that matches a subject and a value that promotes an object. Locality in the weights is not locality in the function.</p>
+
+<p>The MLP-as-memory result is the most cited piece of applied mechanistic interpretability: a fact can be located, read out, and rewritten. This case study takes it apart, because it is also the field's best example of a local edit with non-local consequences.</p>
+
+<h2><span class="s">64.1</span> The mechanism</h2>
+
+<p>An MLP layer computes <span class="mono">W_2 σ(W_1 h)</span>. The first matrix produces keys; the nonlinearity selects; the second matrix produces values. For a factual association — "the Eiffel Tower is in Paris" — the subject's representation in the residual stream matches a key, the key activates, and the value promotes "Paris" in the output.</p>
+
+<p>The claim is that the MLP is a key-value store with a sparse read: the subject activates one (or a few) keys, and each key writes a direction that the unembedding reads as an object.</p>
+
+<h2><span class="s">64.2</span> Reading and writing</h2>
+
+<p>Reading: project the subject's state onto the key matrix, find the top key, and read its value through the unembedding. The top object is usually the correct one. Writing: modify the value so that it promotes a different object — the ROME edit — and the model produces the new fact on the trained prompt.</p>
+
+<p>Both work. The edit generalises to paraphrases of the subject and to some rephrasings of the relation, which is why the result was so striking.</p>
+
+<h2><span class="s">64.3</span> The ripple</h2>
+
+<p>The edit also breaks things. Multi-hop questions that used the old fact — "the Eiffel Tower is in which country, whose capital is…" — degrade. The fact participates in computations the edit did not touch, and the model's other beliefs about Paris are now inconsistent with the edited one.</p>
+
+<p>That is the ripple effect, and it is the empirical demonstration that a fact is not stored in one place even when one place can change its expression.</p>
+
+<div class="box warn">
+  <span class="blabel">The lesson</span>
+  <p>A successful edit is a localisation result, not a storage claim. The model can express the new fact and still compute with the old one — which is exactly the difference between a readout and a representation that Chapter 46 makes for erasure.</p>
+</div>
+
+<h2><span class="s">64.4</span> Why it matters</h2>
+
+<p>Three reasons. It is the clearest evidence that MLPs implement interpretable structure. It is the cleanest case of an intervention whose success is real and whose completeness is false. And it is the template for every editing and unlearning claim that followed: check the ripple, and check whether fine-tuning restores the original.</p>
+
+<p>It is also a useful calibration for dictionaries: the key-value account predicts that a fact's features should be sparse and subject-specific, which is testable with a dictionary trained on the same layer.</p>
+
+<h2><span class="s">64.5</span> Exercises</h2>
+<ol>
+  <li><b>Read.</b> Find the top key for a subject. Does its value decode to the right object?</li>
+  <li><b>Edit.</b> Rewrite a fact. Does it generalise to paraphrases?</li>
+  <li><b>Ripple.</b> Test multi-hop questions. How many break?</li>
+</ol>
+
+</div>

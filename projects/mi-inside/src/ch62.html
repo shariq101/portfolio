@@ -1,0 +1,44 @@
+<div class="ch-body">
+
+<p class="epigraph">A circuit diagram that draws only value edges is drawing half the graph.</p>
+
+<p>Attention heads can compose in two ways: through values (one head's output becomes another's input) and through queries and keys (one head's output changes where another attends). The first is what circuit diagrams usually show. The second is where some of the most interesting computation lives.</p>
+
+<h2><span class="s">62.1</span> The two paths</h2>
+
+<p><b>Value composition</b>: head A writes a direction into the residual stream; head B reads it through <span class="mono">W_V</span> and copies it. The path is <span class="mono">W_OV^A</span> followed by <span class="mono">W_OV^B</span>.</p>
+
+<p><b>Query-key composition</b>: head A writes a direction that head B's <span class="mono">W_Q</span> or <span class="mono">W_K</span> reads, changing B's attention pattern without contributing to what B copies. The path is <span class="mono">W_OV^A</span> composed with <span class="mono">W_QK^B</span>.</p>
+
+<p>The second is easy to miss because ablating A changes B's attention rather than B's output, and a naive analysis of output effects attributes the change to A alone.</p>
+
+<h2><span class="s">62.2</span> Why it matters</h2>
+
+<p>In induction, the layer-1 head composes with the layer-2 head through both paths: it writes the token identity (value) and it writes the positional signal that the induction head's query reads (query-key). An analysis that only counts value edges will understate the layer-1 head's role.</p>
+
+<p>More generally, query-key composition is how a model implements <b>routing</b>: one computation decides where another looks. That is the mechanism behind most conditional behaviour, and it is invisible in a value-only graph.</p>
+
+<h2><span class="s">62.3</span> Measuring it</h2>
+
+<p>Path patching isolates the two. Patch A's output into B's value input and measure the change in B's output; patch it into B's query input and measure the change in B's attention pattern. The first is value composition; the second is query-key. Both should be reported for any claimed composition edge.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">0.87–0.93 induction scores</span>
+  <p>In the copy model, the four layer-1 heads that produce those scores do so through position, which is a query-key effect: they tell the layer-2 head where to look. A value-only analysis would not see them as part of the circuit at all.</p>
+</div>
+
+<h2><span class="s">62.4</span> The diagramming consequence</h2>
+
+<p>A circuit diagram should label edges with their type. An edge that routes attention is a different claim from an edge that carries content, and the two have different failure modes under ablation: removing a routing edge changes the pattern, removing a content edge changes the payload.</p>
+
+<p>Most published diagrams do not label edges. That is a small convention with a large effect on how much a reader can reconstruct.</p>
+
+<h2><span class="s">62.5</span> Exercises</h2>
+<ol>
+  <li><b>Path patch.</b> Isolate value and query-key edges for one pair of heads.</li>
+  <li><b>Diagram.</b> Redraw a published circuit with edge types labelled.</li>
+  <li><b>Ablate.</b> Remove a routing edge. Does the pattern change but the payload survive?</li>
+</ol>
+
+</div>

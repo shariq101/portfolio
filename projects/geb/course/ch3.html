@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter III · Figure and ground — The Formal Systems Course</title>
+<meta name="description" content="An animated lesson on Chapter III of Gödel, Escher, Bach: the tq-system, the C-rule that captures compositeness, and why the same move cannot capture primeness.">
+<link rel="stylesheet" href="course.css">
+<script>document.documentElement.classList.add("js");</script>
+<noscript><style>
+  body{overflow:auto} .deck{position:static} .slide{position:static;opacity:1;visibility:visible;
+  transform:none;display:block;margin:0 0 48px;padding:24px} .controls{display:none}
+  .slide-inner{grid-template-columns:1fr}
+</style></noscript>
+</head>
+<body data-deck="ch3">
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="glyph">tq</span> <span class="full">Formal Systems Course</span></a>
+  <span class="chapter-tag">Chapter III · Figure and Ground</span>
+  <span class="count"><b data-count>1</b><span> / <span data-total>25</span></span></span>
+</header>
+<div class="progress"><i data-progress></i></div>
+
+<main class="deck">
+  <!-- 1 cover -->
+  <section class="slide slide--cover is-active">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Chapter III · printed pages 72–73 · sections 1–3</p>
+        <p class="chapter-no anim" style="--d:1">III</p>
+        <h1 class="anim" style="--d:2">What the rules<br>cannot draw</h1>
+        <p class="lead anim" style="--d:3">Multiplication is easy to write with marks. So is
+        compositeness — two extra hyphens are enough. Primeness is the shape those marks leave
+        empty, and the chapter's argument is about that empty space.</p>
+        <p class="small anim" style="--d:4">This deck covers all seven sections — through the
+        Proposed Rule, the recursive figures, the TNT hope, the music, the r.e./recursive
+        distinction and the DND system that makes the primes a figure.</p>
+        <p class="tiny anim" style="--d:5">Chapter map: Primes vs. Composites · The tq-System · Capturing Compositeness ·
+        Illegally Characterizing Primes (15–35) · Figure and Ground in Music · Recursively
+        Enumerable Sets vs. Recursive Sets · Primes as Figure Rather than Ground.</p>
+      </div>
+      <figure class="stage anim" style="--d:3" data-demo="ground">
+        <p class="stage-label">Figure or ground?</p>
+        <div class="ground-stage">
+          <svg class="rubin" viewBox="0 0 360 270" role="img" aria-label="A vase formed by the gap between two facing profiles">
+            <path class="face" d="M96 34 C131 40 148 64 148 92 C148 110 141 122 132 130 C139 136 141 145 136 153 L143 160 C150 169 147 181 136 189 L145 203 C151 216 146 231 133 242 L96 242 C83 216 87 190 98 166 C109 142 107 110 96 34 Z"/>
+            <path class="face" transform="translate(360,0) scale(-1,1)" d="M96 34 C131 40 148 64 148 92 C148 110 141 122 132 130 C139 136 141 145 136 153 L143 160 C150 169 147 181 136 189 L145 203 C151 216 146 231 133 242 L96 242 C83 216 87 190 98 166 C109 142 107 110 96 34 Z"/>
+            <path class="vase" d="M180 26 C158 56 150 86 160 112 C170 138 172 168 160 196 C152 214 152 224 160 234 L200 234 C208 224 208 214 200 196 C188 168 190 138 200 112 C210 86 202 56 180 26 Z"/>
+          </svg>
+        </div>
+        <p class="ground-caption" data-a="A gold vase between two pale profiles." data-b="Two dark profiles facing each other across a pale gap.">A gold vase between two pale profiles.</p>
+        <div class="demo-row">
+          <button class="btn" data-ground>Switch figure and ground</button>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act one of three</p>
+      <p class="act-no anim" style="--d:0">01</p>
+      <h2 class="anim" style="--d:1">The target</h2>
+      <p class="anim" style="--d:2">A system whose theorems would be exactly the prime-numbered
+      strings. The demand is precise, and the precision is the point.</p>
+    </div>
+  </section>
+
+  <!-- 3 primes vs composites -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The target system</p>
+        <h2 class="anim" style="--d:1">Px, and only for primes</h2>
+        <p class="lead anim" style="--d:2">The chapter begins with a wish: a system whose theorems
+        are strings <span class="str">Px</span>, where x is a run of hyphens whose length is
+        <b>prime</b>. <span class="str">P---</span> must be derivable;
+        <span class="str">P----</span> must not.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>Only</b> primes: a rule that yields a composite is
+          unsound for the target.</li>
+          <li class="anim" style="--d:4"><b>All</b> primes: a system that misses one is incomplete
+          for it.</li>
+          <li class="anim" style="--d:5"><b>Typographically:</b> the capturing must use marks and
+          rules, not a quiet division in the margin.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Soundness and completeness are smuggled
+        in as two examples about hyphens — and they will define the rest of the book.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The wish, on the first twelve lengths</p>
+        <div class="gridnums">
+          <div class="n">1</div><div class="n prime">2</div><div class="n prime">3</div>
+          <div class="n">4</div><div class="n prime">5</div><div class="n">6</div>
+          <div class="n prime">7</div><div class="n">8</div><div class="n">9</div>
+          <div class="n">10</div><div class="n prime">11</div><div class="n">12</div>
+        </div>
+        <p class="str" style="font-size:.9rem;margin-top:12px">P--- &nbsp; <span class="chip chip--green">theorem</span></p>
+        <p class="str" style="font-size:.9rem;margin-top:6px">P---- &nbsp; <span class="chip chip--red">not a theorem</span></p>
+        <p class="stage-note">Dashed cells are the target. The system must hit exactly those, and
+        no others.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4 six acts -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The repertoire</p>
+        <h2 class="anim" style="--d:1">Six trivial acts, one untrivial question</h2>
+        <p class="lead anim" style="--d:2">The chapter lists what a typographical machine may do:
+        recognize a symbol, write one, copy one, erase one, compare two for identity, and keep a
+        list of theorems already obtained. Nothing on the list is arithmetic.</p>
+        <p class="anim" style="--d:3">The paradox is one sentence long: each act is far less than
+        the ability to tell a prime from a composite — so how could compounding them do it?</p>
+        <p class="cement anim" style="--d:4"><b>Cement this</b>The list forbids counting as
+        primitive, not counting as such. A tally can be built from marks; that is the whole
+        question.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The complete repertoire</p>
+        <div class="rules">
+          <div class="rule"><div class="rn">1 · read</div><div class="rf">recognize a symbol</div></div>
+          <div class="rule"><div class="rn">2 · write</div><div class="rf">put a symbol down</div></div>
+          <div class="rule"><div class="rn">3 · copy</div><div class="rf">move marks elsewhere</div></div>
+          <div class="rule"><div class="rn">4 · erase</div><div class="rf">remove a symbol</div></div>
+          <div class="rule"><div class="rn">5 · compare</div><div class="rf">same symbol or not?</div></div>
+          <div class="rule"><div class="rn">6 · remember</div><div class="rf">keep the theorems</div></div>
+        </div>
+        <p class="stage-note">Not on the list: length, divisibility, factor, subtraction, “how
+        many”. Those must be built if they are to be used.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5 act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act two of three</p>
+      <p class="act-no anim" style="--d:0">02</p>
+      <h2 class="anim" style="--d:1">Multiplication as marks</h2>
+      <p class="anim" style="--d:2">The pq-system added. The tq-system multiplies — and the rule
+      that does it copies an entire run, which is still on the list of six.</p>
+    </div>
+  </section>
+
+  <!-- 6 tq system -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The system</p>
+        <h2 class="anim" style="--d:1">One axiom schema, one copying rule</h2>
+        <p class="lead anim" style="--d:2">A theorem is a string <span class="str">x t y q z</span>.
+        Read it as <em>x times y equals z</em>. The axiom gives every number times one; the rule
+        raises the multiplier by one and grows the product by x.</p>
+        <p class="mono anim" style="--d:3;font-size:1rem;color:var(--lapis-dk)">axiom: x t - q x<br>rule: &nbsp;x t y q z &nbsp;→&nbsp; x t y- q z x</p>
+        <ul class="points">
+          <li class="anim" style="--d:4">The rule copies the left run to the end. That is operation
+          (3) on the list, not an appeal to multiplication.</li>
+          <li class="anim" style="--d:5">Nothing consults a times table. The arithmetic is in the
+          interpretation, applied afterwards.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>If the rule had looked up a product,
+        the chapter's question would have been answered by assumption.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Build a theorem</p>
+        <div data-demo="tq">
+          <p class="str" data-tq-string style="font-size:1.05rem;word-break:break-all">--t-q--</p>
+          <p class="small" data-tq-meta style="margin-top:10px">x = <b>2</b> &nbsp; y = <b>1</b> &nbsp; z = <b>2</b><br>2 × 1 = 2</p>
+          <div class="demo-row">
+            <button class="btn btn--ghost" data-tq-add>y + 1 →</button>
+            <button class="btn btn--ghost" data-tq-x>x + 1</button>
+            <button class="btn btn--ghost" data-tq-reset>reset</button>
+          </div>
+        </div>
+        <p class="stage-note">Each click applies the rule. The middle run grows by one; the final
+        run grows by the left run.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7 staircase -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The climb</p>
+        <h2 class="anim" style="--d:1">Nine applications to reach ten</h2>
+        <p class="lead anim" style="--d:2">Reaching <span class="str">2 t 10 q 20</span> from
+        <span class="str">2 t - q 2</span> takes nine applications of the rule — one per step in
+        the multiplier. The derivation's length is linear in y, and each line is longer than the
+        last.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">The engine generates every theorem within
+          <span class="n" data-fact="tq.hyphen_cap">40</span> hyphens:
+          <span class="n" data-fact="tq.tq_theorems">100</span> strings, every one a correct
+          product.</li>
+          <li class="anim" style="--d:4">The cap is editorial, not part of the system. The rule
+          would run forever.</li>
+        </ul>
+        <p class="cement anim" style="--d:5"><b>Cement this</b>Generation is a climb with no top.
+        Every finite step is trivial; the staircase is not.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="stairs">
+        <p class="stage-label">2 × y, one rule-application at a time</p>
+        <div class="stairs">
+          <div class="st"><i style="--h:14%"></i><b>1</b></div>
+          <div class="st"><i style="--h:22%"></i><b>2</b></div>
+          <div class="st"><i style="--h:30%"></i><b>3</b></div>
+          <div class="st"><i style="--h:38%"></i><b>4</b></div>
+          <div class="st"><i style="--h:46%"></i><b>5</b></div>
+          <div class="st"><i style="--h:54%"></i><b>6</b></div>
+          <div class="st"><i style="--h:63%"></i><b>7</b></div>
+          <div class="st"><i style="--h:72%"></i><b>8</b></div>
+          <div class="st"><i style="--h:81%"></i><b>9</b></div>
+          <div class="st"><i style="--h:90%"></i><b>10</b></div>
+        </div>
+        <div class="demo-row">
+          <button class="btn btn--primary" data-climb>Apply the rule</button>
+          <button class="btn btn--ghost" data-climb-reset>Reset</button>
+        </div>
+        <p class="stage-note">The bar labelled 10 is the product 2 × 10; it takes nine steps after
+        the axiom for 2 × 1.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8 act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act three of three</p>
+      <p class="act-no anim" style="--d:0">03</p>
+      <h2 class="anim" style="--d:1">Capturing compositeness</h2>
+      <p class="anim" style="--d:2">A number is composite when it is a product of two numbers
+      greater than one. The chapter writes that definition with two hyphens and a letter.</p>
+    </div>
+  </section>
+
+  <!-- 9 C-rule -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The C-rule</p>
+        <h2 class="anim" style="--d:1">Read a product, write a letter</h2>
+        <p class="lead anim" style="--d:2">Suppose <span class="str">x-ty-qz</span> is a theorem.
+        The two hyphens make the factors <b>X+1</b> and <b>Y+1</b> — both at least two. Their
+        product is z, so z is composite. The rule writes <span class="str">Cz</span>.</p>
+        <p class="mono anim" style="--d:3;font-size:1rem;color:var(--lapis-dk)">x-ty-qz &nbsp;→&nbsp; C z</p>
+        <ul class="points">
+          <li class="anim" style="--d:4">The extra hyphen is the entire definition: it excludes the
+          factorisation 1 × z, which would make every number composite.</li>
+          <li class="anim" style="--d:5">The rule performs no arithmetic. It matches two runs and
+          writes a letter.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Nineteen words, one definition of
+        compositeness — moved from the meaning side to the marks side without being lost.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Two hyphens do the work</p>
+        <p class="str" style="font-size:1rem;letter-spacing:.13em">--t---q------</p>
+        <p class="tiny" style="margin:6px 0 0">the theorem for 2 × 3 = 6</p>
+        <div style="margin:14px 0;padding:12px 14px;border:1px solid var(--rule);border-radius:6px;background:#fffdf7">
+          <p class="str" style="font-size:1rem;letter-spacing:.13em">-<span class="new">-</span>t--<span class="new">-</span>q------</p>
+          <p class="tiny" style="margin:6px 0 0">the same string read as x-ty-qz, with x = - and
+          y = --. The marked hyphens raise both factors to at least two.</p>
+        </div>
+        <div class="arrowline" style="margin:10px 0"><span class="line"></span><span>C-rule</span><span class="line"></span></div>
+        <p class="str" style="font-size:1.15rem;color:var(--lapis-dk)">C------</p>
+        <p class="stage-note">C6 is a theorem. No multiplication was performed; a run was copied
+        into the output.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 10 grid -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The output</p>
+        <h2 class="anim" style="--d:1">Every composite, and no prime</h2>
+        <p class="lead anim" style="--d:2">Within the engine's bound the C-rule produces
+        <span class="n" data-fact="tq.c_theorems.length">17</span> numbers. Every one is composite;
+        not one is prime. The primes in range —
+        <span class="n" data-fact="tq.primes_missing_from_c.length">9</span> of them — are absent.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">Completeness: every composite has a factorisation with
+          both factors greater than one, and the tq-system reaches every multiplication.</li>
+          <li class="anim" style="--d:4">The one gap is <span class="n" data-fact="tq.composites_missing_from_c.0">26</span>,
+          which needs more hyphens than the generation cap allows. The gap is the bound's, not the
+          rule's.</li>
+          <li class="anim" style="--d:5">A definition has been captured by typography. That is the
+          chapter's exhibit.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The rule is sound and complete for
+        compositeness, and it still does not decide: it can write C6, not rule out C7.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="grid">
+        <p class="stage-label">C-theorems to <span data-fact="tq.bound">28</span></p>
+        <div class="gridnums">
+          <div class="n prime">2</div><div class="n prime">3</div><div class="n c">4</div>
+          <div class="n prime">5</div><div class="n c">6</div><div class="n prime">7</div>
+          <div class="n c">8</div><div class="n c">9</div><div class="n c">10</div>
+          <div class="n prime">11</div><div class="n c">12</div><div class="n prime">13</div>
+          <div class="n c">14</div><div class="n c">15</div><div class="n c">16</div>
+          <div class="n prime">17</div><div class="n c">18</div><div class="n prime">19</div>
+          <div class="n c">20</div><div class="n c">21</div><div class="n c">22</div>
+          <div class="n prime">23</div><div class="n c">24</div><div class="n c">25</div>
+          <div class="n ghost">26</div><div class="n c">27</div><div class="n c">28</div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--lapis)"></i>C-theorem</span>
+          <span><i style="border:1px dashed var(--gold-lt);background:#fffdf7"></i>prime</span>
+          <span><i style="border:1px dotted var(--rule-2)"></i>missing (bound)</span>
+        </div>
+        <div class="demo-row"><button class="btn btn--ghost" data-grid>Stamp the C-theorems</button></div>
+        <p class="tiny" data-grid-label style="margin:8px 0 0">Show the C-theorems</p>
+        <p class="stage-note">The seventeen blue cells are exactly the composite numbers.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 11 primes not captured -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The gap</p>
+        <h2 class="anim" style="--d:1">The mirror image is empty</h2>
+        <p class="lead anim" style="--d:2">Why not just add a P-rule and write a P for every number
+        the C-rule does <em>not</em> produce? Because that premise is not a string. It is a fact
+        about everything the system will never write.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">The C-rule reads a <b>positive</b> theorem: here is a
+          product, therefore composite.</li>
+          <li class="anim" style="--d:4">A P-rule would need a <b>negative</b> theorem: no product
+          anywhere in the infinite stock has this z.</li>
+          <li class="anim" style="--d:5">No finite search establishes that. The genie from Chapter I
+          returns, and it still cannot say no.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The asymmetry is not a failure of
+        ingenuity. It is the shape of the difference between a positive and a negative fact.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">One rule reads forwards; the other would need the whole list</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>C-rule · available</h4>
+          <p>“Here is a theorem whose two runs are at least two; write C for its last run.”</p>
+          <p class="tiny" style="margin:8px 0 0">a local move on one string</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--crimson);border-radius:0 6px 6px 0">
+          <h4>P-rule · unavailable</h4>
+          <p>“Here is a number no theorem of the form x-ty-qz ever reaches; write P for it.”</p>
+          <p class="tiny" style="margin:8px 0 0">a claim about every theorem, present and future</p>
+        </div>
+        <div style="margin-top:14px"><span class="stamp">Not typographical</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- act four -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act four of four</p>
+      <p class="act-no anim" style="--d:0">04</p>
+      <h2 class="anim" style="--d:1">The illegal rule</h2>
+      <p class="anim" style="--d:2">The C-rule worked. The obvious mirror does not. This act is
+      about the difference between a rule that reads a theorem and a rule that would have to read
+      the absence of one.</p>
+    </div>
+  </section>
+
+  <!-- 12 proposed rule -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The Proposed Rule</p>
+        <h2 class="anim" style="--d:1">The smart plan that is not a rule</h2>
+        <p class="lead anim" style="--d:2">The temptation is to make a rule that surveys the
+        theorems and writes P when the survey comes up empty. The chapter stages the plan, then
+        rejects it — not because it is useless, but because it is not typographical.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">A rule must be applicable to a string by inspecting marks.
+          This one asks whether a set is empty.</li>
+          <li class="anim" style="--d:4">The survey has no stopping point: the theorem stock is
+          infinite, and absence at any finite stage proves nothing.</li>
+          <li class="anim" style="--d:5">The proposed rule smuggles in the very capacity the chapter
+          set out to explain.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A rule that needs a decision procedure
+        to apply is not a rule of the system. It is a wish with a syntax.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The survey that never finishes</p>
+        <div class="scrollbox">
+          <div class="genie">
+            <span>C4 &nbsp;· found</span><span>C6 &nbsp;· found</span><span>C8 &nbsp;· found</span>
+            <span>C9 &nbsp;· found</span><span>C10 · found</span><span>C12 · found</span>
+            <span>C14 · found</span><span>C15 · found</span><span>C16 · found</span>
+            <span class="miss">C17 · not found (yet)</span>
+            <span class="clock">… the list has no end …</span>
+          </div>
+        </div>
+        <p class="stage-note">At every finite point, “not found” is compatible with “found on the
+        next line”. The rule cannot read that as a no.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- the table of nontheorems -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The list and the holes</p>
+        <h2 class="anim" style="--d:1">A survey can always stop — too early</h2>
+        <p class="lead anim" style="--d:2">The C-theorems are listed without derivations. The gaps
+        are the primes. A machine can check every string up to any bound you name; the rule's
+        premise asks about <em>every</em> bound at once.</p>
+        <p class="tiny anim" style="--d:2"><a href="../index.html#ch3-sec4">The chapter's own list,
+        and the commentary on it, are in the companion, section 4.</a></p>
+        <ul class="points">
+          <li class="anim" style="--d:3">Move the bound: the C-count and the prime-count change,
+          and the rule's survey grows with them.</li>
+          <li class="anim" style="--d:4">At <b>28</b>, the survey is 17 C-theorems and 9 primes.
+          Beyond that the engine's hyphen cap stops the list, so the slider stops with it. The
+          absence of a P-string is never established by the next row.</li>
+          <li class="anim" style="--d:5">This is the “Table of Nontheorems” the chapter mentions:
+          not a list the system can keep, but a description the reader can imagine.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A bound is a place to stop, not a
+        reason to. The rule would need the reason.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Survey to a bound of <span data-survey-bound>28</span></p>
+        <div class="survey" data-demo="survey">
+          <input class="slider" type="range" min="5" max="28" value="28"
+            aria-label="Survey bound" data-survey-range>
+          <div class="survey-read">
+            <span><b data-survey-c>17</b> C-theorems</span>
+            <span><b data-survey-p>9</b> primes</span>
+            <span><b data-survey-gap>1</b> composite out of reach</span>
+          </div>
+          <div class="gridnums" data-survey-grid aria-hidden="true"></div>
+          <div class="demo-row">
+            <button class="btn btn--ghost" data-ground-toggle>Show the ground</button>
+          </div>
+        </div>
+        <p class="stage-note">The grid redraws as you move the slider. The only composite missing at
+        28 is 26, which needs 41 hyphens in all — one over the engine's cap.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- do the holes have a form -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Figure and ground</p>
+        <h2 class="anim" style="--d:1">The holes are a pattern, not a procedure</h2>
+        <p class="lead anim" style="--d:2">Do the holes have a form? The chapter's answer is yes and
+        no: they are exactly the primes, so they have a definition, but they are defined by
+        exclusion from a list, so the definition is not a way of writing them.</p>
+        <p class="anim" style="--d:3">Flip the grid. The composites are the figure the rules draw;
+        the primes are the ground the drawing leaves. Neither reading adds a string to the system.</p>
+        <p class="cement anim" style="--d:4"><b>Cement this</b>A ground can be as structured as a
+        figure without being produced by the same act. That is the chapter's title, and its
+        problem.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Two readings of one grid</p>
+        <div class="survey" data-demo="holes">
+          <div class="gridnums" data-holes-grid>
+            <div class="n prime">2</div><div class="n prime">3</div><div class="n c">4</div>
+            <div class="n prime">5</div><div class="n c">6</div><div class="n prime">7</div>
+            <div class="n c">8</div><div class="n c">9</div><div class="n c">10</div>
+            <div class="n prime">11</div><div class="n c">12</div><div class="n prime">13</div>
+            <div class="n c">14</div><div class="n c">15</div><div class="n c">16</div>
+            <div class="n prime">17</div><div class="n c">18</div><div class="n prime">19</div>
+            <div class="n c">20</div><div class="n c">21</div><div class="n c">22</div>
+            <div class="n prime">23</div><div class="n c">24</div><div class="n c">25</div>
+            <div class="n ghost">26</div><div class="n c">27</div><div class="n c">28</div>
+          </div>
+          <div class="demo-row"><button class="btn" data-holes>Show the holes</button></div>
+        </div>
+        <p class="stage-note">In the second reading the composites recede and the primes take the
+        ink. The toggle changes what you notice, not what the system can derive.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 14 recursive figures -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Recursive figures</p>
+        <h2 class="anim" style="--d:1">The ground can be drawn, too</h2>
+        <p class="lead anim" style="--d:2">A figure is <b>cursively drawable</b> when a procedure
+        draws it and the ground is a by-product. It is <b>recursive</b> when the ground is a figure
+        in its own right — when the same kind of act produces both sides of the outline.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">Escher's birds tile the plane: no gaps, no overlaps, and
+          both colours read as birds.</li>
+          <li class="anim" style="--d:4">Scott Kim's FIGURE-FIGURE does the same with a word: the
+          black strokes and the white spaces each spell FIGURE.</li>
+          <li class="anim" style="--d:5">The contrast that matters: the hidden alphabet's ground is
+          legible but not a second drawing; the birds' ground is a second flock.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Recursive does not mean “the ground is
+        interesting”. It means the ground is produced by a procedure, not left over.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="swap">
+        <p class="stage-label">A tiling in which both colours are the same shape</p>
+        <svg class="tess" viewBox="0 0 360 160" role="img"
+             aria-label="A strip of congruent triangles in two colours">
+          <rect width="360" height="160" fill="#fdfaf3"/>
+          <g class="tess-a">
+            <path d="M0,0 L60,0 L0,80 Z"/><path d="M120,0 L180,0 L120,80 Z"/>
+            <path d="M240,0 L300,0 L240,80 Z"/><path d="M60,80 L120,80 L60,160 Z"/>
+            <path d="M180,80 L240,80 L180,160 Z"/><path d="M300,80 L360,80 L300,160 Z"/>
+          </g>
+          <g class="tess-b">
+            <path d="M60,0 L60,80 L0,80 Z"/><path d="M180,0 L180,80 L120,80 Z"/>
+            <path d="M300,0 L300,80 L240,80 Z"/><path d="M120,80 L120,160 L60,160 Z"/>
+            <path d="M240,80 L240,160 L180,160 Z"/><path d="M360,80 L360,160 L300,160 Z"/>
+          </g>
+        </svg>
+        <div class="demo-row"><button class="btn" data-swap>Swap the ink</button></div>
+        <p class="stage-note">Every triangle has a congruent partner across the diagonal. Swapping
+        only changes which colour you call the figure; the tiling is unchanged.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 15 the dashed hope -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The TNT hope</p>
+        <h2 class="anim" style="--d:1">Two ways to describe the false</h2>
+        <p class="lead anim" style="--d:2">Chapter VIII builds TNT, a typographical number
+        theory. The hope is that its false statements can be characterized in the two ways the
+        picture suggested: as the negative space of the theorems, or as negations of theorems.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">Negative space: a statement is false exactly when it is
+          not a theorem.</li>
+          <li class="anim" style="--d:4">Altered copies: a statement is false exactly when its
+          negation is a theorem.</li>
+          <li class="anim" style="--d:5">If both held, theoremhood and truth would coincide, and a
+          decision procedure for theorems would decide arithmetic.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The hope is not one claim but two.
+        The chapter will dash both: there are truths among the nontheorems, and falsehoods outside
+        the negated theorems.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="flip">
+        <p class="stage-label">Flip the hope</p>
+        <div class="flip">
+          <div class="flip-inner">
+            <div class="face">
+              <span class="tagline">The hope</span>
+              <p class="reading">False&nbsp;=&nbsp;the negative space of theorems.<br>
+              False&nbsp;=&nbsp;the negations of theorems.</p>
+              <p class="eqn">(1) TNT<sup>c</sup> &nbsp;·&nbsp; (2) &not;TNT</p>
+              <p class="tiny">Two descriptions, one set — if the hope holds.</p>
+            </div>
+            <div class="face back">
+              <span class="tagline">The dash</span>
+              <p class="reading">Some truths are nontheorems.<br>
+              Some falsehoods are not negated theorems.</p>
+              <p class="eqn">(1) truth &nsub; TNT &nbsp;·&nbsp; (2) false &nsub; &not;TNT</p>
+              <p class="tiny">Two failures, one gap: theoremhood is not truth.</p>
+            </div>
+          </div>
+        </div>
+        <div class="demo-row"><button class="btn btn--primary" data-flip>Read the dash</button></div>
+        <p class="stage-note">The two failures are the two faces of incompleteness. The proof is
+        deferred to the book's later chapters; the shape is here.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 13 formality -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The Requirement of Formality</p>
+        <h2 class="anim" style="--d:1">The reason stays outside the rule</h2>
+        <p class="lead anim" style="--d:2">The C-rule is justified by arithmetic: two runs of at
+        least two give a composite product. But the rule must be applicable by someone who does not
+        know the justification. That is what makes it a rule.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">M-mode: match the pattern, write the letter. No arithmetic
+          required.</li>
+          <li class="anim" style="--d:4">I-mode: understand why the rule is sound, and why it cannot
+          be run backwards.</li>
+          <li class="anim" style="--d:5">The two must not be blurred: <span class="str">---</span> is
+          a string of three hyphens, not the number 3.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Formality is a discipline on rules,
+        not a denial of meaning. The rule mentions no numbers; the justification mentions nothing
+        else.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">One rule, two jobs</p>
+        <div class="cols2">
+          <div class="panel">
+            <h4>M-mode</h4>
+            <p class="mono" style="font-size:.85rem">--t---q------<br>↓<br>C------</p>
+            <p class="tiny" style="margin:8px 0 0">pattern in, symbol out</p>
+          </div>
+          <div class="panel">
+            <h4>I-mode</h4>
+            <p style="font-size:.9rem">2 × 3 = 6, and both factors exceed one, so 6 is composite.</p>
+            <p class="tiny" style="margin:8px 0 0">why the rule is sound</p>
+          </div>
+        </div>
+        <p class="stage-note">The system needs the first column. The reader wants the second. Keeping
+        them apart is the whole discipline.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 14 payoff -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Figure and ground</p>
+        <h2 class="anim" style="--d:1">The composites are the drawing</h2>
+        <p class="lead anim" style="--d:2">Look at the grid again. The blue cells are what the rules
+        put on the page. The primes are the paper around them — not drawn, but defined by the
+        drawing.</p>
+        <p class="anim" style="--d:3">This is the chapter's title made literal. A figure is what the
+        rules produce; the ground is what their absence leaves. And the chapter's claim is that the
+        ground can be as real as the figure without being derivable.</p>
+        <p class="cement anim" style="--d:4"><b>Cement this</b>“Not a theorem” is not “not true”.
+        Primeness is a fact about numbers that this system can state and cannot capture with a
+        rule.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="ground">
+        <p class="stage-label">Switch the reading</p>
+        <div class="ground-stage">
+          <svg class="rubin" viewBox="0 0 360 270" role="img" aria-label="The same vase-or-faces illusion as the chapter cover">
+            <path class="face" d="M96 34 C131 40 148 64 148 92 C148 110 141 122 132 130 C139 136 141 145 136 153 L143 160 C150 169 147 181 136 189 L145 203 C151 216 146 231 133 242 L96 242 C83 216 87 190 98 166 C109 142 107 110 96 34 Z"/>
+            <path class="face" transform="translate(360,0) scale(-1,1)" d="M96 34 C131 40 148 64 148 92 C148 110 141 122 132 130 C139 136 141 145 136 153 L143 160 C150 169 147 181 136 189 L145 203 C151 216 146 231 133 242 L96 242 C83 216 87 190 98 166 C109 142 107 110 96 34 Z"/>
+            <path class="vase" d="M180 26 C158 56 150 86 160 112 C170 138 172 168 160 196 C152 214 152 224 160 234 L200 234 C208 224 208 214 200 196 C188 168 190 138 200 112 C210 86 202 56 180 26 Z"/>
+          </svg>
+        </div>
+        <p class="ground-caption" data-a="The gap is a vase; the profiles are the ground." data-b="The profiles are the figures; the vase is the ground.">The gap is a vase; the profiles are the ground.</p>
+        <div class="demo-row"><button class="btn" data-ground>Switch</button></div>
+        <p class="stage-note">Neither reading is the correct one. The drawing supports both, and
+        the choice is yours.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 16 act five -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act five of five</p>
+      <p class="act-no anim" style="--d:0">05</p>
+      <h2 class="anim" style="--d:1">The ground drawn</h2>
+      <p class="anim" style="--d:2">The chapter has shown that not every ground can be drawn. It
+      ends by drawing one: the primes, through a test that marches upward and never looks back.</p>
+    </div>
+  </section>
+
+  <!-- 17 music -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Figure and ground in music</p>
+        <h2 class="anim" style="--d:1">One line, two voices</h2>
+        <p class="lead anim" style="--d:2">A melody is what attention follows; the accompaniment
+        is what it follows the melody against. Bach's solo string music puts both in one line: one
+        voice on the beats, one between them, and the ear separates them.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">The figure is not only spatial. A listener can switch which
+          line is foreground without changing a note.</li>
+          <li class="anim" style="--d:4">A piece is called “recursive” when the lower lines are
+          recognizable melodies in their own right — the musical ground is a figure.</li>
+          <li class="anim" style="--d:5">The on-beat/off-beat split is the second axis: the same
+          measure, two groupings, one physical signal.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The ear performs the figure-ground
+        act. The formal system will have to perform it without a listener.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">One staff, two readings</p>
+        <svg viewBox="0 0 360 190" role="img" aria-label="Two melodic lines weaving around a beat grid"
+             style="width:100%;height:auto;border:1px solid var(--rule);border-radius:8px;background:#fffdf7">
+          <g stroke="#d9cfb8" stroke-width="1">
+            <line x1="30" y1="40" x2="330" y2="40"/><line x1="30" y1="75" x2="330" y2="75"/>
+            <line x1="30" y1="110" x2="330" y2="110"/><line x1="30" y1="145" x2="330" y2="145"/>
+          </g>
+          <path d="M30 128 C70 70 100 60 135 92 S190 145 225 100 S285 45 330 80"
+                fill="none" stroke="var(--lapis)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M30 80 C65 130 100 138 140 108 S200 55 235 98 S290 145 330 118"
+                fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"
+                stroke-dasharray="7 5"/>
+          <g fill="var(--lapis)">
+            <circle cx="45" cy="112" r="3"/><circle cx="95" cy="78" r="3"/>
+            <circle cx="150" cy="98" r="3"/><circle cx="210" cy="118" r="3"/>
+            <circle cx="270" cy="72" r="3"/><circle cx="320" cy="88" r="3"/>
+          </g>
+          <g fill="var(--gold)">
+            <circle cx="70" cy="126" r="3"/><circle cx="125" cy="122" r="3"/>
+            <circle cx="180" cy="82" r="3"/><circle cx="245" cy="94" r="3"/>
+            <circle cx="300" cy="134" r="3"/>
+          </g>
+        </svg>
+        <p class="tiny" style="margin:8px 0 0"><b style="color:var(--lapis)">solid</b> — the
+        voice on the beat &nbsp;·&nbsp; <b style="color:var(--gold)">dashed</b> — the voice between
+        the beats</p>
+        <p class="stage-note">Neither line is the accompaniment by nature. The ear chooses, and it
+        can choose again.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 18 r.e. vs recursive -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Recursively enumerable vs. recursive</p>
+        <h2 class="anim" style="--d:1">A list is not a decision</h2>
+        <p class="lead anim" style="--d:2">A set is <b>r.e.</b> when a procedure can list its
+        members. It is <b>recursive</b> when the complement can be listed too. Every theorem set is
+        r.e.; not every theorem set is recursive.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">Listing the theorems is easy: enumerate proofs and write
+          down what they prove.</li>
+          <li class="anim" style="--d:4">Listing the nontheorems is not: absence at any finite stage
+          may be overturned by the next proof.</li>
+          <li class="anim" style="--d:5">So some formal systems have no typographical decision
+          procedure. The ground is real, but no procedure draws it.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>“Can be generated” and “can be
+        decided” are different powers. The gap between them is the chapter's theorem.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Two lists, only one of them has a rule</p>
+        <div class="panel" style="margin-bottom:10px;border-left:3px solid var(--verdigris);border-radius:0 6px 6px 0">
+          <h4>Theorems · r.e.</h4>
+          <p class="mono" style="font-size:.9rem;line-height:1.7">C4 &nbsp; C6 &nbsp; C8 &nbsp; C9 &nbsp; C10 &nbsp; C12 &nbsp; …</p>
+          <p class="tiny" style="margin:8px 0 0">a procedure can keep writing</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--crimson);border-radius:0 6px 6px 0">
+          <h4>Nontheorems · the ground</h4>
+          <p class="mono" style="font-size:.9rem;line-height:1.7">2? &nbsp; 3? &nbsp; 5? &nbsp; 7? &nbsp; …</p>
+          <p class="tiny" style="margin:8px 0 0">no finite prefix proves that a number will never appear</p>
+        </div>
+        <div style="margin-top:14px"><span class="stamp">No decision procedure</span></div>
+        <p class="stage-note">The question mark is not ignorance. It is the shape of the set.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 19 primes as figure -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Primes as figure</p>
+        <h2 class="anim" style="--d:1">A test that never looks back</h2>
+        <p class="lead anim" style="--d:2">The chapter's last construction skips multiplication.
+        It represents <b>nondivisibility</b> directly, then builds <b>divisor-freeness</b> one
+        divisor at a time, and finally writes P for a number that passes the whole climb.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">DND: “5 does not divide 12” is a theorem, generated by a
+          rule that lengthens the right run.</li>
+          <li class="anim" style="--d:4">DF: the certificate climbs 2, 3, 4 — each step excludes one
+          more divisor, and no step is retracted.</li>
+          <li class="anim" style="--d:5">P: the completed certificate licenses <span class="mono">P-----</span>.
+          Primality is now a figure, not a gap.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Primality is capturable because its
+        test is monotone. The systems that resist capture are the ones where the test must look
+        back.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The certificate for 5</p>
+        <div class="panel" style="margin-bottom:8px">
+          <h4>1 · nondivisibility</h4>
+          <p class="mono" style="font-size:1rem">5 DND 12</p>
+          <p class="tiny" style="margin:6px 0 0">5 does not divide 12</p>
+        </div>
+        <div class="arrowline" style="margin:6px 0"><span class="line"></span><span>DF</span><span class="line"></span></div>
+        <div class="panel" style="margin-bottom:8px">
+          <h4>2 · divisor-free up to 4</h4>
+          <p class="mono" style="font-size:1rem">5 DF 4</p>
+          <p class="tiny" style="margin:6px 0 0">2, 3 and 4 have each been excluded</p>
+        </div>
+        <div class="arrowline" style="margin:6px 0"><span class="line"></span><span>P</span><span class="line"></span></div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>3 · prime</h4>
+          <p class="mono" style="font-size:1.1rem;color:var(--lapis-dk)">P-----</p>
+          <p class="tiny" style="margin:6px 0 0">5 is prime</p>
+        </div>
+        <div style="margin-top:12px"><span class="stamp">No backtracking</span></div>
+        <p class="stage-note">The proof is a finite climb. The arithmetic stays outside the rule;
+        the marks do the bookkeeping.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 15 quiz -->
+  <section class="slide">
+    <div class="slide-inner single">
+      <div>
+        <p class="eyebrow anim" style="--d:0">Check yourself</p>
+        <h2 class="anim" style="--d:1">Three questions</h2>
+        <div class="quiz anim" style="--d:2;margin-bottom:12px">
+          <p class="q">A theorem <span class="mono">x t y q z</span> says…</p>
+          <div class="opts">
+            <button data-quiz-ok="0">x + y = z<span class="why">That is the pq-system. Here the operator is multiplication.</span></button>
+            <button data-quiz-ok="1">x × y = z<span class="why">The axiom gives x × 1 = x, and the rule adds one to y and x to z.</span></button>
+            <button data-quiz-ok="0">x − y = z<span class="why">Subtraction was a reading of pq, not tq.</span></button>
+            <button data-quiz-ok="0">z is prime<span class="why">C-theorems are composite; a tq-theorem is a product, prime or not.</span></button>
+          </div>
+        </div>
+        <div class="quiz anim" style="--d:3;margin-bottom:12px">
+          <p class="q">Why do the C-rule's two extra hyphens matter?</p>
+          <div class="opts">
+            <button data-quiz-ok="0">They make the string longer.<span class="why">Length is not the point; the excluded factorisation is.</span></button>
+            <button data-quiz-ok="1">They exclude 1 × z, so only composites qualify.<span class="why">Without them every number would be “composite” and the definition empty.</span></button>
+            <button data-quiz-ok="0">They mark the answer.<span class="why">The answer is the run written after C.</span></button>
+            <button data-quiz-ok="0">They make the rule typographical.<span class="why">They make it sound; it is typographical because it only matches and writes marks.</span></button>
+          </div>
+        </div>
+        <div class="quiz anim" style="--d:4">
+          <p class="q">Why can no P-rule mirror the C-rule?</p>
+          <div class="opts">
+            <button data-quiz-ok="0">Because primes are infinite.<span class="why">Infinitude is not the obstacle; the obstacle is the negative premise.</span></button>
+            <button data-quiz-ok="1">It would have to establish that no theorem has this z.<span class="why">That is a fact about the whole theorem stock — not something a local rule can inspect.</span></button>
+            <button data-quiz-ok="0">Because P is not in the alphabet.<span class="why">Symbols can be added. The problem is what the rule would have to know.</span></button>
+            <button data-quiz-ok="0">Because the tq-system is incomplete.<span class="why">The tq-system reaches every multiplication within the bound; the issue is the shape of the premise.</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 recap -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Recap · Chapter III</p>
+        <h2 class="anim" style="--d:1">What the three chapters add up to</h2>
+        <ul class="points">
+          <li class="anim" style="--d:2"><b>Capture is not decide.</b> The C-rule writes every
+          composite and still cannot say of a given C-string whether it is one.</li>
+          <li class="anim" style="--d:3"><b>Positive and negative differ.</b> A rule can consume a
+          theorem; it cannot consume the absence of one.</li>
+          <li class="anim" style="--d:4"><b>Two hyphens carry a definition.</b> Compositeness is
+          captured by marks, not by arithmetic.</li>
+          <li class="anim" style="--d:5"><b>Formality is a discipline.</b> The justification may
+          mention numbers; the rule may not.</li>
+          <li class="anim" style="--d:6"><b>Ground is real.</b> Primes are not theorems here, and
+          they are not nothing. The next chapters will make the distinction into a technique.</li>
+        </ul>
+        <p class="cement anim" style="--d:7"><b>Where this goes</b>The chapter has turned the
+        analogy into recursive figures, the r.e./recursive distinction and the DND system that
+        makes the primes a figure. Chapter V defines what a rule can generate; Chapter VIII makes
+        primeness <em>expressible</em>; Chapter IX makes the difference between expressing and
+        deciding the centre of the book.</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">The three chapters in one line</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>I · the rules</h4>
+          <p style="font-size:.9rem">Generate; then find an invariant the target violates.</p>
+        </div>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>II · the reading</h4>
+          <p style="font-size:.9rem">Attach an isomorphism; meaning stays passive.</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>III · the limit</h4>
+          <p style="font-size:.9rem">Capture what can be written; the rest is ground.</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <a class="btn btn--primary" href="index.html">Course home</a>
+          <a class="btn" href="../index.html">Read the companion</a>
+        </div>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<nav class="controls" aria-label="Lesson navigation">
+  <button class="btn" data-prev>← <span>Back</span></button>
+  <div class="ticks" aria-label="Slides"></div>
+  <span class="hint">→ next · space</span>
+  <button class="btn btn--primary" data-next><span data-next-label>Next</span> →</button>
+</nav>
+<script src="course.js"></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning from examples · Pixels & Gradients</title>
+<meta name="description" content="Empirical risk, losses as likelihoods, backpropagation by hand, generalisation, inductive bias and the experimental method.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="learning" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link active" href="../foundations/learning.html" aria-current="page"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Foundations · chapter three</div><h1>Learning from examples</h1><p class="standfirst">Empirical risk, losses as likelihoods, backpropagation by hand, generalisation, inductive bias and the experimental method.</p><div class="chips"><span class="chip part">Part I · Foundations</span><span class="chip">9 min read</span><span class="chip accent">1 interactive</span><span class="chip">Beginner</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>A learning algorithm does not discover the truth. It selects, from a restricted set of functions, the one that best explains a finite sample, and then hopes the selection transfers to samples it has not seen. Every design decision — the architecture, the loss, the regulariser, the optimizer — is a bet about what kind of function is plausible and what kind of transfer matters.</p>
+<p>This chapter makes the bets explicit. It derives the loss from maximum likelihood, derives the gradient by hand, and then confronts the gap between training performance and the thing we actually care about.</p>
+<h2 id="3-1-the-empirical-risk">3.1 The empirical risk</h2>
+<p>We are given $N$ examples $D = \{(x_i, y_i)\}$ drawn, we assume, i.i.d. from an unknown distribution $p$. We choose a hypothesis class $\mathcal{H}$ — all networks with a given architecture — and a loss $\ell(\hat y, y)$. The <strong>empirical risk</strong> is</p>
+<div class="eq">$$
+\hat R(\theta) = \frac{1}{N}\sum_{i=1}^{N} \ell(f_\theta(x_i), y_i),
+$$</div>
+<p>and training minimises it. The <strong>true risk</strong> is $R(\theta) = \mathbb{E}_{(x,y)\sim p}[\ell(f_\theta(x), y)]$. The gap between them is the generalisation gap, and it is not a number you can compute from the training set. It is estimated by holding data out.</p>
+<p>Three assumptions are doing hidden work. <strong>I.i.d.</strong>: the test distribution is the training distribution. <strong>Realizability</strong>: the true function is (approximately) in $\mathcal{H}$. <strong>Finite complexity</strong>: the class is not so flexible that it can fit any labels. Modern overparameterised networks violate the third assumption dramatically, yet generalise; understanding why is one of the open problems of the field.</p>
+<h2 id="3-2-losses-are-likelihoods-in-disguise">3.2 Losses are likelihoods in disguise</h2>
+<p>Mean squared error is Gaussian maximum likelihood with fixed variance:</p>
+<div class="eq">$$
+-\log p(y \mid \hat y) = \frac{(y-\hat y)^2}{2\sigma^2} + \log(\sigma\sqrt{2\pi}).
+$$</div>
+<p>Cross-entropy is categorical maximum likelihood. For a $K$-class classifier with logits $z$ and softmax $p_k = e^{z_k}/\sum_j e^{z_j}$,</p>
+<div class="eq">$$
+L = -\sum_{k=1}^{K} y_k \log p_k, \qquad \frac{\partial L}{\partial z_k} = p_k - y_k.
+$$</div>
+<p>That last identity is why cross-entropy and softmax are always paired: the gradient is the prediction error, with no vanishing sigmoid derivative. Binary cross-entropy is the $K=2$ case, with a sigmoid; its logit gradient is $p-y$ as well.</p>
+<p>Other losses encode different costs, and the choice is a modelling decision:</p>
+<ul><li><strong>L1</strong> is robust to outliers but non-smooth at zero; <strong>Huber</strong> interpolates.</li><li><strong>Focal loss</strong> down-weights easy examples, for extreme foreground–background imbalance.</li><li><strong>Dice</strong> optimises overlap directly, common in medical segmentation.</li><li><strong>Triplet / contrastive</strong> losses shape a metric space rather than a label boundary.</li><li><strong>CTC</strong> and sequence losses handle alignment for OCR and speech.</li></ul>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">Loss mismatch</span></div><div class="box-body"><p>Training with cross-entropy and evaluating with mAP is normal; training with a differentiable surrogate that is not a proxy for the deployment cost is not. If false negatives cost 10× false positives, a symmetric loss will not discover that. Either weight the loss or choose the operating point after training — but decide deliberately.</p></div></aside>
+<h2 id="3-3-backpropagation-by-hand">3.3 Backpropagation, by hand</h2>
+<p>A network is a composition of functions. Backpropagation is the chain rule applied in reverse topological order, reusing intermediate results. It computes the gradient of a scalar with respect to every parameter in roughly the same time as one forward pass.</p>
+<p>Take the smallest nontrivial example: one input $x=1$, one weight $w=2$, bias $b=0$, target $y=1$, and a sigmoid followed by binary cross-entropy.</p>
+<div class="eq">$$
+z = wx + b = 2, \qquad p = \sigma(z) = \frac{1}{1+e^{-2}} = 0.8808, \qquad L = -\log p = 0.1269.
+$$</div>
+<p>The upstream gradient is $\partial L/\partial p = -1/p = -1.1353$. The sigmoid derivative is $p(1-p) = 0.1050$. So</p>
+<div class="eq">$$
+\frac{\partial L}{\partial z} = \frac{\partial L}{\partial p}\cdot p(1-p) = p - y = -0.1192.
+$$</div>
+<p>Then $\partial L/\partial w = \partial L/\partial z \cdot x = -0.1192$ and $\partial L/\partial b = -0.1192$. With learning rate $0.1$, $w \leftarrow 2 + 0.01192 = 2.0119$. One step has increased the weight, which increases $p$, which decreases the loss. The sign is right.</p>
+<p>For a two-layer network $h = \tanh(W_1 x + b_1)$, $\hat y = W_2 h + b_2$, the reverse pass is</p>
+<div class="eq">$$
+\delta_2 = \frac{\partial L}{\partial \hat y}, \qquad
+\nabla_{W_2} L = \delta_2 h^\top, \qquad
+\delta_1 = (W_2^\top \delta_2) \odot (1 - h^2), \qquad
+\nabla_{W_1} L = \delta_1 x^\top.
+$$</div>
+<p>The pattern generalises: each layer receives a gradient with respect to its output, multiplies by its local Jacobian, and passes the result backward. Automatic differentiation libraries implement this as <strong>vector–Jacobian products</strong>, which is why the cost is proportional to the number of outputs, not the number of parameters.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Why backprop is not "just" the chain rule</span></div><div class="box-body"><p>The chain rule is trivial; the engineering is not. A naive implementation would recompute shared subexpressions exponentially often. Backprop caches the forward activations and traverses the graph once, achieving $O(\text{forward})$ time. The price is memory: activations for every layer must be kept alive until the backward pass. Activation checkpointing trades compute for memory by recomputing some of them — the same trade-off you will meet again in the optimizer chapters.</p></div></aside>
+<h2 id="3-4-what-the-optimizer-sees">3.4 What the optimizer sees</h2>
+<p>The loss defines a surface; the optimizer walks on it. Two networks with the same architecture but different losses have different surfaces, and the same optimizer will behave differently. This is why the optimizer chapters insist on geometry rather than recipes: the geometry is a property of the data, the loss, and the parameterisation, not of the update rule alone.</p>
+<p>The live instrument below trains two small networks on the same data with the same initial weights and the same mini-batches, changing only the optimizer. Watch the decision boundary, not just the loss. A lower loss with a worse boundary is a model that has fit the training points and not the concept.</p>
+<figure class="widget" data-widget="mlp" data-config="{&quot;title&quot;: &quot;Two networks, one dataset, two optimizers&quot;, &quot;hint&quot;: &quot;same seed · same batches · change A or B&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The data sets are deliberately tiny and two-dimensional so that the boundary is visible. The lessons that transfer are: (i) the loss can keep falling after the boundary is already right; (ii) a larger step size finds a rougher boundary; (iii) different optimizers have different implicit preferences among equally good fits. That last point is the deepest and least settled.</p>
+<h2 id="3-5-generalisation">3.5 Generalisation</h2>
+<p>The classical picture decomposes expected squared error into bias, variance, and irreducible noise:</p>
+<div class="eq">$$
+\mathbb{E}\left[(y - \hat f(x))^2\right] = \sigma^2 + \left(\mathrm{Bias}[\hat f(x)]\right)^2 + \mathrm{Var}[\hat f(x)].
+$$</div>
+<p>A rigid model has high bias and low variance; a flexible model has low bias and high variance. The classical recipe is to choose capacity at the bottom of the U-curve. Deep networks break the recipe: they are trained to zero training error (interpolation) and still generalise. The <strong>double descent</strong> curve — test error falling, rising near the interpolation threshold, then falling again — is the empirical shape that replaced the U-curve.</p>
+<p>What actually controls generalisation in deep networks is still debated, but several mechanisms are well established:</p>
+<ul><li><strong>Data augmentation</strong> encodes invariances and effectively increases sample size. It is a prior expressed as compute.</li><li><strong>Weight decay</strong> limits the norm of the solution and correlates with flatter minima.</li><li><strong>Early stopping</strong> limits the effective number of steps; it is a regulariser in time.</li><li><strong>Stochasticity</strong> in mini-batches and dropout adds noise that discourages sharp, memorising solutions.</li><li><strong>Ensembling and EMA</strong> average away variance; weight averaging often improves both accuracy and calibration.</li><li><strong>Architecture</strong> encodes locality, weight sharing, and equivariance, which are stronger priors than any penalty.</li></ul>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">The generalisation gap is not a moral failing</span></div><div class="box-body"><p>A model that fits the training set perfectly and generalises is not "memorising" in the pejorative sense; it may have found the right function. Conversely, a model with a small train–test gap can be underfitting both. Always compare against a baseline on the same split, with the same budget. "Train loss is lower than val loss" is a description, not a diagnosis.</p></div></aside>
+<h2 id="3-6-inductive-bias-and-why-architecture-is-a-prior">3.6 Inductive bias, and why architecture is a prior</h2>
+<p>A convolutional layer assumes that the same pattern is meaningful at different locations. A Vision Transformer assumes that any patch can interact with any other, and learns the interactions from data. An MLP assumes nothing about spatial arrangement and therefore must learn it from scratch.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Architecture</th><th style="text-align:left">Prior</th><th style="text-align:left">Data appetite</th><th style="text-align:left">Strength</th><th style="text-align:left">Weakness</th></tr></thead><tbody><tr><td style="text-align:left">MLP</td><td style="text-align:left">none</td><td style="text-align:left">high</td><td style="text-align:left">universal</td><td style="text-align:left">ignores spatial structure</td></tr><tr><td style="text-align:left">CNN</td><td style="text-align:left">locality, translation equivariance</td><td style="text-align:left">moderate</td><td style="text-align:left">sample-efficient, fast</td><td style="text-align:left">limited global context</td></tr><tr><td style="text-align:left">ViT</td><td style="text-align:left">patch tokens, learned attention</td><td style="text-align:left">high</td><td style="text-align:left">global context, scalable</td><td style="text-align:left">needs pretraining or strong augmentation</td></tr><tr><td style="text-align:left">Hybrid</td><td style="text-align:left">local + global</td><td style="text-align:left">moderate</td><td style="text-align:left">best of both</td><td style="text-align:left">more design choices</td></tr></tbody></table></div>
+<p>The practical consequence: a CNN can reach 80% on CIFAR-10 with a few epochs and no pretraining; a ViT from scratch on the same data underperforms unless heavily regularised or pretrained. Neither architecture is "better" in the abstract. The prior either matches the data-generating process or it does not.</p>
+<h2 id="3-7-transfer-learning">3.7 Transfer learning</h2>
+<p>Most industrial vision is not trained from scratch. A backbone pretrained on a large corpus is adapted to a small labelled dataset. Three regimes:</p>
+<p><strong>Linear probe.</strong> Freeze the backbone, train a linear classifier on the frozen features. Fast, cheap, and a good measure of representation quality. If a linear probe is poor, the features do not contain the concept.</p>
+<p><strong>Full fine-tuning.</strong> Unfreeze everything and train with a small learning rate. Higher ceiling, more data and compute, risk of catastrophic forgetting. A useful recipe is <strong>LP-FT</strong>: first train a linear probe, then fine-tune the whole network; it reduces the damage done by a randomly initialised head.</p>
+<p><strong>Parameter-efficient fine-tuning.</strong> Adapt a small number of parameters — LoRA's low-rank updates, adapters, prompts. The base weights stay frozen, so memory is low and multiple tasks can share one backbone. For vision-language models this is now the default.</p>
+<p>The learning-rate hierarchy matters: the pretrained backbone usually wants a learning rate 10–100× smaller than a randomly initialised head. If you train both at the head's rate, you destroy the features before the head has learned to use them. This is the first place where the optimizer chapters pay off in practice.</p>
+<h2 id="3-8-the-experimental-method">3.8 The experimental method</h2>
+<p>A vision paper without a controlled experiment is a demo. The minimum standard:</p>
+<ol><li><strong>A tuned baseline.</strong> Same architecture family, same budget, same augmentation, same evaluation. A baseline that was not tuned is a straw man.</li><li><strong>One factor at a time.</strong> If you change the optimizer and the schedule and the augmentation, you have measured a bundle, not an effect.</li><li><strong>At least three seeds.</strong> Report mean and standard deviation. A 0.3-point gain with 0.5-point seed variance is not a gain.</li><li><strong>A compute-matched comparison.</strong> If the new method uses 2× the epochs, compare at equal compute as well as equal epochs.</li><li><strong>A held-out test set.</strong> No exceptions. If you must look, look once.</li><li><strong>A failure analysis.</strong> Show the images the model gets wrong. The pattern in the errors is often more informative than the aggregate metric.</li></ol>
+<p>Two debugging rituals are worth institutionalising. <strong>Overfit a batch</strong>: take 8 examples, train until the loss is near zero. If it does not, the bug is in the pipeline, not the model. <strong>Check the labels</strong>: a surprising fraction of "model failures" are label errors, duplicated images, or a class mapping off by one.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">The ablation table is the argument</span></div><div class="box-body"><p>A results table says "our method is better". An ablation table says "this component is why". The second is science; the first is marketing. When you read a paper, look for the ablation before the headline. When you write one, put the hypothesis in the row label: "w/o curriculum → 71.2" is weaker than "curriculum is necessary for long sequences → 71.2 (vs 78.4)".</p></div></aside>
+<h2 id="3-9-a-worked-pipeline">3.9 A worked pipeline</h2>
+<p>A compact CIFAR-10 recipe, the kind that gets a small CNN into the mid-80s and a ResNet-18 into the mid-90s:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code># Pseudocode for the recipe, not a runnable training script.
+model = ResNet18(num_classes=10)
+opt = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9,
+                      weight_decay=5e-4, nesterov=True)
+sched = torch.optim.lr_scheduler.OneCycleLR(
+    opt, max_lr=0.1, total_steps=len(train_loader) * 200)
+loss_fn = torch.nn.CrossEntropyLoss(label_smoothing=0.1)
+
+for epoch in range(200):
+    model.train()
+    for x, y in train_loader:
+        x = augment(x)              # random crop, horizontal flip, cutout
+        loss = loss_fn(model(x), y)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        sched.step()
+    validate(model, val_loader)</code></pre></div>
+<p>The pieces that matter more than the architecture: augmentation (crop + flip), label smoothing, a schedule with warmup, weight decay, and a validation loop that is actually used for model selection. Remove any one and the number drops. This is the empirical content behind "training tricks": each is a bet about invariance or optimisation, and each can be ablated.</p>
+<h2 id="3-10-the-frontier">3.10 The frontier</h2>
+<p><strong>Self-supervised learning.</strong> SimCLR, MoCo, BYOL, MAE and DINOv2 learn representations without labels, then transfer. The open questions are what these objectives actually capture (texture? shape? semantics?) and how to evaluate a representation before fine-tuning.</p>
+<p><strong>Foundation models and adaptation.</strong> A single backbone, many tasks, a language or prompt interface. The research frontier is parameter-efficient adaptation, continual learning without forgetting, and evaluation under distribution shift.</p>
+<p><strong>Data-centric learning.</strong> Curriculum, active learning, synthetic data, deduplication, and label cleaning. In many industrial settings, a better dataset beats a better architecture by a wide margin.</p>
+<p><strong>Mechanistic interpretability.</strong> Probing, sparse autoencoders, and causal interventions aim to explain <em>why</em> a representation works. Vision is behind language here, and the gap is an opportunity.</p>
+<p><strong>Learning theory for overparameterised models.</strong> Why does interpolation generalise? What is the implicit bias of SGD and Adam? The answers are partial, and they matter for anyone who wants to predict when a training run will fail.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> Derive $\partial L/\partial z = p - y$ for softmax plus cross-entropy. Start from $L = -\sum_k y_k \log p_k$ and $p_k = e^{z_k}/\sum_j e^{z_j}$.</p>
+<p><strong>★ 2.</strong> A binary classifier has 2,000 positives and 18,000 negatives. It predicts positive for 1,000 examples, of which 800 are correct. Compute precision, recall, F1 and accuracy.</p>
+<p><strong>★★ 3.</strong> Implement a two-layer MLP forward and backward pass in NumPy for a batch of 32 points. Verify your gradients against finite differences to within $10^{-6}$.</p>
+<p><strong>★★ 4.</strong> You have 5,000 labelled images and a pretrained ViT. Design three adaptation strategies with different compute budgets, and state what each would tell you about the representation.</p>
+<p><strong>★★★ 5.</strong> Construct a dataset where a CNN generalises but a ViT from scratch does not, and explain the mechanism in terms of inductive bias. Then construct the reverse.</p>
+<p><strong>★★★ 6.</strong> A paper reports a 1.2-point gain with 3 seeds and std 0.3. Design the cheapest experiment that would test whether the gain is real, and state the assumptions behind your test.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#3-1-the-empirical-risk">3.1 The empirical risk</a><a class="toc-h2" href="#3-2-losses-are-likelihoods-in-disguise">3.2 Losses are likelihoods in disguise</a><a class="toc-h2" href="#3-3-backpropagation-by-hand">3.3 Backpropagation, by hand</a><a class="toc-h2" href="#3-4-what-the-optimizer-sees">3.4 What the optimizer sees</a><a class="toc-h2" href="#3-5-generalisation">3.5 Generalisation</a><a class="toc-h2" href="#3-6-inductive-bias-and-why-architecture-is-a-prior">3.6 Inductive bias, and why architecture is a prior</a><a class="toc-h2" href="#3-7-transfer-learning">3.7 Transfer learning</a><a class="toc-h2" href="#3-8-the-experimental-method">3.8 The experimental method</a><a class="toc-h2" href="#3-9-a-worked-pipeline">3.9 A worked pipeline</a><a class="toc-h2" href="#3-10-the-frontier">3.10 The frontier</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../foundations/tasks-data-metrics.html"><span class="pager-dir">← Previous</span><span class="pager-title">Tasks, data, measurement</span></a>
+        <a class="pager next" href="../optimization/landscape.html"><span class="pager-dir">Next →</span><span class="pager-title">The landscape</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

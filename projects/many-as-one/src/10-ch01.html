@@ -1,0 +1,255 @@
+<section class="chapter" id="ch1" data-toc="A Single Mind in a Dark Room">
+  <div class="chapter-head">
+    <div class="chnum">1</div>
+    <p class="kicker">Part I · The One</p>
+    <h1>A Single Mind in a Dark Room</h1>
+    <p class="dek">What is the smallest thing that can be said to act? It is not a brain, a network,
+      or a model. It is a rule for choosing, a memory of what happened, and a horizon.</p>
+    <p class="meta">One agent · one policy · one reward · <b>Laboratory 1: The Dark Room</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Mira</span><span class="say">I am in a room. I cannot see the walls. I can
+        move, and sometimes something changes.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Then you are not in a room. You are in a
+        sequence of surprises.</span></p>
+      <p><span class="who">Mira</span><span class="say">What is the difference?</span></p>
+      <p><span class="who echo">Echo</span><span class="say">A room has a state. A sequence has a
+        history. You are allowed to have only the second, and you will spend this whole book
+        discovering what that costs.</span></p>
+      <p><span class="who">Mira</span><span class="say">And if I remember enough of the sequence?</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Then you may pretend it is a room. That
+        pretence has a name, and a price.</span></p>
+    </div>
+
+    <p class="dropcap">Begin with the smallest complete story of an agent. There is a world, which we
+      will call the environment, and there is something inside it that can affect it, which we will
+      call the agent. At each tick of a clock the agent receives an observation, chooses an action,
+      and receives a reward. The world changes. The clock ticks again. That is the whole skeleton.
+      Everything else in this book — language, roles, swarms, the paper's s³ — is flesh hung on
+      those four bones: observation, action, reward, and the next tick.</p>
+
+    <p>The first thing to be precise about is that the agent does not act on the world. It acts on
+      its <em>belief</em> about the world, and the belief is built from a history. Let
+      <i>o</i><sub>t</sub> be the observation at time <i>t</i>, <i>a</i><sub>t</sub> the action, and
+      <i>h</i><sub>t</sub> = (<i>o</i><sub>1</sub>, <i>a</i><sub>1</sub>, …, <i>o</i><sub>t</sub>)
+      the history. A <b>policy</b> is a conditional distribution</p>
+    <span class="eq"><i>π</i>(<i>a</i> | <i>h</i>) <span class="op">∈</span> Δ(𝒜),</span>
+    <p>where Δ(𝒜) is the set of probability distributions over the action set. A deterministic
+      agent is the special case in which one action has probability one. Nothing in the definition
+      says the policy is good, or rational, or implemented by a neural network. A thermostat has
+      one. So does a bacterium, approximately. So does a language model with a system prompt, which
+      is the case we care about and which we will not reach for several chapters yet.</p>
+
+    <aside class="margin"><b>Notation</b>
+      <p>𝒮 is the state space, 𝒜 the action space, <i>R</i> the reward function, <i>γ</i> ∈ [0,1)
+        the discount. Capital <i>S</i> is a random state; lowercase <i>s</i> is a particular one.
+        When a symbol first appears, it is defined; if it is not, the book has made a mistake.</p>
+    </aside>
+
+    <p>Why a distribution rather than a rule? Because the world is not fully known, because
+      exploration requires trying things that do not look best, and because a distribution is
+      differentiable in a way that an argmax is not. The last reason is the practical one: we will
+      want to move the policy smoothly in the direction of better outcomes, and a smooth object is
+      easier to move. A distribution also lets us say what the agent is <em>unsure</em> about — not
+      about the world, but about itself. A policy that puts 0.51 on one action and 0.49 on another
+      is a mind on a knife-edge, and the knife-edge will matter when N copies of it must agree.</p>
+
+    <h2><span class="sn">1.1</span>The loop, and what the loop hides</h2>
+
+    <p>Here is the loop in its most austere form. At time <i>t</i>:</p>
+    <ol>
+      <li>the world is in a state <i>s</i><sub>t</sub>;</li>
+      <li>the agent receives an observation <i>o</i><sub>t</sub> drawn from
+        <i>O</i>(· | <i>s</i><sub>t</sub>);</li>
+      <li>it samples an action <i>a</i><sub>t</sub> ∼ <i>π</i>(· | <i>h</i><sub>t</sub>);</li>
+      <li>the world transitions to <i>s</i><sub>t+1</sub> ∼ <i>P</i>(· | <i>s</i><sub>t</sub>,
+        <i>a</i><sub>t</sub>) and emits a reward <i>r</i><sub>t+1</sub>;</li>
+      <li>the agent appends (<i>o</i><sub>t</sub>, <i>a</i><sub>t</sub>, <i>r</i><sub>t+1</sub>) to
+        its history and the clock advances.</li>
+    </ol>
+
+    <p>Five lines, and already three things are hidden. The first is <b>state</b>: the agent sees
+      <i>o</i>, not <i>s</i>, and the difference is the difference between knowing where you are and
+      knowing what you have seen. The second is <b>horizon</b>: the loop runs until something stops
+      it, and the choice of when to stop is a design decision, not a fact about the world. The third
+      is <b>credit</b>: the reward arrives at step 4, but the action that earned it may have been
+      taken at step 1. The loop does not say which action was responsible. That silence is the
+      central problem of Part I, and it will not be solved by adding more agents. It will be
+      multiplied by them.</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 760 250" role="img" aria-label="The agent-environment loop: observation, policy, action, transition, reward, history.">
+        <rect x="0" y="0" width="760" height="250" fill="#fbf7ec"/>
+        <rect x="42" y="86" width="190" height="86" rx="3" fill="none" stroke="#1d2c55" stroke-width="1.5"/>
+        <text x="137" y="120" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#1d2c55">agent</text>
+        <text x="137" y="143" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#6f6453">policy π(a | h)</text>
+        <text x="137" y="161" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#6f6453">history h</text>
+
+        <rect x="530" y="86" width="190" height="86" rx="3" fill="none" stroke="#a8432c" stroke-width="1.5"/>
+        <text x="625" y="120" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#a8432c">world</text>
+        <text x="625" y="143" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#6f6453">state s</text>
+        <text x="625" y="161" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#6f6453">transition P</text>
+
+        <path d="M232 108 C300 70 460 70 530 108" fill="none" stroke="#23625a" stroke-width="1.4"/>
+        <path d="M530 108 l-10 -3 l4 8 z" fill="#23625a"/>
+        <text x="381" y="66" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#23625a">action a</text>
+
+        <path d="M530 150 C460 190 300 190 232 150" fill="none" stroke="#9c7628" stroke-width="1.4"/>
+        <path d="M232 150 l10 -3 l-4 8 z" fill="#9c7628"/>
+        <text x="381" y="207" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#9c7628">observation o, reward r</text>
+
+        <text x="381" y="238" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-style="italic" fill="#6f6453">the loop does not say which action earned the reward</text>
+      </svg>
+      <figcaption><b>Figure 1.1.</b> The agent–environment loop. The two arrows are not symmetric:
+        the agent chooses, the world answers. Everything the agent will ever know arrives on the
+        lower arrow, one observation at a time.</figcaption>
+    </figure>
+
+    <h2><span class="sn">1.2</span>The policy is the mind</h2>
+
+    <p>Strip away the talk of minds and what remains is a function. The policy is the object that
+      maps what has happened to what might happen next. It is the only thing the agent carries
+      across episodes if we are training a single model; it is the only thing shared when N copies
+      of a model form a team. In the paper's setting, every agent is a copy of <em>one</em> policy,
+      with its own history and its own private observations. That sentence is worth pinning to the
+      wall: <b>the swarm is one policy, many histories</b>. The individuality of a swarm member is
+      not in its weights. It is in what it has seen.</p>
+
+    <p>This has a consequence that will look obvious later and is invisible now. If two agents share
+      a policy but have different histories, they will behave differently — not because they are
+      different, but because they have been in different places. And if they can send each other
+      their histories, in whole or in part, they can make their behaviour converge. Communication,
+      in this light, is the sharing of the thing that makes copies into individuals. It is not an
+      add-on to the policy. It is the only way a shared policy can have a shared mind.</p>
+
+    <p>But we are getting ahead. For now, the policy is alone. It has a history, an action set, and
+      a scalar it would like to be large. What should it do?</p>
+
+    <h2><span class="sn">1.3</span>The Bellman bargain</h2>
+
+    <p>Suppose for a moment that the observation really is the state — that the world is
+      <em>Markov</em>, meaning the future depends on the present state and not on how one arrived
+      there. Then the policy need only condition on <i>s</i>, and we can define the value of being in
+      a state under a policy:</p>
+    <span class="eq"><i>V</i><sup><i>π</i></sup>(<i>s</i>) <span class="op">=</span>
+      𝔼<sub><i>π</i></sub>[ <i>r</i><sub>1</sub> + <i>γ</i><i>r</i><sub>2</sub> +
+      <i>γ</i><sup>2</sup><i>r</i><sub>3</sub> + ⋯ | <i>s</i><sub>1</sub> = <i>s</i> ].</span>
+    <p>The discount <i>γ</i> is doing two jobs at once, and it is worth separating them. It is a
+      statement about time preference — a reward now is worth more than the same reward later,
+      because later may never come. And it is a mathematical convenience — an infinite sum of
+      bounded rewards converges if <i>γ</i> &lt; 1, which lets us write the value recursively. The
+      recursion is the Bellman equation:</p>
+    <span class="eq"><i>V</i><sup><i>π</i></sup>(<i>s</i>) <span class="op">=</span>
+      ∑<sub><i>a</i></sub> <i>π</i>(<i>a</i>|<i>s</i>) ∑<sub><i>s</i>′</sub>
+      <i>P</i>(<i>s</i>′|<i>s</i>,<i>a</i>) [ <i>R</i>(<i>s</i>,<i>a</i>,<i>s</i>′) +
+      <i>γ</i><i>V</i><sup><i>π</i></sup>(<i>s</i>′) ].</span>
+    <p>Read it as a bargain. The value of where you are equals the value you expect to receive now
+      plus the discounted value of where you will be next, averaged over your own randomness and the
+      world's. There is no term for regret, curiosity, or the past. Under the Markov assumption, the
+      present state is a sufficient statistic for the future, and the whole of the past can be
+      dropped. That is an enormous simplification, and it is false whenever the observation is not
+      the state. In a partially observable world, the sufficient statistic is the <em>belief</em>,
+      and the belief is a distribution over states, not a state. We will take that up in Chapter 3,
+      because it is where messages become valuable.</p>
+
+    <div class="mathbox">
+      <span class="label">Derivation 1 · from the return to the recursion</span>
+      <p>Let <i>G</i><sub>t</sub> = <i>r</i><sub>t+1</sub> + <i>γ</i><i>r</i><sub>t+2</sub> + ⋯.
+        Then <i>G</i><sub>t</sub> = <i>r</i><sub>t+1</sub> + <i>γ</i><i>G</i><sub>t+1</sub>. Taking
+        expectations conditional on <i>s</i><sub>t</sub> = <i>s</i> and averaging over the policy
+        gives the Bellman equation above. Nothing else is assumed: no linearity of the world, no
+        Gaussian noise, no differentiability.</p>
+      <p>The optimal value <i>V</i>* satisfies
+        <i>V</i>*(<i>s</i>) = max<sub><i>a</i></sub> ∑<sub><i>s</i>′</sub>
+        <i>P</i>(<i>s</i>′|<i>s</i>,<i>a</i>)[<i>R</i> + <i>γ</i><i>V</i>*(<i>s</i>′)], and a greedy
+        policy with respect to <i>V</i>* is optimal. This is Bellman's principle of optimality: the
+        tail of an optimal plan is an optimal plan for the state it reaches.</p>
+    </div>
+
+    <p>The bargain is beautiful, and it is also a trap for the intuition. It makes the agent sound
+      like a calculator of futures. Real agents do not calculate; they carry a policy that has been
+      shaped by experience, and the shaping is the subject of Chapter 10. The Bellman equation
+      describes what a policy <em>would</em> be worth if the world were known. Learning is what
+      happens when it is not.</p>
+
+    <h2><span class="sn">1.4</span>Alone, and already in trouble</h2>
+
+    <p>Put one learner in a small grid. It has four actions, a reward for reaching a goal, and no
+      map. It will spend its first episodes walking into walls. If it is greedy with respect to what
+      it currently believes, it will keep walking into the same wall forever, because the wall is
+      the only thing it has an opinion about. To learn, it must sometimes do what it does not yet
+      prefer. That is exploration, and it is the first place where a single agent's interests split
+      against themselves: the policy that earns the most now is not the policy that learns the most
+      for later.</p>
+
+    <p>This is not a technicality to be patched with an epsilon. It is the shape of the problem.
+      Every agent that must act under uncertainty faces a version of it: a choice between the action
+      that looks best given what it knows and the action that would teach it something. A swarm
+      multiplies the choice, because each member can explore a different part of the world, and
+      because what one member learns can be told to the others. But the multiplication is not
+      automatic. Copies that all explore the same corner are not a swarm; they are a queue.</p>
+
+    <div class="paperbox">
+      <span class="label">Where this is going</span>
+      <p>The paper's decentralized exploration task is exactly this grid, made large: an unknown
+        tree of rooms, three doors at each junction, corridors ten moves long, and one exit among
+        <i>b</i><sup><i>d</i></sup> deepest rooms. Each agent has its own copy of the tree and its
+        own position. The first agent to reach the exit solves the task for everyone. The question
+        the paper asks is whether copies of one policy can learn to divide that search rather than
+        repeat it — and the answer will depend on what they tell each other while they walk.</p>
+    </div>
+
+    <p>Before we can ask that, we need to be honest about the price of not knowing. An agent that
+      explores pays for what it learns. How much? That is the next chapter, and it has an exact
+      answer in the simplest world we can build: the multi-armed bandit.</p>
+
+    <h2><span class="sn">1.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>Show that if <i>γ</i> &lt; 1 and |<i>r</i>| ≤ <i>R</i><sub>max</sub>, the return
+        <i>G</i><sub>t</sub> is bounded by <i>R</i><sub>max</sub>/(1−<i>γ</i>). What happens at
+        <i>γ</i> = 1?<span class="ans">D · geometric series; at γ = 1 the bound diverges.</span></li>
+      <li class="c">Write the four-line agent loop in the language of your choice, with a random
+        policy and a gridworld. Count how many steps it takes to reach the goal. Then make the
+        policy greedy with respect to a table of visited states and count again.<span class="ans">C ·
+        the second run should be worse at first, then better, if the table is updated at all.</span></li>
+      <li class="j">A policy can be a distribution or a rule. Name one advantage of each for a
+        system that will later be copied N times and asked to agree with itself.<span class="ans">J ·
+        no answer; the trade-off returns in Chapter 7.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="maze" id="lab1">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 1</span>
+      <h3>The Dark Room</h3>
+      <p class="lab-sub">One learner, four actions, one goal, no map. Watch a value table become a
+        policy, and watch exploration decide how long that takes.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">q-learning · live</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> With exploration near zero the agent finds a path and then stops
+        learning; with exploration near one it wanders forever. There is a narrow band where the
+        value table fills in and the path gets shorter. The band moves when you change the discount:
+        a patient agent values distant rewards, and therefore explores farther before it commits.
+        <span class="protocol">Protocol: set ε to 0, run 300 episodes, record success. Reset, set ε
+        to 0.3, run 300, record. Reset, set ε to 1, run 300. Which setting produced the shortest
+        greedy path, and which produced the highest success rate? They need not be the same
+        setting.</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 1</p>
+      <p>Draw a 7×7 grid with a goal in one corner and three walls. Place a token in the opposite
+        corner. For 20 episodes, move by a fair four-sided die with probability ε, otherwise move
+        toward the goal; write down the number of moves. Repeat with ε = 0, 0.3, 1.</p>
+      <p>Which ε reached the goal most often in 20 episodes? Which produced the fewest moves once a
+        path was known? Explain the difference in one sentence.</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

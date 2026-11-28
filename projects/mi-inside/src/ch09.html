@@ -1,0 +1,147 @@
+<div class="ch-body">
+
+<p class="epigraph">A layer has d dimensions and the world has more than d properties. Compressed sensing says you can still recover them — if they are sparse.</p>
+
+<p>Superposition is the second hypothesis, and the one that makes the first one plausible. If features were axis-aligned, neurons would be concepts and there would be no need for dictionaries. Because they are not, the network must be packing more directions than it has axes, and the packing is what we are trying to invert. This chapter gives the geometry, the evidence, the strongest counterexample, and the design response.</p>
+
+<div class="para" id="p9-1">
+  <div class="src">
+    <p class="pn">¶ 9.1 · The hypothesis</p>
+    <p class="quote">Model hidden states encode more features than they have dimensions. If there are m features and d dimensions, then the superposition hypothesis claims that m ≫ d.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>In <span class="term">d</span> dimensions you can have at most <span class="term">d</span> mutually orthogonal directions. Superposition says the model uses <span class="term">m ≫ d</span> directions that are <em>nearly</em> orthogonal: pairwise cosines are small but not zero. The residual interference is the price of the packing, and it is tolerable only if features are sparse — if at most <span class="term">k</span> are active at once, the interference a feature experiences is a sum over the other active ones, and small <span class="term">k</span> keeps it small.</p>
+      <p>This is compressed sensing with a learned dictionary instead of a fixed basis: sparse signals can be recovered from fewer measurements than the ambient dimension, at the cost of a recovery procedure and a coherence condition.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The hypothesis predicts two things that are independently observable: polysemantic neurons (because axes cut across directions) and dictionary-recoverable features (because the directions exist even if the axes do not). Both are observed, which is why the hypothesis is taken seriously even though no one has counted <span class="term">m</span> in a frontier model.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That <span class="term">m ≫ d</span> at scale. The evidence is indirect: polysemanticity is consistent with superposition but does not prove it, and dictionaries find features even in models where the packing story would not predict them (9.4).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-2">
+  <div class="src">
+    <p class="pn">¶ 9.2 · The geometric consequence</p>
+    <p class="quote">This implies that features cannot be represented as orthogonal directions — though they can be represented as nearly orthogonal directions. It also implies neuron polysemanticity: the same neuron participates in the encoding of multiple unrelated concepts.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>How many nearly-orthogonal directions fit in <span class="term">d</span> dimensions? The Johnson–Lindenstrauss lemma says that <span class="term">n</span> points can be embedded in <span class="term">O(log n / ε²)</span> dimensions with distortion <span class="term">ε</span>; equivalently, the number of vectors with pairwise cosine below <span class="term">ε</span> grows exponentially in <span class="term">ε²d</span>. So the capacity is not <span class="term">d</span>; it is exponential in <span class="term">d</span> for a fixed interference tolerance.</p>
+      <p>That is the whole trick. A model does not need <span class="term">m ≤ d</span>; it needs <span class="term">m ≤ exp(c ε² d)</span>, and <span class="term">c</span> depends on how much interference the downstream computation can tolerate.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The toy model of superposition makes this visible: at low sparsity, features are packed into a small number of dimensions with substantial interference; as sparsity increases, the model rotates features toward the axes and interference falls. The phase transition is the empirical content of the hypothesis, and Lab 8 reproduces it in 2-D and 5-D.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the model uses the full capacity. It could use far fewer directions than the bound allows. The bound is an upper limit on packing, not a measurement of what was packed.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-3">
+  <div class="src">
+    <p class="pn">¶ 9.3 · Privileged and non-privileged bases</p>
+    <p class="quote">In the hidden states of MLP blocks, the neuron axes are computationally distinguished because element-wise nonlinear activation functions act separately on each axis... In other spaces, such as the residual stream, no operation singles out the neuron axes, so linear features may lie along arbitrary directions.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A basis is <b>privileged</b> if the architecture treats its axes differently from any rotation of them. ReLU is applied coordinate-wise, so rotating the hidden layer changes the function — the axes matter. A linear map has no such preference: <span class="term">W(Rh) = (WR)h</span>, so a rotation can be absorbed into the next weight matrix. In a non-privileged space, "neuron <span class="term">i</span>" has no intrinsic meaning; only directions do.</p>
+      <p>This is why the same architecture can be monosemantic in one place and polysemantic in another. The MLP hidden layer has a reason to align features to axes; the residual stream has no reason at all.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>It also explains a practical finding: SAEs trained on MLP hidden layers tend to recover cleaner, more axis-aligned features than SAEs trained on the residual stream. The privileged basis is doing some of the dictionary's work for free. Recent work finding interpretable neurons natively in wide MLP layers is the same observation from the other direction.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That residual-stream features are fully arbitrary. Layer norm and the unembedding both pick out directions, and attention's QK/OV structure can privilege certain subspaces. "Non-privileged" means no complete basis is privileged, not that every direction is equivalent.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-4">
+  <div class="src">
+    <p class="pn">¶ 9.4 · The counterexample that keeps it honest</p>
+    <p class="quote">Lecomte et al. (2024) showed that polysemanticity can arise even when the number of underlying features does not exceed the number of available neurons, suggesting alternative — and potentially complementary — mechanisms for the emergence of polysemantic representations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Superposition is a sufficient explanation of polysemanticity, not a necessary one. If two concepts are correlated in the data, a network can save parameters by sharing a direction for them, even with spare dimensions. Correlated features are the norm: "doctor" and "hospital" co-occur, so a shared code is efficient regardless of capacity.</p>
+      <p>The distinction matters for what a dictionary can recover. Superposed features are recoverable in principle because they are distinct directions; conflated features that share a direction are not separable by any linear dictionary.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the strongest theoretical challenge to the simple story, and it is usually omitted from summaries. It implies that some polysemanticity is <em>irreducible</em> for a linear method — no width, no sparsity and no seed will separate what the model has deliberately merged.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That superposition is rare. Both mechanisms can operate at once, and the evidence for packing (sparsity-dependent geometry, dictionary recovery) is independent of the evidence for conflation. The honest statement is that polysemanticity is over-determined.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-5">
+  <div class="src">
+    <p class="pn">¶ 9.5 · The evidence from dictionaries</p>
+    <p class="quote">Dictionary-learning methods such as sparse autoencoders exploit this structure to recover millions of distinct features from shared activation spaces... Many discovered features are substantially more monosemantic than individual neurons, and some have been shown to causally influence model behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An SAE is a bet that the activation is a sparse non-negative combination of a small number of dictionary directions. If the bet is right, the encoder recovers the coefficients and the decoder columns approximate the directions. The bet is testable in three ways: reconstruction (does the code explain the activation?), sparsity (is the code actually sparse?), and causality (do the features steer?).</p>
+      <p>The first two are easy and the third is rare. A dictionary can reconstruct well and be causally inert — which is Chapter 15's central problem.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The scale claim is real: millions of features from a frontier model, with automated labelling making the catalogue navigable. The interpretability claim is weaker: "substantially more monosemantic than neurons" is a relative statement, and the baseline (a neuron) is already known to be a poor unit.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the dictionary's features are the model's features rather than a useful re-description. The identifiability results in Chapter 15 are the reason to hedge.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-6">
+  <div class="src">
+    <p class="pn">¶ 9.6 · Design responses</p>
+    <p class="quote">Superposition is not an intrinsically inevitable property of deep neural networks but a consequence of architectural permissiveness... Two intervention points have been explored: sparsity constraints, and computational primitives.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If superposition is a response to permissiveness, constrain the permission. <b>Sparsity constraints</b> limit how many units can participate in representing one feature, which directly caps the packing and pushes features toward axes. <b>Computational primitives</b> change the unit of analysis from static features to learnable transformations, so the thing you interpret is a weight matrix rather than an activation.</p>
+      <p>Both are attempts to move interpretability from post-hoc recovery to design. The trade is explicit: you pay capability for legibility, and the exchange rate is measurable (Chapter 30).</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This reframes superposition from a phenomenon to reverse-engineer into a design choice to constrain upstream. The reframing is powerful and incomplete: a constrained model is easier to interpret, but the constraints change what the model can learn, so the mechanism you find is a mechanism of a different system.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the constrained model is safer. Legibility is not safety; a fully interpretable model can be fully interpretably dangerous. Chapter 30's Pareto frontier is about the capability cost, and Chapter 36 about the safety non-sequitur.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 8</span>
+  <span class="metric">the phase transition is real, and early</span>
+  <p>In a 5-dimensional toy model with 20 features, the sweep from sparsity 1 to 50 moves the number of axis-aligned features from near zero to most of the dictionary, and the mean maximum cosine falls with it. The transition happens well before the features are truly sparse — which is the quantitative version of "the model tolerates interference until it cannot".</p>
+</div>
+
+<h2><span class="s">9.7</span> Interference arithmetic</h2>
+
+<p>Suppose a feature direction <span class="term">φ<sub>i</sub></span> has cosine <span class="term">ε</span> with every other direction. If <span class="term">k</span> features are active, the projection of the sum onto <span class="term">φ<sub>i</sub></span> is <span class="term">α<sub>i</sub> + Σ<sub>j≠i</sub> ε α<sub>j</sub></span>. The second term is noise with standard deviation roughly <span class="term">ε√k · σ<sub>α</sub></span>. For the signal to survive, you need <span class="term">α<sub>i</sub> ≳ 3 ε √k σ<sub>α</sub></span>.</p>
+
+<p>Two consequences follow immediately. First, capacity grows with <span class="term">1/ε²</span>, so tolerating twice the interference quadruples the number of features you can pack. Second, capacity depends on <span class="term">k</span>, not just <span class="term">m</span>: a model that keeps activations very sparse can afford much more superposition. This is why the sparsity sweep in the toy model produces such a sharp transition.</p>
+
+<div class="box caveat">
+  <span class="blabel">What the toy model does not show</span>
+  <p>The toy model has a known feature set, no downstream computation, and an L1-ish sparsity prior. Real models have correlated features, hierarchical features, and downstream readers that can tolerate or amplify interference in ways the toy does not represent. The toy establishes a mechanism, not a magnitude.</p>
+</div>
+
+<h2><span class="s">9.8</span> Exercises</h2>
+<ol>
+  <li><b>Packing bound.</b> Derive the exponential capacity bound for pairwise cosine <span class="term">ε</span> from a volume argument. How many directions fit in <span class="term">d = 64</span> at <span class="term">ε = 0.1</span>?</li>
+  <li><b>Sparsity.</b> In the interference arithmetic above, solve for the maximum <span class="term">k</span> that keeps the signal-to-noise ratio above 3 at <span class="term">ε = 0.05</span>.</li>
+  <li><b>Privileged basis.</b> Construct two MLP hidden layers related by a rotation, with the same weights otherwise. Show that the functions differ. Now do it for the residual stream. Why does the second rotation preserve the function?</li>
+  <li><b>Conflation.</b> Design a data distribution where two features are perfectly correlated and spare dimensions are available. Train a toy model and check whether it shares a direction. Is that superposition?</li>
+  <li><b>Design trade.</b> Train two toy models, one with an L1 penalty on activations. Compare feature alignment and reconstruction. What did you pay?</li>
+</ol>
+
+</div>

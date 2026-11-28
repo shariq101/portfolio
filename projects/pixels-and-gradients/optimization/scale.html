@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimization at scale · Pixels & Gradients</title>
+<meta name="description" content="Mixed precision, optimizer-state memory, ZeRO and FSDP, communication, numerical failure modes, checkpointing and the measurements that tell you a large run is healthy.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="scale" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link active" href="../optimization/scale.html" aria-current="page"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Advanced optimization · chapter thirteen</div><h1>Optimization at scale</h1><p class="standfirst">Mixed precision, optimizer-state memory, ZeRO and FSDP, communication, numerical failure modes, checkpointing and the measurements that tell you a large run is healthy.</p><div class="chips"><span class="chip part">Part III · Advanced optimization</span><span class="chip">9 min read</span><span class="chip accent">1 interactive</span><span class="chip">Advanced</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>A small experiment fits in a notebook. A serious training run is a distributed system with a numerical contract. The optimizer is one component; the reasons runs fail are often not in the update rule at all. They are in the precision of a moment estimate, the sharding of a state tensor, a stale checkpoint, or a gradient norm that nobody logged.</p>
+<p>This chapter is the engineering counterpart to the theory. It gives the memory arithmetic, the precision rules, the distributed vocabulary, and a triage table for the failures that cost the most time.</p>
+<h2 id="13-1-the-cost-model">13.1 The cost model</h2>
+<p>For a model with $P$ parameters, training cost has four axes:</p>
+<ul><li><strong>Compute.</strong> Forward and backward FLOPs, roughly $6PT$ for $T$ tokens or examples, depending on architecture.</li><li><strong>Memory.</strong> Weights, gradients, optimizer state, master weights, activations, temporaries.</li><li><strong>Communication.</strong> Gradient all-reduce, parameter all-gather, sharded optimizer updates.</li><li><strong>Latency.</strong> Kernel launches, pipeline bubbles, input pipeline stalls, checkpoint stalls.</li></ul>
+<p>A change that improves one axis often worsens another. Sharding reduces memory and increases communication. Gradient accumulation reduces memory and increases time per optimizer step. Mixed precision reduces memory and compute and introduces numerical failure modes. The right question is not "which optimizer is fastest?" but "which resource is the binding constraint?"</p>
+<figure class="widget" data-widget="budget" data-config="{&quot;title&quot;: &quot;Where the memory goes&quot;, &quot;hint&quot;: &quot;change parameters, precision and optimizer&quot;, &quot;params&quot;: 7, &quot;prec&quot;: &quot;bf16&quot;, &quot;opt&quot;: &quot;adam&quot;, &quot;act&quot;: 8}"><div class="widget-loading">loading instrument…</div></figure>
+<h2 id="13-2-mixed-precision-and-the-optimizer-state">13.2 Mixed precision and the optimizer state</h2>
+<p>The standard mixed-precision recipe keeps a <strong>master copy</strong> of the weights in fp32, computes forward and backward in bf16 or fp16, and keeps optimizer moments in fp32:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>text</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>weights (master, fp32)  -&gt; cast to bf16 for forward
+forward/backward in bf16 -&gt; gradients in bf16
+cast gradients to fp32 -&gt; optimizer step in fp32
+update master weights -&gt; repeat</code></pre></div>
+<p>The memory per parameter is therefore:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">bf16 compute + fp32 state</th><th style="text-align:left">8-bit state</th></tr></thead><tbody><tr><td style="text-align:left">fp32 master weights</td><td style="text-align:left">4 bytes</td><td style="text-align:left">4 bytes</td></tr><tr><td style="text-align:left">bf16 model copy</td><td style="text-align:left">2 bytes</td><td style="text-align:left">2 bytes</td></tr><tr><td style="text-align:left">gradients</td><td style="text-align:left">2 bytes</td><td style="text-align:left">2 bytes</td></tr><tr><td style="text-align:left">Adam $m,v$</td><td style="text-align:left">8 bytes</td><td style="text-align:left">2 bytes</td></tr><tr><td style="text-align:left">total</td><td style="text-align:left">16 bytes</td><td style="text-align:left">10 bytes</td></tr></tbody></table></div>
+<p>For 7B parameters the first column is 112 GB and the second is 70 GB, before activations. That is why a 7B model does not fit on one 80 GB accelerator with Adam in the naive way.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">The epsilon is not portable</span></div><div class="box-body"><p>`eps=1e-8` is smaller than the smallest positive <strong>normal</strong> fp16 number ($6.1\times10^{-5}$) and smaller than the smallest subnormal ($5.96\times10^{-8}$). In fp16 it can flush to zero, making the denominator $\sqrt{\hat v}$ with no stabiliser. Use $10^{-6}$ or $10^{-5}$ for fp16, and compute bias correction in fp32. In bf16 the exponent range is fine, but the 8-bit mantissa makes $1+\epsilon$ indistinguishable from 1 for many values; the same advice applies.</p></div></aside>
+<p><strong>Loss scaling.</strong> In fp16, gradients can underflow. Static loss scaling multiplies the loss by a constant $S$, computes scaled gradients, and divides before the optimizer step. Dynamic scaling raises $S$ when no overflow occurs and lowers it when an overflow is detected. bf16 has the same exponent range as fp32, so it usually needs no loss scaling; that is a large part of why it displaced fp16 for LLM training.</p>
+<p><strong>Bias correction in low precision.</strong> $\beta_2^t$ can underflow when $t$ is large if computed in fp16. Compute $1-\beta_2^t$ in fp32, or use the numerically stable form. The same applies to $\beta_1^t$. The moments themselves should be fp32; quantising them to 8 bits is a separate approximation with its own error analysis.</p>
+<p><strong>Stochastic rounding.</strong> When casting fp32 updates to bf16, round-to-nearest can systematically lose small increments. Stochastic rounding is unbiased in expectation and helps when the update is much smaller than the weight. It is not a cure for a learning rate that is too small to move the weights at all.</p>
+<h2 id="13-3-memory-accounting-exactly">13.3 Memory accounting, exactly</h2>
+<p>Let $P$ be the number of parameters, $b_w$ the bytes for the stored weight copies (fp32 master plus any bf16 compute copy), $b_g$ per gradient, $b_s$ per optimizer-state element, and $n_s$ the number of state tensors. Ignoring activations and temporaries,</p>
+<div class="eq">$$
+M_{\text{static}}=P\left(b_w+b_g+n_sb_s\right).
+$$</div>
+<p>For Adam with fp32 master weights, a bf16 compute copy, bf16 gradients, and fp32 states:</p>
+<div class="eq">$$
+M= P(6+2+2\cdot4)=16P \text{ bytes},
+$$</div>
+<p>where $6=4+2$ is the master plus the compute copy, $2$ is the gradient, and $2\cdot4$ is the two fp32 moments. At $P=7\times10^9$, $M=112$ GB. The widget's 112 GB figure matches this accounting.</p>
+<p><strong>Activation memory</strong> is separate and often dominates. For a transformer with $L$ layers, sequence length $S$, batch $B$, hidden size $H$, and $a$ bytes per activation, a rough lower bound is</p>
+<div class="eq">$$
+M_{\text{act}}\approx B\cdot S\cdot H\cdot L\cdot a\cdot c,
+$$</div>
+<p>where $c$ is the number of saved tensors per layer (often 10–30, depending on implementation). Activation checkpointing stores only layer boundaries and recomputes the interiors during backward, trading roughly 30% extra compute for a large reduction in memory.</p>
+<p><strong>ZeRO</strong> (Zero Redundancy Optimizer) removes replication:</p>
+<ul><li><strong>Stage 1:</strong> shard optimizer state across data-parallel workers. Memory per device falls by roughly $1/N$.</li><li><strong>Stage 2:</strong> also shard gradients.</li><li><strong>Stage 3:</strong> also shard parameters; parameters are all-gathered layer by layer for forward and backward.</li></ul>
+<p><strong>FSDP</strong> (Fully Sharded Data Parallel) is the PyTorch implementation of the same idea: parameters, gradients and optimizer state are sharded, and each layer's parameters are all-gathered just before use. The memory saving is large; the cost is an all-gather per layer and careful overlap with compute.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">The 7B arithmetic</span></div><div class="box-body"><p>At 7B parameters:</p>
+<ul><li>bf16 weights: 14 GB</li><li>bf16 gradients: 14 GB</li><li>fp32 Adam $m,v$: 56 GB</li><li>fp32 master weights: 28 GB</li><li>total: 112 GB before activations</li></ul>
+<p>With 8-bit Adam states, the state falls from 56 GB to 14 GB, for 70 GB total. With ZeRO-3 across 8 GPUs, the static state is roughly 14 GB per GPU, leaving room for activations. The numbers are approximate, but the conclusion is not: <strong>the optimizer state, not the model, is often what forces sharding.</strong></p></div></aside>
+<h2 id="13-4-distributed-data-parallel">13.4 Distributed data parallel</h2>
+<p>In data parallelism, each worker computes a gradient on a different mini-batch and the gradients are averaged. The effective batch is $N\cdot B_{\text{local}}$. The all-reduce is the communication bottleneck. For a ring all-reduce of $P$ parameters in $b$ bytes, each worker sends and receives approximately</p>
+<div class="eq">$$
+2\frac{N-1}{N}P b
+$$</div>
+<p>bytes per step. At 1B parameters in bf16 (2 GB), 8 workers move about 3.5 GB per worker per step. On NVLink this is fast; across InfiniBand it is not, and the overlap with backward computation becomes the difference between scaling and stalling.</p>
+<p><strong>Gradient accumulation</strong> simulates a larger batch without the memory:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>text</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>for micro in range(K):
+    loss = model(micro_batch) / K
+    loss.backward()
+optimizer.step()
+optimizer.zero_grad()</code></pre></div>
+<p>The gradient is mathematically the average of the micro-batches. Two caveats:</p>
+<ol><li><strong>Batch norm</strong> statistics are computed per micro-batch, so the result differs from a true large batch. Layer norm and transformers are unaffected.</li><li><strong>Learning-rate schedules</strong> must step per optimizer update, not per micro-batch. A schedule stepped $K$ times too often finishes at the wrong rate.</li></ol>
+<p><strong>Local SGD</strong> takes several steps per worker before synchronising. It reduces communication but changes the optimisation dynamics; the effective batch and the momentum both interact with the synchronization period. The convergence theory requires assumptions (bounded delay, bounded variance) that real systems violate.</p>
+<h2 id="13-5-numerical-failure-modes">13.5 Numerical failure modes</h2>
+<p>The following table is a triage guide, not a complete taxonomy. The first column is the symptom you see in the logs.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Symptom</th><th style="text-align:left">Likely cause</th><th style="text-align:left">First check</th><th style="text-align:left">Fix</th></tr></thead><tbody><tr><td style="text-align:left">Loss becomes NaN</td><td style="text-align:left">lr too high, fp16 overflow, corrupt batch</td><td style="text-align:left">gradient norm, loss scale</td><td style="text-align:left">lower lr, bf16, clip, inspect batch</td></tr><tr><td style="text-align:left">Loss spikes then recovers</td><td style="text-align:left">attention logits, outlier features, warmup too short</td><td style="text-align:left">per-layer grad norm, logit max</td><td style="text-align:left">clip, warmup, QK-norm, z-loss</td></tr><tr><td style="text-align:left">Loss flat from step 0</td><td style="text-align:left">lr too low, dead init, label bug</td><td style="text-align:left">overfit 8 examples</td><td style="text-align:left">raise lr, re-init, check labels</td></tr><tr><td style="text-align:left">Train down, val up</td><td style="text-align:left">overfitting</td><td style="text-align:left">gap size</td><td style="text-align:left">aug, wd, early stop, more data</td></tr><tr><td style="text-align:left">Val better than train</td><td style="text-align:left">dropout/BN in train mode</td><td style="text-align:left">`model.training`</td><td style="text-align:left">`eval()`, check augmentation</td></tr><tr><td style="text-align:left">Accuracy at chance</td><td style="text-align:left">label mapping, frozen layers, lr 0</td><td style="text-align:left">prediction histogram</td><td style="text-align:left">fix mapping, unfreeze</td></tr><tr><td style="text-align:left">OOM on step 1</td><td style="text-align:left">static state + activations</td><td style="text-align:left">memory profile</td><td style="text-align:left">shard, checkpoint, smaller batch</td></tr><tr><td style="text-align:left">OOM later</td><td style="text-align:left">activation growth, fragmentation</td><td style="text-align:left">allocator stats</td><td style="text-align:left">checkpoint, `empty_cache`, restart</td></tr><tr><td style="text-align:left">Throughput collapses</td><td style="text-align:left">data loader, checkpoint, all-reduce</td><td style="text-align:left">step-time breakdown</td><td style="text-align:left">prefetch, async checkpoint, overlap</td></tr><tr><td style="text-align:left">Resume gives different loss</td><td style="text-align:left">RNG/data order/scheduler state</td><td style="text-align:left">compare first batch</td><td style="text-align:left">save all state</td></tr></tbody></table></div>
+<p><strong>Gradient clipping.</strong> Clip by global norm:</p>
+<div class="eq">$$
+g\leftarrow g\cdot\min\left(1,\frac{c}{\|g\|}\right).
+$$</div>
+<p>This preserves direction and bounds the step. Per-layer clipping is sometimes better for transformers, because a single outlier layer can dominate the global norm.</p>
+<p><strong>Update-to-weight ratio.</strong> A useful diagnostic is</p>
+<div class="eq">$$
+\frac{\eta\|\Delta\theta\|}{\|\theta\|}
+$$</div>
+<p>per layer. If it is much larger than $10^{-3}$ early in training, the layer is moving violently; if it is much smaller than $10^{-5}$ late, the layer has stopped learning. The ratio is scale-free and comparable across layers.</p>
+<p><strong>Spikes.</strong> A loss spike is often preceded by a growing gradient norm and a growing maximum attention logit. Instrument both. Mitigations include clipping, a longer warmup, QK-normalisation, z-loss, and skipping the offending batch. Skipping a batch is a legitimate emergency measure; doing it routinely hides a data problem.</p>
+<h2 id="13-6-checkpoints-and-reproducibility">13.6 Checkpoints and reproducibility</h2>
+<p>A checkpoint is not just `model.state_dict()`. A resumable training state contains:</p>
+<ul><li>model parameters (and buffers, including batch-norm statistics);</li><li>optimizer state (`exp_avg`, `exp_avg_sq`, step count);</li><li>learning-rate scheduler state;</li><li>gradient scaler state (fp16);</li><li>RNG states for Python, NumPy and the framework;</li><li>data loader position / epoch / shuffle seed;</li><li>the config, git commit, and world size.</li></ul>
+<p>If any of these is missing, a resumed run is a different experiment. The most common silent bug is a scheduler that restarts from step 0, producing a loss curve that looks like a warmup after every resume.</p>
+<p><strong>Determinism.</strong> GPU kernels are often non-deterministic by default. `torch.use_deterministic_algorithms(True)` and `CUBLAS_WORKSPACE_CONFIG` can make a run bitwise reproducible at a cost in speed. For most research, seed-level reproducibility (same distribution of outcomes) is enough; for debugging a divergence, bitwise determinism is worth the slowdown.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">Checkpoint sharding is not optional at scale</span></div><div class="box-body"><p>A 70B model with Adam has a checkpoint of hundreds of gigabytes. Saving it from rank 0 serialises the whole job. Use sharded checkpoints, save asynchronously, and verify that a fresh job can load and reproduce the next step's loss. An untested checkpoint is a hope, not a backup.</p></div></aside>
+<h2 id="13-7-what-to-measure">13.7 What to measure</h2>
+<p>A serious run logs more than loss:</p>
+<ul><li><strong>Loss vs tokens</strong>, not loss vs wall clock, for comparability across hardware.</li><li><strong>Gradient norm</strong> globally and per layer.</li><li><strong>Update-to-weight ratio</strong> per layer.</li><li><strong>Learning rate</strong> and weight decay actually applied at the step.</li><li><strong>Throughput</strong> (tokens/s or images/s) and <strong>MFU</strong> (achieved FLOPs divided by peak).</li><li><strong>Memory</strong> reserved and allocated; activation memory separately.</li><li><strong>Numerical health</strong>: max logit, number of skipped batches, loss-scale value.</li><li><strong>Validation metric</strong> at fixed token intervals, with the same preprocessing as training.</li></ul>
+<p>The loss curve is a vital sign, not a diagnosis. A flat loss can be a learning rate that is too small, a dead layer, a label bug, or a data loader returning the same batch. The additional metrics distinguish them.</p>
+<h2 id="13-8-a-serious-training-recipe">13.8 A serious training recipe</h2>
+<p>A recipe that transfers across scales:</p>
+<ol><li><strong>Overfit a tiny batch.</strong> If the model cannot drive the loss to near zero on 8 examples, the bug is in the model or the data, not the optimizer.</li><li><strong>Run a learning-rate range test.</strong> Increase $\eta$ exponentially for a few hundred steps; choose a peak one to two orders below the divergence point.</li><li><strong>Tune weight decay with the schedule fixed.</strong> Changing the schedule changes the total decay; do not tune them independently.</li><li><strong>Match the batch.</strong> If you change $B$, re-check $\eta$ and warmup. Use the linear or square-root rule as a starting point, then measure.</li><li><strong>Run three seeds at small scale.</strong> Report mean and standard deviation. A single seed cannot distinguish an optimizer from a lucky initialization.</li><li><strong>Scale one axis at a time.</strong> Width, depth, batch, sequence length, and data have different scaling behaviour. Changing all at once makes the result uninterpretable.</li><li><strong>Save and resume once.</strong> Verify that the resumed run matches the original for the next few steps.</li><li><strong>Write the failure log.</strong> Divergences, skipped batches, and restarts are part of the result.</li></ol>
+<h2 id="13-9-code-an-optimizer-state-audit">13.9 Code: an optimizer-state audit</h2>
+<p>The following checks the invariants that matter before a long run.</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>def audit_optimizer(model, optimizer):
+    total = sum(p.numel() for p in model.parameters())
+    state_bytes = 0
+    for group in optimizer.param_groups:
+        for p in group[&quot;params&quot;]:
+            for key, value in optimizer.state[p].items():
+                if hasattr(value, &quot;numel&quot;):
+                    state_bytes += value.numel() * value.element_size()
+    print(f&quot;parameters: {total/1e9:.3f} B&quot;)
+    print(f&quot;optimizer state: {state_bytes/1e9:.1f} GB&quot;)
+    for group in optimizer.param_groups:
+        print(&quot;lr&quot;, group[&quot;lr&quot;], &quot;wd&quot;, group.get(&quot;weight_decay&quot;, 0.0),
+              &quot;params&quot;, sum(p.numel() for p in group[&quot;params&quot;]))
+    # The step counter must be a scalar, not a tensor per parameter.
+    steps = {optimizer.state[p].get(&quot;step&quot;) for p in optimizer.state}
+    print(&quot;distinct step counters:&quot;, len(steps))</code></pre></div>
+<p>Run this before launching. If the state is larger than expected, you have found the bottleneck before spending GPU hours on it.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> Compute the static memory for a 1B model with fp32 weights, fp32 gradients and Adam. Repeat with bf16 weights/gradients and fp32 states.</p>
+<p><strong>★ 2.</strong> A 7B model uses 8-bit Adam states. How much memory does the optimizer save compared with fp32? What else could you do with the saved memory?</p>
+<p><strong>★ 3.</strong> Derive the ring all-reduce volume for $N$ workers and $P$ parameters. How does it scale with $N$?</p>
+<p><strong>★★ 4.</strong> Simulate fp16 loss scaling: multiply a small gradient by $2^{16}$, cast to fp16, divide, and compare with the fp32 value. At what magnitude does the gradient underflow?</p>
+<p><strong>★★★ 5.</strong> Instrument a small training run with gradient norm, update-to-weight ratio and maximum logit. Can you predict a loss spike one step before it happens?</p>
+<p><strong>★★★ 6.</strong> Design a checkpoint/resume test that would catch a missing scheduler state. What would the loss curve look like if the scheduler restarted?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#13-1-the-cost-model">13.1 The cost model</a><a class="toc-h2" href="#13-2-mixed-precision-and-the-optimizer-state">13.2 Mixed precision and the optimizer state</a><a class="toc-h2" href="#13-3-memory-accounting-exactly">13.3 Memory accounting, exactly</a><a class="toc-h2" href="#13-4-distributed-data-parallel">13.4 Distributed data parallel</a><a class="toc-h2" href="#13-5-numerical-failure-modes">13.5 Numerical failure modes</a><a class="toc-h2" href="#13-6-checkpoints-and-reproducibility">13.6 Checkpoints and reproducibility</a><a class="toc-h2" href="#13-7-what-to-measure">13.7 What to measure</a><a class="toc-h2" href="#13-8-a-serious-training-recipe">13.8 A serious training recipe</a><a class="toc-h2" href="#13-9-code-an-optimizer-state-audit">13.9 Code: an optimizer-state audit</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../optimization/zoo.html"><span class="pager-dir">← Previous</span><span class="pager-title">The complete optimizer zoo</span></a>
+        <a class="pager next" href="../architectures/convolution.html"><span class="pager-dir">Next →</span><span class="pager-title">The convolution, exactly</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

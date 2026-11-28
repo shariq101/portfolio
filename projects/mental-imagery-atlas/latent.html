@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The latent loop — The Mental Imagery Atlas</title>
+<meta name="description" content="How latent visual tokens are generated and trained, and what the mechanism implies.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="latent">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html" class="active"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">T2 · Theory</p>
+  <h1>The latent loop</h1>
+  <p class="lede">An autoregressive model is a machine for turning the previous token into the next embedding. Mirage's contribution is one line of code that refuses to do that.</p>
+</header>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T2.1</span><h2>The line that gets crossed</h2></div>
+
+  <p>Generation is a loop over three operations: sample a token, look up its embedding, append. The middle step is where discreteness enters, and it is the only reason a transformer's intermediate states are ever lost. Skip the lookup and the loop still runs — it just carries a vector instead of a word.</p>
+
+  <pre class="code"><code># ordinary decoding
+next_id = argmax(logits[:, -1])
+x_next  = embed(next_id)          # discreteness enters here
+
+# latent decoding: no lookup, no argmax, no vocabulary
+x_next  = hidden[:, -1]           # the vector is its own token</code></pre>
+
+  <p>Everything else follows mechanically. Because there is no token, there is nothing to read: the model cannot show you the thought, and you cannot tokenise it. Because there is no argmax, gradients flow through the thought from the answer. Because the vector is high-dimensional, the thought is not limited to seventeen bits.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T2.2</span><h2>Mirage's version</h2></div>
+
+  <p>The checkpoint adds three special tokens to the vocabulary — <code>&lt;|latent_start|&gt;</code>, <code>&lt;|latent_pad|&gt;</code>, <code>&lt;|latent_end|&gt;</code> — and a configuration entry, <code>latent_token_id</code>, that tells the generation loop which positions to treat as latents. When the model emits a latent token, the forward pass reads the hidden state at that position and writes it back as the input embedding for the next position. The language-model head is bypassed entirely for those steps.</p>
+
+  <figure class="gif">
+    <img src="assets/latent-loop.gif" alt="Animated diagram: the hidden state at a latent position is fed back as the next input embedding, with no tokenizer in the loop." width="720" height="382">
+    <figcaption><b>Animation T2.1</b> — the loop. Four latent slots follow the image patches; each slot's hidden state becomes the next slot's input. Nothing is decoded to a word at any point.</figcaption>
+  </figure>
+
+  <p>The vision tower stays frozen, as in the released code. Only the language model and the latent embeddings train. This matters for interpretation: any visual content in the latents was not learned by a new encoder, it was inherited from a frozen one and then reshaped by the language model's own objective.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T2.3</span><h2>Three stages, three different jobs</h2></div>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>stage</th><th>objective</th><th>what it can teach</th><th>what it cannot</th></tr></thead>
+    <tbody>
+      <tr><td><b>1 · Ground</b></td><td>cosine between the latent and a compressed helper-image embedding</td><td>what the vision encoder would have said about the region</td><td>which part of that content the answer needs</td></tr>
+      <tr><td><b>2 · Answer</b></td><td>next-token cross-entropy only</td><td>to move the latent toward whatever reduces answer loss</td><td>to keep the latent interpretable; to prevent shortcuts</td></tr>
+      <tr><td><b>3 · Reinforce</b></td><td>GRPO on task correctness</td><td>to prefer trajectories that end correctly</td><td>to attribute credit to a particular step</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The paper's ablation — six points for removing stage one, thirty-seven for removing stage two — says something specific: grounding alone is not enough to answer questions, and answering alone is enough to get most of the accuracy without any guarantee about what the latent holds. That is the configuration in which epiphenomenal latents are most likely, and it is the configuration the published model actually ships.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T2.4</span><h2>Ablation is the only clean lever</h2></div>
+
+  <p>You cannot ask the model what it meant. You can, however, remove one step and see whether the answer survives — and then put back a <em>different</em> step and see whether the answer follows the content. The first is necessity, the second is sufficiency of content.</p>
+
+  <p>Doing this properly requires care that the naive version skips. Zeroing a vector changes its norm as well as its content, so "mean ablation" — replacing it with the dataset mean — separates the two. Swapping in a step from another example changes content with the norm distribution intact. Restoring the original after zeroing tests whether the step was enough on its own. Four counterfactuals, four different claims; the atlas runs all four.</p>
+
+  <figure class="gif">
+    <img src="assets/mask.gif" alt="Animated diagram of two attention masks: in the open condition the answer reads the image, in the bottleneck it reads only the latents." width="720" height="382">
+    <figcaption><b>Animation T2.2</b> — the mask experiment. Same task, same weights, same schedule; only the answer's readout path differs. If the latents are doing work, closing the shortcut should raise necessity.</figcaption>
+  </figure>
+
+  <p>The mask is the cleanest causal design available without retraining from scratch: it holds the computation fixed and changes only which channel the answer is allowed to use. The model organism on this site exists to run exactly that comparison.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T2.5</span><h2>What the paper does not show</h2></div>
+
+  <p>Three gaps, stated plainly, because they define this project.</p>
+
+  <p><b>No per-step causal effect.</b> The reported ablations remove the whole mechanism, not individual steps, so they cannot say whether some steps matter and others do not. A mean effect of zero is compatible with two steps doing everything and two doing nothing.</p>
+
+  <p><b>No null.</b> There is no condition in which the latents are known to be useless. Without a null, a high decodability number has no scale.</p>
+
+  <p><b>No power.</b> The benchmark has 400 examples and the reported gains are around two points. As the power page shows, that test set cannot resolve the effect it is being used to demonstrate.</p>
+
+  <p>None of these is a flaw in the method. They are the natural next experiments, and they are the ones staged here.</p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

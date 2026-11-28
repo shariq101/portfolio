@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Method — protocol, statistics, and limitations</title>
+<meta name="description" content="Every definition, threshold, test and null used in the neuron cartography of Qwen2.5-0.5B, plus the reproduction commands and the limitations.">
+<link rel="stylesheet" href="assets/styles.css?v=3">
+<script src="assets/app.js?v=7"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="index.html">Neuron <span>Cartography</span></a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="map.html">The map</a>
+    <a href="topics.html">Topics</a>
+    <a href="graph.html">Communities</a>
+    <a href="causal.html">Causal tests</a>
+    <a href="polysemy.html">Polysemy</a>
+    <a href="scale.html">3B</a>
+    <a href="method.html">Method</a>
+  </nav>
+  <div class="progress" id="prog"></div>
+</header>
+
+<div class="hero" style="padding-bottom:0">
+  <div class="kicker">Protocol</div>
+  <h1 style="max-width:min(26ch,100%)">What was measured, and what would have <em>falsified</em> it</h1>
+  <p class="dek">
+    The unit is one SwiGLU MLP neuron: the scalar entering <span class="mono">down_proj</span>,
+    <span class="mono">silu(gate_j(x)) · up_j(x)</span>. Every intervention zeroes that scalar.
+    Attention and all other parameters are untouched.
+  </p>
+</div>
+
+<main>
+  <section>
+    <div class="secno">01 · objects</div>
+    <h2>Four numbers per neuron, reused everywhere</h2>
+    <ul>
+      <li><b>activation</b> <span class="mono">a_j</span> — the scalar at the prediction position
+        (final real token).</li>
+      <li><b>write</b> <span class="mono">a_j · ‖w_j‖</span>, where <span class="mono">w_j</span>
+        is column <span class="mono">j</span> of <span class="mono">down_proj</span>.</li>
+      <li><b>share</b> — write divided by the layer's median whole-MLP write norm. This is the
+        scale-free quantity behind every threshold, so a loud layer and a quiet one are
+        comparable.</li>
+      <li><b>peak share</b> — the maximum share over the bank; the coverage variable.</li>
+    </ul>
+    <p>
+      <b>Coverage.</b> A neuron is recruited if its peak share exceeds τ = 1% of the layer's
+      median write, at least once. The full τ curve is reported on the map page.
+      <b>Recruitment.</b> On one prompt, a neuron is recruited when its share is in its own top
+      5% of the bank — chosen by leave-one-carrier-out transfer, not by which definition made the
+      topic result look best (map page, Fig. 3 discussion).
+    </p>
+  </section>
+
+  <section>
+    <div class="secno">02 · bank</div>
+    <h2>963 prompts, 24 domains, four shared carriers</h2>
+    <p>
+      Each domain has five hand-written sentence stems with four fillers, plus eight domain terms
+      under four <em>shared</em> carrier sentences. The carriers are identical across domains, so
+      a classifier cannot use the carrier to infer the domain. 36 non-templatic prose sentences
+      give coverage that does not come from a slot grammar.
+    </p>
+    <p>
+      <b>Grouped validation.</b> A carrier phrasing is never split across train and test. Every
+      probe score on the topics page is on a carrier held out whole, so a template artefact
+      cannot survive. A separate hash split marks 25% of prompts as held out for the causal tests,
+      chosen by text hash and never by attribution.
+    </p>
+  </section>
+
+  <section>
+    <div class="secno">03 · tests</div>
+    <h2>Each claim, its statistic, and its null</h2>
+    <table class="data">
+      <thead><tr><th>claim</th><th>statistic</th><th>null / control</th></tr></thead>
+      <tbody>
+        <tr><td>a neuron prefers a domain</td>
+          <td>Welch t on <span class="mono">log(1+share/τ)</span> inside vs outside; BH over all
+            pairs; geometric-mean ratio ≥ 1.5</td>
+          <td>re-measure on carriers 2–3, never used to select; 200 label permutations</td></tr>
+        <tr><td>the map carries the topic</td>
+          <td>linear probe (kernel ridge, dual), balanced accuracy, leave-one-carrier-out</td>
+          <td>60 label permutations; density-matched random map; random projection; character
+            3–4-gram bag</td></tr>
+        <tr><td>neurons form a community</td>
+          <td>co-recruitment z ≥ 10, count ≥ 8, Jaccard ≥ 0.20; Leiden CPM over a resolution
+            grid; Jaccard dedup 0.80</td>
+          <td>40 random sets of the same size per community; weight-shuffled modularity</td></tr>
+        <tr><td>a community is necessary</td>
+          <td>median KL(clean‖community removed), held-out prompts of its domain</td>
+          <td>same size and per-layer counts, random; frequency-matched ±10%; single best member</td></tr>
+        <tr><td>a community is sufficient</td>
+          <td>keep only the community plus constitutive neurons inside its layers; KL</td>
+          <td>the layer's full MLP cost, measured by keeping only constitutive neurons</td></tr>
+        <tr><td>a neuron is polysemantic</td>
+          <td>atoms needed for 90% of ‖w‖; effective domains of its activation</td>
+          <td>the same pursuit run on 400 random unit directions (atom selection by
+            residual, exactly as for the neurons), plus the dictionary's FVE and dead count</td></tr>
+        <tr><td>a dark neuron can be reached</td>
+          <td>measured share of the discovered prompt, vs its bank peak</td>
+          <td>a random lit neuron in the same layer on the same prompt; per-token deletion</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <div class="secno">04 · two failures worth reading</div>
+    <h2>What went wrong before it went right</h2>
+    <p>
+      <b>The ablation that did nothing.</b> The first causal run reported KL = 0 for every
+      intervention, including removing all <span data-fill="meta.d_mlp" data-fmt="int">4,864</span> neurons in one layer. The mask was applied only
+      while the capture hooks were active, so every "intervention" was the intact model. The stage
+      now refuses to run unless zeroing one full layer costs KL &gt; 0 — the measured value is on
+      the causal page. A null result from a no-op intervention is indistinguishable from a real
+      null, which is exactly why the check exists.
+    </p>
+    <p>
+      <b>The projection fixed point.</b> The first prompt miner optimised continuous embeddings and
+      projected to the nearest token each step. Measured: every position projected back to the token
+      it started from, so the decoded prompt never changed from one iteration to the next. The
+      search was a fixed point on the token manifold. It was
+      replaced by discrete coordinate ascent on gradient-ranked substitutions, which measures the
+      same token ids it searches over.
+    </p>
+    <p>
+      <b>The winner's curse in the binary test.</b> Binarising recruitment drops the magnitude and
+      keeps a lucky run: the median neuron is recruited on <span id="medFireM">49</span> of <span data-fill="meta.n_prompts" data-fmt="int">963</span> prompts, so a proportion test
+      selects by variance as much as by topic. That is why the primary test is continuous and keeps
+      the share.
+    </p>
+  </section>
+
+  <section>
+    <div class="secno">05 · reproduce</div>
+    <h2>Every number is one command away</h2>
+    <p class="mono" style="font-size:13px;line-height:1.9">
+      cd neuron-cartography<br>
+      export HF_HOME=../.hf_cache<br>
+      ../.venv/bin/python experiments/00_probe.py<br>
+      ../.venv/bin/python experiments/01_collect.py     <span style="color:var(--muted)"># 963 prompts, ~70 s</span><br>
+      ../.venv/bin/python experiments/02_topics.py      <span style="color:var(--muted)"># statistics, ~250 s</span><br>
+      ../.venv/bin/python experiments/02c_assoc.py      <span style="color:var(--muted)"># persists the mask, checks equality</span><br>
+      ../.venv/bin/python experiments/03_graph.py       <span style="color:var(--muted)"># graph + Leiden</span><br>
+      ../.venv/bin/python experiments/05_causal.py      <span style="color:var(--muted)"># interventions</span><br>
+      ../.venv/bin/python experiments/04_mine.py        <span style="color:var(--muted)"># dark-neuron prompts</span><br>
+      ../.venv/bin/python experiments/06_decompose.py   <span style="color:var(--muted)"># SAE + write decomposition</span><br>
+            ../.venv/bin/python experiments/07_bundle.py       <span style="color:var(--muted)"># site/data/bundle.json</span><br>
+      ../.venv/bin/python -m http.server 8790 --directory site<br><br>
+      <span style="color:var(--muted)"># the same pipeline on a larger model (GPU, via Kaggle)</span><br>
+      bash kaggle/push.sh push                           <span style="color:var(--muted)"># code dataset + kernel</span><br>
+      bash kaggle/push.sh fetch                          <span style="color:var(--muted)"># results into kaggle/out</span><br>
+      CARTO_RESULTS=kaggle/out CARTO_BUNDLE_OUT=site/data/bundle3b.json \\<br>
+      &nbsp;&nbsp;../.venv/bin/python experiments/07_bundle.py
+    </p>
+    <p class="small">
+      Hardware: <span id="mHw">one laptop CPU, fp32, no GPU</span>. Model: <span class="mono" id="mModel">—</span>,
+      <span class="mono">transformers</span> and <span class="mono">torch</span> as recorded in the
+      bundle. Nothing is trained except the sparse dictionary at one layer.
+    </p>
+  </section>
+
+  <section>
+    <div class="secno">06 · limitations</div>
+    <h2>The boundary of the claim</h2>
+    <ul>
+      <li><b>One model, one seed, one bank.</b> No variance across training seeds exists to
+        estimate; the model is fixed. Prompt-level variance is reported through bootstrap
+        intervals and per-prompt tests, not through model replication.</li>
+      <li><b>Synthetic bank.</b> The controlled phrasings are what makes the generalisation test
+        clean; they are also not natural text. A natural corpus would change coverage and the
+        community structure.</li>
+      <li><b>Recruitment is bank-relative.</b> "Top 5% for this neuron" means five percent of 963
+        prompts.</li>
+      <li><b>KL at one position</b> is a narrow behavioural read-out; a task metric could show
+        effects this misses, in either direction.</li>
+      <li><b>Communities are co-recruitment, not wiring.</b> Two neurons can co-occur because
+        they read the same feature without computing the same thing.</li>
+      <li><b>The decomposition is a dictionary on the MLP output</b>, not a transcoder. It
+        decomposes the write direction; it does not recover the input feature.</li>
+      <li><b>The dark-neuron search is bounded.</b> Fourteen tokens, word-level vocabulary, a
+        gradient-guided local search. A neuron that resists it is unreachable <em>at this
+        budget</em>, which is not the same as unused.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="secno">07 · provenance</div>
+    <h2>Run metadata</h2>
+    <div class="figcard">
+      <table class="data">
+        <tbody id="metaTable"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer><p>Neuron Cartography · method · every figure is a query over <span class="mono" data-bundle>data/bundle.json</span>.</p></footer>
+
+<script>
+(async () => {
+  const B = await boot('method.html');
+  const m = B.meta;
+  $('#mHw').textContent = IS_3B
+    ? 'a rented GPU at fp32, the run that produced the 3B bundle'
+    : 'one laptop CPU, fp32, no GPU';
+  $('#medFireM').textContent = B.coverage && B.coverage.recruitment
+    ? fmt(B.coverage.recruitment.median_fires, 0) : '—';
+  $('#mModel').textContent = m.model;
+  const rows = [
+    ['model', m.model],
+    ['layers × width', `${m.n_layers} × ${m.d_mlp.toLocaleString()}`],
+    ['MLP neurons', m.n_neurons.toLocaleString()],
+    ['residual width', m.d_model],
+    ['prompts', m.n_prompts],
+    ['domains + prose', m.domains],
+    ['coverage threshold τ', (100 * m.tau).toFixed(1) + '% of layer write'],
+    ['recruitment quantile', (100 * m.quantile).toFixed(0) + 'th percentile per neuron'],
+    ['bundle generated', m.generated],
+    ['python', m.python],
+    ['compute recorded', m.wall + ' s of stage runtimes'],
+  ];
+  $('#metaTable').innerHTML = rows.map(([k, v]) =>
+    `<tr><td style="width:38%">${k}</td><td class="mono">${v}</td></tr>`).join('');
+})();
+</script>
+</body>
+</html>

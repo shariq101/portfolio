@@ -1,0 +1,43 @@
+<div class="ch-body">
+
+<p class="epigraph">The first circuit found in a real language model, and the first place where ablation gave the wrong answer.</p>
+
+<p>Indirect object identification (IOI) is the task "when Mary and John went to the store, John gave a drink to ___". The answer is Mary, and the circuit that produces it in GPT-2 small was the field's proof that circuit analysis scales past toy models. It is also the case that taught the field about backup behaviour.</p>
+
+<h2><span class="s">50.1</span> The task and the metric</h2>
+
+<p>The metric is the logit difference between the indirect object and the subject. A circuit is judged by how much of that difference it recovers when the rest of the model is ablated, and how much it preserves when only it is kept.</p>
+
+<p>The task is generated from a template with names sampled from a fixed list. That is the first caveat: the circuit is a circuit for the template, and the paraphrase literature exists because of it.</p>
+
+<h2><span class="s">50.2</span> The heads</h2>
+
+<p>Three functional groups. <b>Duplicate-token heads</b> attend to repeated names and mark the second occurrence. <b>Induction heads</b> copy the token that followed the first occurrence, which is the name that is not the subject. <b>Name mover heads</b> write the answer to the final position. <b>Negative name movers</b> suppress the subject.</p>
+
+<p>Each group was identified by ablation and confirmed by patching. The circuit recovers most of the logit difference; the residual is the part the account does not explain, and the paper reports it.</p>
+
+<h2><span class="s">50.3</span> The backup behaviour</h2>
+
+<p>Ablate the name movers and the logit difference does not collapse. Other heads — which had negligible effect in the intact model — take over. This is <b>backup</b>: redundancy that is silent until the primary pathway is removed.</p>
+
+<p>The consequence is methodological and general: an ablation's effect measures the component's contribution <i>given the rest of the model</i>, not its role in the algorithm. A component can be essential and have zero ablation effect, because something else compensates.</p>
+
+<div class="box warn">
+  <span class="blabel">The lesson</span>
+  <p>Necessity is relative to the model you ablate. Sufficiency is relative to the model you keep. Neither is a property of the component alone, and reporting both — with the residual — is the minimum honest standard.</p>
+</div>
+
+<h2><span class="s">50.4</span> What the case established</h2>
+
+<p>Three things. Circuits exist in real models, not just toy ones. Automatic discovery can find them, with caveats about the metric. And redundancy is structural, not incidental — which is why later work moved from "is this head necessary" to "which set of components is jointly sufficient".</p>
+
+<p>It also established the template problem. The circuit is faithful on the distribution it was found on, and the paraphrase gap is the measure of how much that matters.</p>
+
+<h2><span class="s">50.5</span> Exercises</h2>
+<ol>
+  <li><b>Recover.</b> Ablate the name movers. How much logit difference survives?</li>
+  <li><b>Backup.</b> Find a head with near-zero effect that becomes important after the primary ablation.</li>
+  <li><b>Paraphrase.</b> Test the circuit on a new template. What fraction of the effect survives?</li>
+</ol>
+
+</div>

@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Master and Margarita — an illuminated companion</title>
+<meta name="description" content="A reading companion to Mikhail Bulgakov's The Master and Margarita: three worlds, a chapter map, six stations, and the novel's argument about cowardice and mercy. No translation text is reproduced.">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f3ecdd;
+  --paper-2: #fbf7ec;
+  --ink: #17120e;
+  --muted: #6d6152;
+  --rule: #d6c9b2;
+  --rule-dark: #bbaa8d;
+  --oxblood: #7d2724;
+  --oxblood-deep: #4d1718;
+  --gold: #a77827;
+  --gold-light: #d7b268;
+  --night: #101722;
+  --night-2: #1c2635;
+  --plum: #35283d;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(167,120,39,.11), transparent 60%),
+    var(--paper);
+  color: var(--ink);
+  font: 17px/1.68 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
+}
+a { color: var(--oxblood); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { color: var(--oxblood-deep); }
+img { max-width: 100%; display: block; }
+.shell { max-width: 1160px; margin: 0 auto; padding: 0 30px; }
+
+/* hero */
+.hero {
+  background:
+    radial-gradient(900px 520px at 82% 10%, rgba(215,178,104,.16), transparent 62%),
+    linear-gradient(155deg, #0e141d 0%, #182231 54%, #2a1b18 100%);
+  color: #f6eedf;
+  padding: 26px 0 58px;
+  overflow: hidden;
+}
+.crumb {
+  display: flex; flex-wrap: wrap; gap: .55rem; align-items: center;
+  color: rgba(246,238,223,.62);
+  font: 600 10.5px/1.5 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 1.7px; text-transform: uppercase;
+  margin-bottom: 46px;
+}
+.crumb a { color: rgba(246,238,223,.82); text-decoration: none; }
+.crumb a:hover { color: #fff; }
+.crumb .sep { opacity: .4; }
+.hero__grid {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(240px, .75fr);
+  gap: 64px; align-items: center;
+}
+.kicker {
+  margin: 0 0 1.1rem;
+  color: var(--gold-light);
+  font: 600 11px/1.5 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 2.6px; text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-family: "Bodoni 72", Didot, "Iowan Old Style", Georgia, serif;
+  font-size: clamp(3.4rem, 6.5vw, 6.4rem);
+  line-height: .93;
+  letter-spacing: -.045em;
+  font-weight: 500;
+}
+h1 span {
+  display: block;
+  color: var(--gold-light);
+  font-style: italic;
+  font-size: .78em;
+  letter-spacing: -.035em;
+  margin-top: .1em;
+}
+.byline {
+  margin: 1.5rem 0 0;
+  color: rgba(246,238,223,.62);
+  font: 12.5px/1.7 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .04em;
+}
+.lede {
+  max-width: 34rem;
+  margin: 1.35rem 0 0;
+  color: rgba(246,238,223,.88);
+  font-size: 1.14rem;
+  line-height: 1.62;
+}
+.stats {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 0;
+  margin: 2.2rem 0 0; padding: 1.15rem 0 0;
+  border-top: 1px solid rgba(246,238,223,.18);
+}
+.stats li {
+  padding: 0 1.35rem;
+  border-right: 1px solid rgba(246,238,223,.18);
+}
+.stats li:first-child { padding-left: 0; }
+.stats li:last-child { border-right: 0; }
+.stats strong {
+  display: block;
+  font-family: "Bodoni 72", Didot, Georgia, serif;
+  font-size: 1.75rem; line-height: 1; font-weight: 500;
+  color: var(--gold-light);
+}
+.stats span {
+  display: block; margin-top: .35rem;
+  color: rgba(246,238,223,.55);
+  font: 600 9.5px/1.4 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 1.5px; text-transform: uppercase;
+}
+.plate { margin: 0; justify-self: end; width: min(100%, 342px); }
+.plate img {
+  width: 100%; height: auto;
+  border-radius: 3px;
+  box-shadow: 0 34px 70px -32px rgba(0,0,0,.8), 0 0 0 1px rgba(246,238,223,.14);
+  transform: rotate(-1.6deg);
+}
+.plate figcaption {
+  margin-top: 1.1rem;
+  color: rgba(246,238,223,.5);
+  font: 10.5px/1.55 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .02em;
+}
+
+/* shared */
+section { padding: 78px 0; border-top: 1px solid var(--rule); }
+section.dark { border-top: 0; }
+.section-head {
+  display: grid; grid-template-columns: .8fr 1.55fr; gap: 48px;
+  align-items: start; margin-bottom: 42px;
+}
+.eyebrow {
+  margin: 0;
+  color: var(--gold);
+  font: 600 10.5px/1.5 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 2.2px; text-transform: uppercase;
+}
+h2 {
+  margin: 0;
+  font-family: "Bodoni 72", Didot, "Iowan Old Style", Georgia, serif;
+  font-size: clamp(2rem, 3.4vw, 3.15rem);
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  font-weight: 500;
+}
+.section-head p:last-child { margin: 0; color: var(--muted); max-width: 42rem; }
+.prose { max-width: 46rem; }
+.prose p { margin: 0 0 1.15rem; }
+.prose p:last-child { margin-bottom: 0; }
+
+/* introduction */
+.intro { padding-top: 66px; }
+.intro .prose { margin-left: auto; margin-right: auto; }
+.intro .prose > p:first-child::first-letter {
+  float: left;
+  font-family: "Bodoni 72", Didot, Georgia, serif;
+  font-size: 4.55rem; line-height: .82;
+  padding: .12em .12em 0 0;
+  color: var(--oxblood);
+}
+.note {
+  margin: 2rem auto 0; max-width: 46rem;
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--gold);
+  background: rgba(167,120,39,.07);
+  color: var(--muted);
+  font: 12.5px/1.65 ui-sans-serif, system-ui, sans-serif;
+}
+.note strong { color: var(--ink); }
+
+/* worlds */
+.worlds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.world {
+  position: relative;
+  padding: 28px 24px 26px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--oxblood);
+}
+.world:nth-child(2) { border-top-color: var(--gold); }
+.world:nth-child(3) { border-top-color: var(--plum); }
+.world__n {
+  font-family: "Bodoni 72", Didot, Georgia, serif;
+  font-size: 2.6rem; line-height: 1;
+  color: var(--rule-dark);
+}
+.world h3 {
+  margin: .9rem 0 .55rem;
+  font-family: "Bodoni 72", Didot, Georgia, serif;
+  font-size: 1.62rem; line-height: 1.1; font-weight: 500; letter-spacing: -.02em;
+}
+.world p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.62; }
+
+/* chapter map */
+.part { margin-top: 34px; }
+.part:first-of-type { margin-top: 0; }
+.part__head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem;
+  align-items: baseline;
+  padding-bottom: .7rem; border-bottom: 1px solid var(--rule-dark);
+  margin-bottom: 0;
+}
+.part__head h3 {
+  margin: 0;
+  font: 600 11px/1.5 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--oxblood-deep);
+}
+.part__head span { color: var(--muted); font: 11px/1.5 ui-sans-serif, system-ui, sans-serif; }
+.chapters {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  column-gap: 28px;
+}
+.chapters li {
+  display: grid; grid-template-columns: 2.1rem minmax(0, 1fr);
+  gap: .55rem;
+  padding: .8rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.chapters .n {
+  color: var(--gold);
+  font: 600 10.5px/1.7 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .08em;
+}
+.chapters b {
+  display: block;
+  font-size: .93rem; line-height: 1.3; font-weight: 600;
+  color: var(--ink);
+}
+.chapters em {
+  display: block; margin-top: .18rem;
+  color: var(--muted);
+  font-size: .8rem; font-style: normal; line-height: 1.45;
+}
+
+/* stations */
+.stations { display: grid; grid-template-columns: 1fr 1fr; gap: 0 46px; }
+.station {
+  padding: 26px 0 30px;
+  border-top: 1px solid var(--rule);
+}
+.station__top { display: flex; gap: 1rem; align-items: baseline; margin-bottom: .65rem; }
+.station__n {
+  color: var(--gold);
+  font: 600 10.5px/1.5 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 1.6px;
+}
+.station h3 {
+  margin: 0;
+  font-family: "Bodoni 72", Didot, Georgia, serif;
+  font-size: 1.5rem; line-height: 1.12; font-weight: 500;
+}
+.station p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.66; }
+.station p + p { margin-top: .7rem; }
+
+/* argument */
+.argument {
+  background:
+    radial-gradient(800px 500px at 88% 0%, rgba(215,178,104,.16), transparent 60%),
+    linear-gradient(145deg, #101722, #241a20);
+  color: #f3eadb;
+}
+.argument .eyebrow { color: var(--gold-light); }
+.argument h2 { color: #f8f1e3; }
+.argument .section-head p:last-child { color: rgba(243,234,219,.62); }
+.claims { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 44px; }
+.claim { border-top: 1px solid rgba(243,234,219,.2); padding-top: 1.05rem; }
+.claim__n {
+  color: var(--gold-light);
+  font: 600 10px/1.5 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 1.8px;
+}
+.claim h3 {
+  margin: .45rem 0 .5rem;
+  font-family: "Bodoni 72", Didot, Georgia, serif;
+  font-size: 1.42rem; line-height: 1.15; font-weight: 500;
+  color: #f8f1e3;
+}
+.claim p { margin: 0; color: rgba(243,234,219,.68); font-size: .93rem; line-height: 1.65; }
+
+/* reading notes */
+.reading { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.reading article { padding-top: .9rem; border-top: 2px solid var(--ink); }
+.reading h3 {
+  margin: 0 0 .5rem;
+  font: 600 11px/1.5 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 1.5px; text-transform: uppercase;
+}
+.reading p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.65; }
+
+/* footer */
+footer {
+  background: var(--night);
+  color: rgba(246,238,223,.58);
+  padding: 38px 0 44px;
+  font: 11.5px/1.7 ui-sans-serif, system-ui, sans-serif;
+}
+.footer__grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.4rem 2rem; align-items: flex-start; }
+footer strong { color: #f3eadb; font-weight: 600; }
+footer a { color: rgba(246,238,223,.82); text-decoration: none; }
+footer a:hover { color: #fff; }
+footer p { margin: .3rem 0 0; max-width: 44rem; }
+.footer__links { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .hero__grid { grid-template-columns: 1fr; gap: 42px; }
+  .plate { justify-self: start; width: min(74%, 330px); }
+  .section-head { grid-template-columns: 1fr; gap: 16px; }
+  .worlds, .reading { grid-template-columns: 1fr; }
+  .chapters { grid-template-columns: 1fr 1fr; }
+  .stations, .claims { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  .shell { padding: 0 20px; }
+  .hero { padding-top: 20px; }
+  .crumb { margin-bottom: 32px; }
+  .stats li { padding: 0 .85rem; }
+  .stats strong { font-size: 1.45rem; }
+  .chapters { grid-template-columns: 1fr; }
+  section { padding: 58px 0; }
+}
+@media print {
+  .hero { background: #fff; color: #000; }
+  .plate { display: none; }
+  section, .argument { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="shell">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="../../index.html">Portfolio</a><span class="sep">/</span>
+      <a href="../../books.html">Books</a><span class="sep">/</span>
+      <span>The Master and Margarita</span>
+    </nav>
+    <div class="hero__grid">
+      <div>
+        <p class="kicker">An illuminated companion</p>
+        <h1>The Master <span>and Margarita</span></h1>
+        <p class="byline">Mikhail Bulgakov &middot; written 1928&ndash;1940 &middot; first published 1966&ndash;67</p>
+        <p class="lede">
+          A novel in three worlds and one argument: that cowardice is the root of cruelty,
+          that mercy outranks judgment, and that a manuscript is harder to kill than the
+          state that bans it.
+        </p>
+        <ul class="stats">
+          <li><strong>32</strong><span>chapters</span></li>
+          <li><strong>3</strong><span>worlds</span></li>
+          <li><strong>1</strong><span>epilogue</span></li>
+        </ul>
+      </div>
+      <figure class="plate">
+        <img src="cover.jpg" alt="A black cat with amber eyes on a Moscow rooftop beneath a full moon, with a tram and yellow flowers below" width="880" height="1184">
+        <figcaption>The cat, the moon, the tram: the novel&rsquo;s three registers in one image. Cover illustration made for this companion.</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <div class="shell">
+      <div class="prose">
+        <p>
+          Bulgakov began the book in 1928, burned an early draft two years later, and kept
+          returning to it until his death in 1940. It reached readers only in 1966&ndash;67,
+          heavily cut, and the fuller text circulated later still. That history is not a
+          footnote to the reading. A novel about a manuscript that survives its own burning
+          arrives with the evidence already inside it.
+        </p>
+        <p>
+          The book is usually described as a satire of Soviet Moscow crossed with a retelling
+          of the Passion. Both descriptions are true and neither is large enough. The Moscow
+          chapters are a comedy of people who have learned to explain everything and believe
+          nothing. The Yershalaim chapters are a tragedy of a man with all the power in the
+          world and not enough nerve to use it mercifully. The fantastic chapters are the
+          hinge: they do not take the reader away from history; they make the shape of it
+          visible.
+        </p>
+        <p>
+          This companion is a map, not a substitute. It reproduces no translation, quotes no
+          scene at length, and does not pretend that a summary can do the work of the prose.
+          It follows the novel&rsquo;s architecture, its recurring images, and the questions it
+          keeps asking &mdash; then leaves the reading to you.
+        </p>
+      </div>
+      <p class="note">
+        <strong>On the text.</strong> Chapter descriptions below are original working summaries,
+        not quotations from any published translation. The novel&rsquo;s chapter divisions are
+        conventional; different editions number and title them slightly differently.
+      </p>
+    </div>
+  </section>
+
+  <section id="worlds">
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow">01 &middot; The architecture</p>
+        <div>
+          <h2>Three worlds, one question.</h2>
+          <p>
+            The novel cuts between Moscow, Roman Jerusalem, and a supernatural register that
+            can enter either. The cuts are not episodes. Each world answers a question the
+            others have already asked.
+          </p>
+        </div>
+      </div>
+      <div class="worlds">
+        <article class="world">
+          <div class="world__n">I</div>
+          <h3>Moscow, the 1930s</h3>
+          <p>
+            Communal flats, literary unions, special shops, queues, telegrams, and denunciations.
+            Woland arrives as a foreign specialist and finds a city already fluent in illusion:
+            in privilege, in official art, in the stories people tell to keep a room.
+          </p>
+        </article>
+        <article class="world">
+          <div class="world__n">II</div>
+          <h3>Yershalaim</h3>
+          <p>
+            One spring day in Roman-occupied Jerusalem. Pontius Pilate, a procurator with a
+            migraine and a province to manage, condemns Yeshua Ha-Notsri. The chapter is a mirror
+            for Moscow: empire, fear, and the cost of one failure of nerve.
+          </p>
+        </article>
+        <article class="world">
+          <div class="world__n">III</div>
+          <h3>The fantastic</h3>
+          <p>
+            Apartment 50, the Variety theatre, the ball, the night flights. The supernatural does
+            not abolish history; it applies pressure until history shows its seams. Woland&rsquo;s
+            magic mostly gives people what they already wanted.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="map">
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow">02 &middot; The movement</p>
+        <div>
+          <h2>A chapter map.</h2>
+          <p>
+            Thirty-two chapters and an epilogue. The titles are working descriptions, not
+            translations; use them to keep the plot&rsquo;s shape in view, not as a substitute
+            for the text.
+          </p>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part__head"><h3>Part One &middot; Moscow, Wednesday to Friday</h3><span>Chapters 1&ndash;18</span></div>
+        <ol class="chapters">
+          <li><span class="n">01</span><div><b>The stranger at the Ponds</b><em>Two atheists, one prophecy, a patch of spilled oil.</em></div></li>
+          <li><span class="n">02</span><div><b>The procurator&rsquo;s balcony</b><em>Pilate interrogates Yeshua; the second world opens.</em></div></li>
+          <li><span class="n">03</span><div><b>The seventh proof</b><em>Berlioz dies; Ivan chases a disappearing trio.</em></div></li>
+          <li><span class="n">04</span><div><b>The pursuit</b><em>A poet in his underclothes, a stolen icon, a river.</em></div></li>
+          <li><span class="n">05</span><div><b>The writers&rsquo; house</b><em>Griboedov&rsquo;s restaurant, its privileges, and its fire.</em></div></li>
+          <li><span class="n">06</span><div><b>The clinic</b><em>Ivan is diagnosed; the supernatural becomes a case file.</em></div></li>
+          <li><span class="n">07</span><div><b>Apartment 50</b><em>The bad flat, its vanished tenants, its new guests.</em></div></li>
+          <li><span class="n">08</span><div><b>The night visitor</b><em>Ivan barricades himself with an icon and a candle.</em></div></li>
+          <li><span class="n">09</span><div><b>Korovyev&rsquo;s tricks</b><em>Subletting, planted currency, a man sent south.</em></div></li>
+          <li><span class="n">10</span><div><b>News from Yalta</b><em>A telegram from the Crimea that cannot be true.</em></div></li>
+          <li><span class="n">11</span><div><b>Ivan&rsquo;s testimony</b><em>Memory reassembles the Ponds; the poet cannot write.</em></div></li>
+          <li><span class="n">12</span><div><b>Black magic</b><em>The Variety show: money, dresses, and exposure.</em></div></li>
+          <li><span class="n">13</span><div><b>The master&rsquo;s story</b><em>Yellow flowers, a basement, a novel, a fire.</em></div></li>
+          <li><span class="n">14</span><div><b>After the show</b><em>The audience wakes to paper notes and vampires.</em></div></li>
+          <li><span class="n">15</span><div><b>Nikanor&rsquo;s dream</b><em>A theatre where the guilty confess on cue.</em></div></li>
+          <li><span class="n">16</span><div><b>The execution</b><em>Bald Mountain; Pilate&rsquo;s sentence is carried out.</em></div></li>
+          <li><span class="n">17</span><div><b>Restless days</b><em>Offices, telegrams, investigations: the city as patient.</em></div></li>
+          <li><span class="n">18</span><div><b>Visitors</b><em>Apartment 50 receives the city&rsquo;s professions.</em></div></li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <div class="part__head"><h3>Part Two &middot; Friday night and after</h3><span>Chapters 19&ndash;32</span></div>
+        <ol class="chapters">
+          <li><span class="n">19</span><div><b>Margarita</b><em>Grief, a telephone call, and a bargain.</em></div></li>
+          <li><span class="n">20</span><div><b>Azazello&rsquo;s cream</b><em>The body is remade; the window opens.</em></div></li>
+          <li><span class="n">21</span><div><b>The flight</b><em>Moscow from above; a critic&rsquo;s flat is wrecked.</em></div></li>
+          <li><span class="n">22</span><div><b>By candlelight</b><em>The ball is prepared; Woland receives his guest.</em></div></li>
+          <li><span class="n">23</span><div><b>Satan&rsquo;s ball</b><em>The dead process; Frida receives mercy.</em></div></li>
+          <li><span class="n">24</span><div><b>The master released</b><em>The manuscript is produced; the master is freed.</em></div></li>
+          <li><span class="n">25</span><div><b>The procurator&rsquo;s investigation</b><em>Pilate&rsquo;s long shadow reaches toward Judas.</em></div></li>
+          <li><span class="n">26</span><div><b>The burial</b><em>Yeshua&rsquo;s body is hidden; remorse has no official form.</em></div></li>
+          <li><span class="n">27</span><div><b>Apartment 50 closes</b><em>The last visitors; the flat is emptied.</em></div></li>
+          <li><span class="n">28</span><div><b>The last pranks</b><em>Korovyev and Behemoth take their leave of Moscow.</em></div></li>
+          <li><span class="n">29</span><div><b>The fates decided</b><em>Woland&rsquo;s party prepares to depart.</em></div></li>
+          <li><span class="n">30</span><div><b>It is time</b><em>The master and Margarita leave the city.</em></div></li>
+          <li><span class="n">31</span><div><b>On the Sparrow Hills</b><em>A farewell; the riders take the air.</em></div></li>
+          <li><span class="n">32</span><div><b>Forgiveness and refuge</b><em>Pilate is released; the lovers are given peace.</em></div></li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <div class="part__head"><h3>Epilogue &middot; The following spring</h3><span>Chapter 33</span></div>
+        <ol class="chapters">
+          <li><span class="n">33</span><div><b>The city remembers</b><em>Ivan, now a historian, waits for the spring moon.</em></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="stations">
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow">03 &middot; Six stations</p>
+        <div>
+          <h2>Where the novel turns.</h2>
+          <p>
+            Six scenes carry the book&rsquo;s argument from comedy to judgment to release.
+            They are not the only important scenes; they are the ones where the structure
+            becomes visible.
+          </p>
+        </div>
+      </div>
+      <div class="stations">
+        <article class="station">
+          <div class="station__top"><span class="station__n">01</span><h3>The bench at the Ponds</h3></div>
+          <p>
+            The novel begins with a refusal of mystery. Two literary men explain away God,
+            the Gospels, and the possibility of the supernatural; a stranger answers with a
+            prophecy so specific that it sounds like a joke until the tram arrives. The comedy
+            is precise because the arguments are ordinary and the consequences are not.
+          </p>
+          <p>
+            The scene also establishes the novel&rsquo;s method: metaphysics arrives disguised as
+            bad manners. Woland does not argue anyone into belief. He waits for the moment when
+            a person&rsquo;s own certainty becomes a trap.
+          </p>
+        </article>
+        <article class="station">
+          <div class="station__top"><span class="station__n">02</span><h3>The procurator&rsquo;s balcony</h3></div>
+          <p>
+            The Yershalaim chapters are not an interlude. They are the novel&rsquo;s mirror.
+            Pilate has the authority to save one prisoner and the fear of Caesar that makes
+            mercy impossible. His migraine, his white cloak with the blood-red lining, and his
+            question about truth turn empire into a body under strain.
+          </p>
+          <p>
+            The chapter&rsquo;s cruelty is procedural. A sentence is confirmed, a crowd is managed,
+            a body is disposed of. The novel keeps asking what a person with power does when
+            doing the merciful thing would cost him.
+          </p>
+        </article>
+        <article class="station">
+          <div class="station__top"><span class="station__n">03</span><h3>The Variety theatre</h3></div>
+          <p>
+            The mass scene is the novel&rsquo;s joke about spectatorship. Money falls from the
+            ceiling, dresses appear, and the audience discovers that desire is easier to stage
+            than to keep. The episode makes the case that the Soviet everyday is already
+            theatrical: shortages, queues, and privileges are a kind of show.
+          </p>
+          <p>
+            The satire is not that people are greedy. It is that they have been trained to
+            believe the performance is real, and that the authorities can explain away any
+            miracle as a trick &mdash; until the trick follows them home.
+          </p>
+        </article>
+        <article class="station">
+          <div class="station__top"><span class="station__n">04</span><h3>The basement</h3></div>
+          <p>
+            The master&rsquo;s basement is small, warm, and doomed. Love arrives with yellow
+            flowers; the novel is written; the manuscript is burned. The private room is the
+            book&rsquo;s one image of freedom that does not need an audience.
+          </p>
+          <p>
+            It is also a room inside a housing crisis. The basement is not a romantic garret
+            by choice; it is what the city leaves an unwanted writer. The novel measures the
+            distance between the room&rsquo;s intimacy and the state&rsquo;s power to reach into it.
+          </p>
+        </article>
+        <article class="station">
+          <div class="station__top"><span class="station__n">05</span><h3>Satan&rsquo;s ball</h3></div>
+          <p>
+            The ball turns the novel&rsquo;s cast into a procession of the dead. Margarita, the
+            hostess, has no power to pardon, but she has the one thing the bureaucracy cannot
+            manufacture: compassion. Her intervention for Frida is the hinge of the book&rsquo;s
+            moral machinery.
+          </p>
+          <p>
+            The scene is opulent and exhausting by design. The dead keep coming; the names pile
+            up; the hostess must greet every one. Judgment is not a single verdict but an
+            endless receiving line, and mercy is a decision made inside it.
+          </p>
+        </article>
+        <article class="station">
+          <div class="station__top"><span class="station__n">06</span><h3>The last flight</h3></div>
+          <p>
+            The ending is not triumph but release. The master and Margarita are given peace
+            rather than light; Pilate is released from his long punishment; Moscow is left to
+            its spring moon. The novel&rsquo;s final movement is forgiveness, offered where the
+            law cannot reach.
+          </p>
+          <p>
+            The flight is also a formal solution. After hundreds of pages of rooms, offices,
+            and interrogations, the book opens into air. The characters do not escape history;
+            they leave it with their wounds intact, which is the most the novel will promise.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="argument dark">
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow">04 &middot; The argument</p>
+        <div>
+          <h2>Four claims the novel keeps making.</h2>
+          <p>
+            The book is funny, digressive, and full of set pieces, but its moral structure is
+            unusually strict. These are the claims the plot keeps returning to.
+          </p>
+        </div>
+      </div>
+      <div class="claims">
+        <article class="claim">
+          <div class="claim__n">I</div>
+          <h3>Cowardice is the root of cruelty.</h3>
+          <p>
+            Pilate is not a monster; he is a man afraid of the consequences of mercy. The novel
+            treats that fear as the ordinary mechanism of evil: not malice, but the decision to
+            let a sentence stand because opposing it would be dangerous.
+          </p>
+        </article>
+        <article class="claim">
+          <div class="claim__n">II</div>
+          <h3>A manuscript is harder to kill than its author.</h3>
+          <p>
+            The master burns his novel, and the novel survives. The claim is not magical
+            thinking; it is the book&rsquo;s own publication history written into its plot. Art
+            outlives the attempt to erase it, but not without cost to the person who made it.
+          </p>
+        </article>
+        <article class="claim">
+          <div class="claim__n">III</div>
+          <h3>Mercy outranks judgment.</h3>
+          <p>
+            Margarita&rsquo;s mercy for Frida, the master&rsquo;s peace, and Pilate&rsquo;s release form a
+            chain. The novel is skeptical of courts, offices, and official verdicts; the only
+            judgments it trusts are the ones made by someone who has suffered.
+          </p>
+        </article>
+        <article class="claim">
+          <div class="claim__n">IV</div>
+          <h3>The two worlds are one argument.</h3>
+          <p>
+            Moscow and Yershalaim are not escape and reality. They are double exposure: one city
+            under surveillance, one under empire, both asking what a person will do with power.
+            The fantastic is the third term that makes the comparison unavoidable.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="reading">
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow">05 &middot; Reading notes</p>
+        <div>
+          <h2>Three things to follow.</h2>
+          <p>
+            The novel rewards attention to recurrence. These are the tracks that repay the
+            closest reading.
+          </p>
+        </div>
+      </div>
+      <div class="reading">
+        <article>
+          <h3>The moon</h3>
+          <p>
+            The moon marks the border between worlds. It lights the Ponds, the clinic window,
+            the flight, and the final road. When the moon appears, the novel is about to change
+            registers; when it disappears, the ordinary city closes over the story again.
+          </p>
+        </article>
+        <article>
+          <h3>Yellow and black</h3>
+          <p>
+            Yellow flowers, yellow eyes, moonlight, and fear share a color; black covers the
+            cat, the cloak, the ink, and the night. The palette is not decoration. It links
+            desire, danger, and the written word before the plot explains the connection.
+          </p>
+        </article>
+        <article>
+          <h3>The double plot</h3>
+          <p>
+            Read the Moscow chapters and the Yershalaim chapters as one argument. The historical
+            chapters show the cost of cowardice; the Moscow chapters show what happens when
+            people stop believing anything. The fantastic chapters are where the two ledgers
+            are finally balanced.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="shell">
+    <div class="footer__grid">
+      <div>
+        <strong>The Master and Margarita &middot; an illuminated companion</strong>
+        <p>
+          Original criticism and reading maps. No translation text is reproduced. Chapter
+          descriptions are summaries, not substitutions for the novel. Cover illustration
+          made for this edition.
+        </p>
+      </div>
+      <div class="footer__links">
+        <a href="../../books.html">All books</a>
+        <a href="../../works.html">All work</a>
+        <a href="../../index.html">Portfolio</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

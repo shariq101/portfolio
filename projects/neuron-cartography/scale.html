@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scale — the same cartography on Qwen2.5-3B</title>
+<meta name="description" content="The identical prompt bank, thresholds and statistics run on Qwen2.5-3B: 396,288 MLP neurons, compared side by side with the 0.5B map.">
+<link rel="stylesheet" href="assets/styles.css?v=3">
+<script src="assets/app.js?v=7"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="index.html">Neuron <span>Cartography</span></a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="map.html">The map</a>
+    <a href="topics.html">Topics</a>
+    <a href="graph.html">Communities</a>
+    <a href="causal.html">Causal tests</a>
+    <a href="polysemy.html">Polysemy</a>
+    <a href="scale.html">3B</a>
+    <a href="method.html">Method</a>
+  </nav>
+  <div class="progress" id="prog"></div>
+</header>
+
+<div class="hero" style="padding-bottom:0">
+  <div class="kicker">06 · scale</div>
+  <h1 style="max-width:min(26ch,100%)">The same instrument on a <em>bigger</em> model</h1>
+  <p class="dek">
+    Every measurement on the other pages is one model at one size. This page reruns the whole
+    pipeline — the same 963-prompt bank, the same 1% threshold, the same tests — on
+    <span class="mono" id="bigName">—</span>, and puts the two side by side. The question is not
+    whether the numbers are bigger; it is which of the findings were facts about this bank and
+    which were facts about <em>0.5B parameters</em>.
+  </p>
+  <p class="dek" style="font-size:16px;color:var(--muted)">
+    <span id="bigNeurons">—</span> MLP neurons vs <span id="smallNeurons">—</span> ·
+    <span id="bigDevice">—</span> · identical prompts, identical definitions.
+  </p>
+</div>
+
+<main>
+  <section id="missing" style="display:none">
+    <div class="note">
+      <b>The 3B bundle is not present yet.</b> This page reads
+      <span class="mono">data/bundle3b.json</span>, produced by the same
+      <span class="mono">07_bundle.py</span> pointed at the larger run's results
+      (<span class="mono">CARTO_RESULTS</span>, <span class="mono">CARTO_BUNDLE_OUT</span>).
+      Until that file exists the page has nothing to compare.
+    </div>
+  </section>
+
+  <section class="bleed">
+    <div class="stats">
+      <div class="stat"><div class="k">Neurons mapped</div><div class="v" id="sN">—</div>
+        <div class="u"><span id="sShape">—</span> layers × MLP units</div></div>
+      <div class="stat"><div class="k">Recruited</div><div class="v teal" id="sLit">—</div>
+        <div class="u">material share at least once</div></div>
+      <div class="stat"><div class="k">Dark</div><div class="v rust" id="sDark">—</div>
+        <div class="u">never material on the bank</div></div>
+      <div class="stat"><div class="k">Dark, then recruited</div><div class="v" id="sMine">—</div>
+        <div class="u">reached by prompt search</div></div>
+      <div class="stat"><div class="k">Communities</div><div class="v" id="sComm">—</div>
+        <div class="u"><span id="sEnr">—</span> domain-enriched</div></div>
+      <div class="stat"><div class="k">Domain read-out</div><div class="v" id="sProbe">—</div>
+        <div class="u">balanced accuracy (chance <span id="sChance">—</span>)</div></div>
+    </div>
+
+    <figure>
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">Coverage of every neuron in the larger model</span>
+          <span class="figsub" id="covSub">—</span></div>
+        <canvas id="cov" aria-label="Grid of layers by neuron bins, teal where recruited, rust where never recruited"></canvas>
+        <div class="legend">
+          <span><i style="background:#0f6f66"></i>recruited by the bank</span>
+          <span><i style="background:#d8a58d"></i>never recruited (dark)</span>
+          <span class="mono">rows = layers, left→right = neuron index</span>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section>
+    <div class="secno">01 · side by side</div>
+    <h2>One table, two models</h2>
+    <p>
+      Every row is the same quantity computed the same way. Read it down the middle column: the
+      right-hand column is the whole point of the page.
+    </p>
+    <div class="figcard">
+      <table class="data" id="cmp">
+        <thead><tr><th>quantity</th><th class="num">0.5B</th><th class="num">3B</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="secno">02 · the reading</div>
+    <h2>What carried over, and what did not</h2>
+    <p id="p1">—</p>
+    <p id="p2">—</p>
+    <p id="p3">—</p>
+  </section>
+
+  <section>
+    <div class="secno">03 · what this run is not</div>
+    <h2>Same protocol, different instrument</h2>
+    <ul>
+      <li><b>Different hardware and precision.</b> The larger run executes on a single rented GPU
+        at <span class="mono" id="bigDtype">—</span>, chosen by a load test that probes what fits.
+        Shares and KL are computed on the same float32 CPU code after capture, but the forward
+        pass itself is not bit-identical to the fp32 laptop run.</li>
+      <li><b>One seed, one bank.</b> The prompt bank was written for a small model; the larger
+        model gets exactly the same 963 sentences and 24 domains. A bank designed for 3B would
+        cover more, so coverage here is a lower bound under a mismatched instrument.</li>
+      <li><b>The threshold is relative, and that is deliberate.</b> τ is 1% of <em>that layer's</em>
+        median MLP write, so the two models are compared on a scale-free quantity, not on raw
+        activation magnitudes that grow with width.</li>
+      <li><b>Nothing here is a scaling law.</b> Two points are two points. The comparison says
+        which measurements are stable under a 6× increase in parameters, not how they vary with
+        size.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Neuron Cartography · scale · 0.5B from <span class="mono">data/bundle.json</span>, 3B from
+    <span class="mono">data/bundle3b.json</span>.</p>
+</footer>
+
+<script>
+(async () => {
+  const A = await boot('scale.html');
+  let C;
+  try { C = await fetch('data/bundle3b.json').then(r => { if (!r.ok) throw 0; return r.json(); }); }
+  catch (e) { $('#missing').style.display = ''; return; }
+  const a = A.meta, c = C.meta, cov = C.coverage, M = C.mine, T = C.topics, G = C.graph,
+        K = C.causal, P = C.polysemy;
+
+  $('#bigName').textContent = c.model;
+  $('#bigNeurons').textContent = c.n_neurons.toLocaleString();
+  $('#smallNeurons').textContent = a.n_neurons.toLocaleString();
+  $('#bigDtype').textContent = (C.run && C.run.dtype) || c.dtype || 'fp32';
+  $('#bigDevice').textContent = (C.run && C.run.device) || 'one rented GPU';
+  $('#sN').textContent = fmt(cov.total, 0);
+  $('#sShape').textContent = `${c.n_layers} × ${c.d_mlp.toLocaleString()}`;
+  $('#sLit').textContent = pct(cov.frac);
+  $('#sDark').textContent = fmt(cov.dark, 0);
+  $('#sMine').textContent = M ? `${fmt(M.n_recruited, 0)} / ${fmt(M.n_dark, 0)}` : '—';
+  $('#sComm').textContent = G ? fmt(G.n_communities ?? G.communities.length, 0) : '—';
+  $('#sEnr').textContent = G ? fmt(G.n_enriched ?? G.communities.filter(x => x.domain_ok).length, 0) : '—';
+  $('#sProbe').textContent = T ? pct(T.probe.neuron.mean) : '—';
+  $('#sChance').textContent = T ? pct(T.probe.chance, 1) : '—';
+  $('#covSub').textContent = `${cov.total.toLocaleString()} neurons · ${cov.raster.cols} bins × ${c.n_layers} layers`;
+
+  // ---- coverage field
+  const r = cov.raster, cv = $('#cov'), cols = r.cols, rows = r.rows;
+  const bits = b64bits(r.lit, cols * rows), mag = b64bytes(r.mag);
+  const off = document.createElement('canvas'); off.width = cols; off.height = rows;
+  const ic = off.getContext('2d'), im = ic.createImageData(cols, rows);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const i = y * cols + x, o = i * 4, g = mag[i] / 255;
+    let col;
+    if (!bits[i]) col = [216, 165, 141];
+    else { const t = 0.30 + 0.70 * g; col = [248 - 209 * t, 244 - 133 * t, 234 - 132 * t]; }
+    im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = 255;
+  }
+  ic.putImageData(im, 0, 0);
+  const s = setup(cv, 320);
+  s.ctx.imageSmoothingEnabled = false;
+  s.ctx.drawImage(off, 0, 0, cols, rows, 0, 0, s.w, s.h);
+  for (let l = 0; l < rows; l++) if (l % 4 === 0)
+    label(s.ctx, 'L' + l, 3, (l + 1) * s.h / rows - 2, { size: 9, mono: true, color: '#fffdf8' });
+  cv.addEventListener('mousemove', ev => {
+    const b = cv.getBoundingClientRect();
+    const x = Math.floor((ev.clientX - b.left) / b.width * cols);
+    const y = Math.floor((ev.clientY - b.top) / b.height * rows);
+    if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+    const i = y * cols + x, n0 = x * r.step;
+    showTip(ev, `<b>L${y}</b> · neurons ${n0}–${n0 + r.step - 1}<br>` +
+      `${bits[i] ? 'recruited' : 'never recruited'}<br>mean peak share ${((mag[i] / 255) * 5).toFixed(2)}%`);
+  });
+  cv.addEventListener('mouseleave', hideTip);
+
+  // ---- comparison table
+  const pick = (o, f) => { try { return f(o); } catch (e) { return null; } };
+  const rowsT = [
+    ['model', m => m.model, m => m.model, ''],
+    ['MLP neurons', m => fmt(m.n_neurons, 0), m => fmt(m.n_neurons, 0), ''],
+    ['layer × MLP width', m => `${m.n_layers} × ${m.d_mlp.toLocaleString()}`,
+      m => `${m.n_layers} × ${m.d_mlp.toLocaleString()}`, ''],
+    ['prompts (same bank)', m => m.n_prompts, m => m.n_prompts, ''],
+    ['coverage at τ = 1%', m => pct(m.__cov.frac), m => pct(m.__cov.frac), 'material share at least once'],
+    ['dark neurons', m => fmt(m.__cov.dark, 0), m => fmt(m.__cov.dark, 0), ''],
+    ['dark, recruited by search', m => m.__m ? pct(m.__m.frac) : '—', m => m.__m ? pct(m.__m.frac) : '—', 'target crossed τ'],
+    ['domain-associated neurons', m => m.__t ? fmt(m.__t.association.neurons, 0) : '—',
+      m => m.__t ? fmt(m.__t.association.neurons, 0) : '—', '5% FDR, ratio ≥ 1.5'],
+    ['domain read-out', m => m.__t ? pct(m.__t.probe.neuron.mean) : '—',
+      m => m.__t ? pct(m.__t.probe.neuron.mean) : '—', 'balanced accuracy, unseen carrier'],
+    ['communities / enriched', m => m.__g ? `${fmt(m.__g.n_communities ?? m.__g.communities.length, 0)} / ${fmt(m.__g.n_enriched ?? m.__g.communities.filter(x => x.domain_ok).length, 0)}` : '—',
+      m => m.__g ? `${fmt(m.__g.n_communities ?? m.__g.communities.length, 0)} / ${fmt(m.__g.n_enriched ?? m.__g.communities.filter(x => x.domain_ok).length, 0)}` : '—', ''],
+    ['necessity vs frequency-matched', m => m.__k ? fmt(m.__k.summary.median_ratio_freq, 1) + '×' : '—',
+      m => m.__k ? fmt(m.__k.summary.median_ratio_freq, 1) + '×' : '—', 'median ratio of medians'],
+    ['sufficiency cost', m => m.__k ? pct(m.__k.summary.median_share_suf, 0) : '—',
+      m => m.__k ? pct(m.__k.summary.median_share_suf, 0) : '—', 'of the layer cost retained'],
+    ['community coherence', m => m.__g ? `${fmt(m.__g.coherence_summary.median, 3)} / ${fmt(m.__g.coherence_summary.null_median, 3)}` : '—',
+      m => m.__g ? `${fmt(m.__g.coherence_summary.median, 3)} / ${fmt(m.__g.coherence_summary.null_median, 3)}` : '—', 'observed / shuffled null'],
+    ['behavioural polysemy', m => m.__p ? fmt(m.__p.activation_polysemy.median_eff_domains, 2) : '—',
+      m => m.__p ? fmt(m.__p.activation_polysemy.median_eff_domains, 2) : '—', 'median effective domains'],
+    ['polysemy, > 4 domains', m => m.__p ? pct(m.__p.activation_polysemy.frac_eff_gt_4, 1) : '—',
+      m => m.__p ? pct(m.__p.activation_polysemy.frac_eff_gt_4, 1) : '—', 'share of sampled neurons'],
+    ['variance explained by 2 atoms', m => m.__p ? `${pct(m.__p.decomposition.median_explained_2, 1)} / ${pct(m.__p.decomposition.chance_explained_2, 1)}` : '—',
+      m => m.__p ? `${pct(m.__p.decomposition.median_explained_2, 1)} / ${pct(m.__p.decomposition.chance_explained_2, 1)}` : '—', 'per neuron / chance'],
+  ];
+  const A2 = Object.assign({}, a, { __cov: A.coverage, __m: A.mine, __t: A.topics, __g: A.graph, __k: A.causal, __p: A.polysemy });
+  const C2 = Object.assign({}, c, { __cov: cov, __m: M, __t: T, __g: G, __k: K, __p: P });
+  $('#cmp tbody').innerHTML = rowsT.map(([k, fa, fc, note]) => {
+    const va = pick(A2, fa), vc = pick(C2, fc);
+    const same = String(va) === String(vc);
+    return `<tr><td>${k}</td><td class="num">${va}</td><td class="num" style="font-weight:${same ? 400 : 600}">${vc}</td>` +
+      `<td class="small">${note}</td></tr>`;
+  }).join('');
+
+  // ---- prose, derived rather than typed
+  const dCov = cov.frac - A.coverage.frac;
+  const fell = dCov < 0;
+  $('#p1').innerHTML = `<b>Coverage moved${fell ? ' down' : ' up'}.</b> The bank covers ${pct(cov.frac)} of the larger model's ` +
+    `${c.n_neurons.toLocaleString()} neurons at the same 1% threshold, against ${pct(A.coverage.frac)} of ` +
+    `${a.n_neurons.toLocaleString()} in the small one — a difference of ${(100 * dCov).toFixed(2)} points. ` +
+    `Dark neurons go from ${fmt(A.coverage.dark, 0)} to ${fmt(cov.dark, 0)}, on ${fmt(cov.total / A.coverage.total, 1)}× as many neurons, ` +
+    (fell
+      ? `so "the map is nearly complete" was a fact about the small model, not about the bank: the same 963 sentences leave ` +
+        `${(100 * cov.dark / cov.total).toFixed(1)}% of the larger model untouched at this threshold.`
+      : `so the bank covers the larger model at least as well as it covered the small one.`);
+  const mS = A.mine && A.coverage ? A.mine.frac : null, mB = M ? M.frac : null;
+  const capped = M && M.n_attempted < M.n_dark;
+  $('#p2').innerHTML = `<b>The prompt search recruits less, but the comparison is not like for like.</b> ` +
+    (mS !== null && mB !== null
+      ? `It crosses τ on ${pct(mS)} of the dark neurons it attempts in the small model and ${pct(mB)} in the large one. `
+      : '') +
+    (capped
+      ? `The small model had ${fmt(A.mine.n_attempted, 0)} dark neurons and all of them were attempted; the large one has ` +
+        `${fmt(M.n_dark, 0)} and the search is capped at ${fmt(M.n_attempted, 0)} targets, so the larger run samples the ` +
+        `dark set rather than exhausting it. `
+      : '') +
+    `Neither number is a claim that every neuron is reachable: both are bounded by 14-token word salad, and both ` +
+    `are reported with the prompts that did it and a per-token ablation of what fired the neuron.`;
+  const tS = A.topics ? A.topics.probe.neuron.mean : null, tB = T ? T.probe.neuron.mean : null;
+  const gS = A.graph ? A.graph.coherence_summary : null, gB = G ? G.coherence_summary : null;
+  $('#p3').innerHTML = `<b>Topic and community structure are the parts that look stable.</b> The domain read-out over the ` +
+    `binary recruitment pattern scores ${tS !== null ? pct(tS) : '—'} and ${tB !== null ? pct(tB) : '—'} ` +
+    `on an unseen carrier phrasing, against a chance rate of ${T ? pct(T.probe.chance, 1) : '—'}. ` +
+    (gS && gB
+      ? `Community coherence is ${fmt(gS.median, 3)} against a shuffled null of ${fmt(gS.null_median, 3)} in the small model, ` +
+        `and ${fmt(gB.median, 3)} against ${fmt(gB.null_median, 3)} in the large one. `
+      : '') +
+    `Two models and two points cannot separate that from a coincidence, but these are the measurements on this page ` +
+    `that least look like an artefact of width.`;
+})();
+</script>
+</body>
+</html>

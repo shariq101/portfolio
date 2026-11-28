@@ -1,0 +1,174 @@
+<section class="chapter" id="ch16" data-toc="The Numbers">
+  <div class="chapter-head">
+    <div class="chnum">16</div>
+    <p class="kicker">Part IV · The Evidence</p>
+    <h1>The Numbers</h1>
+    <p class="dek">Ninety-three percent. Twenty-five times. Nine point four points. A number is only
+      as good as the comparison it comes with, and a ratio is only as good as its denominator.</p>
+    <p class="meta">Held-out success · scaling · token efficiency · <b>Laboratory 16: The Replication Desk</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Echo</span><span class="say">Twenty-five times more coordination problems
+        than the strongest baseline.</span></p>
+      <p><span class="who">Mira</span><span class="say">Times what? If the baseline solves two
+        percent, twenty-five times is fifty percent. If it solves four, it is
+        certainty.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">The abstract says “over 25×.”</span></p>
+      <p><span class="who">Mira</span><span class="say">Then the abstract is telling you the ratio is
+        large, not that the difference is large. Read the table.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">This is why I keep the denominators.
+        Everyone wants to quote the numerator.</span></p>
+    </div>
+
+    <p class="dropcap">Start with the result that is easiest to state and hardest to fake:
+      <b>information aggregation</b>. At four agents, on held-out problems, s³ reaches 93% success.
+      The online-SFT control, which imitates successful communicating teams, reaches 35%; the
+      individual-reward control reaches 13% (paper §5.1). The ordering is the argument. Imitating
+      successful trajectories is not enough, and paying each agent for its own answer is worse. The
+      team reward plus the team comparison is what carries the task.</p>
+
+    <p>The training curves tell the same story in time. In the paper's Table 6, s³ rises from 3.0% to
+      93.3% success over 200 updates, a gain of 90.3 percentage points. Online SFT rises from 2.8% to
+      28.7%; individual reward from 3.1% to 8.5%. Token efficiency, the solve rate divided by the mean
+      fraction of the allowance used, rises from 0.09 to 29.61 for s³, against 0.82 for online SFT and
+      0.11 for individual reward. The efficiency ratio is enormous because the baseline's efficiency
+      is near zero, not because the swarm is thirty times more intelligent. It is a ratio of small
+      numbers, and the paper reports it as such.</p>
+
+    <h2><span class="sn">16.1</span>Exploration: communication buys coverage</h2>
+
+    <p>Exploration is the harder case for the headline, because independent search already works.
+      Best-of-<i>N</i> improves as <i>N</i> grows, and at large <i>N</i> it approaches perfect success.
+      The paper's claim is therefore not “communication is necessary.” It is “communication reaches
+      high success with fewer agents.” At four agents, s³ reaches 89.4% success; the
+      communication-disabled control reaches 75.8%; individual reward reaches 89.3%; solo SFT+RL
+      reaches 38.7%; s³ without SFT reaches 17.1%; solo RL without SFT reaches 7.4%. Removing messages
+      costs 19.27 percentage points at four agents (<i>d</i><sub>z</sub> = 2.21, significant after
+      Bonferroni). That is the cleanest single estimate of what the channel buys.</p>
+
+    <p>The coverage result is the mechanism behind the success. Communicating agents explore nearly
+      half as many of the same rooms as the communication-disabled control: the overlap difference is
+      −0.19 (<i>d</i><sub>z</sub> = −10.01). They are not simply searching more; they are searching
+      <em>differently</em>. The paper's exploration analysis shows claims and reports doing the work:
+      after reading a claim at the same fork, agents choose a different door 58% of the time. The
+      protocol is not a transcript. It is a division of the tree.</p>
+
+    <p>The individual-reward control is instructive precisely because it nearly matches s³ on
+      exploration (89.3% versus 89.4%). The reason is structural: any agent can reach the exit alone,
+      so a report from a teammate helps each agent earn its own reward. Individual incentives are
+      sufficient when the task is a race that any agent can win. They fail when the task requires
+      pooling private information, as aggregation shows (8.5% versus 93.3%). This is the paper's
+      central interaction: <b>the value of a shared reward depends on the task's information
+      structure</b>. A method that only tests exploration would conclude that individual rewards are
+      fine. A method that only tests aggregation would conclude that they are catastrophic.</p>
+
+    <h2><span class="sn">16.2</span>Scaling: the advantage survives, then fades</h2>
+
+    <p>All swarm policies train with four agents and are evaluated with up to sixteen, without
+      retraining. In aggregation, s³ retains useful success after the controls largely fail: at eight
+      agents it succeeds more than twenty times as often as online SFT, and its advantage over both
+      controls persists through twelve agents (all corrected <i>p</i> &lt; 0.01,
+      <i>d</i><sub>z</sub> ≥ 3.24). All methods struggle at sixteen. In exploration, the story is
+      softer: four communicating agents nearly match six solo-trained agents, and six nearly match
+      eight. At six agents, s³ exceeds best-of-six by about seven percentage points (7.29 ± 1.74,
+      <i>d</i><sub>z</sub> = 1.71, significant after correction). The gain comes without a
+      statistically detectable decrease in token efficiency after correction.</p>
+
+    <p>The fade at sixteen is as important as the survival at eight. A coordination protocol that
+      works at four agents is a protocol for four agents; at sixteen, the inbox has 32,768 states, the
+      messages compete for context, and the group comparison becomes noisier because one agent's
+      actions account for a smaller share of the outcome. The paper says this explicitly in Appendix
+      E. The method generalises better than the baselines, not perfectly. “Generalises to bigger
+      teams” is a claim about a range, not a law.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>Aggregation at <i>N</i> = 4: 93% s³, 35% online SFT, 13% individual reward. Exploration at
+        <i>N</i> = 4: 89.4% s³, 75.8% no communication, 89.3% individual reward, 38.7% solo SFT+RL.
+        Removing messages: −19.27 pp. At <i>N</i> = 8 aggregation: s³ &gt; 20× online SFT. At
+        <i>N</i> = 6 exploration: +7.29 pp over best-of-six. All methods struggle at 16. Table 6 and
+        §5.</p>
+    </div>
+
+    <h2><span class="sn">16.3</span>How to read “25×”</h2>
+
+    <p>The abstract's “over 25×” is a ratio of solve rates at twice the training team size. If the
+      baseline solves 2% and the swarm solves 52%, the ratio is 26, and the absolute difference is 50
+      percentage points. Both are true, and they answer different questions. The ratio answers “how
+      many more problems?”; the difference answers “how much of the task is solved?” A policy that
+      moves a rare success from 0.4% to 10% has a ratio of 25 and an absolute gain of 9.6 points. A
+      policy that moves 40% to 90% has a ratio of 2.25 and a gain of 50 points. The second is the
+      better policy for almost every purpose, and the first is the better headline.</p>
+
+    <p>This is not a criticism of the paper, which reports both the ratios and the underlying rates.
+      It is a warning for the reader. When a result is expressed as a multiplicative improvement,
+      always ask for the base rate and the absolute difference. The same discipline applies to the
+      “9.4 percentage points” over best-of-N: nine points is meaningful because the baseline is
+      already high, not because the number is large. And it applies to the token-efficiency ratios:
+      an efficiency of 29.61 against 0.82 is a ratio of 36, but the practical question is how many
+      tokens a solved problem costs, which is the reciprocal quantity.</p>
+
+    <h2><span class="sn">16.4</span>What the numbers do not say</h2>
+
+    <p>They do not say that s³ is a general swarm algorithm. They say it works on two tasks, with two
+      small Qwen models, with one training run per condition. The paper states this limitation in §7.
+      They do not say that the learned protocol is optimal, interpretable, or safe. They do not say
+      that the gains survive a different model family, a different tokenizer, a different tool set, or
+      an adversarial teammate. They do not say that the team's success is evenly distributed across
+      agents; the max-success definition means one correct agent is enough. And they do not say that
+      the coordination is free: the reward charges for every token, and the efficiency metric is the
+      reminder.</p>
+
+    <p>What they do say is narrower and stronger: at matched training and inference budgets, a
+      cooperative MARL method can train an asynchronous language-model swarm whose emergent
+      coordination beats best-of-<i>N</i> from solo policies, on two tasks that isolate different
+      reasons to communicate. That is a proof of possibility. The rest is engineering, and the rest of
+      this book is about how to do it without fooling yourself.</p>
+
+    <h2><span class="sn">16.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>A baseline solves 2% and a method solves 52%. Compute the ratio and the absolute
+        difference.<span class="ans">D · 26×; 50 percentage points.</span></li>
+      <li class="c">Simulate 32 problems × 6 seeds at <i>p</i> = 0.93 and <i>p</i> = 0.35. Compute the
+        ratio and its 90% interval over 1,000 replications. How often does the ratio exceed
+        3?<span class="ans">C · almost always; the ratio is stable when the baseline is 35%, unlike
+        the 25× case with a 2% baseline.</span></li>
+      <li class="j">The paper reports one training run per condition. What would you want to see
+        before believing the 93% number generalises?<span class="ans">J · no answer; more seeds, more
+        models, more tasks, and a protocol analysis on held-out teams.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="replication" id="lab16">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 16</span>
+      <h3>The Replication Desk</h3>
+      <p class="lab-sub">Thirty-two problems, six seeds, two rates. Simulate the evaluation and watch
+        a 25× ratio become a distribution.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">binomial evaluation · ratio uncertainty</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> With a baseline near 2%, the ratio jumps wildly: a single extra success
+        in the baseline can halve it. The absolute difference is far more stable. This is why a
+        headline ratio should always be read beside its base rate. <span class="protocol">Protocol:
+        set the baseline to 0.02 and the swarm to 0.52. Record the 5–95% interval of the ratio. Then
+        set the baseline to 0.35 and the swarm to 0.93. Compare the widths. Which result would you
+        trust from a single evaluation?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 16</p>
+      <p>Flip a biased coin 192 times with probability 0.02; record the number of successes. Flip
+        another 192 times with probability 0.52. Compute the ratio of the two observed rates. Repeat
+        five times and write down the five ratios.</p>
+      <p>Why do the ratios vary so much more than the underlying probabilities? Which quantity would
+        you report to a reader who wants to know whether the method is useful?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

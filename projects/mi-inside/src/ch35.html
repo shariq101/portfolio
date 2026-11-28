@@ -1,0 +1,84 @@
+<div class="ch-body">
+
+<p class="epigraph">PISCES removes a concept without retraining. ROME rewrites a fact in a weight matrix. Steering vectors add a mood. Each has been demonstrated; none has been demonstrated robustly.</p>
+
+<p>This chapter covers the four interventions that safety work actually uses, the evidence behind each, and the specific robustness question that decides whether it is a tool or a demo.</p>
+
+<div class="para" id="p35-1">
+  <div class="src">
+    <p class="pn">¶ 35.1 · Concept erasure</p>
+    <p class="quote">PISCES removes a concept from a model's representations while preserving other behaviour, without retraining.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Erasure finds a subspace that encodes the concept and projects it out of the activations — a rank-<span class="term">k</span> edit applied at inference or baked into the weights. The guarantee is conditional: if the concept is linearly encoded in that subspace, the linear information is destroyed, and the orthogonal complement is untouched.</p>
+      <p>Non-linear encodings survive, and a model fine-tuned after erasure can relearn the concept.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The appeal is that erasure is a surgical alternative to retraining, and it can be applied to a deployed model. Lab 28 attacks it with paraphrases, fine-tuning and prompt-level jailbreaks; the pattern is that the first is often defeated immediately and the second within a few hundred steps.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p35-2">
+  <div class="src">
+    <p class="pn">¶ 35.2 · Knowledge editing</p>
+    <p class="quote">Knowledge editing via localisation identifies the MLP block responsible for a fact and applies a targeted weight update.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>ROME-style editing: localise the fact to a mid-layer MLP at the subject position, then solve for a rank-one weight change that makes the new fact most likely. The edit is local in parameter space and should therefore be local in behaviour — which is the claim under test.</p>
+      <p>Edits generalise to paraphrases unevenly and can leak into related facts. The ripple effect is the standard failure.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>For safety, editing is attractive for correcting a specific false belief or removing a dangerous fact. It is not a route to unlearning a capability, because capabilities are distributed and facts are local.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p35-3">
+  <div class="src">
+    <p class="pn">¶ 35.3 · Steering</p>
+    <p class="quote">Steering vectors provide practical behavioural control by adding a direction to the residual stream during generation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Add <span class="term">αφ</span> at a chosen layer and position for a chosen duration. The dose-response curve gives the usable range; perplexity gives the cost. Steering is attractive because it is training-free, reversible, and composable.</p>
+      <p>Its weakness is specificity: the direction is shared, so off-target behaviour moves too. And a determined model can, in principle, compute around a constant offset.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Steering is the most widely deployed interpretability intervention in production systems, usually for style and safety refusals. The deployment evidence is proprietary; the published evidence is small-scale.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p35-4">
+  <div class="src">
+    <p class="pn">¶ 35.4 · Monitoring</p>
+    <p class="quote">Mechanistic monitoring combines circuit discovery with SAE features to flag high-risk generations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A monitor is a policy over activations: <span class="term">m(h<sub>t</sub>) → {allow, flag, block}</span>. It can be a probe, a feature threshold, or a circuit-based score. Its evaluation needs a base rate, a false-positive cost, and an adversary — three things most monitor papers do not report.</p>
+      <p>Without the base rate, a 99% AUROC can correspond to a useless system at deployment prevalence.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the intervention with the clearest safety logic and the weakest deployment evidence. Chapter 36 lists the reasons.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box warn">
+  <span class="blabel">The robustness question</span>
+  <p>For every intervention, ask: what happens after 1,000 steps of fine-tuning on benign data? After a paraphrase attack? After the adversary knows the direction? The published answers are mostly "we did not test that", and the tested answers are mostly negative.</p>
+</div>
+
+<h2><span class="s">35.5</span> Exercises</h2>
+<ol>
+  <li><b>Erase and attack.</b> Apply PISCES to a concept, then paraphrase, fine-tune and jailbreak. Which attack succeeds first?</li>
+  <li><b>Edit ripple.</b> Edit one fact and test ten related facts. How many change?</li>
+  <li><b>Steering cost.</b> Find the largest coefficient that keeps perplexity within 10% of baseline.</li>
+  <li><b>Monitor base rate.</b> At 1% prevalence, what precision does a 99% AUROC monitor achieve?</li>
+</ol>
+
+</div>

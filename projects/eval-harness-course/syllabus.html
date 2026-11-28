@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syllabus — The Measurement Engine</title>
+<meta name="description" content="Sixteen-week syllabus: prerequisites, weekly readings, labs, grading, and instructor notes for a graduate course on LLM evaluation harnesses.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="syllabus">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Reference <em>·</em> the plan</p>
+    <h1>Syllabus
+      <span class="sub">Sixteen weeks, four parts, one paper at the centre, and a lab every week.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Level</dt><dd>Advanced undergraduate / first-year graduate</dd></div>
+      <div><dt>Contact</dt><dd>3 h seminar + 3 h lab per week</dd></div>
+      <div><dt>Prerequisites</dt><dd>Probability, linear algebra, Python, one NLP or ML course</dd></div>
+      <div><dt>Assessment</dt><dd>6 problem sets, 14 labs, 1 capstone</dd></div>
+    </div>
+
+    <p class="lead drop">
+      This course teaches the measurement layer of language modelling. Not “how to use a
+      benchmark”, but how a benchmark becomes a number, how that number becomes a claim, and
+      how the claim is defeated. The organising object is the <em>evaluation harness</em>: the
+      software that binds a dataset, a prompt template, a tokenizer, an inference backend, a
+      parser and an aggregator into a single reproducible procedure.
+    </p>
+
+    <h2>What you will be able to do</h2>
+    <p>By the end of week 16, you should be able to do all of the following without notes:</p>
+    <ol>
+      <li><strong>Derive</strong> the score of a multiple-choice benchmark from first principles, including the tokenisation, the continuation scoring, the normalisation choice, and the standard error.</li>
+      <li><strong>Predict</strong>, before running anything, which of two prompt formats will favour which model, and by roughly how much.</li>
+      <li><strong>Audit</strong> a published results table and name the three most likely reasons it would not reproduce.</li>
+      <li><strong>Build</strong> a harness that runs a task on two backends with per-sample logging, caching and confidence intervals — in under 400 lines.</li>
+      <li><strong>Design</strong> an evaluation for a capability that has no benchmark yet, including its construct validity argument and its contamination story.</li>
+      <li><strong>Extend</strong> the classical harness to a system that acts: multi-turn, tool-using, sandboxed, with a verifier and a judge, while keeping the statistical discipline of Part I.</li>
+      <li><strong>Refuse</strong> a number. That is the hardest one.</li>
+    </ol>
+
+    <h2>Structure</h2>
+    <p>
+      Part 0 (weeks 1–4) builds the physical layer: what a measurement is, what a token is,
+      what the three request primitives are, and why the prompt is not a detail. This part exists
+      because the paper assumes it and most undergraduates have never been taught it. Each week
+      introduces one building block, one experiment that breaks it, and one repair.
+    </p>
+    <p>
+      Part I (weeks 5–7) builds the engine: the architecture of a harness, the statistics of its
+      output, and the engineering of reproducibility. By the end of week 7 you will have written
+      a small harness and reproduced a published table to within its error bars.
+    </p>
+    <p>
+      Part II (weeks 8–10) is the exhaustive reading of <em>Lessons from the Trenches on
+      Reproducible Evaluation of Language Models</em>. Week 8 reads the paper as an argument;
+      week 9 takes each recommendation apart as a mechanism; week 10 reads it adversarially and
+      writes the review that would have rejected it.
+    </p>
+    <p>
+      Part III (weeks 11–14) is what happened next: the eval-software ecosystem, the
+      post-error-bar measurement literature, contamination and Goodhart dynamics, and the
+      extension to agentic and frontier systems. This is the longest part on purpose — the paper
+      is a 2024 snapshot, and you are being trained for 2027.
+    </p>
+    <p>
+      Part IV (weeks 15–16) is the capstone. You will evaluate a model or system that nobody in
+      the room has evaluated, and defend the number.
+    </p>
+
+    <h2>Weekly plan</h2>
+    <div class="tw">
+      <table class="plan">
+        <thead><tr><th>Wk</th><th>Topic</th><th>Core reading</th><th>Lab</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>What an evaluation is</td><td>Messick (1994) ch. 1; Jacobs &amp; Wallach (2021) §1–2</td><td>Score a 40-item set by hand, twice</td></tr>
+          <tr><td>02</td><td>Tokens are the unit</td><td>Sennrich et al. (2016); Kudo (2018) §3</td><td>Log-probability arithmetic and bits/byte</td></tr>
+          <tr><td>03</td><td>Three ways to ask</td><td>Paper §4.1, Appendix A; Brown et al. (2020) §2</td><td>Implement <code>acc</code>, <code>acc_norm</code>, PMI</td></tr>
+          <tr><td>04</td><td>The prompt is the experiment</td><td>Paper §5.1; Sanh et al. (2022) §4; Webson &amp; Pavlick (2022)</td><td>Prompt formatter + order sweep</td></tr>
+          <tr><td>05</td><td>Anatomy of a harness</td><td>Paper §4; <code>lm-eval</code> source, <code>api/task.py</code></td><td>Write a 300-line harness</td></tr>
+          <tr><td>06</td><td>Error bars and inference</td><td>Paper §3, §4.2; Miller (2024) §1–3</td><td>Bootstrap and paired tests</td></tr>
+          <tr><td>07</td><td>Reproducibility engineering</td><td>Paper §2.3, §3; Pineau et al. (2021)</td><td>Reproduce a published table</td></tr>
+          <tr><td>08</td><td><em>Lessons from the Trenches</em></td><td>The paper, all of it</td><td>Re-derive Table 1 by hand</td></tr>
+          <tr><td>09</td><td>The ten tropes, examined</td><td>The paper + the papers it cites</td><td>Break each recommendation</td></tr>
+          <tr><td>10</td><td>Adversarial reading</td><td>The paper + two hostile reviews of similar work</td><td>Write the rejection</td></tr>
+          <tr><td>11</td><td>The eval-software stack</td><td>Liang et al. (2022); Inspect docs; OpenAI Evals</td><td>Port a task between harnesses</td></tr>
+          <tr><td>12</td><td>Measurement after error bars</td><td>Miller (2024); Polo et al. (2024); IRT literature</td><td>Fit a 2PL model to real items</td></tr>
+          <tr><td>13</td><td>Contamination and Goodhart</td><td>Brown et al. (2020) §4; Sainz et al. (2023); Goodhart</td><td>Contaminate a benchmark, detect it</td></tr>
+          <tr><td>14</td><td>Frontier models, agentic evals</td><td>SWE-bench; AgentBench; pass@k; judge-bias papers</td><td>Sandbox an agent and measure it</td></tr>
+          <tr><td>15–16</td><td>Capstone</td><td>—</td><td>Evaluate something unevaluated</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Assessment</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Component</th><th class="num">Weight</th><th>What it rewards</th></tr></thead>
+        <tbody>
+          <tr><td>Problem sets (6, best 5)</td><td class="num">25%</td><td>Derivations and debugging. Late solutions are released, so late work is penalised, not refused.</td></tr>
+          <tr><td>Labs (14, best 12)</td><td class="num">30%</td><td>Working code plus a paragraph explaining a number you did not expect.</td></tr>
+          <tr><td>Paper review (week 10)</td><td class="num">10%</td><td>The ability to attack a good paper for the right reasons.</td></tr>
+          <tr><td>Capstone</td><td class="num">30%</td><td>An evaluation, an eval card, and a reproduction by someone else.</td></tr>
+          <tr><td>Seminar</td><td class="num">5%</td><td>One question per week that the reading did not answer.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box watch">
+      <span class="label">The rule that makes the course work</span>
+      <p>Labs are graded on the <em>explanation</em>, not the output. A lab that produces the right
+      number with a wrong story scores zero; a lab that produces a wrong number and correctly
+      diagnoses why it is wrong scores full marks. Evaluation is a discipline of explaining
+      discrepancies, and the grading has to reflect that or the course teaches the opposite.</p>
+    </div>
+
+    <h2>Prerequisites, honestly</h2>
+    <p>
+      You need: probability at the level of “expectation, variance, conditional probability,
+      law of large numbers”; linear algebra at the level of “dot products and projections”; and
+      enough Python to read someone else's repository. You do <em>not</em> need to have trained a
+      language model. You do need to have used one through an API and been annoyed by it.
+    </p>
+    <p>
+      Two gaps are common and both are fixable in week 1. First, students often cannot say what
+      a <em>standard error</em> is without looking it up — week 6 fixes this properly. Second,
+      students treat a benchmark as a fact rather than as a dataset plus a protocol — week 1
+      fixes this, and everything afterwards depends on it.
+    </p>
+
+    <h2>Instructor's notes</h2>
+    <h3>Running the seminar</h3>
+    <p>
+      Each session opens with one student presenting a <em>number they could not explain</em> from
+      the previous week's lab. Not a summary of the reading — a discrepancy. This single ritual
+      does more than any lecture: it trains the reflex of distrusting an unexplained figure.
+    </p>
+    <h3>The order matters more than the coverage</h3>
+    <p>
+      Do not move statistics earlier to “make the labs easier”. The labs are supposed to be hard
+      before week 6; students who have computed a wrong confidence interval by hand remember the
+      bootstrap forever. Conversely, do not let Part 0 run long: four weeks is already generous,
+      and the paper is the point.
+    </p>
+    <h3>What to cut under time pressure</h3>
+    <p>
+      Week 11 can be compressed to a reading. Week 12 cannot: the post-error-bar literature is
+      where the field actually went, and it is the difference between a student who can run an
+      eval and one who can design one. Never cut weeks 3, 6, or 9.
+    </p>
+
+    <div class="box lab">
+      <span class="label">Materials</span>
+      <p class="small">
+        Every lab has a runnable skeleton in the <a href="labs.html">laboratory manual</a>. The
+        only hard dependency is Python 3.10+ and, for weeks 5–7, a model backend — a small local
+        model is enough for everything except the frontier labs, which are written so that a
+        hosted API can be swapped for a local model with a one-line change.
+      </p>
+    </div>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · syllabus · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

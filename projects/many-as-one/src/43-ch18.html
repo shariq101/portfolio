@@ -1,0 +1,184 @@
+<section class="chapter" id="ch18" data-toc="The Edge of the Map">
+  <div class="chapter-head">
+    <div class="chnum">18</div>
+    <p class="kicker">Part IV · The Evidence</p>
+    <h1>The Edge of the Map</h1>
+    <p class="dek">What the paper shows, what it does not, and how to build a swarm without believing
+      your own press release.</p>
+    <p class="meta">Limitations · open problems · safety · a protocol for experiments · <b>Laboratory 18: Build Your Own Swarm</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Echo</span><span class="say">The map ends here.</span></p>
+      <p><span class="who">Mira</span><span class="say">Every map ends somewhere. The question is
+        whether the edge is drawn or blank.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">It is blank. There is no
+        legend.</span></p>
+      <p><span class="who">Mira</span><span class="say">Then we draw the edge and label the blank.
+        That is what an honest map does. It does not pretend the blank is
+        land.</span></p>
+    </div>
+
+    <p class="dropcap">The paper's limitations section is short and unusually direct. Two tasks:
+      information aggregation and decentralized exploration. Two small Qwen models: 0.6B and 1.7B. One
+      training run per condition. Some comparisons do not survive Bonferroni correction, including the
+      four-agent exploration comparison between s³ and solo SFT+RL (9.38 ± 3.13 percentage points,
+      <i>d</i><sub>z</sub> = 1.22), while the six-agent comparison does (7.29 ± 1.74,
+      <i>d</i><sub>z</sub> = 1.71). All methods struggle at sixteen agents. These are not footnotes to
+      be skipped. They are the boundary of the claim.</p>
+
+    <p>The strongest version of the claim is this: at matched training and inference budgets, a
+      cooperative MARL method can train an asynchronous language-model swarm whose emergent
+      coordination beats best-of-<i>N</i> from solo policies, on two tasks that isolate different
+      reasons to communicate, and the advantage persists to twice the training team size. The weakest
+      version — “swarms are 25× better” — is not supported and is not what the paper says. The
+      difference between the two is the difference between a result and a slogan.</p>
+
+    <h2><span class="sn">18.1</span>The blank spaces</h2>
+
+    <p><b>Scaling.</b> The paper trains at four agents and evaluates to sixteen. It does not establish
+      a scaling law for teams. We do not know whether the optimal team size grows with task
+      difficulty, whether communication cost should scale with <i>N</i> or with the number of
+      dependencies, or whether a protocol learned at four agents can be fine-tuned at sixty-four
+      without collapsing into broadcast noise. The fade at sixteen is a warning, not a law.</p>
+
+    <p><b>Heterogeneity.</b> All agents share one policy. There are no specialists, no tools with
+      different affordances, no agents with different context windows or costs. The paper's roles are
+      emergent and temporary. A real organization has persistent roles, unequal information, and
+      agents who can leave. Whether the same reward shaping produces useful division of labour under
+      heterogeneity is open.</p>
+
+    <p><b>Long horizons.</b> Both tasks are short. The exploration task ends at the first exit; the
+      aggregation task ends at one submission. There is no delayed credit across hundreds of turns, no
+      need to remember a commitment, no counterparty who defects. The group-relative advantage is a
+      bandit-style estimate; it may be too noisy for long episodes, where a team's success depends on
+      a sequence of coordinated choices and the credit for each choice is unclear.</p>
+
+    <p><b>Truthfulness.</b> The paper does not train a separate message reward. Reports are learned
+      from the team reward alone. The false-report result (32% of failed teams; 61% versus 89%
+      success) shows that this is enough to make reports useful on average, not enough to make them
+      true. A swarm that is rewarded for team success has an incentive to send messages that help the
+      team, but also an incentive to send messages that others believe. Those are not the same. A
+      separate honesty mechanism, or a verifier, is an open design problem.</p>
+
+    <p><b>Safety and oversight.</b> A swarm is harder to monitor than a single agent because the
+      protocol is distributed: no single transcript contains the whole reasoning, and the division of
+      labour can hide a bad action in a message that looks routine. The paper's protocol is legible in
+      aggregate — broadcasts, claims, reports — but not in every episode. If swarms are deployed where
+      their actions matter, the ability to reconstruct who knew what, and when, is not optional. This
+      is an argument for logging messages, not against swarms.</p>
+
+    <h2><span class="sn">18.2</span>How to build your own, honestly</h2>
+
+    <p>Start with a task where coordination is <em>necessary</em>, not merely helpful: private
+      information that no single agent can obtain, or a search space that one agent cannot cover
+      within the budget. Then build a second task where coordination is <em>optional</em>, so that
+      best-of-<i>N</i> is a real baseline. If your method only wins the necessary task, you have shown
+      that talking helps when talking is compulsory. If it only wins the optional task, you have shown
+      that it can sometimes search better. You need both to separate pooling from coverage.</p>
+
+    <p>Match the budgets before you compare the numbers. Count agent trajectories, tokens, and
+      optimiser steps. Give the solo baseline the same per-attempt allowance and the same number of
+      attempts as the team. Evaluate on held-out problems with fresh names and multiple seeds. Report
+      the absolute difference and the ratio, and say which one you are quoting. Run the ablations:
+      communication off, individual reward, imitation of successful teams, no SFT. If a comparison
+      does not survive your correction for multiple tests, say so; the paper does, and it is stronger
+      for it.</p>
+
+    <p>Log the protocol, not just the score. Count messages by type, measure who reads before sending,
+      classify failures into withheld / sent-never-read / had-all-wrong / dropped-duplicated, and
+      inspect transcripts from successful and failed teams. A success rate without a protocol is a
+      black box with a number painted on it. The paper's most useful contribution may be its failure
+      taxonomy, because it tells you what to fix.</p>
+
+    <div class="mathbox">
+      <span class="label">A checklist for swarm experiments</span>
+      <p>1. Is coordination necessary, optional, or both? 2. What is the matched solo baseline?
+        3. Are trajectories, tokens, and optimiser steps matched? 4. How many seeds, and what is the
+        correction? 5. What is the absolute difference, and what is the ratio? 6. Which ablation
+        isolates the channel, the reward, and the imitation? 7. What does the protocol look like in
+        success and in failure? 8. What would falsify the claim?</p>
+    </div>
+
+    <h2><span class="sn">18.3</span>The many-minded world</h2>
+
+    <p>Why does this matter beyond two synthetic tasks? Because the default way to make a language
+      model more capable is to give it more compute, and the default way to give it more compute is to
+      run more copies. Copies are easy. Coordination is hard. A method that turns copies into a team —
+      that makes the second agent worth more than a second attempt — changes the economics of
+      inference. It also changes the risks: a team can do things a single model cannot, and it can
+      fail in ways a single model does not.</p>
+
+    <p>The paper's answer is not a leader, a role prompt, or a hand-designed protocol. It is a reward
+      that makes the team's success the unit of credit, a channel that is cheap enough to use, and a
+      comparison that makes silence a losing strategy. The protocol that emerges is short, legible,
+      and imperfect. It broadcasts too much at the start, duplicates claims, sometimes reports a dead
+      end that is not dead, and struggles at sixteen agents. It is a first draft of cooperation, not
+      the final one.</p>
+
+    <p>That is the right place to leave the book: not with a triumph, but with a working example and a
+      list of open questions. The one and the many are not opposites. A self is a stabilized pattern
+      of many parts; a swarm is a stabilized pattern of many selves. The interesting question is not
+      which is real. It is which patterns of coordination let many minds do together what none of them
+      could do alone — and how to know when they have.</p>
+
+    <div class="paperbox">
+      <span class="label">The paper's own limits</span>
+      <p>Two tasks; Qwen3-0.6B and Qwen3-1.7B; one training run per condition; 32 held-out problems;
+        six seeds; some comparisons fail Bonferroni correction; all methods struggle at 16 agents.
+        The paper reports these in §7 and Appendix E. A reader who repeats only the headline has
+        removed the science from the result.</p>
+    </div>
+
+    <h2><span class="sn">18.4</span>Exercises</h2>
+    <ol class="exlist">
+      <li>State the strongest claim the evidence supports, in one sentence, with its scope
+        conditions.<span class="ans">D · at matched budgets, s³ beats best-of-N on two tasks and
+        generalises to twice the training team size; two small models, one run per
+        condition.</span></li>
+      <li class="c">Design a third task where coordination is optional but valuable. What is the
+        matched solo baseline, and what would falsify the claim that coordination
+        helps?<span class="ans">C · e.g., a distributed search with a time limit; baseline is
+        best-of-N with the same attempts; falsified if the team's success is no better at matched
+        tokens.</span></li>
+      <li class="j">Write the limitations paragraph you would add to the paper if you were the
+        referee. What is missing that would change your mind?<span class="ans">J · no answer; look for
+        model diversity, task diversity, multiple runs, and protocol
+        transfer.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="buildswarm" id="lab18">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 18</span>
+      <h3>Build Your Own Swarm</h3>
+      <p class="lab-sub">A toy search with a real budget. Choose the channel, the reward, and the team
+        size, then compare with independent searchers under the same number of looks.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">40 doors · 1 prize · T looks each</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> Communication does not create looks; it allocates them. A dividing
+        protocol can cover doors that independent searchers duplicate, but it can also commit the team
+        to a bad partition. The individual reward saves tokens when a finder shares, and loses them
+        when a finder does not. There is no free lunch, only a different bill.
+        <span class="protocol">Protocol: set T = 6 and compare comms on/off at N = 4. Record success
+        and tokens per solve. Then switch the reward to individual and hold everything else fixed.
+        Which number moves, and which does not? Explain the difference in one
+        sentence.</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 18</p>
+      <p>Forty closed doors, one prize. Four people may open six doors each. Condition A: they may
+        agree on a division before starting. Condition B: they may not speak. Condition C: they may
+        speak, but each is paid only if they personally find the prize.</p>
+      <p>Which condition covers the most distinct doors? Which spends the fewest openings per success?
+        Run three rounds and record the counts.</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

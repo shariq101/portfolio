@@ -1,0 +1,51 @@
+<p>The objections a reader is most likely to raise, each stated in its strongest form and answered with the evidence the book has assembled. Where the objection wins, it says so.</p>
+
+<h2><span class="s">N.1</span> “It is all just correlation.”</h2>
+<p>Not all of it. Ablation, patching and interchange interventions are causal experiments on the model. The objection is correct about probes, saliency and most feature descriptions, which are correlational — and the book's ladder exists precisely to separate the two. The fair version of the objection is that causal claims in this field are local, conditional and usually unaccompanied by a matched control.</p>
+
+<h2><span class="s">N.2</span> “It does not scale to frontier models.”</h2>
+<p>Partly true. Dictionaries have been trained on models up to tens of billions of parameters, and retrieval heads have been found in long-context models. Circuits have not been traced end-to-end at frontier scale, and the fidelity of the proxies used to try is around half. The honest position: the instruments scale further than the claims do.</p>
+
+<h2><span class="s">N.3</span> “It is too expensive per insight.”</h2>
+<p>Often true. A circuit paper can cost GPU-months and produce a result about one task. The counter is that the cost is falling and that some results — refusal direction, retrieval heads, sleeper-agent probes — were cheap and changed decisions. The relevant comparison is not cost per paper but cost per decision changed, which almost nobody measures (proposal R9).</p>
+
+<h2><span class="s">N.4</span> “Features are not real; they are artefacts of the dictionary.”</h2>
+<p>The strongest form of this objection is the seed-instability result: many features do not replicate. The answer is that a subset does replicate, and those features are causally relevant more often than chance. The unresolved question is what fraction, which is measurable and rarely reported.</p>
+
+<h2><span class="s">N.5</span> “Explanations are stories fitted after the fact.”</h2>
+<p>For some methods, yes: verbalisation is confabulation-prone and feature descriptions are fitted to top activations. For causal methods, no: a patching result is a prediction about an intervention that either holds or does not. The distinction is the one the book draws between a caption and a mechanism.</p>
+
+<h2><span class="s">N.6</span> “The model can just learn to hide.”</h2>
+<p>It can, and the erase-and-restore results show that it does. This is the adversarial limit and no general fix is known. Monitoring at several layers raises the cost; nothing bounds it. Anyone claiming robustness should produce the attack they ran.</p>
+
+<h2><span class="s">N.7</span> “Behavioural evaluation is cheaper and better.”</h2>
+<p>For detection at a known distribution, usually yes. For claims about absence, mechanism, or what a model would do under a counterfactual, no — behaviour cannot answer those questions at all. The two are complements, and the field's mistake has been to treat them as rivals.</p>
+
+<h2><span class="s">N.8</span> “The circuits are too complicated to be useful.”</p>
+<p>Some are. A circuit with forty components and a residual is a description, not an explanation. The useful ones are the ones with a short summary — induction, IOI's three head classes, copy suppression — and the field should be judged on whether it produces more of those, not on whether every circuit is short.</p>
+
+<h2><span class="s">N.9</span> “Interpretability has not prevented a single harm.”</h2>
+<p>As a direct causal claim, largely true: no deployed harm is publicly known to have been prevented by a circuit analysis. Interpretability has changed internal decisions — red-teaming targets, monitoring choices, model-release reviews — but those are not public, which makes the claim unfalsifiable in both directions.</p>
+
+<h2><span class="s">N.10</span> “It is a distraction from alignment.”</h2>
+<p>The opportunity-cost argument is serious and the book takes it seriously (Chapter 36, proposal R9). The counter is option value: instruments built now are available when a decision needs them. The counter-counter is that instruments built for the wrong question are not. Both are empirical, and the field would be better if it measured which one is true.</p>
+
+<h2><span class="s">N.11</span> “The ontology is human, not the model's.”</h2>
+<p>Correct, and unresolved. Every label is imposed by a describer. The machine-specific concept programme (proposal R8) is the only test that could tell us whether the imposition is lossy, and it has not been run at scale.</p>
+
+<h2><span class="s">N.12</span> “Superposition means features cannot be recovered.”</h2>
+<p>Superposition means features are not axis-aligned, not that they are unrecoverable. Dictionaries recover a substantial fraction in toy settings and a smaller, less stable fraction in real ones. The objection is right that recovery is partial; it is wrong that it is impossible.</p>
+
+<h2><span class="s">N.13</span> “The field is reproducing the same result on many tasks.”</h2>
+<p>There is truth here. Induction, IOI and refusal are studied repeatedly because they are tractable, and tractability correlates with being unrepresentative. The remedy is coverage: tasks with hidden mechanisms, unnameable features, and behaviours that are not single-token.</p>
+
+<h2><span class="s">N.14</span> “You cannot verify an explanation of a system you did not build.”</h2>
+<p>You can verify predictions about it. That is what causal abstraction does: it tests whether a high-level description commutes with interventions. It does not verify uniqueness, which is the underdetermination limit, and it does not verify completeness, which is the missing theorem.</p>
+
+<h2><span class="s">N.15</span> “So what is it good for?”</h2>
+<p>Three things, on the evidence. Locating a behaviour well enough to intervene on it. Detecting internal states that behaviour does not reveal. And producing explanations that predict what a model will do on inputs you have not tried. Each is real, each is conditional, and none is a guarantee — which is the book's whole argument, compressed into a sentence.</p>
+
+<div class="box principle">
+  <span class="blabel">The meta-answer</span>
+  <p>Most objections to interpretability are objections to overclaiming. They are correct as stated and dissolve when the claim is scoped. The field's problem is not that its methods are weak; it is that its rhetoric is stronger than its evidence, and rhetoric is cheaper to fix than methods.</p>
+</div>

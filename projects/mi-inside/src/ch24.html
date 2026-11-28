@@ -1,0 +1,75 @@
+<div class="ch-body">
+
+<p class="epigraph">A representation's meaning is not only what it decodes to now, but what it would do downstream.</p>
+
+<p>The logit lens asks what a state says. The Jacobian lens asks what it is disposed to influence — a counterfactual question that makes "meaning" a causal notion. This chapter covers the method, its cost, and the conceptual shift it represents.</p>
+
+<div class="para" id="p24-1">
+  <div class="src">
+    <p class="pn">¶ 24.1 · Disposition, not content</p>
+    <p class="quote">The Jacobian lens decodes computational dispositions: what a representation would cause, rather than what it currently is.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>For a state <span class="term">h<sub>ℓ</sub></span>, compute <span class="term">J = ∂logits/∂h<sub>ℓ</sub></span> and read the directions in <span class="term">h</span> that most affect each output token. A direction with a large positive Jacobian entry for token <span class="term">t</span> is one whose increase would promote <span class="term">t</span>.</p>
+      <p>This is a local linearisation of the rest of the network — the same approximation EAP uses, applied to interpretation rather than discovery.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The shift is from "what is represented" to "what is actionable". For safety, the second is often what you need: a direction you can push to change behaviour.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p24-2">
+  <div class="src">
+    <p class="pn">¶ 24.2 · Cost and approximation</p>
+    <p class="quote">Jacobian-based methods require a backward pass per token, which limits their use to small models or sampled positions.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A full Jacobian is <span class="term">d × V</span>, which is enormous. Practical implementations compute a vector-Jacobian product for a small set of output tokens, or a low-rank sketch. The result is a projection of the true Jacobian, and the projection is chosen by the analyst.</p>
+      <p>First-order validity fails when the intervention is large, exactly as in attribution patching.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>For a 7B model, a per-position Jacobian sketch is affordable on a GPU; a full one is not. The method is therefore most useful for case studies, not for monitoring.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p24-3">
+  <div class="src">
+    <p class="pn">¶ 24.3 · What it adds</p>
+    <p class="quote">Dispositions can differ from decoded content: a state can decode to one token and be disposed to produce another.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The logit lens reads the state through the unembedding; the Jacobian reads it through the <em>remaining computation</em>. When the two disagree, the disagreement is the effect of the later layers — which is precisely the part the logit lens cannot see.</p>
+      <p>That makes the pair a useful diagnostic: agreement means the state is near the output; disagreement localises the work.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p24-4">
+  <div class="src">
+    <p class="pn">¶ 24.4 · The conceptual point</p>
+    <p class="quote">Meaning has a causal definition: a representation means what it would do.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is the interventionist theory of representation applied to networks. A state represents <span class="term">X</span> if intervening on it as if it were <span class="term">X</span> produces the effects <span class="term">X</span> would. The Jacobian is the local derivative that makes this quantitative.</p>
+      <p>It is also the honest definition for safety: a representation you cannot intervene on is a description, not a lever.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The cost is that "meaning" becomes relative to the intervention distribution. A direction that is disposed to promote a token on one prompt may be inert on another. The Jacobian is local, and locality is a real limitation.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">24.5</span> Exercises</h2>
+<ol>
+  <li><b>Lens disagreement.</b> Find a position where the logit lens and Jacobian lens disagree. Ablate the Jacobian direction and check which was right.</li>
+  <li><b>Rank.</b> Compare a rank-8 sketch with the full Jacobian on a small model. How much of the top-10 token ranking survives?</li>
+  <li><b>Locality.</b> Compute the Jacobian on two prompts with the same state. How different are the dispositions?</li>
+</ol>
+
+</div>

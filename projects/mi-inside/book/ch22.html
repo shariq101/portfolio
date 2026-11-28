@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A framework for evaluating mechanistic claims · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html" class="on"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch22">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p5.html">Part V · Circuits</a></p>
+    <p class="ch-num" aria-hidden="true">22</p>
+    <h1>A framework for evaluating mechanistic claims</h1>
+    <p class="lede">Faithfulness, completeness, stability, causal validity, human interpretability. The survey&#x27;s contribution is not the list but the protocol: what to measure, in what order, and what counts as a pass.</p>
+    <p class="ch-meta">
+      <span>899 words</span><span>≈3 pages</span><span>5 annotated paragraphs</span>
+      <span><a href="../labs/lab19.html">Lab 19</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="ladder"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>The evidence ladder</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 420" role="img" aria-label="Six-rung evidence ladder with the gap between R3 and R5 marked" preserveAspectRatio="xMidYMid meet"><defs><marker id="arladder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aaladder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abladder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridladder" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="420" fill="url(#gridlad)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">THE EVIDENCE LADDER</text><rect x="60" y="342" width="560" height="40" rx="4" class="d-rung-on"/><text x="76" y="368" class="d-mono" text-anchor="start" font-size="11">R1</text><text x="110" y="368" class="d-node-label" text-anchor="start" font-size="12">Correlation</text><text x="467.2" y="368" class="d-caption-2" text-anchor="start" font-size="9">co-varies</text><rect x="60" y="286" width="534" height="40" rx="4" class="d-rung-on"/><text x="76" y="312" class="d-mono" text-anchor="start" font-size="11">R2</text><text x="110" y="312" class="d-node-label" text-anchor="start" font-size="12">Localisation</text><text x="451.08" y="312" class="d-caption-2" text-anchor="start" font-size="9">ablation moves it</text><rect x="60" y="230" width="508" height="40" rx="4" class="d-rung-on"/><text x="76" y="256" class="d-mono" text-anchor="start" font-size="11">R3</text><text x="110" y="256" class="d-node-label" text-anchor="start" font-size="12">Necessity & sufficiency</text><text x="434.96" y="256" class="d-caption-2" text-anchor="start" font-size="9">remove and restore</text><rect x="60" y="174" width="482" height="40" rx="4" class="d-rung"/><text x="76" y="200" class="d-mono" text-anchor="start" font-size="11">R4</text><text x="110" y="200" class="d-node-label" text-anchor="start" font-size="12">Interchange</text><text x="418.84" y="200" class="d-caption-2" text-anchor="start" font-size="9">the abstraction commutes</text><rect x="60" y="118" width="456" height="40" rx="4" class="d-rung"/><text x="76" y="144" class="d-mono" text-anchor="start" font-size="11">R5</text><text x="110" y="144" class="d-node-label" text-anchor="start" font-size="12">Out-of-distribution</text><text x="402.71999999999997" y="144" class="d-caption-2" text-anchor="start" font-size="9">predicts new inputs</text><rect x="60" y="62" width="430" height="40" rx="4" class="d-rung"/><text x="76" y="88" class="d-mono" text-anchor="start" font-size="11">R6</text><text x="110" y="88" class="d-node-label" text-anchor="start" font-size="12">Safety guarantee</text><text x="386.6" y="88" class="d-caption-2" text-anchor="start" font-size="9">bounded under an adversary</text><line x1="60" y1="328" x2="60" y2="372" class="d-axis"/><text x="60" y="404" class="d-caption-2" text-anchor="start">Most published circuit work stops at R3. Almost none reaches R6.</text><path d="M640 220 V 120" class="d-bracket-acc"/><text x="650" y="176" class="d-label-acc" text-anchor="start">the gap</text><text x="650" y="196" class="d-caption-2" text-anchor="start">where disputes live</text></svg></div><figcaption>Six rungs from correlation to guarantee. Most work stops at R3; the disputes live between R3 and R5.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">Faithfulness, completeness, stability, causal validity, human interpretability. The list is easy; the protocol is the contribution.</p>
+
+<p>The survey proposes a unified framework for evaluating mechanistic claims. This chapter reconstructs it as a procedure you can run: what to measure, in what order, and what counts as a pass. It also gives the failure modes each dimension is designed to catch — because a framework that cannot fail is a checklist.</p>
+
+<div class="para" id="p22-1">
+  <div class="src">
+    <p class="pn">¶ 22.1 · Faithfulness</p>
+    <p class="quote">Faithfulness asks whether the explanation reflects the computation that actually produced the behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Operationally: perturb the explanation, not the model. If the explanation says feature <span class="term">f</span> drives the output, then removing <span class="term">f</span> should change the output more than removing a feature the explanation ranks lower. Faithfulness is a correlation between the explanation's ranking and the intervention's effect.</p>
+      <p>It is the dimension most often measured, and the one most often measured badly: a single example with a hand-picked perturbation is an anecdote, not a faithfulness score.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Faithfulness is necessary but weak: a saliency map can be faithful to the gradient and still say nothing about the mechanism. That is why the framework needs the other four dimensions.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p22-2">
+  <div class="src">
+    <p class="pn">¶ 22.2 · Completeness</p>
+    <p class="quote">Completeness asks whether the explanation captures all the computation relevant to the behaviour, or only part of it.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The test: how much of the behaviour survives when the explanation is removed, and how much returns when only the explanation is kept. The residual is the unexplained computation.</p>
+      <p>Completeness is where circuit papers most often fail, because they report sufficiency on a task dataset and call it completeness. A circuit that gets 90% of the logit difference is not complete, and the missing 10% may be the safety-relevant part.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey's warning about incompleteness is not a counsel of despair. A partial mechanism can be enough for a specific decision — a monitor needs a signal, not a full account. The error is claiming the full account.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p22-3">
+  <div class="src">
+    <p class="pn">¶ 22.3 · Stability</p>
+    <p class="quote">Stability asks whether the explanation is robust to changes that should not matter: seeds, prompts, layers, and model size.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four perturbations, each testing a different invariance. <b>Seed</b>: retrain, find the same feature? <b>Prompt</b>: paraphrase, find the same circuit? <b>Layer</b>: move one layer, does the story survive? <b>Scale</b>: a larger model, same mechanism?</p>
+      <p>Each failure is informative. A seed failure means non-identifiability; a prompt failure means the explanation was about the surface form; a layer failure means the localisation was arbitrary; a scale failure means the mechanism is not universal.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Stability is the dimension that SAE papers most often omit, and the one that most changes the conclusion (Chapter 15). It is cheap to measure — retrain and compare — and expensive to satisfy.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p22-4">
+  <div class="src">
+    <p class="pn">¶ 22.4 · Causal validity</p>
+    <p class="quote">Causal validity asks whether interventions on the explanation produce the effects the explanation predicts.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is the causal abstraction test (Chapter 21) in evaluation form: intervene on the high-level variable, and check that the low-level effect matches the prediction. It is stronger than necessity because it tests the <em>description</em>, not just the subgraph.</p>
+      <p>A claim can be faithful, complete and stable and still fail causal validity — if the variable it names is not the variable the model computes with.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>IIA is the operational version, and it needs counterfactual data. That requirement is why causal validity is rare: it costs a dataset design, not just a compute budget.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p22-5">
+  <div class="src">
+    <p class="pn">¶ 22.5 · Human interpretability</p>
+    <p class="quote">Human interpretability asks whether a human can use the explanation to reason about the model.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is the dimension the field measures worst, usually by asking an author whether a feature "looks interpretable". A usable measurement needs a task: can a human, given the explanation, predict the model's behaviour on a new input better than without it? That is a controlled experiment with a baseline.</p>
+      <p>Without the baseline, "interpretable" means "I recognised the pattern", which is a statement about the author.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Automated interpretability (Chapter 32) makes this measurable at scale: if an agent's explanation lets another agent predict behaviour, that is a score. It is also the dimension where governance concerns are sharpest, because a plausible explanation can be worse than none.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The protocol, in order</span>
+  <p>(1) State the claim and its rung. (2) Measure faithfulness against randomised perturbations. (3) Measure completeness by removal and reinstatement. (4) Measure stability across seeds and prompts. (5) Run one causal-validity test. (6) Only then ask whether a human can use it. Papers that skip to (6) are reporting an impression.</p>
+</div>
+
+</div><figure class="fig" data-fig="attribution"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>An attribution graph <span class="fig-tag">hover to trace</span></h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 400" role="img" aria-label="Attribution graph with weighted edges from tokens to a prediction" preserveAspectRatio="xMidYMid meet"><defs><marker id="arattribution" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aaattribution" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abattribution" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridattribution" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="400" fill="url(#gridag)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">AN ATTRIBUTION GRAPH FOR ONE PROMPT</text><g data-node="Tower" tabindex="0"><rect x="70" y="90" width="96" height="40" rx="4" class="d-node"/><text x="118.0" y="114.0" class="d-node-label" text-anchor="middle">“Tower”</text></g><g data-node="Eiffel" tabindex="0"><rect x="70" y="164" width="96" height="40" rx="4" class="d-node"/><text x="118.0" y="188.0" class="d-node-label" text-anchor="middle">“Eiffel”</text></g><g data-node="in" tabindex="0"><rect x="70" y="238" width="96" height="40" rx="4" class="d-node"/><text x="118.0" y="262.0" class="d-node-label" text-anchor="middle">“in”</text></g><g data-node="L6MLP" tabindex="0"><rect x="250" y="90" width="96" height="40" rx="4" class="d-node"/><text x="298.0" y="114.0" class="d-node-label" text-anchor="middle">L6.MLP</text></g><g data-node="L8attn" tabindex="0"><rect x="250" y="164" width="96" height="40" rx="4" class="d-node"/><text x="298.0" y="188.0" class="d-node-label" text-anchor="middle">L8.attn</text></g><g data-node="L9MLP" tabindex="0"><rect x="250" y="238" width="96" height="40" rx="4" class="d-node"/><text x="298.0" y="262.0" class="d-node-label" text-anchor="middle">L9.MLP</text></g><g data-node="L12attn" tabindex="0"><rect x="430" y="120" width="96" height="40" rx="4" class="d-node"/><text x="478.0" y="144.0" class="d-node-label" text-anchor="middle">L12.attn</text></g><g data-node="L13MLP" tabindex="0"><rect x="430" y="194" width="96" height="40" rx="4" class="d-node"/><text x="478.0" y="218.0" class="d-node-label" text-anchor="middle">L13.MLP</text></g><g data-node="L18MLP" tabindex="0"><rect x="610" y="120" width="96" height="40" rx="4" class="d-node"/><text x="658.0" y="144.0" class="d-node-label" text-anchor="middle">L18.MLP</text></g><g data-node="Paris" tabindex="0"><rect x="770" y="120" width="96" height="40" rx="4" class="d-node-acc"/><text x="818.0" y="144.0" class="d-node-label" text-anchor="middle">Paris</text></g><path d="M166 110 Q160.0 82 250 110" class="d-edge-acc" stroke-width="2.6" fill="none" data-a="Tower" data-b="L6MLP" marker-end="url(#aaattribution)"/><path d="M166 184 Q160.0 156 250 184" class="d-edge-blue" stroke-width="1.4" fill="none" data-a="Eiffel" data-b="L8attn" marker-end="url(#arattribution)"/><path d="M166 184 Q160.0 156 250 258" class="d-edge-dim" stroke-width="1.0" fill="none" data-a="Eiffel" data-b="L9MLP" marker-end="url(#arattribution)"/><path d="M346 110 Q340.0 82 430 140" class="d-edge-acc" stroke-width="2.2" fill="none" data-a="L6MLP" data-b="L12attn" marker-end="url(#aaattribution)"/><path d="M346 184 Q340.0 112 430 140" class="d-edge-dim" stroke-width="1.0" fill="none" data-a="L8attn" data-b="L12attn" marker-end="url(#arattribution)"/><path d="M346 258 Q340.0 186 430 214" class="d-edge-dim" stroke-width="0.9" fill="none" data-a="L9MLP" data-b="L13MLP" marker-end="url(#arattribution)"/><path d="M526 140 Q520.0 112 610 140" class="d-edge-acc" stroke-width="2.4" fill="none" data-a="L12attn" data-b="L18MLP" marker-end="url(#aaattribution)"/><path d="M526 214 Q520.0 112 610 140" class="d-edge-dim" stroke-width="0.8" fill="none" data-a="L13MLP" data-b="L18MLP" marker-end="url(#arattribution)"/><path d="M706 140 Q690.0 112 770 140" class="d-edge-acc" stroke-width="3.0" fill="none" data-a="L18MLP" data-b="Paris" marker-end="url(#aaattribution)"/><text x="24" y="344" class="d-caption-2" text-anchor="start">Edge width is first-order attribution, not a verified causal effect.</text><text x="24" y="366" class="d-caption-2" text-anchor="start">The graph is a hypothesis; the ablation of its top edges is the test.</text><line x1="620" y1="336" x2="672" y2="336" class="d-edge-acc" stroke-width="2.4"/><text x="680" y="340" class="d-caption-2" text-anchor="start">strong</text><line x1="620" y1="356" x2="672" y2="356" class="d-edge-dim"/><text x="680" y="360" class="d-caption-2" text-anchor="start">weak / pruned</text></svg></div><figcaption>A per-prompt hypothesis with weighted edges. The graph is not the proof; the ablation of its edges is.</figcaption></figure><div class="ch-body"><h2><span class="s">22.6</span> Scoring published claims</h2>
+
+<p>Lab 19 applies the protocol to three published circuit claims. The exercise is deliberately uncomfortable: each paper is strong on the dimension its authors cared about and weak on the others, and the ranking depends on which dimension you weight. That is not a defect in the framework; it is the point — a claim is strong <em>for a purpose</em>, and the purpose should be stated.</p>
+
+<h2><span class="s">22.7</span> Exercises</h2>
+<ol>
+  <li><b>Faithfulness.</b> Build a faithfulness score using random feature subsets as controls, not hand-picked perturbations.</li>
+  <li><b>Completeness.</b> Compute the residual logit difference your circuit leaves unexplained. Is it safety-relevant?</li>
+  <li><b>Stability.</b> Retrain with three seeds and score feature replication. Report the number you would need to change your conclusion.</li>
+  <li><b>Human use.</b> Design a task where a human must predict behaviour from an explanation, with and without it.</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch21.html"><span>Previous</span><b>21 · Causal verification</b></a><a class="next" href="ch23.html"><span>Next</span><b>23 · Logit lens and tuned lens</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

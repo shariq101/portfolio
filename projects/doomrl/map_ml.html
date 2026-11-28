@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOOM//RL — map + ML exploration</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    :root{
+      --bg:#f5c542; --panel:#1e1e1e; --edge:#3a3a3a;
+      --gold:#f5c542; --red:#ff3333; --blue:#0044ff; --ink:#0b0b0b;
+      --dim:#6b6b6b; --muted:#8a8a8a; --cream:#f0efeb;
+      --green:#7fd48a; --teal:#48bebe;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      background:var(--bg); color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+    }
+    .topbar{
+      display:flex; align-items:center; gap:10px;
+      background:transparent; border-bottom:none;
+      padding:12px 22px; position:sticky; top:0; z-index:50;
+    }
+    .brand{
+      display:inline-flex; align-items:center; gap:2px;
+      background:var(--blue); color:#fff; font-weight:700;
+      padding:5px 10px 5px 12px; border-radius:999px;
+      text-decoration:none; font-size:12.5px; letter-spacing:.02em;
+      box-shadow:0 1px 2px rgba(0,0,0,.18);
+    }
+    .brand .mrl{margin-left:-6px; margin-right:2px; color:#ffe8b0; font-size:11px}
+    .topbar .spacer{flex:1}
+    .btn-open{
+      appearance:none; background:#fff; color:#000; font-weight:700;
+      border:1px solid #000; padding:9px 16px; font-size:13px;
+      text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+      cursor:pointer; transition:background .12s, transform .04s;
+    }
+    .btn-open:hover{background:#f0f0f0}
+    .btn-open:active{transform:translateY(1px)}
+    .topbar a, .topbar button{text-decoration:none; color:inherit; cursor:pointer}
+
+    .wrap{max-width:1120px; margin:0 auto; padding:22px 22px 50px}
+
+    .eyebrow{color:#5b5b5b; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+             font-weight:700; margin:0 0 10px; background:#e8d9b8; padding:4px 10px;
+             border-radius:999px; display:inline-block}
+    h1{font-size:34px; line-height:1.06; margin:0 0 12px; font-weight:800; letter-spacing:-.01em}
+    h1 .accent{color:#0b0b0b; text-shadow:2px 2px 0 #000}
+    .lede{color:#2a2a2a; max-width:760px; font-size:15px; margin:0 0 22px}
+
+    .panel{background:var(--panel); border:1px solid #0b0b0b; border-radius:10px; overflow:hidden}
+    .panel h3{
+      margin:0; padding:9px 14px; background:#2b2b2b; border-bottom:1px solid #0b0b0b;
+      font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#e8d9b8;
+    }
+    .panel .body{padding:12px 14px}
+
+    .grid2{display:grid; grid-template-columns:1fr 360px; gap:16px; align-items:start}
+    @media (max-width:960px){ .grid2{grid-template-columns:1fr} }
+
+    .map-wrap{position:relative}
+    canvas.map{width:100%; display:block; background:#0a0a0c; border-radius:4px}
+
+    .stats{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px}
+    .stat{background:#101010; border:1px solid #0b0b0b; border-radius:6px; padding:8px 10px}
+    .stat .k{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#8a8a8a; font-weight:700}
+    .stat .v{font-size:18px; font-weight:800; color:#f5c542; font-family:ui-monospace,Menlo,Consolas,monospace}
+    .stat .v small{color:#8a8a8a; font-size:11px; margin-left:4px}
+
+    .barfull{height:8px; background:#222; border:1px solid #0b0b0b; position:relative; overflow:hidden}
+    .barfull i{position:absolute; left:0; top:0; bottom:0; background:var(--green); width:0%}
+
+    .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:#2a2a2a; margin-top:8px}
+    .legend span{display:inline-flex; align-items:center; gap:6px}
+    .legend i{display:inline-block; width:12px; height:12px; border-radius:2px; border:1px solid #000}
+
+    .stages{display:flex; gap:6px; flex-wrap:wrap; margin-top:14px}
+    .stagebtn{
+      background:#fff; color:#0b0b0b; border:1px solid #0b0b0b;
+      font-weight:800; font-size:12px; padding:8px 10px; cursor:pointer;
+      transition:background .12s, color .12s, box-shadow .12s;
+    }
+    .stagebtn:hover{background:#0b0b0b; color:#fff; box-shadow:0 0 0 2px #0b0b0b}
+    .stagebtn.active{background:var(--red); color:#000; box-shadow:0 0 0 2px #000}
+
+    .episodes{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap}
+    .epill{background:#e8d9b8; border:1px solid #0b0b0b; color:#2a2a2a; font-size:11px;
+           font-weight:800; padding:4px 8px; letter-spacing:.08em; text-transform:uppercase}
+
+    .seg{display:inline-flex; border:1px solid #000; border-radius:6px; overflow:hidden}
+    .seg button{
+      appearance:none; background:#fff; color:#000; border:none;
+      padding:9px 14px; font-weight:800; font-size:12.5px; cursor:pointer;
+    }
+    .seg button.active{background:var(--blue); color:#fff}
+    .seg button:not(.active):hover{background:#f0f0f0}
+
+    .btn{
+      appearance:none; border:1px solid #000; background:var(--red);
+      color:#000; font-weight:800; padding:11px 18px; font-size:13.5px;
+      cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+      transition:background .12s, transform .04s;
+    }
+    .btn:hover{background:#ff5555}
+    .btn:active{transform:translateY(1px)}
+    .btn.ghost{background:#fff; color:#000}
+    .btn.ghost:hover{background:#f3f3f3}
+
+    .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px}
+
+    .chart-wrap{position:relative}
+    canvas.chart{width:100%; display:block; background:#0a0a0c; border-radius:4px}
+
+    .note{background:#101010; border:1px solid #0b0b0b; border-radius:6px; padding:10px 12px;
+          color:#8a8a8a; font-size:12px; line-height:1.55; margin-top:10px}
+    .note b{color:#e8d9b8; font-weight:700}
+
+    .footnote{margin-top:26px; color:#3a3a3a; font-size:12px; max-width:880px}
+    .footnote a{color:#0b0b0b; text-decoration:underline; font-weight:700}
+    .footnote a:hover{color:#000}
+  </style>
+</head>
+<body>
+  <div class="topbar" role="navigation" aria-label="exploration">
+    <a class="brand" href="index.html">DOOM<span class="mrl">//RL</span></a>
+    <a class="btn-open" href="lab.html">OPEN THE LAB →</a>
+    <div class="spacer"></div>
+    <button type="button" class="btn-open">SETUP</button>
+  </div>
+
+  <main class="wrap">
+    <p class="eyebrow">MAP + ML EXPLORATION</p>
+    <h1>TRAIN AN AGENT TO <span class="accent">COVER THE MAP</span>.</h1>
+    <p class="lede">
+      A baseline random policy and an exploration-driven agent both walk the
+      same Freedoom stage. Watch the minimap fill up and the coverage curve
+      climb — the point of the whole thing is to see whether the agent learns
+      to push into new tiles instead of walking the same halls forever.
+    </p>
+
+    <div class="panel">
+      <h3>STAGES · E1M1 → E4M9</h3>
+      <div class="body">
+        <div class="stages" id="stageStrip"></div>
+        <div class="episodes" id="episodePills"></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel">
+        <h3>STAGE MAP · EXPLORED · FRONTIER · AGENT · EXIT</h3>
+        <div class="body map-wrap">
+          <canvas class="map" id="map" width="820" height="560"></canvas>
+          <div class="legend">
+            <span><i style="background:#121214"></i>unexplored</span>
+            <span><i style="background:#7fd48a"></i>explored</span>
+            <span><i style="background:#f5c542"></i>frontier</span>
+            <span><i style="background:#ff3333"></i>agent</span>
+            <span><i style="background:#48bebe"></i>exit</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>COVERAGE · EPISODE <span id="episodeLabel">0</span></h3>
+        <div class="body">
+          <div class="controls">
+            <div class="seg" id="policySeg">
+              <button data-policy="random" class="active">RANDOM</button>
+              <button data-policy="explore">EXPLORE AGENT</button>
+            </div>
+            <button class="btn ghost" id="resetBtn">RESET</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="k">Coverage</div><div class="v" id="vCoverage">0.0%</div></div>
+            <div class="stat"><div class="k">Explored</div><div class="v" id="vExplored">0 <small>tiles</small></div></div>
+            <div class="stat"><div class="k">Frontier</div><div class="v" id="vFrontier">0</div></div>
+            <div class="stat"><div class="k">Revisits</div><div class="v" id="vRevisits">0</div></div>
+          </div>
+          <div class="barfull"><i id="coverageFill"></i></div>
+          <div class="chart-wrap" style="margin-top:14px">
+            <canvas class="chart" id="chart" width="360" height="140"></canvas>
+          </div>
+          <p style="margin:10px 0 0; color:#8a8a8a; font-size:12px">
+            Episode return here is <b>coverage</b> — tiles visited this episode.
+            The explore agent gets a small bonus for stepping into tiles it
+            hasn't seen before in this episode.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>Why this matters:</b> the learn-by-doing argument for RL on Doom is
+      that an agent can be rewarded for novelty — new tiles, new sectors, new
+      exits — and slowly become a mapper instead of a stroller. The backend
+      will parse the real WAD, so exploration is measured on real geometry; for
+      now both policies run on the same synthetic grid so the difference is
+      fair.
+    </div>
+
+    <p class="footnote">
+      This is the exploration companion to <a href="maps.html">maps.html</a>
+      and the live lab at <a href="lab.html">lab.html</a>. The local
+      training side is in <a href="lab.html">training.html</a>; the
+      deployed lab is at <a href="https://doomrl.freebuff.app/lab">doomrl.freebuff.app/lab</a>.
+    </p>
+  </main>
+
+  <script>
+    (function(){
+      const W = 820, H = 560;
+      const canvas = document.getElementById('map');
+      const ctx = canvas.getContext('2d');
+      const chart = document.getElementById('chart');
+      const cctx = chart.getContext('2d');
+
+      const STAGES = [
+        { label:'E1M1', w:20, h:14 },
+        { label:'E1M2', w:20, h:14 },
+        { label:'E1M3', w:22, h:15 },
+        { label:'E1M4', w:22, h:15 },
+        { label:'E1M5', w:24, h:16 },
+        { label:'E1M6', w:24, h:16 },
+        { label:'E1M7', w:26, h:17 },
+        { label:'E1M8', w:26, h:17 },
+        { label:'E1M9', w:28, h:18 },
+        { label:'E2M1', w:20, h:14 },
+        { label:'E2M2', w:20, h:14 },
+        { label:'E2M3', w:22, h:15 },
+        { label:'E2M4', w:22, h:15 },
+        { label:'E2M5', w:24, h:16 },
+        { label:'E2M6', w:24, h:16 },
+        { label:'E2M7', w:26, h:17 },
+        { label:'E2M8', w:26, h:17 },
+        { label:'E2M9', w:28, h:18 },
+        { label:'E3M1', w:20, h:14 },
+        { label:'E3M2', w:20, h:14 },
+        { label:'E3M3', w:22, h:15 },
+        { label:'E3M4', w:22, h:15 },
+        { label:'E3M5', w:24, h:16 },
+        { label:'E3M6', w:24, h:16 },
+        { label:'E3M7', w:26, h:17 },
+        { label:'E3M8', w:26, h:17 },
+        { label:'E3M9', w:28, h:18 },
+        { label:'E4M1', w:20, h:14 },
+        { label:'E4M2', w:20, h:14 },
+        { label:'E4M3', w:22, h:15 },
+        { label:'E4M4', w:22, h:15 },
+        { label:'E4M5', w:24, h:16 },
+        { label:'E4M6', w:24, h:16 },
+        { label:'E4M7', w:26, h:17 },
+        { label:'E4M8', w:26, h:17 },
+        { label:'E4M9', w:28, h:18 },
+      ];
+      let stageIdx = 0;
+      let stage = STAGES[0];
+
+      let explored = new Uint8Array(0);
+      let frontier = new Set();
+      let revisits = 0;
+      let exploredCount = 0;
+      let totalTiles = 0;
+      let agent = {x:0,y:0};
+      let exit = {x:0,y:0};
+      let episode = 0;
+      let policy = 'random';
+      let stepsThisEp = 0;
+      let coverageCurve = [];   // per episode coverage %
+      let stepCounts = [];      // steps per episode
+
+      function total(){ return stage.w * stage.h; }
+
+      function init(){
+        totalTiles = total();
+        explored = new Uint8Array(totalTiles);
+        frontier = new Set();
+        revisits = 0;
+        exploredCount = 0;
+        stepsThisEp = 0;
+        agent = { x: Math.floor(stage.w*0.2), y: Math.floor(stage.h*0.2) };
+        exit = { x: stage.w-2, y: Math.max(2, stage.h-2) };
+        mark(agent.x, agent.y);
+        for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) nf(agent.x+dx, agent.y+dy);
+        updateStats();
+        drawMap();
+        drawChart();
+      }
+
+      function idx(x,y){ return y*stage.w + x; }
+      function ok(x,y){ return x>=0 && y>=0 && x<stage.w && y<stage.h; }
+      function mark(x,y){
+        if (!ok(x,y)) return;
+        const i = idx(x,y);
+        if (!explored[i]){
+          explored[i] = 1;
+          exploredCount++;
+          for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) nf(x+dx, y+dy);
+        }
+      }
+      function nf(x,y){
+        if (!ok(x,y)) return;
+        if (!explored[idx(x,y)]) frontier.add(x+','+y);
+      }
+
+      function policyStep(){
+        // sample a candidate direction
+        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        let chosen = null;
+        if (frontier.size > 0 && policy === 'explore'){
+          // pick a frontier tile, move one step toward it
+          const arr = Array.from(frontier);
+          const t = arr[Math.floor(Math.random()*arr.length)];
+          const [tx,ty] = t.split(',').map(Number);
+          const dx = Math.sign(tx - agent.x);
+          const dy = Math.sign(ty - agent.y);
+          if (dx !== 0) chosen = [dx, 0];
+          else if (dy !== 0) chosen = [0, dy];
+        }
+        if (!chosen){
+          chosen = dirs[Math.floor(Math.random()*dirs.length)];
+        }
+        const [ddx, ddy] = chosen;
+        const nx = agent.x + ddx;
+        const ny = agent.y + ddy;
+        let moved = false;
+        if (ok(nx, ny)){
+          agent.x = nx; agent.y = ny; moved = true;
+        } else if (ok(agent.x + ddx, agent.y)){
+          agent.x = agent.x + ddx; moved = true;
+        } else if (ok(agent.x, agent.y + ddy)){
+          agent.y = agent.y + ddy; moved = true;
+        }
+        if (!moved){
+          // wiggle
+          const [ddx2, ddy2] = dirs[Math.floor(Math.random()*dirs.length)];
+          const nx2 = agent.x + ddx2, ny2 = agent.y + ddy2;
+          if (ok(nx2, ny2)){ agent.x = nx2; agent.y = ny2; moved = true; }
+        }
+        stepsThisEp++;
+        if (moved){
+          const before = exploredCount;
+          mark(agent.x, agent.y);
+          if (exploredCount === before) revisits++;
+        }
+        for (let d of frontier){
+          const [fx,fy] = d.split(',').map(Number);
+          if (explored[idx(fx,fy)]) frontier.delete(d);
+        }
+        for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) nf(agent.x+dx, agent.y+dy);
+        updateStats();
+        drawMap();
+      }
+
+      function updateStats(){
+        const cov = totalTiles>0 ? (exploredCount/totalTiles*100) : 0;
+        document.getElementById('vCoverage').textContent = cov.toFixed(1) + '%';
+        document.getElementById('vExplored').innerHTML = exploredCount + ' <small>tiles</small>';
+        document.getElementById('vFrontier').textContent = frontier.size;
+        document.getElementById('vRevisits').textContent = revisits;
+        document.getElementById('coverageFill').style.width = cov.toFixed(2) + '%';
+        document.getElementById('episodeLabel').textContent = episode;
+      }
+
+      function drawMap(){
+        ctx.clearRect(0,0,W,H);
+        ctx.fillStyle = '#0a0a0c';
+        ctx.fillRect(0,0,W,H);
+
+        const cw = W/stage.w, ch = H/stage.h;
+
+        ctx.fillStyle = '#121214';
+        for (let y=0; y<stage.h; y++){
+          for (let x=0; x<stage.w; x++){
+            if (!explored[idx(x,y)]){
+              ctx.fillRect(x*cw, y*ch, cw+0.8, ch+0.8);
+            }
+          }
+        }
+
+        const bright = Math.min(1, exploredCount/totalTiles);
+        ctx.fillStyle = 'rgba(127,212,138,'+(0.30 + 0.55*bright)+')';
+        for (let y=0; y<stage.h; y++) for (let x=0; x<stage.w; x++){
+          if (explored[idx(x,y)]) ctx.fillRect(x*cw, y*ch, cw+0.8, ch+0.8);
+        }
+
+        ctx.fillStyle = '#f5c542';
+        for (const d of frontier){
+          const [fx,fy] = d.split(',').map(Number);
+          ctx.fillRect(fx*cw+1, fy*ch+1, cw-2, ch-2);
+        }
+
+        ctx.fillStyle = '#48bebe';
+        ctx.fillRect(exit.x*cw+2, exit.y*ch+2, cw-4, ch-4);
+
+        ctx.fillStyle = '#ff3333';
+        ctx.beginPath();
+        ctx.arc(agent.x*cw + cw/2, agent.y*ch + ch/2,
+                Math.min(cw,ch)*0.42, 0, Math.PI*2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.lineWidth = 1;
+        for (let x=0; x<=stage.w; x++){
+          ctx.beginPath(); ctx.moveTo(x*cw+0.5,0); ctx.lineTo(x*cw+0.5,H); ctx.stroke();
+        }
+        for (let y=0; y<=stage.h; y++){
+          ctx.beginPath(); ctx.moveTo(0,y*ch+0.5); ctx.lineTo(W,y*ch+0.5); ctx.stroke();
+        }
+      }
+
+      function drawChart(){
+        cctx.clearRect(0,0,chart.width, chart.height);
+        cctx.fillStyle = '#0a0a0c';
+        cctx.fillRect(0,0,chart.width, chart.height);
+        cctx.strokeStyle = '#3a3a3a';
+        cctx.lineWidth = 1;
+        for (let i=0;i<=4;i++){
+          const y = chart.height * i/4;
+          cctx.beginPath(); cctx.moveTo(0,y); cctx.lineTo(chart.width,y); cctx.stroke();
+        }
+
+        if (coverageCurve.length < 2){
+          cctx.fillStyle = '#8a8a8a';
+          cctx.font = '11px ui-monospace, Menlo, monospace';
+          cctx.fillText('episode coverage curve', 8, 16);
+          return;
+        }
+
+        const series = coverageCurve.slice(-60);
+        const n = series.length;
+        const W2 = chart.width - 12, H2 = chart.height - 18;
+        const max = 100;
+        cctx.strokeStyle = '#7fd48a';
+        cctx.lineWidth = 2;
+        cctx.beginPath();
+        series.forEach((v,i)=>{
+          const x = 8 + i/Math.max(1,n-1)*W2;
+          const y = 8 + H2 - (v/max)*H2;
+          i ? cctx.lineTo(x,y) : cctx.moveTo(x,y);
+        });
+        cctx.stroke();
+
+        // area under curve faint
+        cctx.lineTo(8 + (n-1)/Math.max(1,n-1)*W2, 8 + H2);
+        cctx.lineTo(8, 8 + H2);
+        cctx.closePath();
+        cctx.fillStyle = 'rgba(127,212,138,0.10)';
+        cctx.fill();
+
+        cctx.fillStyle = '#8a8a8a';
+        cctx.font = '10px ui-monospace, Menlo, monospace';
+        cctx.fillText(series[series.length-1].toFixed(1)+'% @ ep '+episode, 8, 12);
+      }
+
+      function step(){
+        policyStep();
+        if (exploredCount >= totalTiles){
+          coverageCurve.push(100);
+          stepCounts.push(stepsThisEp);
+          episode++;
+          init();
+          drawChart();
+          drawMap();
+          setTimeout(()=>{ if (policy==='explore') step(); }, 300);
+          return;
+        }
+        if (stepsThisEp >= totalTiles * 3){
+          coverageCurve.push(totalTiles>0 ? (exploredCount/totalTiles*100) : 0);
+          stepCounts.push(stepsThisEp);
+          episode++;
+          init();
+          drawChart();
+          drawMap();
+        }
+      }
+
+      // UI
+      const strip = document.getElementById('stageStrip');
+      const pills = document.getElementById('episodePills');
+      STAGES.forEach((s,i) => {
+        const b = document.createElement('button');
+        b.className = 'stagebtn';
+        b.type = 'button';
+        b.textContent = s.label;
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.stagebtn').forEach(x=>x.classList.remove('active'));
+          b.classList.add('active');
+          stageIdx = i; stage = s; episode = 0; coverageCurve = []; stepCounts = [];
+          init();
+        });
+        strip.appendChild(b);
+      });
+      for (let ep=1; ep<=4; ep++){
+        const p = document.createElement('span');
+        p.className = 'epill';
+        p.textContent = 'EPISODE ' + ep;
+        pills.appendChild(p);
+      }
+      if (strip.firstChild) strip.firstChild.classList.add('active');
+
+      document.querySelectorAll('#policySeg button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#policySeg button').forEach(x=>x.classList.remove('active'));
+          b.classList.add('active');
+          policy = b.dataset.policy;
+        });
+      });
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        episode = 0; coverageCurve = []; stepCounts = [];
+        init();
+        drawChart();
+      });
+
+      init();
+      setInterval(step, 220);
+    })();
+  </script>
+</body>
+</html>

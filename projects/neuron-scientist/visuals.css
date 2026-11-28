@@ -1,0 +1,206 @@
+/* Neuron Scientist — the layer instrument.
+   Figures sit on the same warm paper as the rest of the site, ruled like a
+   printed plate: hairline grid, mono micro-labels, one accent. */
+
+.viz-statband {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  padding: 26px 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+.viz-loading { padding: 24px 0; color: var(--muted); }
+
+/* ---- how to read ---- */
+.viz-read {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  padding: 30px 0 8px;
+}
+.viz-read > div {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.viz-read .mono {
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.viz-read p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: #3b382f;
+}
+
+/* ---- figures ---- */
+.viz-fig { padding-top: 34px; }
+.viz-fig .section-head { margin-bottom: 20px; }
+.viz-page .section-head h2 { font-size: clamp(26px, 3vw, 38px); }
+.viz-page .section-lede { font-size: 15px; max-width: 760px; }
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.viz-grid > .section { padding: 0; border-top: 0; margin: 0; }
+
+.viz-panel {
+  position: relative;
+  background: #fbf8f0;
+  border: 1px solid rgba(23, 21, 15, .2);
+  padding: 16px 18px 12px;
+}
+.viz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  border-bottom: 1px solid rgba(23, 21, 15, .14);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.viz-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.viz-hint {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .05em;
+  color: #8a8378;
+  text-align: right;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viz-body { position: relative; }
+.viz-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.viz-svg text { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.viz-axis { fill: #7c7568; font-size: 8px; letter-spacing: .05em; }
+.viz-label { fill: #17150f; font-size: 8.5px; letter-spacing: .03em; }
+.viz-strong { fill: #17150f; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+.viz-queue-num { fill: #fbf8f0; font-size: 9px; }
+.viz-queue-num.is-faint { fill: #9d9587; }
+
+.viz-panel svg [data-tip] { cursor: crosshair; }
+.viz-panel svg rect,
+.viz-panel svg circle,
+.viz-panel svg path { transition: opacity .1s ease; }
+.viz-panel svg [data-tip]:hover { opacity: .82; }
+
+.viz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(23, 21, 15, .1);
+}
+.viz-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #55503f;
+}
+.viz-key i { width: 9px; height: 9px; display: inline-block; flex: none; }
+
+.viz-scale { display: flex; align-items: center; gap: 8px; }
+
+/* ---- captions ---- */
+.viz-cap {
+  margin: 12px 0 0;
+  max-width: 880px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #55503f;
+}
+.viz-cap em { font-style: italic; color: #17150f; }
+
+/* ---- tooltip ---- */
+.viz-tip {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 200;
+  min-width: 180px;
+  max-width: 310px;
+  padding: 8px 10px;
+  background: #14130e;
+  border: 1px solid rgba(255, 255, 255, .18);
+  pointer-events: none;
+}
+.viz-tip strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #e8a07a;
+  font-weight: 400;
+}
+.viz-tip span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .02em;
+  color: #b5ad9d;
+}
+
+/* ---- sources ---- */
+.viz-sources {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  margin-top: 34px;
+}
+.viz-sources .mono { color: var(--muted); }
+.viz-sources p {
+  max-width: 900px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #55503f;
+}
+.viz-sources code {
+  background: var(--paper-2);
+  padding: 1px 4px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.viz-caveat {
+  margin-top: 16px !important;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.viz-caveat strong { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--red); }
+
+@media (max-width: 1100px) {
+  .viz-grid { grid-template-columns: minmax(0, 1fr); }
+  .viz-read { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 900px) {
+  .viz-statband { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .viz-page .section-head { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .viz-panel { padding: 12px 10px 10px; }
+  .viz-hint { display: none; }
+  .viz-cap { font-size: 11.5px; }
+}
+
+/* eight nav items plus the live meta do not fit on one line */
+.viz-page .site-nav a { padding: 9px 9px; }
+@media (max-width: 1600px) {
+  .viz-page .head-meta { display: none; }
+}

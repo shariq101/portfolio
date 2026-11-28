@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 6 · Attention is a soft aligner — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="lab-07-restoration.html">Next lab →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 06 · Attention</p>
+    <h1>Attention is a soft aligner</h1>
+    <p class="sub">IBM Model 1 learns a translation table with EM. Attention computes a weighted average over source positions. Put the two matrices side by side and the difference between statistical and neural correspondence becomes visible.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">IBM Model 1</span><span class="pill">PPMI embeddings</span><span class="pill">scaled dot-product</span><span class="pill">temperature</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>Before neural translation, alignment was a table: for each source word, a distribution over target words, estimated by EM. Attention replaces the table with a computation: project each position into a query and a key, take a dot product, softmax it, and read a weighted sum of values. The attention matrix is also a distribution over source positions — but it is produced by the representation, not stored as a parameter.</p>
+    <p>Do the two agree? And what does the difference buy?</p>
+
+    <h2>The setup</h2>
+    <p>The toy corpus is eight short sentences in a synthetic Romance-like language. IBM Model 1 is estimated by EM over the sentence pairs. The attention head uses PPMI embeddings learned from the same paired sentences, with queries from the target sentence and keys from the source. A second, positional head scores by relative position alone. You can switch heads, which is the smallest possible demonstration of multi-head specialization.</p>
+    <p>The corpus is tiny and the language is invented. Do not read the numbers as MT results. Read the shapes.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Pick a sentence pair. Compare the IBM matrix (left) with the semantic attention head (right). Both put mass on content words; attention is softer.</li>
+      <li>Lower the temperature. Attention rows become peakier, approaching a hard argmax. Raise it and they flatten toward the uniform distribution. Temperature is the dial between alignment and averaging.</li>
+      <li>Switch to the positional head. It produces a diagonal, because that is all it can see. A real transformer's heads combine both kinds of signal.</li>
+      <li>Read the mean attention entropy and the argmax agreement with IBM. Agreement is not accuracy: both can be wrong in the same way.</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>The IBM table is a set of conditional distributions <span class="math">t(target | source)</span>. It is peaked where a source word reliably predicts a target word, and it is blind to order. Attention is a set of distributions over positions conditioned on the whole sentence. It can represent order, many-to-many correspondence, and context-dependent alignment — but only if the representation encodes those things.</p>
+    <p>This is what the transformer added. Not "attention" as a metaphor, but a differentiable, multi-head, position-aware soft lookup that can be trained end-to-end. The cost is that the alignment is no longer a parameter you can read off; it is an activation you have to interpret.</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>Correspondence can be computed rather than stored, and it can be conditioned on the whole sentence. Attention gives a differentiable alignment that trains with the translation objective.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>Attention weights are not explanations. A head can attend to a position for positional reasons, and a peaked matrix can be confidently wrong. On an unknown language there is no parallel corpus to learn the queries and keys from.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>The parallel corpus. Chapter 7 removes it with unsupervised NMT; Chapter 9 removes the training run entirely with in-context models. Both moves create new evaluation problems.</p></div>
+
+    <h2>Challenge</h2>
+    <p>Choose a sentence where the semantic head and the positional head disagree. Which one is right? Then compute the attention entropy for a function word like THE. Is the head uncertain, or is it certain about a position that carries no lexical content? What would it mean to say that the head "knows" the alignment?</p>
+    <p class="footnote">Reads with <a href="../book/06-neural-sequence-models.html">Chapter 6 — Neural sequence models</a>. The full training loop is in the Kaggle pack; this lab isolates the computation.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Instrument · two aligners</span><span id="l6-status">ready</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l6-pair">Sentence pair</label><select id="l6-pair"></select></div>
+          <div><label for="l6-head">Attention head</label><select id="l6-head">
+            <option value="semantic">semantic · PPMI</option>
+            <option value="positional">positional · relative</option>
+            <option value="combined">combined · two heads</option>
+          </select></div>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <div><label for="l6-temp">Temperature · <span id="l6-tempv">0.30</span></label><input id="l6-temp" type="range" min="5" max="200" step="5" value="30"></div>
+          <div class="fix"><button class="btn" id="l6-run">Recompute</button></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat"><span class="k">Argmax agreement</span><span class="v" id="l6-agree">—</span></div>
+          <div class="stat"><span class="k">Mean entropy</span><span class="v" id="l6-ent">—</span></div>
+          <div class="stat"><span class="k">IBM entropy</span><span class="v" id="l6-ibment">—</span></div>
+        </div>
+        <p class="note" id="l6-note">IBM Model 1, 12 EM iterations. Attention temperature is a lab control, not a trained parameter.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>IBM Model 1 · t(target | source)</span><span>rows: target</span></div>
+      <div class="pb tight"><canvas id="l6-ibm" height="250"></canvas>
+        <p class="note" id="l6-ibmlabels">—</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Attention · softmax(QKᵀ / τ)</span><span>rows: target</span></div>
+      <div class="pb tight"><canvas id="l6-attn" height="250"></canvas>
+        <p class="note" id="l6-attnlabels">—</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Top correspondences</span><span>from the attention head</span></div>
+      <div class="pb tight"><div class="out" id="l6-pairs" style="max-height:180px">—</div></div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 06</div>
+    <div><a href="index.html">All labs</a> · <a href="../book/06-neural-sequence-models.html">Chapter 6</a> · <a href="lab-07-restoration.html">Next: fill the gap →</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab06.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

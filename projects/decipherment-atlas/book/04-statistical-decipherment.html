@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 · Statistical decipherment — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="05-alignment-and-parallel-text.html">Next chapter →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 4 · The classical stack</p>
+      <h1>Statistical decipherment</h1>
+      <div class="meta">Shannon · n-grams · EM · Bayesian keys · MDL · segmentation · the factorial wall</div>
+    </header>
+
+    <p class="first">The classical toolkit needed a human to decide that a reading looked plausible. Statistics replaces that judgement with a number. Once a candidate decipherment can be scored, decipherment becomes search, and search can be automated, measured, and scaled.</p>
+
+    <p>The replacement is not free. The score is a model of the plaintext language, and it must exist before the search begins. This chapter is about what that buys, and what it quietly assumes.</p>
+
+    <h2>Shannon's move: language as a stochastic process</h2>
+    <p>Shannon's 1951 paper on the entropy of printed English is usually read as an information-theory result. For decipherment it is something more practical: it defines a language model. A k-gram model assigns a probability to the next character given the previous k−1, and the product of those probabilities scores a string. The score is not a judgement of meaning, but it is a differentiable, comparable quantity.</p>
+    <div class="eq">P(x₁ … xₙ) = Πₜ P(xₜ | xₜ₋ₖ … xₜ₋₁)<span class="where">a k-gram language model. In practice, backoff or smoothing is required for unseen contexts.</span></div>
+    <p>With a scorer in hand, a substitution cipher becomes an optimization problem: find the key that maximizes the score of the decoded text. The search space is still 26!, but it no longer has to be enumerated. Hill-climbing, simulated annealing, and genetic algorithms all work, because the score gives a gradient-like signal even when the space is discrete.</p>
+    <p>Lab 2 runs exactly this. On a few hundred characters of English, the search recovers most of the key. On eighty characters it fails, and it fails confidently: the returned key is wrong and the returned text looks like English. That confidence is the first warning that a score is not a certificate.</p>
+
+    <h2>EM: learning the alignment you cannot see</h2>
+    <p>Many decipherment problems have a latent structure: which sign corresponds to which letter, which word to which word, which segment to which morpheme. Expectation–maximization handles this by alternating two steps. In the E-step, infer the latent structure under the current parameters. In the M-step, refit the parameters to that inferred structure. The likelihood increases at each iteration, though not necessarily to the global optimum.</p>
+    <p>For a substitution cipher, the latent structure is the key; for a parallel corpus, it is the word alignment; for unsegmented text, it is the boundary positions. The same algorithm appears under different names in each case. This is not a coincidence. EM is the general form of "estimate the hidden thing, then estimate the parameters that would have produced it."</p>
+    <p>The cost is local optima. EM is only as good as its initialization, and a bad initialization can lock the model into a self-consistent but false analysis. In decipherment, self-consistency is cheap: many wrong keys produce text that the model finds plausible because the model was fitted to that text. This is the same identifiability problem as Chapter 1, now with an algorithm that hides it.</p>
+
+    <h2>Bayesian decipherment: a distribution over keys</h2>
+    <p>Knight and colleagues made the latent-key view explicit. Put a prior over keys, score each key by the likelihood of the decoded corpus under a plaintext language model, and sample from the posterior with MCMC. The output is not a single decipherment but a distribution over decipherments, with uncertainty attached.</p>
+    <p>Applied to Ugaritic and to Coptic material, the method recovered a substantial fraction of sign mappings and produced rankings that were competitive with expert intuition on some signs. Its importance for this book is methodological: it treats a decipherment as an inference with a posterior, not as a flash of insight. It also makes the two inputs explicit — the prior and the likelihood — so that a critic can attack either one.</p>
+    <p>The attack usually lands on the likelihood. The plaintext language model must be built from a language related to the unknown one; if it is not, the posterior is sharp and wrong. In the Ugaritic case, the model could be built from related Semitic material. For an isolate, there is no such model, and the method has nothing to score with.</p>
+
+    <div class="callout fix">
+      <span class="tag">What Bayesian decipherment solved</span>
+      <p>It made unsupervised decipherment principled, uncertainty-aware, and explicit about its assumptions. It showed that a distribution over readings is more honest than a single confident key.</p>
+    </div>
+    <div class="callout wall">
+      <span class="tag">What it assumed</span>
+      <p>A related plaintext language; a substitution-like cipher; a corpus large enough to identify the key; and a search procedure that can move through a factorial space. Remove any one and the method degrades quietly.</p>
+    </div>
+
+    <h2>MDL and the segmentation problem</h2>
+    <p>Not every decipherment unknown is a key. Sometimes the first unknown is where the words end. Scriptio continua — writing without spaces — is the norm for many ancient texts, and a language model over characters cannot by itself tell you that a sequence is three words rather than one.</p>
+    <p>Minimum description length supplies a criterion. An analysis is good if it compresses the corpus: the bits needed to state the lexicon plus the bits needed to encode the text with it. A lexicon of every substring compresses nothing; a lexicon of one entry compresses nothing; a lexicon of recurring units compresses a lot. The criterion is label-free, which is exactly what an unknown language requires.</p>
+    <p>Brent's and Goldsmith's work turned this into algorithms for word and morpheme discovery. The unigram segmenter in Lab 5 is a simplified member of the family: segment with the current lexicon, recount the resulting words, repeat. It discovers units that are often real words, often stems, and sometimes frequent phrases. It cannot tell you which is which, because compression does not know the difference.</p>
+    <p>This is the MDL trade-off in its purest form. The objective selects for compact description, not for linguistic truth. A model can achieve excellent compression by memorizing a formula, and a formula is not a grammar.</p>
+
+    <h2>The combinatorial wall</h2>
+    <p>Statistical decipherment works when the search space is small and the score is informative. Both conditions fail at scale.</p>
+    <p>The key space for a substitution over <span class="math">k</span> signs is <span class="math">k!</span>. For 26 letters that is already 4×10²⁶. For a syllabary of 60 signs it is astronomically larger, and for a language with morphological alternations the mapping is not even one-to-one. Bayesian search can explore a posterior, but it cannot exhaust the space, and its proposals are only as good as its prior.</p>
+    <p>The score is also local. An n-gram model evaluates a window of four or five characters; it cannot represent long-range agreement, syntactic structure, or historical plausibility. A decipherment may be locally fluent and globally wrong. This is why the next two chapters turn to models that can represent longer structure: alignment models over parallel text, and neural sequence models with attention.</p>
+
+    <h2>What statistics changed, and what it did not</h2>
+    <p>It changed the unit of evidence from the expert's intuition to the corpus likelihood. That is a genuine advance: it made decipherment reproducible, comparable, and scalable. It did not change the fundamental dependency on a model of the plaintext language, and it did not solve the unknown-script problem. A frequency table still assumes letters; an n-gram model still assumes the language is the one it was trained on.</p>
+    <p>The next chapter removes a different assumption. If you have a translation — a parallel corpus — you no longer need to know the mapping in advance. You can learn it. The cost is the parallel corpus itself, which is precisely what a lost language does not have.</p>
+
+    <div class="callout resid">
+      <span class="tag">What this leaves broken</span>
+      <p>Statistical decipherment needs a scorer trained on the right language, and it treats correspondence as a one-to-one key. Real translation is many-to-many and order-sensitive. Chapter 5 learns correspondence from parallel data instead of assuming it.</p>
+    </div>
+
+    <nav class="chapter-nav">
+      <a href="03-classical-toolkit.html">← 3 · The classical toolkit</a>
+      <a href="05-alignment-and-parallel-text.html">5 · Alignment and parallel text →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 4</div>
+    <div><a href="../labs/lab-02-substitution.html">Lab 2</a> · <a href="../labs/lab-05-segmentation.html">Lab 5</a> · <a href="05-alignment-and-parallel-text.html">Next chapter →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

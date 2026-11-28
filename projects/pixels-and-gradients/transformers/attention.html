@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention, exactly · Pixels & Gradients</title>
+<meta name="description" content="Query-key-value attention derived from the lookup problem — scores, softmax, scaling, masks, multi-head splitting, exact parameter and MAC ledgers, and the quadratic wall.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="attention" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link active" href="../transformers/attention.html" aria-current="page"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Transformers · chapter twenty</div><h1>Attention, exactly</h1><p class="standfirst">Query-key-value attention derived from the lookup problem — scores, softmax, scaling, masks, multi-head splitting, exact parameter and MAC ledgers, and the quadratic wall.</p><div class="chips"><span class="chip part">Part V · Transformers</span><span class="chip">23 min read</span><span class="chip accent">1 interactive</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>A convolution assumes that nearby pixels belong together and that the same pattern means the same thing everywhere. A Transformer assumes almost nothing. It lets every token read from every other token, learns what to read, and pays for that freedom with a matrix of pairwise comparisons. The whole architecture is built around making this one operation efficient, stable and expressive.</p>
+<p>This chapter derives attention from first principles. We start with the problem a sequence poses for a convolutional network, build a soft dictionary from queries, keys and values, and arrive at the exact formula used in every Transformer. Then we count it: parameters, multiply–accumulates, memory, and the point at which the quadratic term stops being a rounding error. The numbers here are reused in the next three chapters.</p>
+<h2 id="20-1-why-a-sequence-breaks-the-convolutional-contract">20.1 Why a sequence breaks the convolutional contract</h2>
+<p>An image is a grid. A sentence, a time series, a set of image patches and a protein are sequences: the elements have an order, but they do not have a fixed two-dimensional neighbourhood. A convolution can process a sequence by treating it as a 1-D grid, and this works well for local patterns. It has two limitations.</p>
+<p><strong>The kernel is local.</strong> A 3×3 convolution sees three tokens at a time. Information travels one layer per three positions, so relating token 1 to token 100 requires a deep stack or a dilated pyramid. Attention connects any two positions in one layer.</p>
+<p><strong>The kernel is position-independent.</strong> The same filter is applied at every location. That is a useful prior for images, where a cat's ear can appear anywhere. It is a poor prior for language, where the first token and the last token play different roles. Attention can learn position-specific behaviour through its content, and positional encodings can add explicit order.</p>
+<p>There is a third difference, which matters for counting. A convolution's cost is linear in the number of positions: doubling the image side doubles the output positions and quadruples the work, but each output still uses a fixed kernel. Attention compares every position with every other position. Its cost is <strong>quadratic</strong> in the sequence length. That single fact explains most of the engineering around Transformers: patches instead of pixels, windows instead of full images, sparse attention, linear attention, and the entire efficiency literature.</p>
+<p>A sequence is a set with an order. Attention is a set operation; order has to be added back.</p>
+<h2 id="20-2-three-vectors-per-token">20.2 Three vectors per token</h2>
+<p>Each token arrives as a vector $x_i\in\mathbb{R}^{d}$. In a language model it is a learned embedding; in a vision Transformer it is a linear projection of an image patch. Attention transforms each token into three vectors using three learned matrices:</p>
+<div class="eq">$$
+q_i = W_Q x_i,\qquad k_i = W_K x_i,\qquad v_i = W_V x_i,
+$$</div>
+<p>with $W_Q,W_K\in\mathbb{R}^{d_k\times d}$ and $W_V\in\mathbb{R}^{d_v\times d}$. The names come from a dictionary:</p>
+<ul><li>a <strong>query</strong> $q_i$ is what token $i$ is looking for;</li><li>a <strong>key</strong> $k_j$ is what token $j$ advertises;</li><li>a <strong>value</strong> $v_j$ is what token $j$ actually passes on if it is selected.</li></ul>
+<p>The separation between key and value is essential. A token may be relevant for one reason and contribute something different. The key decides <em>whether</em> to read; the value decides <em>what</em> is read. A single vector could not play both roles without coupling them.</p>
+<p>In the usual design $d_k=d_v=d/h$, where $h$ is the number of heads. The three projections are learned; they are not fixed transformations. Their job is to put tokens into a space where a dot product is a meaningful measure of relevance.</p>
+<h3 id="the-dictionary-analogy-made-precise">The dictionary analogy, made precise</h3>
+<p>A classical dictionary is a set of key–value pairs. Given a query, you find the key that matches exactly and return its value:</p>
+<div class="eq">$$
+\text{lookup}(q)=\begin{cases}v_j &amp; q=k_j\\ \text{undefined} &amp; \text{otherwise.}\end{cases}
+$$</div>
+<p>This is brittle. If the query is a noisy version of a key, exact matching fails. If several keys are relevant, exact matching returns only one. Attention replaces the hard selection with a <strong>soft</strong> one: compare the query with every key, turn the comparisons into weights that sum to one, and return the weighted average of all values.</p>
+<div class="eq">$$
+\text{attention}(q)=\sum_j \alpha_j v_j,\qquad \alpha_j\ge 0,\qquad \sum_j\alpha_j=1.
+$$</div>
+<p>The weights $\alpha_j$ are the answer to "how much should this query read token $j$?" They are computed from the query and the keys, not from the values. This is the associative-memory view that the lecture develops: the keys and values form a matrix memory, and the query retrieves a superposition of stored values.</p>
+<h2 id="20-3-scores-as-similarities">20.3 Scores as similarities</h2>
+<p>The simplest relevance score is the dot product:</p>
+<div class="eq">$$
+s_{ij}=q_i^\top k_j.
+$$</div>
+<p>The dot product is large and positive when the query and key point in the same direction, zero when they are orthogonal, and negative when they oppose. It is cheap: $d_k$ multiplies and $d_k-1$ adds per pair. It is also differentiable everywhere, which matters because the keys and queries are learned.</p>
+<p>Why a dot product rather than a learned scoring network? A bilinear form $q^\top M k$ with a learned $M$ is more expressive, but it costs $d_k^2$ parameters and $d_k^2$ operations per pair, and it can always be absorbed into $W_Q$ and $W_K$: if $M=UV^\top$, define $W_Q'=U^\top W_Q$ and $W_K'=V^\top W_K$. The dot product is the factored version, with no loss of rank beyond the factorization. This is the same reason a linear layer is usually written as one matrix rather than a sum of rank-one terms.</p>
+<p>For a sequence of $N$ tokens, all pairwise scores form an $N\times N$ matrix:</p>
+<div class="eq">$$
+S=QK^\top,\qquad S_{ij}=q_i^\top k_j.
+$$</div>
+<p>Row $i$ contains the scores of query $i$ against every key. Column $j$ contains the scores of every query against key $j$. The matrix is not symmetric: $S_{ij}\ne S_{ji}$ in general, because $q_i^\top k_j$ and $q_j^\top k_i$ are different inner products.</p>
+<h2 id="20-4-softmax-exactly">20.4 Softmax, exactly</h2>
+<p>Scores are unbounded real numbers. To turn a row into a distribution, apply the softmax:</p>
+<div class="eq">$$
+\alpha_{ij}=\frac{\exp(s_{ij})}{\sum_{l=1}^{N}\exp(s_{il})}.
+$$</div>
+<p>Three properties matter.</p>
+<p><strong> positivity.</strong> Every weight is positive, so every value contributes something. There is no hard zero unless a score is $-\infty$.</p>
+<p><strong>Normalization.</strong> Each row sums to one, so the output is a convex combination of values. This keeps the scale of the output comparable to the scale of the values, independent of $N$.</p>
+<p><strong>Competition.</strong> Increasing one score decreases all others in the same row, because the denominator contains every exponential. The softmax is a smooth argmax: as the temperature goes to zero it approaches a one-hot vector; as the temperature goes to infinity it approaches the uniform distribution.</p>
+<p>The last property is why attention can behave like a lookup. If the query matches one key much more strongly than the others, its weight approaches one and the output approaches that key's value. If several keys are similarly relevant, the output is a blend. The network learns how sharply to attend.</p>
+<h3 id="numerical-stability">Numerical stability</h3>
+<p>In floating point, $\exp(s)$ overflows for $s&gt;88$ in float32 and underflows for $s&lt;-87$. The standard implementation subtracts the row maximum before exponentiating:</p>
+<div class="eq">$$
+\alpha_{ij}=\frac{\exp(s_{ij}-m_i)}{\sum_l\exp(s_{il}-m_i)},\qquad m_i=\max_l s_{il}.
+$$</div>
+<p>This is algebraically identical because $\exp(s-m)=\exp(s)\exp(-m)$ and the factor cancels. It is not a different formula; it is the only way to compute the formula reliably. A naive implementation that overflows produces `NaN`, and a `NaN` in attention poisons every downstream token because the softmax denominator is shared across the row.</p>
+<p>The cost of the max and the sum is $O(N^2)$ per head, negligible next to the $O(N^2d)$ score and value products when $d$ is large. The exponential itself is more expensive than a multiply, which is why fused attention kernels are memory-bound rather than arithmetic-bound: they avoid writing the $N\times N$ matrix to high-bandwidth memory.</p>
+<h3 id="temperature">Temperature</h3>
+<p>A temperature $\tau&gt;0$ divides the scores before the softmax:</p>
+<div class="eq">$$
+\alpha_{ij}=\frac{\exp(s_{ij}/\tau)}{\sum_l\exp(s_{il}/\tau)}.
+$$</div>
+<p>Low temperature sharpens the distribution; high temperature flattens it. In attention, $\tau$ is usually fixed to $\sqrt{d_k}$, for the reason in the next section. In language generation, a separate temperature is applied to the output logits, not to the attention scores. The two temperatures are different knobs and should not be confused.</p>
+<h2 id="20-5-why-divide-by-dk">20.5 Why divide by √dk</h2>
+<p>The scaling factor is the most misunderstood constant in the architecture. It is not a tuning parameter. It is chosen so that the variance of the scores does not grow with the head dimension.</p>
+<p>Assume, for the initialization, that the components of $q$ and $k$ are independent with mean zero and variance one. Then</p>
+<div class="eq">$$
+q^\top k=\sum_{r=1}^{d_k}q_r k_r
+$$</div>
+<p>is a sum of $d_k$ independent zero-mean terms, each with variance one. (The product of two independent standard normals has variance one.) Therefore</p>
+<div class="eq">$$
+\operatorname{Var}(q^\top k)=d_k,\qquad \operatorname{std}(q^\top k)=\sqrt{d_k}.
+$$</div>
+<p>The scores grow like $\sqrt{d_k}$. If $d_k=64$, a typical score has magnitude around 8; if $d_k=256$, around 16. Large logits make the softmax saturate: one weight near one, the rest near zero. The gradient through a saturated softmax is tiny, because the derivative contains $\alpha_j(1-\alpha_j)$. Training stalls or becomes unstable. Dividing by $\sqrt{d_k}$ makes the score variance one, independent of the head dimension:</p>
+<div class="eq">$$
+\operatorname{Var}\left(\frac{q^\top k}{\sqrt{d_k}}\right)=1.
+$$</div>
+<p>If the inputs have variance $\sigma^2$ rather than one, the variance of the dot product is $d_k\sigma^4$ and the standard deviation is $\sigma^2\sqrt{d_k}$; dividing by $\sqrt{d_k}$ leaves $\sigma^2$, still independent of $d_k$. The scaling removes the dimension dependence, not the dependence on the input scale. That is why initialization and normalization still matter.</p>
+<p>The scale is $\sqrt{d_k}$, not $d_k$ or $1$. Dividing by $d_k$ would make the variance $1/d_k$, so the softmax would become nearly uniform as the head grows; the model would lose the ability to focus. Leaving the scores unscaled makes them increasingly peaked. The square root is the unique exponent that makes the variance constant while preserving the natural scale of a dot product.</p>
+<p><strong>A useful sanity check.</strong> At initialization with $d_k=64$, an unscaled score has standard deviation 8. The gap between the largest and second-largest of 197 such scores is often several units, so the softmax is already fairly peaked. Dividing by 8 brings the scores close to one standard deviation, giving gradients room to move. This is the entire reason the constant is there.</p>
+<figure class="widget" data-widget="attention" data-config="{&quot;title&quot;: &quot;One attention head, opened&quot;, &quot;hint&quot;: &quot;scores → softmax → weighted values · toggle scaling and masking&quot;, &quot;N&quot;: 4, &quot;dk&quot;: 8, &quot;h&quot;: 2}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The widget shows a single head. The left matrix is $QK^\top/\sqrt{d_k}$; the right matrix is its row-wise softmax. Turning scaling off multiplies every score by $\sqrt{d_k}$, which sharpens the weights. Turning the causal mask on sets the upper triangle to $-\infty$, so query $i$ can read only keys $j\le i$. The row sums stay at one either way.</p>
+<h2 id="20-6-matrix-form-and-shapes">20.6 Matrix form and shapes</h2>
+<p>For a sequence of $N$ tokens stacked as rows of $X\in\mathbb{R}^{N\times d}$:</p>
+<div class="eq">$$
+Q=XW_Q^\top,\qquad K=XW_K^\top,\qquad V=XW_V^\top,
+$$</div>
+<div class="eq">$$
+S=\frac{QK^\top}{\sqrt{d_k}}\in\mathbb{R}^{N\times N},\qquad
+A=\operatorname{softmax}_{\text{row}}(S)\in\mathbb{R}^{N\times N},
+$$</div>
+<div class="eq">$$
+O=AV\in\mathbb{R}^{N\times d_v}.
+$$</div>
+<p>The shapes are worth memorizing:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Object</th><th style="text-align:left">Shape</th><th style="text-align:left">Meaning</th></tr></thead><tbody><tr><td style="text-align:left">$X$</td><td style="text-align:left">$N\times d$</td><td style="text-align:left">input tokens</td></tr><tr><td style="text-align:left">$W_Q,W_K$</td><td style="text-align:left">$d_k\times d$</td><td style="text-align:left">query and key projections</td></tr><tr><td style="text-align:left">$W_V$</td><td style="text-align:left">$d_v\times d$</td><td style="text-align:left">value projection</td></tr><tr><td style="text-align:left">$Q,K$</td><td style="text-align:left">$N\times d_k$</td><td style="text-align:left">queries, keys</td></tr><tr><td style="text-align:left">$V$</td><td style="text-align:left">$N\times d_v$</td><td style="text-align:left">values</td></tr><tr><td style="text-align:left">$S,A$</td><td style="text-align:left">$N\times N$</td><td style="text-align:left">scores, weights</td></tr><tr><td style="text-align:left">$O$</td><td style="text-align:left">$N\times d_v$</td><td style="text-align:left">output</td></tr></tbody></table></div>
+<p>The $N\times N$ matrix is the object that makes attention expensive. It is also the object that makes it interpretable: row $i$ tells you which tokens query $i$ reads, and column $j$ tells you which queries read token $j$. In a trained language model, these rows often correspond to syntactic heads, induction heads and previous-token heads; in a vision Transformer, they show which patches a patch uses.</p>
+<h3 id="row-wise-not-column-wise">Row-wise, not column-wise</h3>
+<p>The softmax is applied <strong>row-wise</strong>. Every query gets its own distribution over keys. If you accidentally normalize columns, every key gets a distribution over queries, which is a different operation and not permutation-equivariant in the same way. The distinction matters for masking, for batching and for any implementation that transposes the score matrix.</p>
+<h3 id="batched-form">Batched form</h3>
+<p>With a batch of $B$ sequences, heads $h$, and sequence length $N$, the tensors are usually laid out as</p>
+<div class="eq">$$
+Q,K,V\in\mathbb{R}^{B\times h\times N\times d_k},\qquad
+S,A\in\mathbb{R}^{B\times h\times N\times N}.
+$$</div>
+<p>The softmax is over the last dimension. The batch and head dimensions are independent, which is why attention parallelizes well across heads even though each head is sequential in the sequence dimension (for causal attention, at least).</p>
+<h2 id="20-7-masks">20.7 Masks</h2>
+<p>A mask modifies the scores before the softmax. There are two common kinds.</p>
+<h3 id="padding-mask">Padding mask</h3>
+<p>Batches contain sequences of different lengths. To make a rectangular batch, shorter sequences are padded with a special token. The model must not attend to padding, because the padding is not content. The fix is to set the score of every padded key to $-\infty$:</p>
+<div class="eq">$$
+s_{ij}\leftarrow-\infty\quad\text{if key }j\text{ is padding.}
+$$</div>
+<p>After the softmax, $\exp(-\infty)=0$, so padded positions receive zero weight. The row still sums to one over the real tokens, provided at least one real token exists. A row with <em>all</em> keys masked has denominator zero; implementations either add a small epsilon, skip the row, or guarantee that a sequence always has at least one valid token.</p>
+<p>The padding mask is shared across heads and applied to every query. It is usually stored as a boolean matrix of shape $B\times N$ and broadcast over the head and query dimensions.</p>
+<h3 id="causal-mask">Causal mask</h3>
+<p>Autoregressive models must not see the future. When predicting token $t+1$, the model may read tokens $1,\dots,t$ but not $t+1,\dots,N$. The causal mask enforces this:</p>
+<div class="eq">$$
+s_{ij}\leftarrow-\infty\quad\text{if }j&gt;i.
+$$</div>
+<p>The score matrix becomes lower triangular. Row $i$ has $i$ valid entries (or $i+1$ if positions are zero-indexed), and the total number of valid entries is</p>
+<div class="eq">$$
+\sum_{i=1}^{N}i=\frac{N(N+1)}{2},
+$$</div>
+<p>which is just over half of $N^2$. A dense implementation still allocates and computes the full matrix; the mask only changes the softmax. Sparse kernels can skip the upper triangle, but the saving is at most 2×, not asymptotic.</p>
+<p>The causal mask is what makes <strong>teacher forcing</strong> possible. During training, the entire target sequence is known, so all positions can be processed in parallel: the input is the target shifted right, and the mask prevents each position from reading its own future. During generation, the model produces one token at a time and the mask is implicit in the fact that future tokens do not exist yet. Chapter 22 derives this in detail.</p>
+<h3 id="combining-masks">Combining masks</h3>
+<p>Padding and causal masks combine by addition:</p>
+<div class="eq">$$
+S\leftarrow S+M_{\text{causal}}+M_{\text{padding}}.
+$$</div>
+<p>Both masks are additive $-\infty$ matrices. A position masked by either one gets zero weight. The combination is not a boolean AND in the score matrix; it is an addition of two large negative values, which is why implementations use a finite negative number such as $-10^9$ in float32 rather than literal infinity. With float16, $-10^9$ overflows; use the dtype's minimum finite value or a mask-aware kernel.</p>
+<h2 id="20-8-multi-head-attention">20.8 Multi-head attention</h2>
+<p>One attention head produces one weighted average per token. That is a limited operation: it can select one pattern of values, but it cannot simultaneously track several relationships. Multi-head attention runs $h$ attention operations in parallel on different learned projections, then concatenates and mixes the results.</p>
+<p>For head $r$:</p>
+<div class="eq">$$
+Q_r=XW_{Q,r}^\top,\quad K_r=XW_{K,r}^\top,\quad V_r=XW_{V,r}^\top,
+$$</div>
+<div class="eq">$$
+O_r=\operatorname{softmax}\left(\frac{Q_rK_r^\top}{\sqrt{d_k}}\right)V_r.
+$$</div>
+<p>Then</p>
+<div class="eq">$$
+O=\left[O_1;\dots;O_h\right]W_O^\top,
+$$</div>
+<p>where $W_O\in\mathbb{R}^{d\times h d_v}$. With the usual $d_v=d/h$, the concatenation has dimension $d$ and $W_O$ is $d\times d$.</p>
+<p>The parameter count is illuminating. Each head has $3dd_k$ parameters in its QKV projections, so all heads have $3d(h d_k)=3d^2$. The output projection adds $d^2$. Thus</p>
+<div class="eq">$$
+\boxed{P_{\text{MHSA}}=4d^2+4d}
+$$</div>
+<p>with biases, or $4d^2$ without. The head count does <strong>not</strong> change the parameter count at fixed $d$: it changes how the same total width is partitioned. Twelve heads of dimension 64 and one head of dimension 768 have the same QKV and output parameter budget (though very different behaviour).</p>
+<p>The compute count is also independent of $h$ for the projections:</p>
+<div class="eq">$$
+\text{MACs}_{\text{MHSA}}=3Nd^2+N^2d+N^2d+Nd^2=4Nd^2+2N^2d.
+$$</div>
+<p>The score term $N^2d$ is the sum over heads: each head computes $N^2d_k$, and $h d_k=d$. The $N^2$ memory, however, is multiplied by $h$: each head stores its own score matrix. That is why increasing the head count at fixed $d$ costs memory but not the main MAC budget.</p>
+<h3 id="why-multiple-heads-help">Why multiple heads help</h3>
+<p>Each head can specialize. In a language model, one head might attend to the previous token, another to the subject of the sentence, another to a matching bracket. In a vision Transformer, one head might attend within an object, another across the image. The heads are not explicitly supervised; the specialization emerges from the fact that different random projections see different subspaces and the task rewards complementary information.</p>
+<p>The output projection $W_O$ is what allows the heads to interact. Without it, the concatenated heads would be a fixed partition of the output; with it, the model can learn a linear combination of head outputs, so a downstream layer can use "two parts head 3, one part head 7". The heads are parallel, but the readout is mixed.</p>
+<h3 id="head-dimension-and-divisibility">Head dimension and divisibility</h3>
+<p>The usual constraint is $d_k=d_v=d/h$. If $h$ does not divide $d$, the split is uneven; frameworks either require divisibility or pad. A head dimension of 64 is common because it balances expressivity and hardware efficiency: the score matrix per head is $N\times N$, and the projection matrices are $d\times 64$.</p>
+<p>A useful rule of thumb: at fixed $d$, more heads mean smaller per-head subspaces and more score matrices. Too few heads underfit relationships; too many heads fragment the representation and increase memory. The original Transformer used $h=8,d=512$; ViT-B uses $h=12,d=768$; large language models often use $h=32$ or more at $d=4096$, with $d_k=128$.</p>
+<h2 id="20-9-the-exact-ledger-at-d-768">20.9 The exact ledger at d = 768</h2>
+<p>Take the ViT-B configuration: $d=768$, $h=12$, $d_k=d_v=64$, $N=197$ (196 patches plus a CLS token), and biases included. This is the attention layer inside every one of the 12 blocks.</p>
+<h3 id="parameters">Parameters</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Shape</th><th style="text-align:left">Parameters</th></tr></thead><tbody><tr><td style="text-align:left">$W_Q$</td><td style="text-align:left">768×768</td><td style="text-align:left">589,824</td></tr><tr><td style="text-align:left">$b_Q$</td><td style="text-align:left">768</td><td style="text-align:left">768</td></tr><tr><td style="text-align:left">$W_K$</td><td style="text-align:left">768×768</td><td style="text-align:left">589,824</td></tr><tr><td style="text-align:left">$b_K$</td><td style="text-align:left">768</td><td style="text-align:left">768</td></tr><tr><td style="text-align:left">$W_V$</td><td style="text-align:left">768×768</td><td style="text-align:left">589,824</td></tr><tr><td style="text-align:left">$b_V$</td><td style="text-align:left">768</td><td style="text-align:left">768</td></tr><tr><td style="text-align:left">$W_O$</td><td style="text-align:left">768×768</td><td style="text-align:left">589,824</td></tr><tr><td style="text-align:left">$b_O$</td><td style="text-align:left">768</td><td style="text-align:left">768</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:left"></td><td style="text-align:left"><strong>2,362,368</strong></td></tr></tbody></table></div>
+<p>Without biases: $4\times 589{,}824=2{,}359{,}296$. The QKV projections are 1,771,776 parameters; the output projection is 590,592.</p>
+<h3 id="macs">MACs</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Product</th><th style="text-align:left">Formula</th><th style="text-align:left">MACs</th></tr></thead><tbody><tr><td style="text-align:left">$Q,K,V$</td><td style="text-align:left">$3Nd^2$</td><td style="text-align:left">348,585,984</td></tr><tr><td style="text-align:left">scores</td><td style="text-align:left">$N^2d$</td><td style="text-align:left">29,805,312</td></tr><tr><td style="text-align:left">weighted values</td><td style="text-align:left">$N^2d$</td><td style="text-align:left">29,805,312</td></tr><tr><td style="text-align:left">output projection</td><td style="text-align:left">$Nd^2$</td><td style="text-align:left">116,195,328</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:left">$4Nd^2+2N^2d$</td><td style="text-align:left"><strong>524,391,936</strong></td></tr></tbody></table></div>
+<p>At $N=197$, the projections dominate: QKV plus output are 88.7% of the MACs, and the two quadratic terms are only 11.3%. This is why a ViT at 224×224 is not primarily limited by the $N^2$ term. The quadratic term becomes dominant when</p>
+<div class="eq">$$
+2N^2d&gt;4Nd^2\quad\Longleftrightarrow\quad N&gt;2d.
+$$</div>
+<p>At $d=768$, the crossover is $N&gt;1536$. A 224×224 image with 16×16 patches has $N=197$, far below it. A 224×224 image with 4×4 patches has $N=3137$, above it. This is the arithmetic reason patch size is the first knob in ViT design.</p>
+<h3 id="memory">Memory</h3>
+<p>Each head stores an $N\times N$ score matrix. With $h=12$ heads, 12 layers, and fp16:</p>
+<div class="eq">$$
+12\times 12\times 197^2\times 2\text{ bytes}=11{,}176{,}992\text{ bytes}\approx 10.7\text{ MiB}.
+$$</div>
+<p>That is only the score/weight matrices. It excludes $Q,K,V$, the input activations, the output, the residual stream, the FFN hidden layer and the gradients. Training memory is several times larger. At $N=1000$, the same matrices are</p>
+<div class="eq">$$
+12\times 12\times 1000^2\times 2=288{,}000{,}000\text{ bytes}\approx 275\text{ MiB}.
+$$</div>
+<p>At $N=50{,}176$ (every pixel as a token at 224×224), one head in one layer is</p>
+<div class="eq">$$
+50{,}176^2\times 2\approx 5.04\text{ GB},
+$$</div>
+<p>and 12 layers times 8 heads is about 483 GB. This is the number that rules out pixel-level attention at high resolution without approximation, windowing or a different tokenization. Chapter 23 makes the comparison with patches explicit.</p>
+<h3 id="flops-versus-macs">FLOPs versus MACs</h3>
+<p>A multiply–accumulate is one multiplication and one addition. Some papers count it as one FLOP, some as two. ViT tables usually count one MAC as one FLOP, which is why ViT-B/16 is quoted at about 17.6G "FLOPs". If you count a MAC as two FLOPs, the same model is about 35.3G FLOPs. Neither number is wrong; they are different conventions. Always state which one you are using, especially when comparing with a paper that may use the other.</p>
+<h2 id="20-10-the-quadratic-wall">20.10 The quadratic wall</h2>
+<p>The $N^2$ term is not a constant. It grows with the square of the sequence length, and it appears twice (scores and weighted values), in every layer and every head. The practical consequences:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">$N$</th><th style="text-align:right">$N^2$</th><th style="text-align:right">Attention entries per head</th><th style="text-align:right">Memory per head per layer (fp16, binary units)</th></tr></thead><tbody><tr><td style="text-align:right">197</td><td style="text-align:right">38,809</td><td style="text-align:right">38,809</td><td style="text-align:right">76 KiB</td></tr><tr><td style="text-align:right">512</td><td style="text-align:right">262,144</td><td style="text-align:right">262,144</td><td style="text-align:right">512 KiB</td></tr><tr><td style="text-align:right">1,024</td><td style="text-align:right">1,048,576</td><td style="text-align:right">1,048,576</td><td style="text-align:right">2 MiB</td></tr><tr><td style="text-align:right">4,096</td><td style="text-align:right">16,777,216</td><td style="text-align:right">16.8M</td><td style="text-align:right">32 MiB</td></tr><tr><td style="text-align:right">16,384</td><td style="text-align:right">268,435,456</td><td style="text-align:right">268M</td><td style="text-align:right">512 MiB</td></tr><tr><td style="text-align:right">50,176</td><td style="text-align:right">2,517,630,976</td><td style="text-align:right">2.52G</td><td style="text-align:right">4.7 GiB</td></tr></tbody></table></div>
+<p>At $N=50{,}176$, a single score matrix has 2.52 billion entries. That is 5.04 GB in fp16, and the softmax needs at least one more matrix of the same size if it is materialized. The arithmetic is only part of the problem; the memory traffic is worse. This is why efficient attention is usually about not materializing the matrix, not about reducing the number of multiplies.</p>
+<p>The standard remedies, in increasing order of structural change:</p>
+<ol><li><strong>Fewer tokens.</strong> Larger patches, token merging, pooling, or a convolutional stem with stride. This is the ViT approach.</li><li><strong>Local attention.</strong> Attend within a window, then exchange information between windows. Swin Transformer is the canonical example.</li><li><strong>Sparse attention.</strong> Attend to a fixed pattern (local + strided + global) instead of all pairs. Longformer, BigBird.</li><li><strong>Low-rank or kernel attention.</strong> Approximate the softmax with a kernel feature map, turning the $N^2$ product into an $N\times d$ feature product. Linear Transformer, Performer.</li><li><strong>Recurrent or state-space models.</strong> Replace attention with a linear recurrence. Mamba, RWKV.</li><li><strong>FlashAttention-style kernels.</strong> Do not change the mathematics; change the memory access pattern so the $N^2$ matrix is never written to global memory. This is an implementation win, not an architectural one.</li></ol>
+<p>The wall is the reason "Transformers for images" is really "Transformers for a manageable number of tokens". The next chapters choose the tokenization before choosing the architecture.</p>
+<h2 id="20-11-cross-attention">20.11 Cross-attention</h2>
+<p>Self-attention uses the same sequence for queries, keys and values. <strong>Cross-attention</strong> uses one sequence for queries and another for keys and values. It is the operation that lets a decoder read an encoder.</p>
+<p>Let the decoder have $N$ tokens and the encoder have $M$ tokens. Then</p>
+<div class="eq">$$
+Q=X_{\text{dec}}W_Q^\top\in\mathbb{R}^{N\times d_k},
+$$</div>
+<div class="eq">$$
+K=X_{\text{enc}}W_K^\top,\quad V=X_{\text{enc}}W_V^\top\in\mathbb{R}^{M\times d_k},
+$$</div>
+<div class="eq">$$
+S=\frac{QK^\top}{\sqrt{d_k}}\in\mathbb{R}^{N\times M},\qquad
+O=\operatorname{softmax}(S)V\in\mathbb{R}^{N\times d_v}.
+$$</div>
+<p>The score matrix is rectangular. Each decoder token gets a distribution over the $M$ encoder tokens. The parameter count is still $4d^2+4d$, independent of $N$ and $M$; the compute is</p>
+<div class="eq">$$
+\text{MACs}_{\text{cross}}=(2N+2M)d^2+2NMd.
+$$</div>
+<p>The first term is the four projections: $Q$ costs $Nd^2$, $K$ and $V$ each cost $Md^2$, and the output costs $Nd^2$. The second term is the two rectangular products: scores $NMd$ and weighted values $NMd$.</p>
+<p>In the original Transformer, cross-attention sits in each decoder layer between masked self-attention and the FFN. In a vision-language model, it lets text queries read image patches. In a diffusion model, it lets image latents read text embeddings. The shape is always the same: queries from the thing being generated, keys and values from the thing being conditioned on.</p>
+<h2 id="20-12-what-attention-cannot-do">20.12 What attention cannot do</h2>
+<p>Attention is powerful, but it is not a complete neural network. Four limitations are worth stating precisely.</p>
+<p><strong>It is permutation-equivariant.</strong> If you permute the input tokens, the output is permuted the same way, because the operation compares every pair and averages. There is no notion of position in $QK^\top$ or in the weighted sum. Without positional information, "dog bites man" and "man bites dog" have the same set of token interactions; only the order of the output rows differs. Chapter 21 adds positional encodings.</p>
+<p><strong>It is linear in the values, given the weights.</strong> For fixed attention weights, the output is a linear combination of values. The softmax makes the weights nonlinear in the queries and keys, but the readout itself is linear. A stack of attention layers without nonlinearities would collapse to a linear map. The FFN supplies the per-token nonlinearity; the residual connections keep the signal flowing.</p>
+<p><strong>It has no local prior.</strong> A convolution knows that adjacent pixels are related. Attention must learn that from data. This is why ViTs are data-hungry and why convolutional stems, hybrid architectures and strong augmentation help in the low-data regime.</p>
+<p><strong>It averages.</strong> A single head's output at token $i$ is a convex combination of the values, so it lies in the convex hull of the value vectors. It cannot produce a value outside that hull. Multi-head attention and the output projection expand the set of representable outputs, but the averaging remains: attention selects and blends, it does not invent a new value from a single key. The FFN is where new features are computed.</p>
+<p>None of these limitations makes attention a bad architecture. They define what the rest of the block must provide: position, nonlinearity, normalization and a residual path.</p>
+<h2 id="20-13-implementation">20.13 Implementation</h2>
+<p>A minimal NumPy implementation makes the shapes concrete. It is deliberately naive: it materializes the score matrix, loops over heads, and uses a stable softmax.</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+def softmax(x, axis=-1):
+    x = x - x.max(axis=axis, keepdims=True)
+    e = np.exp(x)
+    return e / e.sum(axis=axis, keepdims=True)
+
+def attention(X, Wq, Wk, Wv, Wo, h, causal=False, mask=None):
+    # X: (N, d); Wq, Wk, Wv: (d, d); Wo: (d, d)
+    N, d = X.shape
+    dk = d // h
+    Q = X @ Wq          # (N, d)
+    K = X @ Wk
+    V = X @ Wv
+    # split into heads: (h, N, dk)
+    Q = Q.reshape(N, h, dk).transpose(1, 0, 2)
+    K = K.reshape(N, h, dk).transpose(1, 0, 2)
+    V = V.reshape(N, h, dk).transpose(1, 0, 2)
+    S = Q @ K.transpose(0, 2, 1) / np.sqrt(dk)   # (h, N, N)
+    if causal:
+        S = np.triu(S, k=1) * -1e9 + np.tril(S)
+    if mask is not None:
+        S = S + mask
+    A = softmax(S, axis=-1)
+    O = A @ V                                    # (h, N, dk)
+    O = O.transpose(1, 0, 2).reshape(N, d)
+    return O @ Wo</code></pre></div>
+<p>The implementation exposes the three costs: the projections are $4Nd^2$ MACs, the score and value products are $2N^2d$, and the score tensor is $hN^2$ floats. It also exposes the mask convention: a finite negative number is added before the softmax. In a real kernel, the mask is applied inside the softmax and the score matrix is never written to global memory.</p>
+<p>A few tests every implementation should pass:</p>
+<ol><li><strong>Shape test.</strong> Output is $N\times d$ for any $N$ and any $d$ divisible by $h$.</li><li><strong>Permutation test.</strong> Permuting the input rows permutes the output rows, when there is no positional encoding and no causal mask.</li><li><strong>Mask test.</strong> With a causal mask, row $i$ has nonzero weights only in columns $\le i$.</li><li><strong>Row-sum test.</strong> Every attention row sums to one, including rows with padding, unless the entire row is masked.</li><li><strong>Gradient test.</strong> Compare analytic gradients with finite differences on a small case.</li><li><strong>Scaling test.</strong> At initialization, the variance of the scaled scores should be close to one; unscaled scores should grow with $d_k$.</li></ol>
+<h2 id="20-14-exercises">20.14 Exercises</h2>
+<p><strong>★ 1.</strong> For $N=10$, $d=64$, $h=4$, compute $d_k$, the shapes of $Q,K,V,S,A,O$, and the number of entries in one score matrix.</p>
+<p><strong>★ 2.</strong> Show that $\operatorname{softmax}(z+c)=\operatorname{softmax}(z)$ for a scalar $c$. Why does this make the max-subtraction trick exact rather than approximate?</p>
+<p><strong>★★ 3.</strong> Derive the variance of $q^\top k$ when $q_r,k_r\sim\mathcal{N}(0,\sigma^2)$. What scaling makes the variance independent of $d_k$? What happens to the variance if you divide by $d_k$ instead?</p>
+<p><strong>★★ 4.</strong> Prove that attention without positional encoding is permutation-equivariant. Write the permutation matrix $P$ and show $O(PX)=P\,O(X)$.</p>
+<p><strong>★★ 5.</strong> A causal attention layer has $N=1024$. How many score entries are computed, how many are used, and what fraction is wasted? Repeat for $N=197$.</p>
+<p><strong>★★ 6.</strong> Count the parameters and MACs of a cross-attention layer with $N=50$ decoder tokens, $M=197$ encoder tokens, $d=768$, $h=12$. Which term dominates: projections or the rectangular products?</p>
+<p><strong>★★ 7.</strong> At $d=768$, find the sequence length at which the quadratic term equals the projection term. Repeat for $d=512$ and $d=1024$. What does the trend imply for long-context models?</p>
+<p><strong>★★★ 8.</strong> Implement masked softmax without materializing the full $N\times N$ matrix. You may use a chunked loop. Verify it matches the naive implementation to within $10^{-6}$.</p>
+<p><strong>★★★ 9.</strong> A head has $N=4096$, $d_k=128$, fp16. Compute the score memory for one layer and for 32 layers. If the GPU has 80 GB, how many such sequences fit with the rest of the training state ignored? What does the answer say about long-context training?</p>
+<p><strong>★★★ 10.</strong> Design a 4-head attention layer with $d=256$ and a 2,000-token budget. Choose $d_k$, compute the parameter and MAC ledger, and decide whether to use full or windowed attention. Justify the choice with the crossover formula $N&gt;2d$.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#20-1-why-a-sequence-breaks-the-convolutional-contract">20.1 Why a sequence breaks the convolutional contract</a><a class="toc-h2" href="#20-2-three-vectors-per-token">20.2 Three vectors per token</a><a class="toc-h3" href="#the-dictionary-analogy-made-precise">The dictionary analogy, made precise</a><a class="toc-h2" href="#20-3-scores-as-similarities">20.3 Scores as similarities</a><a class="toc-h2" href="#20-4-softmax-exactly">20.4 Softmax, exactly</a><a class="toc-h3" href="#numerical-stability">Numerical stability</a><a class="toc-h3" href="#temperature">Temperature</a><a class="toc-h2" href="#20-5-why-divide-by-dk">20.5 Why divide by √dk</a><a class="toc-h2" href="#20-6-matrix-form-and-shapes">20.6 Matrix form and shapes</a><a class="toc-h3" href="#row-wise-not-column-wise">Row-wise, not column-wise</a><a class="toc-h3" href="#batched-form">Batched form</a><a class="toc-h2" href="#20-7-masks">20.7 Masks</a><a class="toc-h3" href="#padding-mask">Padding mask</a><a class="toc-h3" href="#causal-mask">Causal mask</a><a class="toc-h3" href="#combining-masks">Combining masks</a><a class="toc-h2" href="#20-8-multi-head-attention">20.8 Multi-head attention</a><a class="toc-h3" href="#why-multiple-heads-help">Why multiple heads help</a><a class="toc-h3" href="#head-dimension-and-divisibility">Head dimension and divisibility</a><a class="toc-h2" href="#20-9-the-exact-ledger-at-d-768">20.9 The exact ledger at d = 768</a><a class="toc-h3" href="#parameters">Parameters</a><a class="toc-h3" href="#macs">MACs</a><a class="toc-h3" href="#memory">Memory</a><a class="toc-h3" href="#flops-versus-macs">FLOPs versus MACs</a><a class="toc-h2" href="#20-10-the-quadratic-wall">20.10 The quadratic wall</a><a class="toc-h2" href="#20-11-cross-attention">20.11 Cross-attention</a><a class="toc-h2" href="#20-12-what-attention-cannot-do">20.12 What attention cannot do</a><a class="toc-h2" href="#20-13-implementation">20.13 Implementation</a><a class="toc-h2" href="#20-14-exercises">20.14 Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../architectures/design-recipe.html"><span class="pager-dir">← Previous</span><span class="pager-title">The design recipe</span></a>
+        <a class="pager next" href="../transformers/transformer-block.html"><span class="pager-dir">Next →</span><span class="pager-title">The Transformer block</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

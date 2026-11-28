@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcoders, crosscoders, cross-layers · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html" class="on"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch16">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p4.html">Part IV · Dictionaries</a></p>
+    <p class="ch-num" aria-hidden="true">16</p>
+    <h1>Transcoders, crosscoders, cross-layers</h1>
+    <p class="lede">An SAE explains a layer&#x27;s output. A transcoder explains a computation. A crosscoder compares two models. Choosing among them is choosing what question you want answered, not which tool is newest.</p>
+    <p class="ch-meta">
+      <span>907 words</span><span>≈3 pages</span><span>5 annotated paragraphs</span>
+      <span><a href="../labs/lab14.html">Lab 14</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch16"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Beyond one layer</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 330" role="img" aria-label="Scopes of dictionary training" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch16" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridst16)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">BEYOND ONE LAYER</text><text x="856" y="26" class="d-mono" text-anchor="end">LAYERS</text><text x="226.0" y="94" class="d-mono" text-anchor="end" font-size="9">01</text><rect x="234.0" y="66" width="456.0" height="46" rx="4" class="d-node-acc"/><text x="252.0" y="94" class="d-node-label" text-anchor="start">per-layer SAE</text><text x="674.0" y="94" class="d-sub" text-anchor="end">one residual stream</text><line x1="230.0" y1="112" x2="230.0" y2="124" class="d-edge-dim"/><text x="160.0" y="146" class="d-mono" text-anchor="end" font-size="9">02</text><rect x="168.0" y="118" width="570.4000000000001" height="46" rx="4" class="d-block"/><text x="186.0" y="146" class="d-node-label" text-anchor="start">transcoder</text><text x="722.4000000000001" y="146" class="d-sub" text-anchor="end">one MLP sublayer</text><line x1="164.0" y1="164" x2="164.0" y2="176" class="d-edge-dim"/><text x="88.0" y="198" class="d-mono" text-anchor="end" font-size="9">03</text><rect x="96.0" y="170" width="695.2" height="46" rx="4" class="d-block"/><text x="114.0" y="198" class="d-node-label" text-anchor="start">crosscoder</text><text x="775.2" y="198" class="d-sub" text-anchor="end">two models at once</text><line x1="92.0" y1="216" x2="92.0" y2="228" class="d-edge-dim"/><text x="16.0" y="250" class="d-mono" text-anchor="end" font-size="9">04</text><rect x="24.0" y="222" width="820.0" height="46" rx="4" class="d-block"/><text x="42.0" y="250" class="d-node-label" text-anchor="start">cross-layer</text><text x="828.0" y="250" class="d-sub" text-anchor="end">many depths jointly</text></svg></div><figcaption>Each widening buys a comparison and costs a reconstruction; the scope is the claim.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">An SAE explains a layer's output. A transcoder explains a computation. A crosscoder compares two models. Choosing among them is choosing the question.</p>
+
+<p>Single-layer dictionaries have a structural blind spot: they describe what is present, not what is computed, and they cannot say how two models differ. This chapter covers the three extensions that fix those gaps, and the fidelity numbers that decide whether they work.</p>
+
+<div class="para" id="p16-1">
+  <div class="src">
+    <p class="pn">¶ 16.1 · Transcoders</p>
+    <p class="quote">Transcoders bridge the nonlinearities: instead of reconstructing a layer's activation, a transcoder learns the mapping from a sublayer's input to its output.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An SAE approximates the identity on <span class="term">h</span>. A transcoder approximates the MLP itself: <span class="term">T(x) ≈ MLP(x)</span>, with a sparse bottleneck. Its features are therefore input→output pairs, which is exactly what a circuit needs: a node that says "when this pattern is present, write that direction".</p>
+      <p>The cost is that a transcoder must model a nonlinear function, so its reconstruction is worse than an SAE's. The gain is composability: transcoder features can be chained across layers without an implicit identity assumption.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The distinction matters when you ask "what does this feature do?". An SAE feature's effect is whatever the downstream network does with the direction; a transcoder feature's effect is the write it produces. Only the second is a computation.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p16-2">
+  <div class="src">
+    <p class="pn">¶ 16.2 · Cross-layer transcoders</p>
+    <p class="quote">Cross-layer transcoders replace the MLPs of a model with interpretable approximations, enabling circuit analysis across layers.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A CLT is a set of transcoders, one per MLP, trained jointly so that their composition approximates the model's composition. The result is a <em>replacement model</em>: a smaller, sparser network with the same interface, whose nodes are features and whose edges are learned attribution weights.</p>
+      <p>Because the replacement is end-to-end, you can trace a prompt through it and read off a graph — which is what circuit tracing does (Chapter 20).</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The fidelity numbers are the crux. When the model's activations are completely replaced by CLT reconstructions, top-1 predictions match the original on roughly half of Pile prompts for an 18-layer model — with attention patterns frozen, layer-norm statistics cached, and per-layer error-correction terms. That is an impressive engineering result and a sobering scientific one.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p16-3">
+  <div class="src">
+    <p class="pn">¶ 16.3 · What the fidelity number means</p>
+    <p class="quote">This experiment uses a relatively small, 18-layer transformer. Therefore, this figure should be interpreted with important caveats.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Fifty per cent top-1 agreement means the replacement model is a different function on half the inputs. A circuit traced through it is a circuit of the replacement, and the inference to the original requires an assumption of local fidelity that the number does not support globally.</p>
+      <p>The caveats are not minor: frozen attention removes the model's ability to re-route; cached statistics remove the normalisation dynamics; error correction injects the residual the transcoders missed. Each makes the replacement more faithful and less interpretable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Fidelity is better in middle layers, where activations are rich but not yet output-constrained, and worse at the edges. That pattern is exactly what the "middle layers are most interpretable" heuristic predicts, and it is a useful sanity check on any replacement model.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p16-4">
+  <div class="src">
+    <p class="pn">¶ 16.4 · Crosscoders</p>
+    <p class="quote">Crosscoders analyse cross-layer features by learning a shared dictionary across several layers or models.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A crosscoder takes activations from two (or more) sources and reconstructs each with a shared dictionary plus source-specific decoders. Features that are shared get one atom with two decoders; features unique to a source get an atom that is active for only one. The <b>decoder norm ratio</b> becomes a measure of how much a feature belongs to each source.</p>
+      <p>That is the cleanest available operationalisation of "what changed between these models".</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Model diffing with crosscoders has been used to find features introduced by fine-tuning — a persona, a format, a behaviour — by looking for atoms whose decoder norm is large in the fine-tuned model and near zero in the base. Chapter 27 covers the application.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p16-5">
+  <div class="src">
+    <p class="pn">¶ 16.5 · Choosing</p>
+    <p class="quote">Comparing SAEs, transcoders, and crosscoders: each is suited to a different question.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three questions, three instruments. <b>What is represented here?</b> SAE. <b>What is computed here?</b> Transcoder. <b>What differs between these two?</b> Crosscoder. Using an SAE for a computation question forces you to infer the write from the read, which is where most circuit errors enter.</p>
+      <p>The fourth question — <b>what is the path for this prompt?</b> — needs CLTs plus attribution, and inherits the fidelity caveats above.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>All three inherit the failure modes of Chapter 15, and the replacement model adds one of its own: fidelity. A dictionary can be stable and still describe a model that is not the one you deployed.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 14</span>
+  <p>On the same MLP, an SAE and a transcoder at matched width reach similar reconstruction, but the transcoder's features are more often causal when ablated downstream — because they were trained to predict the write, not the input. The gap is the argument for transcoders, and its size is the empirical question.</p>
+</div>
+
+</div><figure class="fig" data-fig="attribution"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>An attribution graph <span class="fig-tag">hover to trace</span></h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 400" role="img" aria-label="Attribution graph with weighted edges from tokens to a prediction" preserveAspectRatio="xMidYMid meet"><defs><marker id="arattribution" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aaattribution" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abattribution" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridattribution" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="400" fill="url(#gridag)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">AN ATTRIBUTION GRAPH FOR ONE PROMPT</text><g data-node="Tower" tabindex="0"><rect x="70" y="90" width="96" height="40" rx="4" class="d-node"/><text x="118.0" y="114.0" class="d-node-label" text-anchor="middle">“Tower”</text></g><g data-node="Eiffel" tabindex="0"><rect x="70" y="164" width="96" height="40" rx="4" class="d-node"/><text x="118.0" y="188.0" class="d-node-label" text-anchor="middle">“Eiffel”</text></g><g data-node="in" tabindex="0"><rect x="70" y="238" width="96" height="40" rx="4" class="d-node"/><text x="118.0" y="262.0" class="d-node-label" text-anchor="middle">“in”</text></g><g data-node="L6MLP" tabindex="0"><rect x="250" y="90" width="96" height="40" rx="4" class="d-node"/><text x="298.0" y="114.0" class="d-node-label" text-anchor="middle">L6.MLP</text></g><g data-node="L8attn" tabindex="0"><rect x="250" y="164" width="96" height="40" rx="4" class="d-node"/><text x="298.0" y="188.0" class="d-node-label" text-anchor="middle">L8.attn</text></g><g data-node="L9MLP" tabindex="0"><rect x="250" y="238" width="96" height="40" rx="4" class="d-node"/><text x="298.0" y="262.0" class="d-node-label" text-anchor="middle">L9.MLP</text></g><g data-node="L12attn" tabindex="0"><rect x="430" y="120" width="96" height="40" rx="4" class="d-node"/><text x="478.0" y="144.0" class="d-node-label" text-anchor="middle">L12.attn</text></g><g data-node="L13MLP" tabindex="0"><rect x="430" y="194" width="96" height="40" rx="4" class="d-node"/><text x="478.0" y="218.0" class="d-node-label" text-anchor="middle">L13.MLP</text></g><g data-node="L18MLP" tabindex="0"><rect x="610" y="120" width="96" height="40" rx="4" class="d-node"/><text x="658.0" y="144.0" class="d-node-label" text-anchor="middle">L18.MLP</text></g><g data-node="Paris" tabindex="0"><rect x="770" y="120" width="96" height="40" rx="4" class="d-node-acc"/><text x="818.0" y="144.0" class="d-node-label" text-anchor="middle">Paris</text></g><path d="M166 110 Q160.0 82 250 110" class="d-edge-acc" stroke-width="2.6" fill="none" data-a="Tower" data-b="L6MLP" marker-end="url(#aaattribution)"/><path d="M166 184 Q160.0 156 250 184" class="d-edge-blue" stroke-width="1.4" fill="none" data-a="Eiffel" data-b="L8attn" marker-end="url(#arattribution)"/><path d="M166 184 Q160.0 156 250 258" class="d-edge-dim" stroke-width="1.0" fill="none" data-a="Eiffel" data-b="L9MLP" marker-end="url(#arattribution)"/><path d="M346 110 Q340.0 82 430 140" class="d-edge-acc" stroke-width="2.2" fill="none" data-a="L6MLP" data-b="L12attn" marker-end="url(#aaattribution)"/><path d="M346 184 Q340.0 112 430 140" class="d-edge-dim" stroke-width="1.0" fill="none" data-a="L8attn" data-b="L12attn" marker-end="url(#arattribution)"/><path d="M346 258 Q340.0 186 430 214" class="d-edge-dim" stroke-width="0.9" fill="none" data-a="L9MLP" data-b="L13MLP" marker-end="url(#arattribution)"/><path d="M526 140 Q520.0 112 610 140" class="d-edge-acc" stroke-width="2.4" fill="none" data-a="L12attn" data-b="L18MLP" marker-end="url(#aaattribution)"/><path d="M526 214 Q520.0 112 610 140" class="d-edge-dim" stroke-width="0.8" fill="none" data-a="L13MLP" data-b="L18MLP" marker-end="url(#arattribution)"/><path d="M706 140 Q690.0 112 770 140" class="d-edge-acc" stroke-width="3.0" fill="none" data-a="L18MLP" data-b="Paris" marker-end="url(#aaattribution)"/><text x="24" y="344" class="d-caption-2" text-anchor="start">Edge width is first-order attribution, not a verified causal effect.</text><text x="24" y="366" class="d-caption-2" text-anchor="start">The graph is a hypothesis; the ablation of its top edges is the test.</text><line x1="620" y1="336" x2="672" y2="336" class="d-edge-acc" stroke-width="2.4"/><text x="680" y="340" class="d-caption-2" text-anchor="start">strong</text><line x1="620" y1="356" x2="672" y2="356" class="d-edge-dim"/><text x="680" y="360" class="d-caption-2" text-anchor="start">weak / pruned</text></svg></div><figcaption>A per-prompt hypothesis with weighted edges. The graph is not the proof; the ablation of its edges is.</figcaption></figure><div class="ch-body"><h2><span class="s">16.6</span> Exercises</h2>
+<ol>
+  <li><b>Identity vs computation.</b> Train an SAE and a transcoder on the same MLP. Compare reconstruction and the fraction of features with a nonzero causal effect.</li>
+  <li><b>Fidelity.</b> Replace an MLP with its transcoder and measure top-1 agreement with and without error correction. How much of the fidelity is the correction term?</li>
+  <li><b>Crosscoder ratio.</b> Fine-tune a small model on a format change. Which atoms have the largest decoder-norm ratio, and what do they do?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch15.html"><span>Previous</span><b>15 · How dictionaries fail</b></a><a class="next" href="ch17.html"><span>Next</span><b>17 · Case study: induction heads in a dictionary</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

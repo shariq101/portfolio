@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visuals · thirteen readings of the census · VisionAtlas R1</title>
+<meta name="description" content="Thirteen visual readings of the VisionAtlas census: unit matrix, density map, ridgelines, probe heatmaps, receptive-field density maps, MI arcs, multiplicity profile, correlation matrix, ERF mosaic, signed-effect ridges, role composition, FDR landscape and the activation-maximisation gallery.">
+<link rel="stylesheet" href="./assets/style.css?v=18">
+</head>
+<body>
+<aside class="rail">
+  <a class="brand" href="./">
+    <span class="mark">VisionAtlas · rung 1 of 6</span>
+    <span class="name">VisionAtlas</span>
+    <span class="sub">torchvision AlexNet · 10,344 units</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="./" data-page="index"><span class="n">00</span>Overview</a>
+    <a href="./census.html" data-page="census"><span class="n">01</span>Census</a>
+    <a href="./atlas.html" data-page="atlas"><span class="n">02</span>Atlas</a>
+    <a href="./visuals.html" data-page="visuals"><span class="n">03</span>Visuals</a>
+    <a href="./companion.html" data-page="companion"><span class="n">04</span>Companion A1–A5</a>
+    <a href="./frontier.html" data-page="frontier"><span class="n">05</span>Frontier pass</a>
+    <a href="./methods.html" data-page="methods"><span class="n">06</span>Methods &amp; limits</a>
+    <a href="./erf.html" data-page="erf"><span class="n">07</span>ERF lab</a>
+    <a href="./neurons.html" data-page="neurons"><span class="n">08</span>Neurons</a>
+  </nav>
+  <div class="rail-foot">
+    <span class="tag">AlexNet · IMAGENET1K_V1</span>
+    <p>61,100,840 parameters · 1,152 conv maps · 8,192 hidden FC units.</p>
+    <p>Every figure is read from an artifact in the repository.</p>
+  </div>
+</aside>
+
+<main class="wrap">
+  <p class="eyebrow">03 · visuals</p>
+  <h1>Thirteen readings of one census.</h1>
+  <p class="lede">The same 10,344 units, drawn thirteen ways. Every mark is data; the axis choice is the argument.</p>
+
+  <div class="statgrid" id="viz-stats"></div>
+  <ol class="viz-toc" id="viz-toc"></ol>
+
+  <section class="viz" id="v1">
+    <div class="viz-head"><span class="idx">01</span><h2>The whole census at once</h2></div>
+    <p class="viz-q">Idiom · open matrix. What is the shape of the population by layer and grade?</p>
+    <div class="viz-fig"><canvas id="v-matrix" aria-label="Every unit drawn as one cell, grouped by layer and coloured by grade"></canvas><div class="tip" id="v-matrix-tip"></div></div>
+    <p class="viz-note" id="v1-note"></p>
+  </section>
+
+  <section class="viz" id="v2">
+    <div class="viz-head"><span class="idx">02</span><h2>Where the units actually pile up</h2></div>
+    <p class="viz-q">Idiom · 2D density binning. The scatter shows outliers; what does the mass look like?</p>
+    <div class="viz-fig"><canvas id="v-density" aria-label="Binned density of detection AUC against ablation effect"></canvas><div class="tip" id="v-density-tip"></div></div>
+    <p class="viz-note" id="v2-note"></p>
+  </section>
+
+  <section class="viz" id="v3">
+    <div class="viz-head"><span class="idx">03</span><h2>One distribution per layer, not one mean</h2></div>
+    <p class="viz-q">Idiom · ridgeline. Where does each layer's detection AUC actually sit?</p>
+    <div class="viz-fig"><div id="v-ridge"></div></div>
+    <p class="viz-note" id="v3-note"></p>
+  </section>
+
+  <section class="viz" id="v5">
+    <div class="viz-head"><span class="idx">05</span><h2>Probe family × depth</h2></div>
+    <p class="viz-q">Idiom · small-multiple heatmaps. Does the probe choice change the depth story per task?</p>
+    <div class="viz-fig"><div id="v-probes"></div></div>
+    <p class="viz-note" id="v5-note"></p>
+  </section>
+
+  <section class="viz" id="v6">
+    <div class="viz-head"><span class="idx">06</span><h2>Where each unit's receptive field lands</h2></div>
+    <p class="viz-q">Idiom · small-multiple density maps. Does the stride-4 lattice organise the field at every depth?</p>
+    <div class="viz-fig"><div id="v-lattice"></div></div>
+    <p class="viz-note" id="v6-note"></p>
+    <p class="viz-note" style="margin-top:6px"><a class="vizchip" href="./erf.html">drag the fields yourself →</a> <a class="vizchip" href="./neurons.html">which neurons answer this image →</a></p>
+  </section>
+
+  <section class="viz" id="v7">
+    <div class="viz-head"><span class="idx">07</span><h2>The MI backbone</h2></div>
+    <p class="viz-q">Idiom · arc diagram. Which layers share mutual information, and how strongly?</p>
+    <div class="viz-fig"><div id="v-arcs"></div></div>
+    <p class="viz-note" id="v7-note"></p>
+  </section>
+
+  <section class="viz" id="v8">
+    <div class="viz-head"><span class="idx">08</span><h2>How many families each unit clears</h2></div>
+    <p class="viz-q">Idiom · stacked histogram. One significant test is cheap; how often does a unit clear many?</p>
+    <div class="viz-fig"><div id="v-multiplicity"></div></div>
+    <p class="viz-note" id="v8-note"></p>
+  </section>
+
+  <section class="viz" id="v9">
+    <div class="viz-head"><span class="idx">09</span><h2>Which measurements move together</h2></div>
+    <p class="viz-q">Idiom · correlation matrix. Do the nine per-unit metrics measure nine things?</p>
+    <div class="viz-fig"><div id="v-corr"></div></div>
+    <p class="viz-note" id="v9-note"></p>
+  </section>
+
+  <section class="viz" id="v11">
+    <div class="viz-head"><span class="idx">11</span><h2>Receptive fields as pictures</h2></div>
+    <p class="viz-q">Idiom · image mosaic. What do the 1,152 measured fields look like?</p>
+    <div class="viz-fig">
+      <div class="chipbar mb1" id="v-mosaic-chips"></div>
+      <div class="mosaic" id="v-mosaic"></div>
+    </div>
+    <p class="viz-note" id="v11-note"></p>
+  </section>
+
+  <section class="viz" id="v12">
+    <div class="viz-head"><span class="idx">12</span><h2>Which way the ablation pushes the logit</h2></div>
+    <p class="viz-q">Idiom · diverging ridgeline. Is the causal effect signed, and does the sign survive depth?</p>
+    <div class="viz-fig"><div id="v-signed"></div></div>
+    <p class="viz-note" id="v12-note"></p>
+  </section>
+
+  <section class="viz" id="v13">
+    <div class="viz-head"><span class="idx">13</span><h2>What the FC units are made of</h2></div>
+    <p class="viz-q">Idiom · composition bars. How do concept, mixture and diffuse profiles divide the FC stack?</p>
+    <div class="viz-fig"><div id="v-roles"></div></div>
+    <p class="viz-note" id="v13-note"></p>
+  </section>
+
+  <section class="viz" id="v14">
+    <div class="viz-head"><span class="idx">14</span><h2>The FDR landscape</h2></div>
+    <p class="viz-q">Idiom · bar chart with reference. Which probe families survive correction, and by how much?</p>
+    <div class="viz-fig"><div id="v-fdrfam"></div></div>
+    <p class="viz-note" id="v14-note"></p>
+  </section>
+
+  <section class="viz" id="v15">
+    <div class="viz-head"><span class="idx">15</span><h2>What maximising a unit produces</h2></div>
+    <p class="viz-q">Idiom · ranked image gallery. Do the optimised images agree with the measured concept?</p>
+    <div class="viz-fig">
+      <div class="chipbar mb1" id="v-am-chips"></div>
+      <div class="mosaic mosaic-am" id="v-am"></div>
+    </div>
+    <p class="viz-note" id="v15-note"></p>
+  </section>
+
+  <footer class="pfoot">
+    <span>Sources: <code>research/data/units_ext.json</code>, <code>data/layers.json</code>, <code>data/companion.json</code>, <code>research/data/frontier.json</code>. All computed in the browser from those files.</span>
+    <span><a href="./census.html">← Census</a></span>
+  </footer>
+</main>
+
+<script src="./assets/common.js?v=18"></script>
+<script src="./assets/visuals.js?v=18"></script>
+</body>
+</html>

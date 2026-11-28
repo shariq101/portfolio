@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean certification — separate section</title>
+<meta name="description" content="Exact-integer certificates for the S2 sparse-surrogate bound: the planted-unit controls, 5,760 certificates on Qwen2.5-0.5B across all 24 layers, one per layer decided by the Lean kernel, and where the bound stops discriminating a correct formula from a random one.">
+<link rel="stylesheet" href="../assets/styles.css">
+<link rel="stylesheet" href="lean.css">
+</head>
+<body data-page="lean">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="../index.html">
+      <span class="mark">Separate section · 27 Nov 2026</span>
+      <span class="name">Lean certification</span>
+      <span class="sub">S2 bound · Qwen2.5-0.5B · 24 decided by the kernel, one per layer</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#s1"><span class="n">01</span>The statement</a>
+      <a href="#s2"><span class="n">02</span>Arithmetic controls</a>
+      <a href="#s3"><span class="n">03</span>Certified vs measured</a>
+      <a href="#s4"><span class="n">04</span>Regime split</a>
+      <a href="#s5"><span class="n">05</span>Discrimination</a>
+      <a href="#s6"><span class="n">06</span>Tightness, 24 units</a>
+      <a href="#s7"><span class="n">07</span>5,760 real neurons</a>
+      <a href="#s8"><span class="n">08</span>What the kernel decided</a>
+      <a href="#s9"><span class="n">09</span>Not done</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">isolated</span>
+      <p>This section is self-contained. It reads one JSON file and none of the atlas pages link to it.</p>
+      <p><a href="../index.html">← back to the atlas</a></p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">14 · certification (S2 · E0.6 · E0.7)</p>
+      <h1>A bound is not a proof until it can fail</h1>
+      <p class="lede">Everywhere else in this programme a number is compared against a baseline. Here the comparison is against arithmetic: a sparse formula for a neuron, a region where it is claimed to hold, a stated error ε, and a checker that recomputes the bound from integers alone. The interesting question is not whether the check passes — a prover can always make it pass by choosing a larger ε. It is whether the certificate still says anything once it does.</p>
+
+      <div class="note-box blue">
+        <div class="h">What is and is not on this page</div>
+        <p><b>Exact.</b> The certificate is built and checked in integer arithmetic at a fixed dyadic scale. No float touches the check, so the same inequality can be replayed by a Lean <code>decide</code> with no reals, no roots and no rationals.</p>
+        <p><b>Real.</b> The unit is a planted SwiGLU neuron in <code>d = 64</code> with a 4× overcomplete dictionary and a known support. The measured errors are measured.</p>
+        <p><b>Qwen.</b> The last three sections are Qwen2.5-0.5B: 5,760 neurons over all 24 layers, 8,934 tokens of text, and the certificates built from the real bf16 weights. The 0.5B is small enough to fit one T4, which is the only reason the certification ran before the rest of the programme.</p>
+        <p><b>Kernel-checked, one per layer.</b> <code>lean/Neuron.lean</code> builds and <code>decide</code> accepts 24 of those certificates, one in each layer of the model, and rejects two tampered copies of the first. Every one of the 24 reproduces the ε this page reports for that neuron. The other 23,016 rest on a line-for-line Python transcription of the same inequality. The analytic lemma — Cauchy–Schwarz plus the 1.1-Lipschitz bound on <code>silu</code> — is still stated, not proved.</p>
+      </div>
+
+      <div class="stats" id="cert-head" aria-label="Headline numbers"></div>
+
+      <h2>1 · The statement</h2>
+      <p>A SwiGLU neuron is two linear readouts and one fixed nonlinearity: <code>a = silu(ĝ·z) · (û·z)</code>. A dictionary gives a sparse surrogate <code>ẑ</code>; the certificate claims that on the region <code>D</code> where the residual is small and both readouts are bounded, the surrogate's activation is within ε of the true one.</p>
+      <div class="cert-code"><pre>|a(z) − â(z)|  ≤  Mx·‖û‖·δ  +  (11/10)·(My + ‖û‖·δ)·‖ĝ‖·δ      for all z ∈ D
+
+D = { z : ‖z − ẑ‖ ≤ δ,  |ĝ·z| ≤ Mx,  |û·z| ≤ My }
+
+check(c)  ⇔  ug² ≥ ‖g‖²  ∧  uu² ≥ ‖u‖²
+           ∧  10·ε·2³ˢ  ≥  10·mx·uu·δ·2ˢ + 11·(my·2ˢ + uu·δ)·ug·δ
+
+<span class="c">-- the constants that make it true: silu is 1.1-Lipschitz, peak derivative 1.0998 near x = 2.399.
+-- it is *not* 1-Lipschitz, which is why the 11/10 is in the checker and not in a comment.</span></pre></div>
+      <p>The checker is given <code>ug</code> and <code>uu</code> rather than computing them, because a proved <code>sqrt</code> is one more thing to trust. It verifies the norm bounds first, then the cleared inequality — no division by ten, no square root, no floating point.</p>
+      <div id="cert-ints"></div>
+
+      <h2>2 · The checker rejects what it should</h2>
+      <p>Two controls that must fail, both built from a valid certificate and then damaged in one place. If either is accepted, the checker is measuring nothing.</p>
+      <div id="cert-arithmetic"></div>
+
+      <h2>3 · Certified error against measured error</h2>
+      <p>The same unit, the same certificate, three dictionary qualities. Support <code>k</code> is how many atoms the encoder may use; the unit reads four.</p>
+      <div class="chart" id="cert-sweep"></div>
+      <div id="cert-sweep-table"></div>
+      <p>The shape of the result is the one the source plan predicted: the certified bound sits above the error anyone actually observes, because it is worst-case over a region and ignores cancellation. Tightening δ lowers ε, but it moves the ratio far less than it moves ε — which is why the ratio, not ε on its own, is the first-class metric.</p>
+
+      <h2>4 · Regime split, and the way it fails</h2>
+      <p>Statement S3 asks for the neuron to be partitioned before it is certified: gate closed, gate open with a positive write, gate open with a negative write. The obvious implementation is to re-take each regime's quantile of <code>|x|</code> — and it does not work. Inside the open regime the tail is longer, so <code>Mx</code> grows, and ε grows with it: the gate-open row is worse than certifying everything at once. A quantile is not an interval.</p>
+      <p>What does tighten the bound is an explicit cap, which is a different object and a stronger claim: the last row restricts the region to <code>1 ≤ x ≤ 4</code> and <code>|y| ≤ 2</code> and hands those constants to the certificate. It lowers ε, and it keeps far less of the mass — and the transition split reaches a similar ε with more of it. So the interval is not automatically the better object: where it is placed matters more than that it exists, and the frontier point has to be chosen rather than assumed. That choice, not the arithmetic, is what the sweep in §3 is for.</p>
+      <div id="cert-regimes"></div>
+
+      <h2>5 · Where the bound stops discriminating</h2>
+      <p>This is the control that matters and the one a soundness check alone cannot give you. Take the certificate for this neuron and apply the same formula to a <em>different</em> neuron of the same norm. The certificate still checks — it is a true statement about the first neuron — so the only thing that can catch the substitution is the measured error exceeding ε. Below the dashed line, nothing does.</p>
+      <div id="cert-disc"></div>
+      <p>At <code>k = 4</code> the support is recovered, δ falls to a fraction of a unit, and ε finally separates the correct formula from a random one. At <code>k = 2</code> and <code>k = 3</code> ε is larger than the error of the wrong neuron, so the certificate is <em>sound and vacuous at the same time</em>: true, checkable, and unable to tell a description of this neuron from a description of any other. A coverage number that counts those rows as successes would be measuring the prover, not the model.</p>
+
+      <h2>6 · Tightness is the variable, not soundness</h2>
+      <p>One unit with one known answer is an anecdote. Twenty-four planted units in two dimensions (<code>d = 64</code>, <code>d = 128</code>), six encoders each, three residual quantiles, both cases — 432 certificates — is the smallest thing that can show which property moves and which does not.</p>
+      <p>Soundness never moves: 432 of 432 rows pass the checker and 432 of 432 stay above the measured error. What moves is whether the certificate could tell this neuron from another one. Below, <code>F1</code> is how much of the support the encoder recovered, and the last two columns are the bound and its distance above the error anyone actually observes.</p>
+      <div id="cert-planted"></div>
+      <p>The pattern is monotone and it is not about the arithmetic. Cells that miss atoms sit at ε between five and twenty times the activation scale and catch a wrong neuron in <strong>0 of 12</strong> cases; cells that recover the support sit at ε well below the activation scale and catch it in <strong>12 of 12</strong>. Tightness is a property of the encoder, not of the checker — which is why the next section reports the same three numbers for every layer of the real model.</p>
+
+      <h2>7 · Five thousand seven hundred and sixty real neurons</h2>
+      <p>The corpus is six paragraphs of ordinary text joined per document, 8,934 tokens. For each of the 24 layers, 120 neurons chosen by activation mass and 120 at random — 5,760 in all — the gate and up rows are folded through the norm gain, rounded to bf16, and written as integers at the 40-bit dyadic scale. The residual <code>δ</code> is a measured quantile, <code>Mx</code> and <code>My</code> are measured bounds, and the certificate is checked at four of them: δ(q90), and that radius doubled, tripled in the sense of ×2 and ×4.</p>
+      <div class="stats" id="cert-qwen-head" aria-label="Qwen headline numbers"></div>
+      <div class="chart" id="cert-qwen-chart"></div>
+      <div id="cert-qwen-table"></div>
+      <p>Every certificate is accepted and every certificate is sound — at δ(q90) and at two and four times it, on all 24 layers, with no exceptions to report. That is the least interesting sentence on this page, and it is the only one the source plan asked for. The interesting one is the third column of the table: ε is <em>83×</em> the error the quantisation actually produces, and it is linear in δ for a reason — the bound is worst-case over the region, so widening the region widens it — while the measured error does not move at all. A sound bound that scales with a parameter the error is indifferent to is describing the region, not the model.</p>
+      <p>And the last column is the part that decides whether any of this is identification. For 9.9% of these neurons ε is smaller than the gap to a different neuron in the same layer; for the other 90.1% the certificate is sound, kernel-checkable and unable to say which neuron it is about.</p>
+
+      <h2>8 · What the kernel actually decided</h2>
+      <p>Twenty-four of those statements — the exact integers, not a transcription, one neuron in every layer at that layer's largest residual radius — were pasted into a Lean file by a generator that reads the artifact, and submitted to <code>decide</code>. Core Lean only: no Mathlib, no reals, no <code>native_decide</code>, so the compiler is not in the trust base.</p>
+      <p>The choice of neuron is mechanical and checkable: per layer, the top-group neuron with the smallest ε, ties to the lower index. A second kernel rebuilds each certificate from the checkpoint weights and reads <code>δ</code>, <code>Mx</code>, <code>My</code> from the n1 measurement, and it fails unless the reconstructed ε equals the one n1 published — 24 of 24 equal.</p>
+      <div id="cert-kernel"></div>
+      <p>Two tampered copies of the first certificate are rejected: ε multiplied by 99/100, and the norm bound halved. The second of those is worth a note, because the obvious version of it does not work. Writing <code>ug - 1</code> leaves a bound that is still valid whenever ‖g‖² is a perfect square, since <code>ug = ⌊‖g‖⌋ + 1</code>; the control that failed to fail is recorded below rather than quietly replaced.</p>
+      <p class="caption">Six failed attempts came first — three while getting the checker to decide any real certificate, three while widening it to every layer — each a real Lean problem and not a tuning problem:</p>
+      <ul class="plain" id="cert-kernel-fails"></ul>
+
+      <h2>9 · Not done</h2>
+      <ul class="plain">
+        <li><b>The analytic lemma is not proved.</b> What the kernel checks is the arithmetic core plus the norm guard. The step from “the cleared inequality holds” to “|a − â| ≤ ε for the real neuron” is Cauchy–Schwarz plus the Lipschitz constant of <code>silu</code> (1.0998 at x ≈ 2.399, not 1), and it needs a normed-space development. Until it is discharged this is a kernel-checked arithmetic core for a stated lemma, not a certified neuron.</li>
+        <li><b>23,016 of 23,040 statements never reach Lean.</b> They are checked by <code>nq/certify.py</code>, a line-for-line transcription of the same inequality. Twenty-four kernel-checked statements anchor that transcription — one per layer, exact integers — but a transcription is exactly the place a silent disagreement would live, and the build cost measured here (64 s per decision) puts the whole set at about 410 CPU-hours.</li>
+        <li><b>Sound everywhere, tight for a tenth.</b> 0.357 × the activation scale is a bound an engineer can use; 2.86 × the gap to another neuron is not an identification. Both numbers are from the run, and neither is adjusted.</li>
+        <li><b>No composition.</b> Statement S6 — layer error bounded by Σ‖d_i‖·ε_i — is not attempted. With ε above the activation scale for a single unit, composing 4,864 of them is arithmetically hopeless, and saying so now is cheaper than discovering it after a week of GPU time.</li>
+        <li><b>The atlas is untouched.</b> None of the 14 atlas pages links here and none of their numbers moved; this section reads one generated JSON file and nothing else.</li>
+      </ul>
+
+      <p class="caption" id="cert-meta"></p>
+      <p class="caption">Data: <a href="certification.json">certification.json</a>, assembled by <code>experiments/lean_site.py</code> from four artifacts — <code>results/certified/planted.json</code>, <code>results/n0/n0.json</code>, <code>results/n1/n1.json</code>, <code>results/n2/n2.json</code> — whose SHA-256 digests are recorded inside it. The checker is <code>lean/Neuron.lean</code>; its Python mirror is <code>nq/certify.py</code>.</p>
+
+      <footer class="pfoot">
+        <p>No number on this page is typed by hand. Each one is copied from an artifact under <code>results/</code> by a generator, and the failures are on the page next to the successes.</p>
+        <p><a href="../provenance.html">← Provenance — what the ledger can and cannot bind</a> · <a href="../index.html">the atlas</a></p>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="lean.js"></script>
+</body>
+</html>

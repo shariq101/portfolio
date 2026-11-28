@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1 — Agents, policies, harnesses</title>
+<meta name="description" content="The agent loop as a policy under a harness: action space, observation function, context policy, control flow. Worked trace, context ledger instrument, Lab 1.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="w01">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 01</span><span class="dot"></span><span>Part I · Foundations</span><span class="dot"></span><span>≈ 9 h</span></div>
+    <h1>Agents, policies, harnesses</h1>
+    <p class="dek">Before we can distil a harness into a model, we need a vocabulary sharp
+    enough to say which part is which. Most confused arguments about agents are
+    arguments about where the boundary sits.</p>
+
+    <div class="toc"><p class="th">In this lecture</p><ol>
+      <li><a href="#loop">The loop, written down properly</a></li>
+      <li><a href="#harness">What a harness actually is: four parts</a></li>
+      <li><a href="#trace">A worked trace, turn by turn</a></li>
+      <li><a href="#ledger">Instrument: the context ledger</a></li>
+      <li><a href="#knife">Knife-edge: where the loop model lies to you</a></li>
+      <li><a href="#lab">Lab 1 · Lab · Problems</a></li>
+    </ol></div>
+
+    <h2 id="loop">1 · The loop, written down properly</h2>
+    <p>
+      An agent is not a model. It is a <em>closed loop</em>: a policy proposes an action,
+      an environment executes it, an observation comes back, and the loop continues until
+      something stops it. The paper writes this compactly. Let <span class="mono">c_t</span>
+      be the student-visible context — the task, the accepted responses so far, and the
+      observations they produced. Under a harness <span class="mono">h</span>, the
+      response policy is <span class="mono">π_θ^h(· | c_t)</span> and the transition is
+      <span class="mono">T_h(c_t, y_t)</span>, which executes <span class="mono">y_t</span>
+      through the harness and returns the next visible context. The whole agent is then
+    </p>
+    <pre><code>y_t ~ π_θ^h( · | c_t )        c_{t+1} = T_h( c_t , y_t )        t = 1 … T_max</code></pre>
+    <p>
+      Two things in that line are doing enormous work, and both are usually invisible in
+      a paper's abstract.
+    </p>
+    <p>
+      First, the superscript <span class="mono">h</span> on the policy. The same weights
+      induce a <em>different distribution over actions</em> depending on the harness,
+      because the harness changes what the model sees, what it may emit, and what happens
+      next. <span class="mono">π_θ</span> is a function of tokens; <span class="mono">π_θ^h</span>
+      is a function of <em>situations the harness creates</em>. When this paper says
+      "the base model under h scores 23.3%", it is describing a joint object, not a model
+      property.
+    </p>
+    <p>
+      Second, <span class="mono">T_h</span>. The transition is not the environment's
+      physics. It is the harness's <em>interpretation</em> of the model's output: parsing
+      a tool call, deciding whether it is legal, executing it, truncating the result,
+      deciding whether to append it to context, and deciding whether the episode continues.
+      Most "the model failed" events are <span class="mono">T_h</span> events.
+    </p>
+
+    <div class="callout gold">
+      <span class="lbl">The definition we will use all term</span>
+      <p>A <strong>harness</strong> is everything that turns a language model into an agent
+      except the weights: the action space it can emit, the observations it receives, the
+      policy for managing its context, and the control flow that decides when to stop,
+      retry, gate or escalate. We write it <span class="mono">h = (A_h, O_h, C_h, Π_h)</span>.</p>
+    </div>
+
+    <h2 id="harness">2 · What a harness actually is: four parts</h2>
+    <p>
+      The tuple is not decoration. Each component is separately optimisable, separately
+      breakable, and separately <em>distillable</em> — which is the distinction the paper
+      will exploit. A component that lives in <span class="mono">O_h</span> or
+      <span class="mono">C_h</span> can be taught by demonstration. A component that lives
+      in <span class="mono">A_h</span> requires the student to be able to <em>emit</em> it.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:70px">Part</th><th>What it determines</th><th>Concrete example (paper's h*)</th><th>Distils as</th></tr></thead>
+        <tbody>
+          <tr><td><strong>A<sub>h</sub></strong><br><span class="dimmer small">action space</span></td>
+            <td>Which strings are legal actions; the schema; how errors are surfaced</td>
+            <td>A single Bash tool plus a finish action. Everything is a shell command.</td>
+            <td>A <em>procedure</em>: sequences of legal commands.</td></tr>
+          <tr><td><strong>O<sub>h</sub></strong><br><span class="dimmer small">observations</span></td>
+            <td>What comes back, in what format, truncated how, ordered how</td>
+            <td>stdout + stderr, capped, with exit code; no screenshots, no file previews</td>
+            <td>An <em>expectation</em>: what evidence to look for next.</td></tr>
+          <tr><td><strong>C<sub>h</sub></strong><br><span class="dimmer small">context policy</span></td>
+            <td>What stays in the window, what is compacted, what is re-injected</td>
+            <td>Full trajectory; failure notes re-injected via <code>memory.md</code></td>
+            <td>A <em>habit of attention</em>: reread the spec, check before finishing.</td></tr>
+          <tr><td><strong>Π<sub>h</sub></strong><br><span class="dimmer small">control flow</span></td>
+            <td>Retries, gates, turn budgets, escalation, subagents</td>
+            <td><code>output_guard</code>, <code>empty_turn_guard</code>, <code>answer_range_guard</code>, turn budget</td>
+            <td>A <em>discipline</em>: verify before declaring done.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap">The right-hand column is the whole course in miniature. If a behaviour
+    can be expressed as a procedure in the student's action space, SFT can learn it.
+    If it can only be expressed as a capability the harness supplied — a chemistry
+    validator, say — the student has to already have, or acquire, the underlying knowledge.</p>
+
+    <h3>Why the boundary is contentious</h3>
+    <p>
+      Practitioners routinely attribute harness gains to the model, because the harness is
+      invisible in the artefact they ship. The paper's opening move is to make the
+      attribution problem explicit: harness engineering "improves the agent's external
+      scaffolding rather than the model itself, so its gains remain tied to that harness at
+      deployment." That sentence is the entire motivation. Everything else is the
+      consequence.
+    </p>
+    <p>
+      Notice what is <em>not</em> being claimed. Nobody is saying harnesses are bad, or that
+      models are secretly weak. The claim is narrower and more interesting: harness gains
+      are <em>real but non-portable</em>, and the portability problem is an engineering
+      problem with a training-time solution.
+    </p>
+
+    <h2 id="trace">3 · A worked trace, turn by turn</h2>
+    <p>
+      Here is a five-turn episode on a SpreadsheetBench-style task: <em>"In
+      <code>budget.xlsx</code>, fill the Q3 column of <code>Summary</code> with the sum of
+      the corresponding months from <code>Q3</code>, and do not touch the example row."</em>
+      The harness is the paper's minimal <span class="mono">h</span>: one Bash tool, a fixed
+      system prompt, no helpers.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th class="n">t</th><th>Proposal y<sub>t</sub></th><th>Harness event</th><th>What enters c<sub>t+1</sub></th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td><code>python -c "import openpyxl; wb=openpyxl.load_workbook('budget.xlsx'); print(wb.sheetnames)"</code></td>
+            <td>Executes; exit 0</td><td><code>['Summary', 'Q3', 'Notes']</code></td></tr>
+          <tr><td class="n">2</td><td><code>python -c "... print(ws.max_row, ws.max_column)"</code></td>
+            <td>Executes; exit 0</td><td><code>18 5</code> — a shape, not a schema</td></tr>
+          <tr><td class="n">3</td><td><em>"I'll now write the values."</em> (no tool call)</td>
+            <td>Model turn with no action; loop appends the text and re-prompts</td>
+            <td>The sentence itself. Nothing happened.</td></tr>
+          <tr><td class="n">4</td><td><code>python -c "... for r in range(2,19): ws.cell(r,4).value = ..."</code></td>
+            <td>Executes; exit 0; <strong>overwrites pre-filled example cells</strong></td>
+            <td>Silence. The failure is invisible in the observation.</td></tr>
+          <tr><td class="n">5</td><td><code>finish</code></td>
+            <td>Accepted; verifier returns 0.0</td><td>Episode over.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap">Turn 3 is the "stall" pattern; turn 4 is the "protect pre-filled cells"
+    pattern; turn 5 is the "scan range after save" pattern. All three appear in Table 4
+    of the paper as harness-exclusive behaviours with recovery rates of 75%, 92% and 83%.
+    The student saw none of them as errors.</p>
+
+    <p>
+      Read the trace again and ask: which failures could a better <em>model</em> have
+      avoided, and which were structurally invisible? Turn 3 is a decoding pathology. Turn 4
+      is an information problem — the student was never told that the example cells were
+      load-bearing, and the observation said nothing when they were destroyed. Turn 5 is a
+      verification-discipline problem. Three different failure classes, one loop.
+    </p>
+
+    <div class="callout">
+      <span class="lbl">The lesson we will reuse in Week 8</span>
+      <p>A trajectory records what the student <em>did</em>, not what it <em>should have
+      known</em>. The information that would have prevented turn 4 lived in the harness's
+      memory, not in the student's context. That gap is exactly what agent-as-harness
+      fills: a reviewer holding the harness's knowledge can convert it into a corrected
+      action, and the corrected action <em>is</em> visible in the trajectory.</p>
+    </div>
+
+    <h2 id="ledger">4 · Instrument: the context ledger</h2>
+    <p>
+      Context is the scarcest resource in the loop, and it is spent silently. This
+      instrument makes the spend visible. Step through the trace above and watch what
+      survives under three context policies. The token counts are <em>illustrative</em>
+      (roughly 4 characters per token), but the mechanism is the one real harnesses use.
+    </p>
+
+    <div class="widget" id="ledger-widget">
+      <div class="widget-head">
+        <h4>CONTEXT LEDGER</h4><span class="whisper">illustrative token counts</span>
+      </div>
+      <p class="wdesc">Select a context policy, then advance the episode. Red cells are
+      evidence that has fallen out of the window and cannot be recovered without re-running
+      a command.</p>
+      <div class="controls">
+        <button class="btn on" data-policy="full" aria-pressed="true">Full trajectory</button>
+        <button class="btn" data-policy="window" aria-pressed="false">Sliding 6k window</button>
+        <button class="btn" data-policy="summary" aria-pressed="false">Summarise every 3 turns</button>
+        <button class="btn" id="ledger-step" style="margin-left:auto">Advance turn →</button>
+        <button class="btn" id="ledger-reset">Reset</button>
+      </div>
+      <div id="ledger-out"></div>
+      <div id="ledger-note" class="small" style="margin-top:14px;color:var(--dim)"></div>
+    </div>
+
+    <p>
+      The three policies differ in what the model can still <em>prove</em>. Under a full
+      trajectory, turn 4's damage is recoverable: the student can re-read the example
+      cells it overwrote. Under a sliding window, the original cell values are gone and the
+      workbook is now the only witness — and it has been modified. Under summarisation, the
+      summary says "edited Summary sheet", which is true, useless, and worse than nothing
+      because it feels like knowledge.
+    </p>
+
+    <h2 id="knife">5 · Knife-edge: where the loop model lies to you</h2>
+    <div class="knife">
+      <div class="knife-h">KNIFE-EDGE · the agent loop</div>
+      <div class="knife-grid">
+        <div class="good"><h5>Works well when</h5>
+          <ul>
+            <li>The action space is small and every action is <strong>interpretable by the model that emits it</strong> — one bash tool, one finish.</li>
+            <li>Observations are <strong>short, structured, and causally tied</strong> to the action (exit code + stdout).</li>
+            <li>Failures are loud. A non-zero exit is a signal the model can condition on.</li>
+            <li>The task decomposes into 5–20 turns, so each step fits in context with room for evidence.</li>
+          </ul></div>
+        <div class="bad"><h5>Quietly fails when</h5>
+          <ul>
+            <li><strong>Silent success</strong>: the action "worked", the state is wrong. Overwriting example cells, dropping a row, rounding a currency. The loop cannot see it.</li>
+            <li><strong>Observation truncation</strong> removes the one line that mattered, and the model confidently proceeds.</li>
+            <li><strong>Stall turns</strong> burn budget with prose; with a tight turn cap, one stall is fatal.</li>
+            <li>The harness's own retry logic masks a systematic error as a transient one.</li>
+          </ul></div>
+        <div class="fix"><h5>How to fix it</h5>
+          <ul>
+            <li>Add a <strong>post-condition check</strong> as an action, not as a hope: reload and assert. In the paper, this becomes <code>answer_range_guard</code> and <code>output_guard</code>.</li>
+            <li>Keep <strong>evidence pinned</strong>: re-inject the spec and the pre-filled example into context on every turn, not once at the start.</li>
+            <li>Make silent failures <strong>loud in the observation</strong>: diff before/after, print the changed range.</li>
+            <li>Treat the turn budget as a <strong>resource the harness allocates</strong>, with a late-trial nudge, rather than a cliff.</li>
+          </ul></div>
+      </div>
+    </div>
+
+    <h2 id="lab">6 · Lab 1 — build the loop, then break it</h2>
+    <div class="problem">
+      <div class="ph"><span>LAB 01</span><span>·</span><span>CPU · 90 min</span></div>
+      <h3>Observation truncation and the cost of forgetting</h3>
+      <p>Implement a 60-line agent loop with one action: <code>run(cmd)</code> returning
+      <code>{stdout, stderr, exit_code}</code>. No framework. Use the twelve toy tasks in
+      <code>labs/w01/</code> (each is a directory with a <code>task.md</code> and a
+      verifier script). Then measure how often the episode succeeds as you truncate each
+      observation to 4000, 1000, 400, 150 and 60 tokens.</p>
+      <p><strong>Produce:</strong> a table of success rate vs. truncation budget, and one
+      paragraph naming the first task that flips to failure and the exact line that was
+      cut. Submit the command and the seed.</p>
+      <div class="meta">Expected shape: a cliff, not a slope. Find where it is and explain it.</div>
+    </div>
+
+    <h3>Ponder</h3>
+    <details class="qa"><summary><span class="qn">Q1.1</span> A colleague reports that "model X scores 78% on the benchmark". What are the four questions you must ask before that sentence means anything?</summary>
+      <div class="ans"><b>Which harness</b> (action space, tools, turn budget), <b>which observation policy</b> (truncation, formatting), <b>which context policy</b> (compaction, memory), and <b>which attempt protocol</b> (pass@1? single run? retries?). Without those, 78% is a property of an unreported system. The paper's Table 1 is instructive precisely because the same six model–benchmark pairs move by up to 29 points when only the harness changes.</div></details>
+    <details class="qa"><summary><span class="qn">Q1.2</span> Is a system prompt part of the harness or part of the model?</summary>
+      <div class="ans">It is part of the harness — it is an input the deployment controls, and swapping it changes <span class="mono">π_θ^h</span> without touching weights. This matters for the paper: the target harness <span class="mono">h</span> has "a fixed system prompt", and the whole point is that behaviour induced by a <em>different</em> prompt-plus-tools configuration can be moved into weights. If you classify the prompt as part of the model, the paper's central distinction collapses.</div></details>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 01</span><span>·</span><span>answered in Week 2</span></div>
+      <h3>The transplant</h3>
+      <p>You have 40 successful trajectories collected under harness <span class="mono">h*</span>
+      (tools: <code>read_file</code>, <code>edit_cell</code>, <code>validate_smiles</code>,
+      <code>finish</code>) and a target harness <span class="mono">h</span> (one
+      <code>bash</code> tool). Write a function that takes a trajectory and returns every
+      step that <em>cannot be executed</em> under <span class="mono">h</span>, classified as
+      (a) unavailable tool, (b) unrepresentable observation, (c) illegal state transition.</p>
+      <p>Then answer, in three sentences: if you fine-tuned on these trajectories anyway,
+      what would the model learn to do at exactly those steps, and what would the grader
+      observe?</p>
+      <div class="meta">Do not read §4.4 first. The point is to predict the sign of the effect before you are told it.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var turns = [
+    {t:1, label:"sheetnames()", toks:["system 480","task 90","cmd 38","obs 22"], note:"Everything fits comfortably. The model knows the sheets but not the schema."},
+    {t:2, label:"max_row/max_col", toks:["system 480","task 90","cmd 34","obs 8","prev 60"], note:"Still fine. Note that two observations now compete for attention with the task text."},
+    {t:3, label:"stall (no action)", toks:["system 480","task 90","prose 120","prev 102"], note:"Prose consumed 120 tokens and produced no state change. Under a 6k window this is 2% of the budget for nothing."},
+    {t:4, label:"bulk write", toks:["system 480","task 90","cmd 210","obs 4","prev 414"], note:"The command is huge and the observation is four characters. This is where the evidence for 'did I overwrite the example?' would have to live — and it does not."},
+    {t:5, label:"finish", toks:["system 480","task 90","cmd 6","verifier 12","prev 700"], note:"Verifier returns 0.0. Under a summarising policy the summary reads 'edited Summary sheet successfully', which is the most dangerous sentence in the episode."}
+  ];
+  var state = {i:0, policy:"full"};
+  var out = document.getElementById("ledger-out");
+  var note = document.getElementById("ledger-note");
+
+  function render(){
+    var t = turns[state.i];
+    var items = t.toks.map(function(s){
+      var p = s.split(" ");
+      return {label:p[0], value:parseInt(p[1],10)};
+    });
+    var total = items.reduce(function(a,b){return a+b.value;},0);
+    var dropped = [];
+    if (state.policy === "window" && total > 6000) { dropped.push("earliest observation"); }
+    if (state.policy === "summary" && state.i >= 2) { dropped.push("verbatim observations"); }
+
+    var html = '<div class="mono" style="color:var(--dimmer);margin-bottom:8px">TURN '+t.t+' · '+t.label+' · total '+total+' tok</div>';
+    html += '<div style="height:14px;display:flex;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.04)">';
+    var colors = ["#323847","#6fd7c9","#f2a65a","#ab9df2","#8cc98a","#e2786d"];
+    items.forEach(function(it,i){
+      var w = (it.value/total)*100;
+      html += '<div title="'+it.label+': '+it.value+' tok" style="width:'+w+'%;background:'+colors[i%colors.length]+';opacity:.8"></div>';
+    });
+    html += '</div>';
+    html += '<div class="legend">';
+    items.forEach(function(it,i){
+      html += '<span><i style="background:'+colors[i%colors.length]+'"></i>'+it.label+' '+it.value+'</span>';
+    });
+    html += '</div>';
+    if (dropped.length) {
+      html += '<div class="small" style="margin-top:10px;color:var(--rose)">Dropped by policy: ' + dropped.join(", ") + '. The student still believes it has the evidence.</div>';
+    }
+    html += '<p class="small" style="margin-top:14px;color:#c4bfb2;line-height:1.55">'+t.note+'</p>';
+    out.innerHTML = html;
+    note.textContent = state.i === turns.length-1 ? "Episode complete. Advance resets to turn 1." : "";
+  }
+
+  document.querySelectorAll("#ledger-widget [data-policy]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("#ledger-widget [data-policy]").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false");});
+      b.classList.add("on"); b.setAttribute("aria-pressed","true");
+      state.policy = b.getAttribute("data-policy"); render();
+    });
+  });
+  document.getElementById("ledger-step").addEventListener("click", function(){
+    state.i = (state.i + 1) % turns.length; render();
+  });
+  document.getElementById("ledger-reset").addEventListener("click", function(){
+    state.i = 0; render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

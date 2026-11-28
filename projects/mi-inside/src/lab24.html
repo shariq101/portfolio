@@ -1,0 +1,49 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Can you see a mechanism form before the loss reflects it?</p>
+  <p class="small"><b>Hypothesis.</b> The induction score rises before the loss falls, and the transition is sharp enough to date to a checkpoint.</p>
+</div>
+
+<h3><span class="s">L24.1</span> Apparatus</h3>
+<p>The copy-task transformer from Lab 6, checkpointing every 50 steps, and a scoring function for induction. CPU, 20 minutes.</p>
+
+<h3><span class="s">L24.2</span> Data</h3>
+<p>Synthetic repeated sequences, vocab 32, length 48. No download.</p>
+
+<h3><span class="s">L24.3</span> Protocol</h3>
+<ol>
+  <li>Save a checkpoint every 50 steps for 2,000 steps.</li>
+  <li>For each checkpoint, compute copy accuracy, loss, and the maximum induction score across heads.</li>
+  <li>Plot all three against step.</li>
+  <li>Identify the step at which each crosses its halfway point; report the lag.</li>
+  <li>Repeat with three seeds.</li>
+</ol>
+
+<h3><span class="s">L24.4</span> Code</h3>
+<pre><code>def induction_score(model, batch):
+    _, atts = model.forward(batch, return_attn=True)
+    A = atts[0].mean(0)                  # heads, T, T
+    idx = torch.arange(half, T)
+    return A[:, idx, idx - half + 1].mean().item()</code></pre>
+
+<h3><span class="s">L24.5</span> Result</h3>
+<p>Copy accuracy is 0.52 at step 100 and 1.0 at step 150. The induction score is flat until step 100, then rises to 0.87 by step 150. The loss follows the accuracy. The circuit leads the loss by roughly 50 steps, and the transition is sharp enough to identify a single checkpoint as "before" and the next as "after".</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">0.52 → 1.00 in 50 steps</span>
+  <p>The transition is a switch, not a slope. That is what a progress measure is for: it makes a discontinuous internal change visible before the aggregate metric moves.</p>
+</div>
+
+<h3><span class="s">L24.6</span> Falsification</h3>
+<p>If the induction score rises smoothly and long before the loss, the mechanism forms gradually and the phase-transition framing is wrong for this task.</p>
+
+<h3><span class="s">L24.7</span> Pitfalls</h3>
+<ul>
+  <li>Scoring on the same batch used for training.</li>
+  <li>Using a threshold that is arbitrary; report the curve, not just the crossing point.</li>
+  <li>Assuming the same transition step across seeds; the variance is informative.</li>
+</ul>
+
+<h3><span class="s">L24.8</span> Extensions</h3>
+<p>Interpolate the weights between the before and after checkpoints and measure accuracy along the path. A sharp accuracy ridge between two checkpoints is strong evidence that the capability is a property of a specific circuit configuration.</p>

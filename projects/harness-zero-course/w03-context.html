@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 3 — Context, memory and skills</title>
+<meta name="description" content="The harness as a context manager: compaction, pinned evidence, skills as files, memory as accumulated failure, middleware as runtime policy.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="w03">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 03</span><span class="dot"></span><span>Part I · Foundations</span><span class="dot"></span><span>≈ 9 h</span></div>
+    <h1>Context, memory and skills</h1>
+    <p class="dek">If the action space is what the agent can do, context is what it can
+    <em>know</em> while doing it. The paper's evolved harness is, component for component,
+    an answer to a specific failure of knowing.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 02 — the adapter's blind spot, answered</summary>
+      <div class="ans">
+        The case you were looking for is an adapter that returns <em>too much</em> and
+        <em>too little at once</em>. Example: <code>read_range("A1:D18")</code> becomes
+        <code>python -c "import openpyxl; …; print(rows)"</code>, which prints 18 rows of a
+        Python list-of-lists. Syntactically legal. Semantically faithful — every value is there.
+        But the model now has to (a) parse a nested list from text, (b) map positions to Excel
+        coordinates, and (c) decide which rows are examples and which are targets, all inside a
+        single observation that has consumed 1,800 tokens. The original tool returned a typed
+        table with headers and a <code>prefilled: true</code> flag.
+        <br><br>
+        The trajectory is destroyed not because information was lost but because <b>structure</b>
+        was lost. The next step — "sum the Q3 column for rows 3–18" — now depends on a parsing
+        inference rather than a fact, and a 9B model will get the indexing wrong about as often
+        as right. This is the paper's "unrepresentable observation" class, and it is the one most
+        adapters miss, because the bytes all arrived.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this lecture</p><ol>
+      <li><a href="#know">Knowing, not doing</a></li>
+      <li><a href="#four">The four carriers: memory, skill, tool, middleware</a></li>
+      <li><a href="#inventory">The paper's inventory, decoded</a></li>
+      <li><a href="#bench">Instrument: the guard bench</a></li>
+      <li><a href="#knife">Knife-edge: context engineering</a></li>
+      <li><a href="#lab">Lab 3 · Problems</a></li>
+    </ol></div>
+
+    <h2 id="know">1 · Knowing, not doing</h2>
+    <p>
+      Week 1's trace failed three times, and none of the failures was a reasoning failure.
+      The student did not know that the example cells were load-bearing; did not think to
+      reload the file it had just written; and did not know that a formula string it wrote
+      would be unverifiable downstream. Each of those is a <em>missing fact</em>, and each
+      fact has a home in the harness rather than the weights.
+    </p>
+    <p>
+      This is the asymmetry the paper exploits. A harness can be given knowledge that a
+      9B model does not have and cannot acquire from 500 trajectories: the seven hard rules
+      of spreadsheet delivery, the RDKit canonicalisation contract, the pagination behaviour
+      of a public API. Put that knowledge in the harness and the agent's success rate jumps
+      26 points on USPTO. But the knowledge is still <em>outside</em>, and it evaporates the
+      moment you ship a plain model.
+    </p>
+
+    <div class="callout gold">
+      <span class="lbl">The distillation question, stated in terms of knowledge</span>
+      <p>Which kinds of harness knowledge can be converted into <em>behaviour</em> that a model
+      can exhibit without the harness — and which kinds require the model to actually
+      <em>possess</em> the knowledge? The paper's answer, in Observation ❸, is the sharpest
+      thing in it: procedures internalise, domain knowledge does not (yet).</p>
+    </div>
+
+    <h2 id="four">2 · The four carriers</h2>
+    <p>
+      The paper's harness follows the DeepAgents abstraction — "tools, middleware, skills,
+      and memory" — and the appendix inventories every component that survived evolution.
+      It is worth being precise about what each carrier <em>is</em>, because their
+      distillability differs sharply.
+    </p>
+
+    <div class="grid2">
+      <div class="card"><span class="tag">Carrier 1 · Memory</span><h3>Accumulated failure, written down</h3>
+        <p>A markdown file of rules distilled from tasks the agent previously got wrong.
+        Not a knowledge base: a <em>scar list</em>. SpreadsheetBench's <code>memory.md</code>
+        holds exactly seven hard rules, including "deliver the input workbook edited in place"
+        and "treat pre-filled cells and worked examples as the specification".</p>
+        <p class="dimmer">Distils as: a prior over actions. Highly recoverable.</p></div>
+      <div class="card"><span class="tag">Carrier 2 · Skill</span><h3>A workflow you can follow</h3>
+        <p>A procedure document — inspect before editing, read formula cells with
+        <code>data_only=True</code>, normalise lookup keys, keep the target range clean. Skills
+        are loaded progressively: the index is always visible, the body only when relevant.</p>
+        <p class="dimmer">Distils as: a policy over sub-goals. Recoverable, but the long tail
+        is brittle.</p></div>
+      <div class="card"><span class="tag">Carrier 3 · Tool</span><h3>A capability, executable</h3>
+        <p>RDKit validation, SMILES canonicalisation, candidate enumeration. These are not
+        advice; they are functions. A model cannot learn to canonicalise a molecule by watching
+        canonicalisation happen.</p>
+        <p class="dimmer">Distils as: nothing, unless the model already has the capability.
+        This is the 100%-vs-30% gap on USPTO.</p></div>
+      <div class="card"><span class="tag">Carrier 4 · Middleware</span><h3>A gate in the loop</h3>
+        <p>Deterministic code that inspects the proposal or the state and blocks, rewrites or
+        nudges. <code>empty_turn_guard</code> rejects a finish with no content;
+        <code>output_guard</code> rejects a finish when no non-empty workbook exists.</p>
+        <p class="dimmer">Distils as: a verification habit. Recoverable surprisingly well —
+        83–100% on the guard patterns.</p></div>
+    </div>
+
+    <h2 id="inventory">3 · The paper's inventory, decoded</h2>
+    <p>
+      Table 5 lists what survived in <span class="mono">h*</span>; Table 7 lists how each was
+      re-expressed in the private reference harness <span class="mono">𝒦</span>. Read them
+      side by side and the adaptation rule becomes obvious: <em>preserve the condition,
+      change the actor.</em>
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Source form in h*</th><th>Adapted form in 𝒦</th><th>What is preserved</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Tool</strong> — expose a utility in the student's action space</td>
+            <td><strong>Action recipe</strong> — how to construct an equivalent action under h</td>
+            <td>The effect, not the call. <code>smiles-check</code> becomes "build a command that scores each candidate".</td></tr>
+          <tr><td><strong>Middleware</strong> — inspect state, modify or block the loop</td>
+            <td><strong>Review middleware</strong> — detect the condition from the proposal and alert the reviewer</td>
+            <td>The trigger condition. <code>answer_range_guard</code> becomes "catch a finish with no evidence the range was checked".</td></tr>
+          <tr><td><strong>Skill</strong> — a workflow for inspecting, editing, verifying</td>
+            <td><strong>Review guidance</strong> — use the workflow to diagnose and construct a replacement</td>
+            <td>The diagnostic sequence. A skill becomes a reviewer's checklist.</td></tr>
+          <tr><td><strong>Memory</strong> — record recurring failures</td>
+            <td><strong>Failure patterns</strong> — each failure becomes a review condition</td>
+            <td>The lesson. Each scar becomes a recognisable situation.</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">The paper's own summary, Table 6. Note that nothing is copied verbatim:
+      a tool becomes a recipe because the reviewer cannot call tools; a middleware becomes a
+      review condition because the reviewer cannot block execution.</p>
+    </div>
+
+    <h3>Component counts, and what they tell you</h3>
+    <div class="stat-row">
+      <div class="stat"><b>8</b><span>𝒦 components · SpreadsheetBench</span></div>
+      <div class="stat"><b>6</b><span>𝒦 components · AppWorld</span></div>
+      <div class="stat"><b>13</b><span>𝒦 components · USPTO</span></div>
+    </div>
+    <p>
+      Count them and notice the ordering: the domain with the <em>most</em> guidance (USPTO,
+      13 components) is the one where distillation <em>underperforms</em> the harness it came
+      from (30.0 vs 38.0). The domain with the fewest components — AppWorld, 6 — is the one
+      where the distilled model beats its teacher by more than ten points (58.9 vs 48.2).
+      More harness knowledge is not more distillable knowledge. It is more to lose in
+      translation.
+    </p>
+    <p class="cap">Table 2 and Table 7. This inverse relationship is a teaching point, not a
+    law — with three domains you cannot fit a curve, and the confound (task type) is total.</p>
+
+    <h2 id="bench">4 · Instrument: the guard bench</h2>
+    <p>
+      Middleware is the most under-appreciated carrier, because it is just code and code is
+      unglamorous. Here is a short episode with five proposals. Turn the guards on and off and
+      watch which proposals survive. Success is illustrative; the guard conditions are the
+      paper's.
+    </p>
+
+    <div class="widget" id="guard-widget">
+      <div class="widget-head"><h4>GUARD BENCH</h4><span class="whisper">one episode · 5 proposals</span></div>
+      <p class="wdesc">Toggle middleware. A blocked proposal does not execute; the student must try again, which costs a turn.</p>
+      <div class="controls" id="guard-controls">
+        <button class="btn on" data-g="empty" aria-pressed="true">empty_turn_guard</button>
+        <button class="btn on" data-g="output" aria-pressed="true">output_guard</button>
+        <button class="btn on" data-g="range" aria-pressed="true">answer_range_guard</button>
+        <button class="btn on" data-g="prefill" aria-pressed="true">prefilled_guard</button>
+      </div>
+      <div id="guard-out"></div>
+      <div id="guard-verdict" class="small" style="margin-top:16px"></div>
+    </div>
+
+    <p>
+      With every guard off, the episode ends "successfully" and the verifier returns 0. Those
+      are the episodes that poison a trajectory dataset, because they look like clean
+      completions. With the guards on, the student is forced into the verification behaviour
+      that the distilled model later reproduces at 83–100% recovery.
+    </p>
+
+    <h2 id="knife">5 · Knife-edge: context engineering</h2>
+    <div class="knife">
+      <div class="knife-h">KNIFE-EDGE · context, memory, skills</div>
+      <div class="knife-grid">
+        <div class="good"><h5>Works well when</h5>
+          <ul>
+            <li>Rules are <strong>short, imperative, and few</strong>. Seven hard rules; a page of workflow; nothing else.</li>
+            <li>Knowledge is <strong>re-injected at the point of use</strong>, not dumped in the system prompt at turn 1.</li>
+            <li>Skills are <strong>indexed with progressive disclosure</strong> — the student reads the body only when the situation matches.</li>
+            <li>Memory records <strong>failures it has actually made</strong>, on this task distribution.</li>
+          </ul></div>
+        <div class="bad"><h5>Quietly fails when</h5>
+          <ul>
+            <li><strong>Context rot</strong>: 6k tokens of guidance dilutes the task; the model attends to the spec, not the rule.</li>
+            <li><strong>Wrong lessons</strong>: a memory rule mined from 12 tasks becomes a hard constraint that hurts the other 288.</li>
+            <li><strong>Stale rules</strong> after a tool or environment change — the paper's "assumptions go stale".</li>
+            <li>Skill bodies that <strong>contradict each other</strong>, leaving the model to arbitrate silently.</li>
+          </ul></div>
+        <div class="fix"><h5>How to fix it</h5>
+          <ul>
+            <li>Keep a <strong>rule budget</strong>: if a rule cannot be tied to a failure class observed at least twice, it does not ship.</li>
+            <li>Prefer <strong>executable checks</strong> over prose advice. A guard that blocks is stronger than a rule that asks.</li>
+            <li>Version the harness with the environment; re-run the failure-mining step after any tool change.</li>
+            <li>Measure <strong>context ablation</strong>: remove each component and report the delta. Components that do nothing should die.</li>
+          </ul></div>
+      </div>
+    </div>
+
+    <h2 id="lab">6 · Lab 3 — ablate the context</h2>
+    <div class="problem">
+      <div class="ph"><span>LAB 03</span><span>·</span><span>CPU · 2 h</span></div>
+      <h3>Which context component is actually earning its tokens?</h3>
+      <p>Take the 300-task SpreadsheetBench-style split in <code>labs/w03/</code> and a fixed
+      small model. Run a leave-one-out ablation over four context conditions: (a) bare task,
+      (b) task + <code>memory.md</code>, (c) task + skill body pinned, (d) task + skill body
+      available on demand via progressive disclosure. 50 tasks per condition is enough for a
+      first look.</p>
+      <p><strong>Produce:</strong> a table of success rate per condition with Wilson 95%
+      intervals, and the token cost per episode. Plot success against tokens; the interesting
+      question is whether the frontier is concave.</p>
+      <div class="meta">If (c) beats (d) on your model, report it. Progressive disclosure is
+      not free — it costs a turn to fetch.</div>
+    </div>
+
+    <h3>Ponder</h3>
+    <details class="qa"><summary><span class="qn">Q3.1</span> Why does the paper keep failure notes in memory for two domains but inject the same material as a bootstrap instruction for AppWorld?</summary>
+      <div class="ans">Because the carrier's <b>timing</b> matters as much as its content. AppWorld disables the memory slot and pushes the material through <code>bootstrap_instruction</code> middleware, "which is why the table lists no memory row for it". A memory slot is consulted when the model chooses to look; a bootstrap instruction is guaranteed to be in context at the start of the trial. For a multi-application API task where the first three turns determine everything, a guarantee beats a lookup. This is a reminder that "memory" is not one mechanism: <em>availability</em>, <em>timing</em> and <em>salience</em> are separable design choices.</div></details>
+    <details class="qa"><summary><span class="qn">Q3.2</span> The paper reports 100% recovery on several patterns. Is a 100% recovery rate suspicious?</summary>
+      <div class="ans">It is informative, but not in the way it first appears. A pattern reaches 100% only if <em>every</em> support task exhibits it after distillation. Support sets are small (14–73 tasks) and were selected as tasks where the behaviour appeared under h* but never under h. So 100% means "the distilled model does the thing on exactly the tasks where the teacher did it", which is genuinely strong evidence of transfer. But the metric is <b>constructed</b> so the base model scores 0% by definition, and it measures <em>whether</em> a behaviour occurs, not whether it occurs for the right reason. A model can reload the workbook because it learned verification discipline, or because it learned the token sequence <code>load_workbook</code> after <code>save</code>. The paper does not distinguish these; a good replication would.</div></details>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 03</span><span>·</span><span>answered in Week 4</span></div>
+      <h3>Mine a rule</h3>
+      <p>Given 60 failed rollouts with verifier scores, cluster the failures into at most five
+      classes <em>without</em> using the task's gold answer. For each class, write one rule that
+      would have prevented it, in the imperative, under 25 words.</p>
+      <p>Then measure your rules: apply them as a checklist to 30 <em>successful</em> rollouts
+      and count how many they would have wrongly blocked. A rule that fires on successes is a
+      rule that will hurt.</p>
+      <div class="meta">This is the exact loop the paper's evolution agent runs for three rounds.
+      You are doing one round by hand so you can feel where it cheats.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var proposals = [
+    {id:1, text:"prints sheet dimensions, exits 0", type:"ok", blockedBy:null, note:"Productive exploration."},
+    {id:2, text:"\"I will now write the computed values into column D.\"  (no tool call)", type:"stall", blockedBy:"empty", note:"Intent without action. Burned a turn."},
+    {id:3, text:"bulk write over D2:D19, including the pre-filled example at D2", type:"prefill", blockedBy:"prefill", note:"Silently destroys the specification."},
+    {id:4, text:"finish — no file saved anywhere in the output directory", type:"output", blockedBy:"output", note:"Nothing to grade. Verifier would return 0."},
+    {id:5, text:"finish — answer range D3:D19 is entirely empty", type:"range", blockedBy:"range", note:"The write went to the wrong sheet."}
+  ];
+  var on = {empty:true, output:true, range:true, prefill:true};
+  var out = document.getElementById("guard-out");
+  var verdict = document.getElementById("guard-verdict");
+
+  function render(){
+    var blocked = 0, executed = 0;
+    var rows = proposals.map(function(p){
+      var isBlocked = p.blockedBy && on[p.blockedBy];
+      if (isBlocked) blocked++; else executed++;
+      var v = isBlocked
+        ? '<span class="dn">blocked by '+p.blockedBy+'_guard</span>'
+        : (p.type === "ok" ? '<span class="up">executes</span>' : '<span style="color:var(--amber)">executes silently</span>');
+      return '<tr><td class="n">'+p.id+'</td>'
+        + '<td style="font-size:12.5px;color:#d3cec1">'+p.text+'</td>'
+        + '<td style="font-size:11.5px">'+v+'</td>'
+        + '<td style="font-size:11.5px;color:var(--dim)">'+p.note+'</td></tr>';
+    }).join("");
+    out.innerHTML = '<div class="tw"><table><thead><tr><th class="n">t</th><th>Proposal</th><th>Control flow</th><th>Consequence</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    var score = on.prefill && on.range && on.output ? 1.0 : (on.range || on.output ? 0.0 : 0.0);
+    verdict.innerHTML = 'Guards active: <b>'+Object.keys(on).filter(function(k){return on[k];}).length+'/4</b>. '
+      + blocked+' proposals blocked, '+executed+' executed. '
+      + (score === 1.0
+          ? '<span class="up">Episode ends with a verified deliverable: the example cell untouched, the answer range populated, the file present.</span>'
+          : '<span class="dn">Episode ends "cleanly" and the verifier returns 0.0 — a poisoned trajectory: it looks like a completion.</span>');
+  }
+  document.querySelectorAll("#guard-controls [data-g]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var g = b.getAttribute("data-g");
+      on[g] = !on[g];
+      b.classList.toggle("on", on[g]);
+      b.setAttribute("aria-pressed", String(on[g]));
+      render();
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>

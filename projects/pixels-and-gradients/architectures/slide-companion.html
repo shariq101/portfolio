@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The lecture, slide by slide · Pixels & Gradients</title>
+<meta name="description" content="Every one of the forty architecture slides explained in order — what it shows, the arithmetic behind it, and the design lesson it teaches.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="slide-companion" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link active" href="../architectures/slide-companion.html" aria-current="page"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Architectures · chapter eighteen</div><h1>The lecture, slide by slide</h1><p class="standfirst">Every one of the forty architecture slides explained in order — what it shows, the arithmetic behind it, and the design lesson it teaches.</p><div class="chips"><span class="chip part">Part IV · Architectures</span><span class="chip">32 min read</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>This chapter is a companion to the forty-slide deck, not a replacement for the preceding chapters. It walks the deck in order and explains what each slide is doing, which numbers are on it, how those numbers are derived, and what design lesson the slide teaches. When a slide compresses an argument into a diagram, the companion expands the argument; when it prints a number, the companion checks it.</p>
+<p>Read the chapter first for the full derivations, then use this companion to connect the deck's sequence to the course's argument. The page numbers are the PDF page numbers used in the source map.</p>
+<h2 id="18-1-framing-slides-1-2">18.1 Framing: slides 1–2</h2>
+<h3 id="slide-1-title">Slide 1 · Title</h3>
+<p>The deck is Lecture 2 of <em>Machine Learning for Computer Vision</em>, "CNN architectures", by Samuele Salti. The title is deliberately broad: the lecture is not a catalogue of networks but a sequence of design ideas, each introduced by the problem the previous idea could not solve.</p>
+<p>The course treats the deck as a spine. The forty slides name the architectures; the chapters derive the arithmetic and the design constraints behind them. This companion is the bridge between the two: for each slide, what is on it, what it assumes, and what it leaves out.</p>
+<h3 id="slide-2-ilsvrc-error-rate-evolution">Slide 2 · ILSVRC error-rate evolution</h3>
+<p>The slide plots the ILSVRC top-5 error rate from 2010 to 2017: 28.1, 25.8, 16.4 (AlexNet), 11.7 (ZFNet), 7.4 (VGG) and 6.7 (Inception-v1) in 2014, 3.6 (ResNet) in 2015, 3.03 (ResNeXt) in 2016, 2.30 (SENet) in 2017. The asterisk is essential: the results are based on ensembles and, sometimes, heavy test-time augmentation. The single-model numbers are worse.</p>
+<p>The arithmetic of the curve is a halving every two to three years, not a smooth exponential. From 16.4 to 3.6 is a 4.6× reduction in error over three years; from 3.6 to 2.30 is a 1.57× reduction over two years. The easy gains came from depth and data; the later gains came from better blocks, better training, and ensembles.</p>
+<p>The design lesson is that a benchmark curve is a <strong>systems</strong> curve. It combines architecture, data, augmentation, training recipe, and ensemble strategy. Reading it as "architecture X is 2% better" is a category error unless the budget and recipe are matched. Every later table in the lecture inherits this caveat.</p>
+<h2 id="18-2-inception-slides-3-4-and-8">18.2 Inception: slides 3–4 and 8</h2>
+<h3 id="slide-3-inception-v1-googlenet">Slide 3 · Inception v1 (GoogLeNet)</h3>
+<p>The slide shows the network's three parts: a stem that reduces the input, a stack of nine Inception modules, and a global average pool plus classifier. It says "22 trainable layers from input to output" and "about 100 trainable layers overall". The two numbers are a counting convention: 22 treats each composite block as one layer; 100 counts the parallel convolutions inside the nine modules separately.</p>
+<p>The architecture has about 6.8M parameters and 1.5G MACs at 224×224, and it won ILSVRC 2014 with a 6.67% top-5 error as an ensemble. The stem is a 7×7 stride-2 convolution, a max pool, a 3×3 convolution, and another max pool, reducing 224 to 28 before the modules. The head is a global average pool, dropout, and a linear classifier.</p>
+<p>The design lesson is that <strong>width can be bought with branches instead of a wider layer</strong>. A single 3×3 192→256 at 28×28 costs 442,624 parameters and 346.82M MACs; the four-branch module costs 163,696 and 128.34M for the same 256 output channels. The branch structure is a way to spend the channel budget on several scales.</p>
+<h3 id="slide-4-inception-module">Slide 4 · Inception module</h3>
+<p>The slide is the most arithmetic-dense in the deck. Input $28\times28\times192$; four branches; output $28\times28\times256$. Branch 1: 1×1 192→64. Branch 2: 1×1 192→96, then 3×3 96→128 with $P=1$. Branch 3: 1×1 192→16, then 5×5 16→32 with $P=2$. Branch 4: 3×3 max pool with $S=1,P=1$, then 1×1 192→32. The output channels sum to 256.</p>
+<p>The exact ledger is 163,696 parameters and 128.34M MACs (including bias adds, excluding the 1.35M pooling comparisons). The 3×3 branch is 101.33M MACs, 79% of the total; the 5×5 branch is 12.48M, 10%, because its input is reduced to 16 channels. The 5×5 kernel is not the expensive part; the channel count is.</p>
+<p>The design lesson is <strong>channel-budget accounting</strong>. Every branch is sized so the concatenation is 256 channels, and every expensive branch is reduced below its break-even width. The 1×1 after the pool is not optional: without it, the pool branch contributes 192 channels and the output is 416, which raises the next layer's MACs by 289M. The slide's diagram is a budget, not a doodle.</p>
+<h3 id="slide-8-inception-v4-and-inception-resnet-v2">Slide 8 · Inception-v4 and Inception-ResNet-v2</h3>
+<p>The slide says Inception-v4 is "basically a larger Inception-v3 with a more complicated stem", and that the authors tried residual connections around the Inception module. It shows Inception-ResNet-A at 35×35 for fine-scale activations and Inception-ResNet-B at 17×17 for mid-scale activations.</p>
+<p>The arithmetic is the same branch accounting, with a residual addition at the end. When the branch output and the input have the same shape, the shortcut is the identity; when the channel count changes, a 1×1 projection matches it. The residual version trains faster and reaches slightly better accuracy than Inception-v4 at similar cost. The paper also scales the branch output by a small constant (0.1–0.3) before the addition to stabilize training.</p>
+<p>The design lesson is that <strong>residual connections are orthogonal to block design</strong>. Inception's multi-branch structure and ResNet's identity path solve different problems: one is about multi-scale features, the other about optimisation depth. They compose. The residual is not a replacement for the branch; it is a wiring change around it.</p>
+<h2 id="18-3-resnet-slides-5-7">18.3 ResNet: slides 5–7</h2>
+<h3 id="slide-5-residual-networks-resnet-18">Slide 5 · Residual Networks, ResNet-18</h3>
+<p>The slide presents ResNet as a regular design: a stem, four stages of residual blocks, global average pooling, and a classifier. Each stage is a stack of basic blocks; each basic block is two 3×3 convolutions with BN and ReLU; the first block of a stage halves the resolution with stride-2 convolutions and doubles the channels. ResNet-18 is four stages of two blocks, with channels 64, 128, 256, 512.</p>
+<p>The exact ledger is 11,689,512 parameters and 1.814G MACs at 224×224. The stage MACs are 462.4M, 411.0M, 411.0M, 411.0M; the stage parameters are 147,968, 525,568, 2,099,712, 8,393,728. The stem adds 9,536 parameters and 118.0M MACs; the classifier adds 513,000 parameters and 0.5M MACs.</p>
+<p>The design lesson is <strong>regularity as a design principle</strong>. Every stage follows the same rules: stride 2 on the first 3×3, double the channels, identity shortcuts inside the stage. The regularity makes the shape algebra simple and the scaling predictable. ResNet's innovation is not a complicated block; it is a simple block plus a wiring rule that makes depth trainable.</p>
+<h3 id="slide-6-common-variants-on-imagenet">Slide 6 · Common variants on ImageNet</h3>
+<p>The slide lays out ResNet-18, -34, -50, -101, and -152 side by side. ResNet-18 and -34 use basic blocks with counts $[2,2,2,2]$ and $[3,4,6,3]$. ResNet-50 and deeper use bottleneck blocks with counts $[3,4,6,3]$, $[3,4,23,3]$, and $[3,8,36,3]$. The channel widths are 64/128/256/512 for the basic models and 256/512/1024/2048 for the bottleneck models.</p>
+<p>The parameter counts are 11.7M, 21.8M, 25.6M, 44.5M, and 60.2M; the MACs are 1.8G, 3.6G, 4.1G, 7.8G, and 11.5G. The jump from ResNet-34 to ResNet-50 is the bottleneck: 16 more layers for 3.8M more parameters and 0.5G more MACs. The jump from ResNet-50 to ResNet-101 is 17 more bottlenecks, all in stage 3 at 14×14.</p>
+<p>The design lesson is <strong>where to add depth</strong>. Stage 3 at 14×14 has a small spatial area, so a block there costs 16× less than the same block at 56×56. ResNet-101 and -152 add their extra blocks there, not in the early stages. The block counts are a budget allocation, not a symmetric pattern.</p>
+<h3 id="slide-7-bottleneck-residual-block">Slide 7 · Bottleneck residual block</h3>
+<p>The slide compares a standard two-3×3 block with a bottleneck: 1×1 compress, 3×3, 1×1 expand, plus the shortcut. It prints "Total: 36C²HW, 18C²" for the standard block and "Total: 34C²HW, 17C²" for the bottleneck. The notation is the source of endless confusion: the slide's $C$ is the bottleneck's hidden width, and the bottleneck's input/output width is $4C$.</p>
+<p>Read it carefully. The standard block is two 3×3 convolutions at width $C$: $2\cdot9C^2=18C^2$ parameters and $2\cdot18C^2HW=36C^2HW$ FLOPs. The bottleneck is 1×1 $4C\to C$ ($4C^2$), 3×3 $C\to C$ ($9C^2$), 1×1 $C\to4C$ ($4C^2$): $17C^2$ parameters and $34C^2HW$ FLOPs. It has 5.6% fewer parameters and FLOPs than the standard block, but its output is $4C$ wide instead of $C$. The comparison is not equal width; it is "four times the output width at slightly lower cost".</p>
+<p>If you compare at equal output width $C_{\text{out}}=C$, the bottleneck's hidden width is $C/4$ and its cost is $1.0625C^2$, which is 5.9% of the basic block's $18C^2$. Both statements are true, under different baselines. The slide's version emphasizes the width gain; the equal-width version emphasizes the parameter saving. Say which baseline you mean.</p>
+<p>The design lesson is <strong>the bottleneck trades width inside for width outside</strong>. It runs the expensive 3×3 at a quarter of the output width, then expands. The expansion is what lets a 50-layer network have 2048-channel stages without a 2048×2048 3×3.</p>
+<h2 id="18-4-resnext-slides-9-18">18.4 ResNeXt: slides 9–18</h2>
+<h3 id="slide-9-resnext-and-cardinality">Slide 9 · ResNeXt and cardinality</h3>
+<p>The slide introduces the <strong>split-transform-merge</strong> paradigm. Inception modules are effective multi-branch blocks, but they are hand-designed. ResNeXt replaces the hand-designed branches with $G$ parallel branches of width $d$, where $G$ is the <strong>cardinality</strong>. Each branch is 1×1 $4C\to d$, 3×3 $d\to d$, 1×1 $d\to4C$. The total cost is $G(18d^2+16Cd)HW$ in the slide's FLOP convention, or $G(9d^2+8Cd)HW$ in MACs.</p>
+<p>Set the cost equal to the standard bottleneck's $17C^2$ and solve for $d$. For $G=32$ and $4C=256$ ($C=64$), the solution is $d\approx4$; for $4C=512$ ($C=128$), $d\approx8$. The paper's 32×4d and 32×8d blocks match the standard bottleneck's cost within 1%.</p>
+<p>The design lesson is <strong>cardinality is a third scaling axis</strong>. Depth, width, and resolution are the usual axes; ResNeXt adds the number of independent paths at fixed FLOPs. More paths mean more diverse transformations, at the cost of channel communication inside the 3×3.</p>
+<h3 id="slide-10-grouped-convolutions-g-2">Slide 10 · Grouped convolutions, $G=2$</h3>
+<p>The slide shows a 6-channel input, a 2-channel output, and two groups. Group 1 sees the first 3 input channels and produces output channel 1; group 2 sees the last 3 and produces output channel 2. Each group has its own $3\times W_K\times H_K$ kernels. No kernel sees all six channels.</p>
+<p>The arithmetic is direct: a standard convolution would have $2\cdot6=12$ kernels per spatial tap; the grouped version has $2\cdot3=6$. The parameters and MACs are halved. The output shape is unchanged. The groups do not communicate; a 1×1 after the grouped layer is needed to mix channels.</p>
+<p>The design lesson is <strong>grouping is a connectivity constraint, not a shape change</strong>. It partitions the channel dimension, reduces the cost by $G$, and forces a later mixer. The $G=2$ picture is the simplest case of the general rule.</p>
+<h3 id="slide-11-grouped-convolutions-general-case">Slide 11 · Grouped convolutions, general case</h3>
+<p>The slide generalizes: group 1 sees the first $C_{\text{in}}/G$ channels, group $G$ sees the last $C_{\text{in}}/G$, each produces $C_{\text{out}}/G$ output channels. The kernels are $C_{\text{out}}/G\times C_{\text{in}}/G\times W_K\times H_K$ per group. The total is $C_{\text{out}}\times C_{\text{in}}\times W_K\times H_K$ kernels for the standard convolution, and $G$ times fewer for the grouped one.</p>
+<p>The formulas are $K^2C_{\text{in}}C_{\text{out}}/G$ parameters and the same factor $G$ fewer MACs. The shapes are unchanged. The catch is the divisibility constraint: $G$ must divide both $C_{\text{in}}$ and $C_{\text{out}}$, or the framework will round or reject the layer.</p>
+<p>The design lesson is <strong>the saving is exactly $G$, no more</strong>. Grouping does not buy receptive field or resolution; it buys channel sparsity. If you need more expressive spatial filters, grouping is the wrong tool.</p>
+<h3 id="slide-12-resnext-equivalent-formulations">Slide 12 · ResNeXt equivalent formulations</h3>
+<p>The slide shows two parallel branches and writes the algebra: if there are two branches, then $y_k=y_k^{(1)}+y_k^{(2)}+x_k$ for $k=1,\ldots,4C$. Each branch is a 1×1 convolution on a slice of the input, and the sum is the grouped convolution's output. It then stacks the branch activations along depth and writes the result as a 1×1 convolution with $2d$ input channels.</p>
+<p>The algebra is the <strong>linearity of convolution</strong>: splitting the input channels into groups and summing the outputs is the same as one convolution with block-diagonal weights. The nonlinearities between the 1×1 and the 3×3 are what prevent a purely linear reparameterisation; the equivalence is at the level of the linear maps, not the whole block.</p>
+<p>The design lesson is <strong>the grouped convolution is a reparameterisation of the multi-branch block</strong>. You can implement the block as $G$ branches or as one grouped convolution; the forward function is the same (up to the placement of nonlinearities). The implementation choice is about hardware efficiency, not mathematics.</p>
+<h3 id="slide-13-resnext-regular-inception-resnet-block">Slide 13 · ResNeXt ≅ regular Inception-ResNet block</h3>
+<p>The slide places the multi-branch ResNeXt block next to an Inception-ResNet block and says they are approximately equivalent, but ResNeXt has a <strong>regular design</strong>. The Inception block has hand-chosen branch widths and kernel sizes; the ResNeXt block has one branch shape repeated $G$ times.</p>
+<p>The equivalence is structural: both split the channels, apply a spatial transform, and concatenate or sum. The difference is the regularity of the split. A regular split is easier to scale: you can change $G$ or $d$ without redesigning the branch table.</p>
+<p>The design lesson is <strong>regularity beats hand design when you want to scale</strong>. Inception's branch allocation is a point in design space; ResNeXt's cardinality is an axis. The axis is more useful than the point.</p>
+<h3 id="slide-14-resnext-split-activations">Slide 14 · ResNeXt, split activations</h3>
+<p>The slide shows two 1×1 convolutions processing the same input tensor in parallel. It is the "split" step of split-transform-merge: the input is divided into groups, each group is transformed independently.</p>
+<p>The arithmetic is the same as the grouped convolution: each 1×1 sees $C_{\text{in}}/G$ channels and produces $d$ channels. The split is a view, not a copy; a good implementation slices the tensor without materializing a new one.</p>
+<p>The design lesson is <strong>the split is free in FLOPs and expensive in memory layout</strong>. A channel split that is contiguous is cheap; a split that requires a gather is not. This is why grouped convolutions are fast on some layouts and slow on others.</p>
+<h3 id="slide-15-resnext-concatenation">Slide 15 · ResNeXt, concatenation</h3>
+<p>The slide shows the parallel 1×1 branches, each producing $d$ channels, concatenated into a $Gd$-channel tensor. The concatenation is the "merge" step before the next 1×1.</p>
+<p>The arithmetic is $G$ branches × $d$ channels = $Gd$ channels. If the branches are implemented as one 1×1 convolution with $Gd$ output channels, the concatenation is implicit; the split after it recovers the branches. This is the reformulation that makes the block a grouped convolution.</p>
+<p>The design lesson is <strong>concatenation and grouping are dual</strong>. Concatenating $G$ branches is the same as one wider layer followed by a split; grouping is the same as $G$ branches followed by a sum. The choice of which to materialize is an implementation detail.</p>
+<h3 id="slide-16-resnext-as-a-grouped-convolution">Slide 16 · ResNeXt as a grouped convolution</h3>
+<p>The slide shows the final equivalence: the central operation is a grouped convolution with $G$ groups, and the surrounding 1×1 layers are $Gd\to4C$ and $4C\to Gd$. The block becomes three convolutions: 1×1, grouped 3×3, 1×1.</p>
+<p>The arithmetic is $9(Gd)^2/G=9Gd^2$ weights for the grouped 3×3, the same as $G$ separate $d\times d$ branches. The 1×1 layers are $4C\cdot Gd$ and $Gd\cdot4C$. The total matches the branch formulation.</p>
+<p>The design lesson is <strong>the implementation should follow the hardware</strong>. A grouped convolution is one kernel launch; $G$ branches are $G$ launches. The grouped form is usually faster on GPUs, even though the mathematics is the same.</p>
+<h3 id="slide-17-resnext-equivalent-formulations-summary">Slide 17 · ResNeXt equivalent formulations, summary</h3>
+<p>The slide collects the three equivalent forms: $G$ parallel branches, concatenation, and one grouped convolution. It is a summary of slides 12–16, not a new result.</p>
+<p>The arithmetic is the same in all three: $G(8Cd+9d^2)$ MACs and parameters. The equivalence holds for the linear maps; the nonlinearities are placed between the layers, so the block's function is the same if the nonlinearities are placed consistently.</p>
+<p>The design lesson is <strong>there is no single "real" architecture</strong>, only equivalent descriptions. The paper chooses the grouped-convolution description because it is simple and fast. The branch description is useful for understanding; the grouped description is useful for implementing.</p>
+<h3 id="slide-18-results">Slide 18 · Results</h3>
+<p>The slide's result is qualitative: at the same FLOP level, it is better to use more groups, i.e. wider activations. The ResNeXt-101 32×8d improves over ResNet-101 at similar complexity; the ablation shows cardinality helping more than width or depth at fixed FLOPs.</p>
+<p>The arithmetic behind the claim is the cost equation. At fixed $17C^2$ MACs, increasing $G$ forces $d$ down, so each branch is narrower but there are more of them. The total width $Gd$ grows, which is the "wider activations" the slide mentions. The network gets more diverse paths without spending more FLOPs.</p>
+<p>The design lesson is <strong>the best axis depends on the regime</strong>. At small FLOPs, width may matter more; at large FLOPs, cardinality can help. The paper's ablation is the evidence, not a universal law. Test on your budget.</p>
+<h2 id="18-5-squeeze-and-excitation-slides-19-20">18.5 Squeeze-and-excitation: slides 19–20</h2>
+<h3 id="slide-19-squeeze-and-excitation-net-senet">Slide 19 · Squeeze-and-Excitation Net (SENet)</h3>
+<p>The slide defines the SE module. Given a block output $U$ with shape $C\times H\times W$, the squeeze computes $z_c=\frac{1}{HW}\sum_j\sum_i u_c(i,j)$. The excitation computes $s=\sigma(W_2\,\mathrm{ReLU}(W_1z+b_1)+b_2)$ with $W_1\in\mathbb{R}^{(C/r)\times C}$ and $W_2\in\mathbb{R}^{C\times(C/r)}$. The output is $\tilde U_c=s_c u_c$.</p>
+<p>The parameter count is $2C^2/r+C/r+C$. At $C=256,r=16$: 8,464. The MACs are the global average ($HWC$), the two FC layers ($2C^2/r$), and the broadcast multiply ($HWC$): 1.61M at 56×56. The module won ILSVRC 2017 as SE-ResNeXt-154 with a 2.30% top-5 error.</p>
+<p>The design lesson is <strong>global context can be cheap</strong>. A per-channel descriptor and a small MLP cost less than 1% of a block, but they let the block modulate its channels based on the whole image. The squeeze is a global average, not a learned pooling; the excitation is a bottleneck, not a full matrix.</p>
+<h3 id="slide-20-ilsvrc-error-rate-evolution-revisited">Slide 20 · ILSVRC error-rate evolution, revisited</h3>
+<p>The slide repeats the error curve with SENet at 2.30%. It is the end of the supervised ImageNet story the lecture tells: from 28.1% to 2.30% in seven years, with ensembles and test-time augmentation.</p>
+<p>The arithmetic is the same curve as slide 2. The repetition is deliberate: it places SENet at the end of the sequence and invites the question "what next?" The answer in the deck is efficiency and design spaces, not another error-rate record.</p>
+<p>The design lesson is <strong>the benchmark is saturating</strong>. A 2.30% top-5 error is close to the label noise floor; further gains on ILSVRC are not the frontier. The frontier moves to efficiency, transfer, and new tasks. This is why the rest of the lecture is about MobileNet, EfficientNet, NAS, and RegNet, not about another 150-layer ResNet.</p>
+<h2 id="18-6-efficient-blocks-slides-21-25">18.6 Efficient blocks: slides 21–25</h2>
+<h3 id="slide-21-depthwise-separable-convolutions">Slide 21 · Depthwise separable convolutions</h3>
+<p>The slide splits a standard convolution into a depthwise 3×3 (groups = $C$) and a pointwise 1×1. It prints the FLOPs: standard $18C^2HW$, depthwise $18CHW$, pointwise $2C^2HW$. The reduction is</p>
+<div class="eq">$$
+\frac{18C^2}{18C+2C^2}=\frac{18C}{18+2C}=\frac{9C}{9+C},
+$$</div>
+<p>which is 8× at $C=64$ and 8.85× at $C=512$. The slide cites Sifre's PhD thesis, MobileNets, Xception, and ShuffleNet.</p>
+<p>The parameter ratio is the same: standard $9C^2$, depthwise separable $9C+C^2$. At $C=256$, 589,824 versus 67,840, a factor of 8.69. The pointwise layer is $C^2$ of the 67,840; the depthwise is only 2,304.</p>
+<p>The design lesson is <strong>separate filtering from mixing</strong>. The depthwise layer filters each channel; the pointwise layer mixes channels. The factorization is an assumption, but a very effective one on natural images. The cost is a loss of expressiveness and a memory-bound implementation.</p>
+<h3 id="slide-22-bottleneck-residual-blocks-revisited">Slide 22 · Bottleneck residual blocks revisited</h3>
+<p>The slide revisits the ResNet bottleneck: 1×1 compress 4C→C, 3×3 C→C, 1×1 expand C→4C. The text explains that the bottleneck was introduced to increase depth while keeping parameters and FLOPs roughly constant, and that the 3×3 operates in the compressed domain. It warns that this "may result in information loss going through ReLUs".</p>
+<p>The arithmetic is the same 17C² parameters and 34C²HW FLOPs. The compressed 3×3 sees only C channels, a quarter of the output width. The ReLU after the first 1×1 can zero out directions in that compressed space; the expansion cannot recover them.</p>
+<p>The design lesson is <strong>the bottleneck's weakness is its strength</strong>. Compressing before the spatial convolution saves compute, but it can destroy information. The next slide's inverted residual is the response: expand before the spatial convolution, compress after.</p>
+<h3 id="slide-23-inverted-residual-blocks">Slide 23 · Inverted residual blocks</h3>
+<p>The slide shows the inverted residual: 1×1 expand C→tC, depthwise 3×3 tC→tC, 1×1 project tC→C, with a residual around the narrow ends. It cites MobileNetV2. The expansion ratio is $t$; the inner depthwise operates at high width; the projection returns to a low-dimensional linear bottleneck.</p>
+<p>The arithmetic is $2tC^2+9tC$ MACs per spatial position and the same number of parameters. At $t=6$, $12C^2+54C$; compared with two 3×3 at $18C^2$, the ratio is $2/3+3/C$: 71.4% at $C=64$, 67.8% at $C=256$. The block is cheaper than a residual basic block, more expensive than a single 3×3.</p>
+<p>The design lesson is <strong>where you put the spatial filter matters</strong>. ResNet compresses then filters; MobileNetV2 filters then compresses. The inverted order preserves information in the high-dimensional space, at the cost of a wider inner activation. The linear bottleneck (no ReLU after projection) is the second half of the idea.</p>
+<h3 id="slide-24-mobilenet-v2">Slide 24 · MobileNet-v2</h3>
+<p>The slide describes MobileNetV2 as a stack of inverted residuals. The channel count grows slowly, which keeps complexity low; the stem does not need heavy size reduction; the representation is expanded before the classifier. When a block downsamples, stride 2 is applied to the inner 3×3 (ResNet-D trick). When shapes do not match, there is no residual connection.</p>
+<p>The full model has about 3.4M parameters and 300M MACs at 224×224, with 72.0% top-1. The block table has 17 inverted residuals, with expansion 6, output channels 16–320, and a 1×1 320→1280 head before the classifier. The width and resolution multipliers produce the 0.5/0.75/1.0/1.4 family.</p>
+<p>The design lesson is <strong>a mobile network is a channel-budget design, not a shrunken ResNet</strong>. The slow channel growth, the light stem, the linear bottleneck, and the stride placement all follow from the cost of the depthwise block. Changing one without the others breaks the budget.</p>
+<h3 id="slide-25-wide-resnet">Slide 25 · Wide ResNet</h3>
+<p>The slide introduces the widening factor $k$. WRN-50-2 has the same depth as ResNet-50 but twice the channels; WRN-50-k has $256k,512k,1024k,2048k$ channels. It says trading depth for width can give similar performance, and that wider layers are more GPU-friendly.</p>
+<p>The arithmetic: a bottleneck block at width $kC$ has $1.0625(kC)^2=k^2\cdot1.0625C^2$ parameters and MACs. Doubling the width quadruples the block cost; doubling the depth doubles it. At fixed parameters, a wide-shallow network and a deep-narrow network are different allocations of the same budget.</p>
+<p>The design lesson is <strong>depth is not the only axis</strong>. Wide ResNet is the counterexample to "deeper is better"; at equal parameters, width can match depth and train faster on parallel hardware. The right axis depends on the bottleneck: depth helps optimisation and receptive field; width helps capacity and utilization.</p>
+<h2 id="18-7-scaling-slides-26-32">18.7 Scaling: slides 26–32</h2>
+<h3 id="slide-26-model-scaling">Slide 26 · Model scaling</h3>
+<p>The slide introduces the scaling problem: given a baseline network, how should you spend more compute? The three axes are depth, width, and input resolution. The plot shows accuracy versus FLOPs for different scaling strategies; the point is that the strategy matters, not just the budget.</p>
+<p>The arithmetic is the scaling law: FLOPs $\propto d\,w^2\,r^2$. Depth enters linearly, width and resolution quadratically. A 2× increase in any single axis costs 2× (depth), 4× (width), or 4× (resolution). The budget allocation is a choice among these multipliers.</p>
+<p>The design lesson is <strong>scaling is a budget allocation, not a hyperparameter</strong>. The question is not "should I make it bigger?" but "which axis gives the most accuracy per FLOP at this budget?" The answer changes with the baseline and the task.</p>
+<h3 id="slide-27-single-dimension-scaling">Slide 27 · Single-dimension scaling</h3>
+<p>The slide shows three curves: width-only, depth-only, and resolution-only scaling. Accuracy rises quickly and then saturates around 80%, which the text calls "a limitation of single dimension scaling".</p>
+<p>The arithmetic explains the saturation. Depth-only adds layers but not channel capacity; at some point the width is the bottleneck. Width-only adds channels but not receptive field; the network can represent more features at the same scale but not more scales. Resolution-only adds pixels but not capacity; the early layers see more detail, but the later layers cannot combine it.</p>
+<p>The design lesson is <strong>the axes interact</strong>. A single-axis sweep is a useful ablation, not a scaling strategy. The saturation is the signal that the other axes are limiting.</p>
+<h3 id="slide-28-compound-scaling">Slide 28 · Compound scaling</h3>
+<p>The slide quotes the EfficientNet argument: higher resolution needs more depth so the larger receptive field can capture similar features, and more width so the network can represent finer patterns. The three axes are not independent.</p>
+<p>The arithmetic is the interaction. If you double the resolution, the receptive field in pixels must double to cover the same object; that means more depth. The number of pixels quadruples; that means more width to represent the detail. Scaling only resolution leaves the network under-parameterized for the new input.</p>
+<p>The design lesson is <strong>scale the axes together</strong>. Compound scaling is a heuristic, but it is a principled one: it allocates the budget to the axes that support each other. The alternative, scaling one axis until it saturates, wastes the budget.</p>
+<h3 id="slide-29-compound-scaling-coefficient">Slide 29 · Compound scaling coefficient</h3>
+<p>The slide defines $d=\alpha^\phi$, $w=\beta^\phi$, $r=\gamma^\phi$, with $\alpha\beta^2\gamma^2\approx2$ and $\alpha,\beta,\gamma\ge1$. It explains that $\phi$ represents additional compute; $\alpha,\beta,\gamma$ are found by grid search at $\phi=1$. It notes that FLOPs scale linearly with depth but quadratically with width and resolution, so the constraint makes FLOPs grow as $2^\phi$.</p>
+<p>The arithmetic: $(1.2)(1.1)^2(1.15)^2=1.2\cdot1.21\cdot1.3225=1.920$. At $\phi=7$, the predicted FLOPs are $2^7=128$; the actual is $1.92^7=96.3$, which is 75% of the target. The B7/B0 ratio is about 95×, not 128×. The discrepancy is the coefficient product, not a measurement error.</p>
+<p>The design lesson is <strong>the constraint is an approximation</strong>. The coefficients are chosen to hit the budget at $\phi=1$, and the error compounds. A real family adjusts the coefficients or the rounding. The power law is a model of the convolutional body, not an exact description of the network.</p>
+<h3 id="slide-30-scaling-resnets-and-mobilenets">Slide 30 · Scaling ResNets and MobileNets</h3>
+<p>The slide shows the compound scaling applied to ResNet and MobileNet baselines, not just EfficientNet. The point is that the rule is not specific to one architecture; it is a way to spend a budget.</p>
+<p>The arithmetic is the same $d w^2 r^2$ law. The baseline's FLOPs and the target budget determine $\phi$; the coefficients determine the split. The absolute accuracy depends on the baseline, but the relative gain from compound scaling is consistent.</p>
+<p>The design lesson is <strong>separate the scaling rule from the block</strong>. EfficientNet's block was found by NAS, but the scaling rule is a general budget allocation. You can apply it to a ResNet or a MobileNet; the block determines the accuracy at a given budget, and the rule determines how to grow it.</p>
+<h3 id="slide-31-efficientnet-b0">Slide 31 · EfficientNet-B0</h3>
+<p>The slide presents B0's block table: MBConv with expansion ratio $t$, kernel sizes 3 or 5, SE add-ons, and channels 16–320. It says B0 was found by NAS, perturbing a MobileNetV2-like model.</p>
+<p>The arithmetic: B0 has 5.3M parameters and 0.39G FLOPs at 224, with 77.1% top-1. The MBConv block is an inverted residual with SE and Swish; the kernel size alternates 3 and 5, with the 5×5 at lower resolutions where the receptive field is cheap. The SE ratio is 0.25 (4× reduction).</p>
+<p>The design lesson is <strong>the block vocabulary is small</strong>. B0 is a stack of one block type with a few kernel sizes and expansion ratios. The NAS searched the arrangement, not a new operation. A good design space can be simple.</p>
+<h3 id="slide-32-scaling-up-efficientnet-b0">Slide 32 · Scaling up EfficientNet-B0</h3>
+<p>The slide shows B1–B7, scaled from B0 with the compound coefficients. The resolutions run 240–600; the parameters 7.8M–66M; the FLOPs 0.69G–37G; the top-1 79.1–84.3.</p>
+<p>The arithmetic is the scaling table. B7 is 12.5× the parameters of B0 and 95× the FLOPs; the accuracy gain is 7.2 points. The diminishing returns are visible: B0→B1 gains 2.0 points for 1.8× FLOPs; B6→B7 gains 0.3 points for 1.95× FLOPs. The last doubling is expensive.</p>
+<p>The design lesson is <strong>the accuracy–compute curve is concave</strong>. At the frontier, each additional point costs more. The right model is the one that meets the latency/accuracy constraint, not the largest one in the family.</p>
+<h2 id="18-8-nas-and-design-spaces-slides-33-37">18.8 NAS and design spaces: slides 33–37</h2>
+<h3 id="slide-33-neural-architecture-search-helps">Slide 33 · Neural Architecture Search helps…</h3>
+<p>The slide explains NAS: a controller outputs architectures, the architectures are trained and evaluated, the controller is updated with a gradient, and it learns to output better architectures. It cites Zoph &amp; Le (2017) and MnasNet (2019).</p>
+<p>The arithmetic is the search cost: each candidate requires a training run, so the budget is enormous. Later methods share weights across candidates, use differentiable relaxations (DARTS), or search at small scale and transfer. MnasNet adds a latency term to the reward, so the search is platform-aware.</p>
+<p>The design lesson is <strong>NAS is an optimiser, not an oracle</strong>. It finds a point in a search space; the quality of the point depends on the space, the reward, and the budget. It does not, by itself, tell you why the point is good.</p>
+<h3 id="slide-34-but-it-does-not-enable-human-learning">Slide 34 · …but it does not enable "human" learning</h3>
+<p>The slide's criticism: NAS returns a single network tuned to a specific setting, and it is hard to extract guiding principles. RegNet proposes to design <strong>design spaces</strong> instead of individual networks: a design space is a population of architectures; you sample models and compare distributions, not points.</p>
+<p>The arithmetic is statistical: a distribution of 500 models gives a stable estimate of the space's quality; a single model's accuracy is noisy. The EDF is the tool: $F(e)=\frac{1}{n}\sum_i\mathbf{1}[e_i&lt;e]$.</p>
+<p>The design lesson is <strong>the object of study should be the space, not the model</strong>. A good space produces good models reliably; a lucky model from a bad space is not a recipe. This is the shift from architecture design to design-space design.</p>
+<h3 id="slide-35-regnet-structure-and-the-x-blocks">Slide 35 · RegNet structure and the X blocks</h3>
+<p>The slide shows the RegNet skeleton: stem, four stages, head. The per-stage parameters are depth $d_i$, width $w_i$, groups $g_i$, and bottleneck ratio $b_i$. The X block is a residual bottleneck with a grouped 3×3.</p>
+<p>The arithmetic is a generalization of ResNet: the stage widths follow a quantized linear rule, $w_i=w_0+w_a i$ rounded to multiples of 8; the depths and groups are sampled under constraints. The design space is the set of all such configurations.</p>
+<p>The design lesson is <strong>regularity plus a small number of parameters</strong>. RegNet does not search a free-form graph; it searches a family of regular stage layouts. The regularity makes the space interpretable and the models fast.</p>
+<h3 id="slide-36-tools-for-design-space-design">Slide 36 · Tools for design-space design</h3>
+<p>The slide defines the error EDF and the low-compute proxy: sample 500 models, train each at 400M MACs for 10 epochs, and compare distributions. It notes that 100 models at 400MF for 10 epochs is roughly the same FLOPs as one ResNet-50 at 4GF for 100 epochs.</p>
+<p>The arithmetic: $100\times400\text{M}\times10=400\text{G}$ MAC-epochs; $4\text{G}\times100=400\text{G}$. The proxy is cheap because each model is small and trained briefly. The risk is that the ranking at 400MF may not transfer to 4GF; the paper validates the ranking at larger scale.</p>
+<p>The design lesson is <strong>use a cheap proxy, then validate</strong>. A design-space study needs many models; training each at full scale is impossible. The proxy makes the distribution measurable, and the validation checks that the ranking is not an artifact of the low-fidelity regime.</p>
+<h3 id="slide-37-results">Slide 37 · Results</h3>
+<p>The slide's claims: RegNets improve over ResNet/ResNeXt at the same memory/FLOPs; at the same FLOPs, RegNet models get similar accuracy to EfficientNets but are faster in training and inference; the training recipe differs from EfficientNet's.</p>
+<p>The arithmetic is a matched-budget comparison. The models are compared at the same FLOPs, not the same parameters; the latency claim is measured on the target hardware, not inferred from FLOPs. The recipe difference is a confound: the models were not trained identically.</p>
+<p>The design lesson is <strong>a matched budget is necessary but not sufficient</strong>. You also need a matched recipe, a matched measurement protocol, and a downstream task. The RegNet result is strong because it controls the budget and measures latency; it is not a universal ranking.</p>
+<h2 id="18-9-industry-and-frontier-slides-38-40">18.9 Industry and frontier: slides 38–40</h2>
+<h3 id="slide-38-tesla-occupancy-network">Slide 38 · Tesla Occupancy Network</h3>
+<p>The slide shows Tesla's Occupancy Network, an industry system that predicts a 3D occupancy volume from multi-camera video. The architecture is a backbone plus a temporal fusion plus a 3D head; the details are in the talk, not the slide.</p>
+<p>The arithmetic is different from ImageNet classification: the output is a voxel grid or a set of queries, the input is multi-camera video, and the latency budget is a car's perception cycle. The backbone is chosen for latency and robustness, not top-1 accuracy.</p>
+<p>The design lesson is <strong>the deployment constraint drives the architecture</strong>. A occupancy network is not a ResNet with a different head; it is a system with a latency budget, a sensor suite, and a safety requirement. The block choice is downstream of those constraints.</p>
+<h3 id="slide-39-occupancy-network-detail">Slide 39 · Occupancy network detail</h3>
+<p>The slide shows a detail of the occupancy network's architecture. The exact layers are less important than the pattern: a 2D backbone extracts features from each camera, a temporal module fuses frames, and a 3D decoder produces the occupancy volume.</p>
+<p>The arithmetic is a reminder of scale: multi-camera images at high resolution, a backbone at several scales, and a 3D volume at inference. The memory and latency budgets are much tighter than a data-center benchmark.</p>
+<p>The design lesson is <strong>multi-scale features and temporal fusion are architecture choices</strong>. The backbone's stage resolutions, the neck's feature pyramid, and the fusion's temporal window are all part of the design. The block is only one layer of the system.</p>
+<h3 id="slide-40-where-to-go-from-here">Slide 40 · Where to go from here</h3>
+<p>The slide lists EfficientNetV2, RegNet, ConvNeXt, and ConvNeXt V2. These are the next readings: EfficientNetV2 improves training speed and parameter efficiency; RegNet formalizes design spaces; ConvNeXt modernizes the convnet with transformer-inspired choices; ConvNeXt V2 adds GRN and self-supervised pretraining.</p>
+<p>The arithmetic of the frontier is the same arithmetic: parameters, MACs, memory, latency. The new papers change the block and the training recipe, not the accounting. If you can count a block, you can read the paper's table and see what is being compared.</p>
+<p>The design lesson is <strong>the field moves from blocks to spaces to recipes</strong>. The durable skill is not memorizing the latest block; it is being able to place a new block in the budget space, count it, and design a controlled comparison. That is what the next chapter is for.</p>
+<h2 id="18-10-what-the-deck-teaches-in-one-page">18.10 What the deck teaches, in one page</h2>
+<p>The forty slides tell a coherent story:</p>
+<ol><li><strong>Inception</strong> buys width with branches and 1×1 reductions. The block is a channel budget.</li><li><strong>ResNet</strong> buys depth with identity shortcuts and a regular stage design. The block is a wiring rule.</li><li><strong>The bottleneck</strong> buys width at the output without a full-width 3×3. The block is a compression.</li><li><strong>ResNeXt</strong> buys diversity with cardinality. The block is a grouped convolution.</li><li><strong>SENet</strong> buys global context with a cheap channel gate. The block is an attention module.</li><li><strong>Depthwise separable</strong> buys efficiency by splitting filtering and mixing. The block is a factorization.</li><li><strong>MobileNetV2</strong> buys information preservation by inverting the bottleneck. The block is an expansion.</li><li><strong>Wide ResNet</strong> buys capacity with width. The block is a scaling axis.</li><li><strong>EfficientNet</strong> buys accuracy per FLOP with compound scaling. The family is a budget allocation.</li><li><strong>NAS and RegNet</strong> buy design knowledge with search and distributions. The object is the space.</li><li><strong>ConvNeXt</strong> buys modern training ideas for the convnet. The block is a hybrid of conventions.</li></ol>
+<p>The arithmetic is the common language. Every one of these ideas can be written as a parameter count, a MAC count, and a shape table. If you can do that, you can compare them without being fooled by the diagram.</p>
+<h2 id="18-11-exercises">18.11 Exercises</h2>
+<p><strong>★ 1.</strong> Pick any slide from 3–7 and reproduce its main number from the formulas in Chapters 14–16. Which convention did the slide use?</p>
+<p><strong>★ 2.</strong> Slide 7 prints 36C²HW for the standard block and 34C²HW for the bottleneck. Reconcile these with the 5.9% figure in Chapter 16. What is the difference in baseline?</p>
+<p><strong>★★ 3.</strong> Slide 21 prints the depthwise ratio $18C/(18+2C)$. Derive it from the MAC formulas. Why is the ratio independent of the input channel count when $C_{\text{in}}=C_{\text{out}}$?</p>
+<p><strong>★★ 4.</strong> Slide 29 claims FLOPs grow as $2^\phi$ but the coefficients give 1.92. Compute the ratio at $\phi=1,3,7$ and explain why the paper still uses the rule.</p>
+<p><strong>★★★ 5.</strong> Slides 33–37 move from NAS to design spaces. Write a one-page comparison of the two paradigms: what is the object, what is the evidence, and what is the cost?</p>
+<p><strong>★★★ 6.</strong> Take a slide's architecture and write its shape-algebra table from input to classifier. Count the parameters and MACs per stage. Where does the slide's diagram hide a cost?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#18-1-framing-slides-1-2">18.1 Framing: slides 1–2</a><a class="toc-h3" href="#slide-1-title">Slide 1 · Title</a><a class="toc-h3" href="#slide-2-ilsvrc-error-rate-evolution">Slide 2 · ILSVRC error-rate evolution</a><a class="toc-h2" href="#18-2-inception-slides-3-4-and-8">18.2 Inception: slides 3–4 and 8</a><a class="toc-h3" href="#slide-3-inception-v1-googlenet">Slide 3 · Inception v1 (GoogLeNet)</a><a class="toc-h3" href="#slide-4-inception-module">Slide 4 · Inception module</a><a class="toc-h3" href="#slide-8-inception-v4-and-inception-resnet-v2">Slide 8 · Inception-v4 and Inception-ResNet-v2</a><a class="toc-h2" href="#18-3-resnet-slides-5-7">18.3 ResNet: slides 5–7</a><a class="toc-h3" href="#slide-5-residual-networks-resnet-18">Slide 5 · Residual Networks, ResNet-18</a><a class="toc-h3" href="#slide-6-common-variants-on-imagenet">Slide 6 · Common variants on ImageNet</a><a class="toc-h3" href="#slide-7-bottleneck-residual-block">Slide 7 · Bottleneck residual block</a><a class="toc-h2" href="#18-4-resnext-slides-9-18">18.4 ResNeXt: slides 9–18</a><a class="toc-h3" href="#slide-9-resnext-and-cardinality">Slide 9 · ResNeXt and cardinality</a><a class="toc-h3" href="#slide-10-grouped-convolutions-g-2">Slide 10 · Grouped convolutions, G=2</a><a class="toc-h3" href="#slide-11-grouped-convolutions-general-case">Slide 11 · Grouped convolutions, general case</a><a class="toc-h3" href="#slide-12-resnext-equivalent-formulations">Slide 12 · ResNeXt equivalent formulations</a><a class="toc-h3" href="#slide-13-resnext-regular-inception-resnet-block">Slide 13 · ResNeXt ≅ regular Inception-ResNet block</a><a class="toc-h3" href="#slide-14-resnext-split-activations">Slide 14 · ResNeXt, split activations</a><a class="toc-h3" href="#slide-15-resnext-concatenation">Slide 15 · ResNeXt, concatenation</a><a class="toc-h3" href="#slide-16-resnext-as-a-grouped-convolution">Slide 16 · ResNeXt as a grouped convolution</a><a class="toc-h3" href="#slide-17-resnext-equivalent-formulations-summary">Slide 17 · ResNeXt equivalent formulations, summary</a><a class="toc-h3" href="#slide-18-results">Slide 18 · Results</a><a class="toc-h2" href="#18-5-squeeze-and-excitation-slides-19-20">18.5 Squeeze-and-excitation: slides 19–20</a><a class="toc-h3" href="#slide-19-squeeze-and-excitation-net-senet">Slide 19 · Squeeze-and-Excitation Net (SENet)</a><a class="toc-h3" href="#slide-20-ilsvrc-error-rate-evolution-revisited">Slide 20 · ILSVRC error-rate evolution, revisited</a><a class="toc-h2" href="#18-6-efficient-blocks-slides-21-25">18.6 Efficient blocks: slides 21–25</a><a class="toc-h3" href="#slide-21-depthwise-separable-convolutions">Slide 21 · Depthwise separable convolutions</a><a class="toc-h3" href="#slide-22-bottleneck-residual-blocks-revisited">Slide 22 · Bottleneck residual blocks revisited</a><a class="toc-h3" href="#slide-23-inverted-residual-blocks">Slide 23 · Inverted residual blocks</a><a class="toc-h3" href="#slide-24-mobilenet-v2">Slide 24 · MobileNet-v2</a><a class="toc-h3" href="#slide-25-wide-resnet">Slide 25 · Wide ResNet</a><a class="toc-h2" href="#18-7-scaling-slides-26-32">18.7 Scaling: slides 26–32</a><a class="toc-h3" href="#slide-26-model-scaling">Slide 26 · Model scaling</a><a class="toc-h3" href="#slide-27-single-dimension-scaling">Slide 27 · Single-dimension scaling</a><a class="toc-h3" href="#slide-28-compound-scaling">Slide 28 · Compound scaling</a><a class="toc-h3" href="#slide-29-compound-scaling-coefficient">Slide 29 · Compound scaling coefficient</a><a class="toc-h3" href="#slide-30-scaling-resnets-and-mobilenets">Slide 30 · Scaling ResNets and MobileNets</a><a class="toc-h3" href="#slide-31-efficientnet-b0">Slide 31 · EfficientNet-B0</a><a class="toc-h3" href="#slide-32-scaling-up-efficientnet-b0">Slide 32 · Scaling up EfficientNet-B0</a><a class="toc-h2" href="#18-8-nas-and-design-spaces-slides-33-37">18.8 NAS and design spaces: slides 33–37</a><a class="toc-h3" href="#slide-33-neural-architecture-search-helps">Slide 33 · Neural Architecture Search helps…</a><a class="toc-h3" href="#slide-34-but-it-does-not-enable-human-learning">Slide 34 · …but it does not enable "human" learning</a><a class="toc-h3" href="#slide-35-regnet-structure-and-the-x-blocks">Slide 35 · RegNet structure and the X blocks</a><a class="toc-h3" href="#slide-36-tools-for-design-space-design">Slide 36 · Tools for design-space design</a><a class="toc-h3" href="#slide-37-results">Slide 37 · Results</a><a class="toc-h2" href="#18-9-industry-and-frontier-slides-38-40">18.9 Industry and frontier: slides 38–40</a><a class="toc-h3" href="#slide-38-tesla-occupancy-network">Slide 38 · Tesla Occupancy Network</a><a class="toc-h3" href="#slide-39-occupancy-network-detail">Slide 39 · Occupancy network detail</a><a class="toc-h3" href="#slide-40-where-to-go-from-here">Slide 40 · Where to go from here</a><a class="toc-h2" href="#18-10-what-the-deck-teaches-in-one-page">18.10 What the deck teaches, in one page</a><a class="toc-h2" href="#18-11-exercises">18.11 Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../architectures/efficient.html"><span class="pager-dir">← Previous</span><span class="pager-title">Efficient architectures and design spaces</span></a>
+        <a class="pager next" href="../architectures/design-recipe.html"><span class="pager-dir">Next →</span><span class="pager-title">The design recipe</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base vs Instruct — Neuron Function Atlas</title>
+<meta name="description" content="Session 4 of the Qwen2.5-3B neuron study: the same prompts through base and Instruct, per-neuron firing density compared with a paired permutation null, a split-half check and a layer-norm gain control.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="diff">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 25 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">3B · session 4</span>
+      <p>The same 1,100 prompts through <code>Qwen2.5-3B</code> and <code>Qwen2.5-3B-Instruct</code>, neuron by neuron.</p>
+      <p>37k prompt tokens, not the protocol's 3M: the diff is reported at the sample measured, with the shortfall stated.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">11 · base ↔ instruct (E7.1)</p>
+      <h1>What instruction tuning changed, neuron by neuron.</h1>
+      <p class="lede">One corpus pass per checkpoint on the same prompts, so every token position is its own control. The unit is firing density — the share of real positions where a neuron's activation is above zero — filtered by a paired sign-flip null, a split-half stability check and a 2-point effect floor, then tested against the layer-norm gain control the stage gate requires.</p>
+
+      <div class="note-box blue">
+        <div class="h">Three things this page will not do</div>
+        <p><b>It will not call a shift a feature.</b> A diff neuron is a neuron whose firing density moved; whether the change is a feature that instruction tuning added is exactly what E7.2, not run here, would test.</p>
+        <p><b>It will not report refusal neurons.</b> The base checkpoint was never trained to refuse, so the refusal rows have no base-side behaviour to subtract. Recorded as not measurable, not as a null.</p>
+        <p><b>It will not pretend the sample is the protocol's.</b> The design asks for 3M tokens per checkpoint; the offline corpus gives 37k. The statistics are exact for what was measured and silent about rare inputs.</p>
+      </div>
+
+      <div class="stats" id="diff-head" aria-label="Headline numbers"></div>
+      <div class="chips" id="diff-verdict" style="margin-top:14px"></div>
+
+      <h2>1 · Where the shift lives</h2>
+      <p>Bars are diff neurons per layer after the null, the split-half check and the effect floor. The line is the layer's residual-stream gain — the change the gate has to rule out before a diff counts. Hover a bar for its null threshold and strict count.</p>
+      <div class="chart" id="diff-layers"></div>
+      <p class="caption" id="diff-layers-cap"></p>
+
+      <h2>2 · The largest shifts</h2>
+      <p>Ranked by |Δ firing density|. Click a row for the three prompts that moved most, with both checkpoints' densities on the identical text.</p>
+      <div id="diff-top"></div>
+      <div id="diff-detail" class="detail"></div>
+
+      <h2>3 · Which behaviour moved</h2>
+      <p>The eight battery tasks, measured on both checkpoints: mean |Δ density| across the layer's neurons at four sampled layers. A task whose bar is absent moved nothing on this sample.</p>
+      <div id="diff-tasks" class="taskgrid"></div>
+
+      <h2>4 · What ran, what did not</h2>
+      <div id="diff-ledger"></div>
+      <p class="caption">The run ledger is in <a href="ledger.html">Ledger</a>; the numbers behind this page are in <a href="data/diff.json">data/diff.json</a>, the prose record in <a href="data/RESULTS.md">RESULTS.md</a>.</p>
+
+      <footer class="pfoot">
+        <p>Generated by <code>experiments/build.py</code> from <code>results/run4/diff/activation_diff.json</code>. No number on this page is typed by hand.</p>
+        <p><a href="dictionary.html">Session 3 — the dictionary, the descriptions and the causal clamps →</a></p>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/diff.js"></script>
+</body>
+</html>

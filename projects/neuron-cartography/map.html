@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The map — every neuron, its coverage, and the prompts designed for the rest</title>
+<meta name="description" content="All 116,736 MLP neurons of Qwen2.5-0.5B: coverage at a physical threshold, the sensitivity of that number, the dark neurons, and the prompts found to recruit them.">
+<link rel="stylesheet" href="assets/styles.css?v=3">
+<script src="assets/app.js?v=7"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="index.html">Neuron <span>Cartography</span></a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="map.html">The map</a>
+    <a href="topics.html">Topics</a>
+    <a href="graph.html">Communities</a>
+    <a href="causal.html">Causal tests</a>
+    <a href="polysemy.html">Polysemy</a>
+    <a href="scale.html">3B</a>
+    <a href="method.html">Method</a>
+  </nav>
+  <div class="progress" id="prog"></div>
+</header>
+
+<div class="hero" style="padding-bottom:0">
+  <div class="kicker">01 · coverage</div>
+  <h1 style="max-width:min(22ch,100%)">The map, and the <em>holes</em> in it</h1>
+  <p class="dek">
+    A neuron is <b>recruited</b> by a prompt when its write — activation × the norm of its
+    output direction — is at least 1% of its layer's median MLP write, and is in that
+    neuron's own top 5% of the bank. Coverage asks a weaker question: did that happen at
+    least once?
+  </p>
+</div>
+
+<main>
+  <section class="bleed">
+    <figure>
+      <div class="figcard">
+        <div class="fighead">
+          <span class="figtitle" id="fig1Title">Fig. 1 · coverage of all 116,736 neurons</span>
+          <span class="figsub" id="covSub">—</span>
+        </div>
+        <canvas id="cov" aria-label="Grid of layers by bins of four neurons: teal recruited, rust never recruited"></canvas>
+        <div class="legend">
+          <span><i style="background:#0f6f66"></i>recruited at least once</span>
+          <span><i style="background:#d8a58d"></i>never recruited at τ = 1%</span>
+          <span class="mono">hover for a bin read-out</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="meas">Fig. 1</span> One row per layer, one column per four consecutive
+        neurons. Brightness is the mean peak share in the bin. The map is drawn from the packed
+        raster in the bundle — all 116,736 cells are present, not a sample.
+      </figcaption>
+    </figure>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Recruited</div><div class="v teal" id="kLit">—</div><div class="u">of <span data-fill="coverage.total" data-fmt="int">116,736</span> neurons</div></div>
+      <div class="stat"><div class="k">Never recruited</div><div class="v rust" id="kDark">—</div><div class="u">at the working threshold</div></div>
+      <div class="stat"><div class="k">Material threshold τ</div><div class="v" id="kTau">—</div><div class="u">of the layer's median MLP write</div></div>
+      <div class="stat"><div class="k">Recruitment</div><div class="v" id="kQuant">—</div><div class="u">a neuron's own top fraction of the bank</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="secno">02 · the threshold is part of the result</div>
+    <h2>Coverage is a curve, not a number</h2>
+    <p>
+      "Every neuron fires" is nearly true at τ = <span id="tauLo">0.2%</span> — <span id="litLo">116,735</span> of <span id="totLo">116,736</span> — and false at
+      τ = <span id="tauHi">5%</span>, where <span id="darkHi">55,270</span> neurons are dark. Reporting one number without the curve is how the
+      claim becomes unfalsifiable, so the whole table is here.
+      τ is a share of the layer's median write: 1% means the neuron supplied about one part
+      in a hundred of a typical MLP update at that position.
+    </p>
+    <figure class="bleed">
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">Fig. 2 · peak share per neuron</span>
+          <span class="figsub">log₁₀ share, all 116,736 neurons</span></div>
+        <canvas id="hist" aria-label="Histogram of each neuron's maximum share across the bank"></canvas>
+        <div class="legend"><span><i style="background:#a8481f"></i>the τ = 1% cut</span>
+          <span><i style="background:#0f6f66"></i>neurons above it are recruited</span></div>
+      </div>
+      <figcaption><span class="meas">Fig. 2</span> The median neuron peaks at <span id="medPeak">5.2%</span> of its
+        layer's write, and <span id="midFrac">82%</span> of neurons peak between 0.1% and 10%. The cut at 1% is a stated
+        choice, and the table below shows what moves when it moves.</figcaption>
+    </figure>
+
+    <div class="grid2">
+      <div>
+        <table class="data" id="tauTable">
+          <thead><tr><th>τ (share of layer write)</th><th class="num">recruited</th><th class="num">dark</th><th class="num">coverage</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+        <p class="small" style="margin-top:6px">
+          At 0.2% nearly the whole map is "covered", which is why that number would be
+          uninformative. At 5% half the map is dark, because a 5% share is a loud neuron.
+          1% is the working definition used everywhere else on this site; the mining stage
+          targets exactly the neurons below it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bleed">
+    <div class="secno">03 · the holes</div>
+    <h2><span id="hDark">1,329</span> neurons the bank never reached — and the prompts that reach them</h2>
+    <p style="max-width:var(--col)">
+      A dark neuron is not necessarily dead. For each one, <span id="mSlots">14</span> token slots start at random
+      words; then a discrete search runs: one backward pass gives the gradient of that
+      neuron's activation with respect to the token embeddings, the two positions with the
+      largest gradient norm are scored against every vocabulary token by the first-order
+      prediction <span class="mono">g · (w<sub>v</sub> − w<sub>cur</sub>)</span>, and the top
+      <span id="mCands">3</span> moves are measured. A move is kept only if the <em>measured</em> activation rises.
+      The search never leaves the token manifold, so the sequence the gradient is taken on is
+      the sequence that is measured.
+      <br><br>
+      The first version optimised continuous embeddings and projected each step to the
+      nearest token. It reached a fixed point: every position projected back to the token it
+      started from, so the decoded prompt never changed from one iteration to the next. That is
+      reported because a search stuck at a fixed point looks exactly like a search that found
+      nothing.
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="k">Dark neurons</div><div class="v" id="mDark">—</div><div class="u">never material on <span data-fill="meta.n_prompts" data-fmt="int">963</span> prompts</div></div>
+      <div class="stat"><div class="k">Attempted</div><div class="v" id="mAtt">—</div><div class="u">one search per neuron</div></div>
+      <div class="stat"><div class="k">Recruited</div><div class="v teal" id="mOk">—</div><div class="u">crossed τ on the discovered prompt</div></div>
+      <div class="stat"><div class="k">Coverage after</div><div class="v" id="mCov">—</div><div class="u">of the whole map</div></div>
+      <div class="stat"><div class="k">Specificity</div><div class="v" id="mSpec">—</div><div class="u">target beats a same-layer decoy</div></div>
+    </div>
+
+    <figure>
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">Fig. 3 · where the holes are</span>
+          <span class="figsub" id="mineSub">—</span></div>
+        <canvas id="byLayer" aria-label="Per layer: dark neurons and how many the prompt search recruited"></canvas>
+        <div class="legend"><span><i style="background:#d8a58d"></i>dark at τ</span>
+          <span><i style="background:#0f6f66"></i>recruited by search</span></div>
+      </div>
+      <figcaption><span class="meas">Fig. 3</span> <span id="darkLayerText">—</span></figcaption>
+    </figure>
+
+    <h3 style="max-width:var(--col)">What the search found</h3>
+    <p style="max-width:var(--col)">
+      The prompt is the documentation. Under each one is the per-token ablation: delete a
+      token, re-measure, and report the drop. The tokens with the largest drop are the ones
+      carrying the neuron, and they are frequently not the tokens a human would have guessed.
+    </p>
+    <p style="max-width:var(--col)">
+      <b>They are not sentences, and that is the result.</b> Unconstrained maximisation of one
+      scalar produces word salad: <span class="mono">“<span id="salad">signed he gid我 group Vegas tek(Uri
+      deferred aws Matth tep</span>”</span>. Such a prompt proves the neuron <em>can</em> fire and
+      documents the exact input that fires it; it says nothing about what the neuron means. A
+      neuron reached only by a non-linguistic string is evidence about reachability, not about
+      semantics, and the two are reported separately here.
+    </p>
+    <p style="max-width:var(--col)">
+      The layer split is the sharper finding. <span id="layerSplit">—</span> Near the embedding, a dark neuron is
+      merely quiet and a search can drive it far above the bar; in the last layer its write stays small
+      under every prompt tried, which is what a layer that spreads its output across many
+      small writers should look like.
+    </p>
+    <div class="cards" id="mineCards"></div>
+
+    <h3 style="max-width:var(--col)">The ones that stayed dark</h3>
+    <p style="max-width:var(--col)">
+      Reported rather than hidden: the best attempt for neurons that never crossed τ, with the
+      share it did reach. A neuron that survives five rounds of measured hill-climbing is a
+      candidate for a unit this prompt family cannot reach — not proof that it is unused. The
+      median attempt reaches <span id="medRatio">0.43</span>× of the neuron's bank-wide peak: the search only ever accepts
+      a move that raises the measured activation on its own prompt, but the prompt it finds is
+      rarely the one that fires the neuron hardest anywhere in the bank.
+    </p>
+    <table class="data" id="failTable">
+      <thead><tr><th>layer</th><th class="num">neuron</th><th>best prompt found</th>
+        <th class="num">peak before</th><th class="num">best after</th><th class="num">τ</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section>
+    <div class="secno">04 · what this supports</div>
+    <h2>One claim, one caveat</h2>
+    <p>
+      <b>The claim.</b> On this bank, the map is <span id="c1">—</span> covered, and the
+      uncovered part is reachable: prompt search recruits <span id="c2">—</span> of the dark
+      neurons it attempts, and the prompts are specific — a random neuron in the same layer
+      reaches only <span id="c3">—</span> of τ on the same sentence.
+    </p>
+    <p>
+      <b>The caveat.</b> Coverage is relative to <span data-fill="meta.n_prompts" data-fmt="int">963</span> prompts and one threshold. A neuron
+      recruited here is one whose preferred input exists in this bank; a neuron still dark
+      may answer to something no 14-token word salad can express. The honest statement is
+      about the bank, not about the neuron.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>Neuron Cartography · the map · every number read from <span class="mono" data-bundle>data/bundle.json</span>.</p>
+</footer>
+
+<script>
+(async () => {
+  const B = await boot('map.html');
+  const cov = B.coverage, M = B.mine, m = B.meta;
+  document.title = `The map — ${fmt(cov.total, 0)} neurons, coverage, and the prompts designed for the rest`;
+  $('#fig1Title').textContent = `Fig. 1 · coverage of all ${fmt(cov.total, 0)} neurons`;
+  const tt = cov.tau_table || [];
+  if (tt.length) {
+    const lo = tt[0], hi = tt[tt.length - 1];
+    $('#tauLo').textContent = pct(lo.tau, 1);
+    $('#litLo').textContent = fmt(lo.lit, 0);
+    $('#totLo').textContent = fmt(lo.frac ? lo.lit / lo.frac : cov.total, 0);
+    $('#tauHi').textContent = pct(hi.tau, 1);
+    $('#darkHi').textContent = fmt(hi.dark, 0);
+  }
+  const ps = peakStats(cov);
+  $('#medPeak').textContent = pct(ps.median, 1);
+  $('#midFrac').textContent = pct(ps.midFrac, 0);
+  $('#hDark').textContent = fmt(cov.dark, 0);
+  const Ls = cov.layers || [];
+  if (Ls.length) {
+    const worst = Ls.reduce((a, b) => (b.dark > a.dark ? b : a), Ls[0]);
+    const share = worst.dark + worst.lit ? worst.dark / (worst.dark + worst.lit) : 0;
+    const last = Ls[Ls.length - 1];
+    $('#darkLayerText').textContent = `The dark neurons are not evenly spread. L${worst.layer} holds the most — ` +
+      `${fmt(worst.dark, 0)} of the ${fmt(cov.dark, 0)}, or ${pct(worst.dark / (cov.dark || 1), 0)} of the dark set — ` +
+      `where ${pct(share, 0)} of that layer's neurons fall below the ${pct(m.tau, 0)} bar; the mean write there is ` +
+      `${pct(worst.mean_share, 1)} of the layer's median.` +
+      (last.layer !== worst.layer ? ` The last layer, L${last.layer}, holds ${fmt(last.dark, 0)}.` : '') +
+      ` A single global “${pct(cov.frac, 0)} covered” hides this; the per-layer view is the honest one.`;
+  }
+  $('#covSub').textContent = `${cov.total.toLocaleString()} neurons · ${cov.raster.cols} bins × ${m.n_layers} layers`;
+  $('#kLit').textContent = pct(cov.frac);
+  $('#kDark').textContent = fmt(cov.dark, 0);
+  $('#kTau').textContent = pct(m.tau, 1);
+  $('#kQuant').textContent = 'top ' + Math.round((1 - m.quantile) * 100) + '%';
+
+  // ---- coverage field
+  const r = cov.raster, cols = r.cols, rows = r.rows;
+  const bits = b64bits(r.lit, cols * rows), frac = b64bytes(r.frac), mag = b64bytes(r.mag);
+  const off = document.createElement('canvas'); off.width = cols; off.height = rows;
+  const ic = off.getContext('2d'), im = ic.createImageData(cols, rows);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const i = y * cols + x, o = i * 4, g = mag[i] / 255;
+    let col;
+    if (!bits[i]) col = [216, 165, 141];
+    else { const t = 0.30 + 0.70 * g; col = [248 - 209 * t, 244 - 133 * t, 234 - 132 * t]; }
+    im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = 255;
+  }
+  ic.putImageData(im, 0, 0);
+  const cv = $('#cov'), s = setup(cv, 300);
+  s.ctx.imageSmoothingEnabled = false;
+  s.ctx.drawImage(off, 0, 0, cols, rows, 0, 0, s.w, s.h);
+  for (let l = 0; l < rows; l++) if (l % 2 === 0)
+    label(s.ctx, 'L' + l, 3, (l + 1) * s.h / rows - 2, { size: 9, mono: true, color: '#fffdf8' });
+  cv.addEventListener('mousemove', ev => {
+    const b = cv.getBoundingClientRect();
+    const x = Math.floor((ev.clientX - b.left) / b.width * cols);
+    const y = Math.floor((ev.clientY - b.top) / b.height * rows);
+    if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+    const i = y * cols + x, n0 = x * r.step;
+    showTip(ev, `<b>L${y}</b> · neurons ${n0}–${n0 + r.step - 1}<br>` +
+      `${bits[i] ? 'recruited' : 'never recruited'}<br>` +
+      `mean peak share ${((mag[i] / 255) * 5).toFixed(2)}% of layer write`);
+  });
+  cv.addEventListener('mouseleave', hideTip);
+
+  // ---- peak-share histogram
+  const h = cov.share_hist, hc = $('#hist'), hs = setup(hc, 220);
+  const pad = { l: 38, r: 10, t: 10, b: 28 };
+  const logs = h.edges.map(e => Math.log10(e));
+  const counts = h.counts;
+  const mx = Math.max(...counts);
+  const X = v => pad.l + (v - logs[0]) / (logs[logs.length - 1] - logs[0]) * (hs.w - pad.l - pad.r);
+  const Y = c => hs.h - pad.b - (c / mx) * (hs.h - pad.t - pad.b);
+  axis(hs.ctx, pad.l, hs.h - pad.b, hs.w - pad.r, pad.t);
+  counts.forEach((c, i) => {
+    const x0 = X(logs[i]), x1 = X(logs[i + 1]);
+    hs.ctx.fillStyle = logs[i] >= -2 ? 'rgba(15,111,102,.85)' : 'rgba(168,72,31,.8)';
+    hs.ctx.fillRect(x0 + 0.5, Y(c), Math.max(1, x1 - x0 - 1), hs.h - pad.b - Y(c));
+  });
+  const tx = X(-2);
+  hs.ctx.save(); hs.ctx.setLineDash([4, 3]); hs.ctx.strokeStyle = RUST; hs.ctx.beginPath();
+  hs.ctx.moveTo(tx, pad.t); hs.ctx.lineTo(tx, hs.h - pad.b); hs.ctx.stroke(); hs.ctx.restore();
+  label(hs.ctx, 'τ = 1%', tx + 4, pad.t + 10, { size: 10, mono: true, color: RUST });
+  for (const v of [-4, -3, -2, -1, 0]) label(hs.ctx, '10^' + v, X(v), hs.h - pad.b + 14, { align: 'center', size: 10, mono: true });
+  label(hs.ctx, 'neurons', 4, pad.t + 4, { size: 10, mono: true });
+  label(hs.ctx, 'max share of layer write', hs.w - pad.r, hs.h - 6, { align: 'right', size: 10, mono: true });
+
+  // ---- threshold table
+  const tb = $('#tauTable tbody');
+  cov.tau_table.forEach(r2 => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono">${(r2.tau * 100).toFixed(1)}%${r2.tau === m.tau ? ' · working' : ''}</td>` +
+      `<td class="num">${fmt(r2.lit, 0)}</td><td class="num">${fmt(r2.dark, 0)}</td>` +
+      `<td class="num">${pct(r2.frac)}</td>`;
+    tb.appendChild(tr);
+  });
+
+  // ---- mining
+  if (!M) { $('#mineCards').innerHTML = '<p class="small">Mining stage not present in this bundle.</p>'; return; }
+  $('#mDark').textContent = fmt(M.n_dark, 0);
+  $('#mAtt').textContent = fmt(M.n_attempted, 0);
+  $('#mOk').textContent = fmt(M.n_recruited, 0);
+  $('#mCov').textContent = pct(M.coverage_after.frac);
+  $('#mSpec').textContent = pct(M.specificity.frac_target_gt_decoy, 0);
+  $('#mineSub').textContent = `${fmt(M.n_recruited, 0)} recruited of ${fmt(M.n_attempted, 0)} attempted`;
+  $('#mSlots').textContent = M.params ? M.params.slots : 14;
+  $('#mCands').textContent = M.params ? M.params.cands : 3;
+  $('#medRatio').textContent = M.improvement ? fmt(M.improvement.median_ratio_all, 2) : '—';
+  const byL = M.by_layer || [];
+  if (byL.length) {
+    const f = byL[0], z = byL[byL.length - 1];
+    $('#layerSplit').textContent = `In L${f.layer}, ${f.recruited} of ${f.dark} dark neurons were recruited; ` +
+      `in L${z.layer}, ${z.recruited} of ${fmt(z.dark, 0)} were.`;
+  }
+  const firstOk = (M.examples || []).find(e => e.ok);
+  if (firstOk) $('#salad').textContent = firstOk.text;
+
+  const bl = $('#byLayer'), bs = setup(bl, 240);
+  const p2 = { l: 34, r: 10, t: 12, b: 26 };
+  const nL = M.by_layer.length;
+  const bw = (bs.w - p2.l - p2.r) / nL;
+  const mxD = Math.max(...M.by_layer.map(d => d.dark));
+  axis(bs.ctx, p2.l, bs.h - p2.b, bs.w - p2.r, p2.t);
+  M.by_layer.forEach((d, i) => {
+    const x = p2.l + i * bw;
+    const hDark = (d.dark / mxD) * (bs.h - p2.t - p2.b);
+    const hRec = (d.recruited / mxD) * (bs.h - p2.t - p2.b);
+    bs.ctx.fillStyle = '#d8a58d';
+    bs.ctx.fillRect(x + 1, bs.h - p2.b - hDark, Math.max(1, bw - 2), hDark);
+    bs.ctx.fillStyle = '#0f6f66';
+    bs.ctx.fillRect(x + 1, bs.h - p2.b - hRec, Math.max(1, bw - 2), hRec);
+    if (i % 4 === 0) label(bs.ctx, 'L' + d.layer, x + bw / 2, bs.h - p2.b + 14, { align: 'center', size: 9, mono: true });
+  });
+  label(bs.ctx, 'neurons', 4, p2.t + 2, { size: 10, mono: true });
+  bl.addEventListener('mousemove', ev => {
+    const b = bl.getBoundingClientRect();
+    const i = Math.floor((ev.clientX - b.left - p2.l) / bw);
+    if (i < 0 || i >= nL) return hideTip();
+    const d = M.by_layer[i];
+    showTip(ev, `<b>L${d.layer}</b><br>${d.dark} dark at τ<br>${d.recruited} recruited by search<br>${d.dark_left} still dark`);
+  });
+  bl.addEventListener('mouseleave', hideTip);
+
+  const cards = $('#mineCards');
+  (M.examples || []).slice(0, 12).forEach(e => {
+    const d = document.createElement('div');
+    d.className = 'card';
+    const keys = (e.key_tokens || []).map(k => `<span class="chip">${escapeHtml(k.tok)} −${k.drop.toFixed(3)}</span>`).join(' ');
+    d.innerHTML = `<div class="hd"><span>L${e.layer} · n${e.neuron}</span>
+      <span class="${e.ok ? 'chip ok' : 'chip no'}">${e.ok ? 'recruited' : 'still dark'}</span></div>
+      <p class="q mono" style="font-size:13px">“${escapeHtml(e.text)}”</p>
+      <p class="meta">peak before ${(e.before * 100).toFixed(2)}% → after ${(e.after * 100).toFixed(2)}% of layer write<br>
+      decoy neuron reached ${(e.decoy[1] * 100).toFixed(2)}%</p>
+      <p class="meta" style="margin-top:6px">${keys}</p>`;
+    cards.appendChild(d);
+  });
+
+  const ft = $('#failTable tbody');
+  (M.failures || []).forEach(f => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>L${f.layer}</td><td class="num">${f.neuron}</td>
+      <td class="mono" style="font-size:11px">${escapeHtml(f.text)}</td>
+      <td class="num">${(f.before * 100).toFixed(3)}%</td><td class="num">${(f.after * 100).toFixed(3)}%</td>
+      <td class="num">${(m.tau * 100).toFixed(1)}%</td>`;
+    ft.appendChild(tr);
+  });
+
+  $('#c1').textContent = pct(cov.frac);
+  $('#c2').textContent = pct(M.frac);
+  $('#c3').textContent = (100 * M.specificity.median_decoy).toFixed(2) + '%';
+})();
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+</script>
+</body>
+</html>

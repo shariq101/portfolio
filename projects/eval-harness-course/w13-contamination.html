@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 13 · Contamination and Goodhart — The Measurement Engine</title>
+<meta name="description" content="Contamination taxonomy, detection methods and their blind spots, deduplication, dynamic benchmarks, and the economics of a saturated metric.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w13">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 13 <em>·</em> Part III · After the Paper</p>
+    <h1>Contamination and Goodhart
+      <span class="sub">A benchmark is an instrument that the measured system can read. That is the whole problem.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Sainz et al. (2023); Oren et al. (2024); Lee et al. (2021)</dd></div>
+      <div><dt>Lab</dt><dd>Contaminate a benchmark, then detect it</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 14</dd></div>
+      <div><dt>Tools</dt><dd>Instrument 07</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 12</span>
+      <p class="small"><strong>1.</strong> Better for measuring frontier capability, worse for comparability: the 5,000-item mean is no longer on the same scale as previous reports, so you must publish both — the legacy score for continuity and the extended score for resolution — and state which supports which claim. <strong>2.</strong> The average is sufficient only if all items have equal discrimination and the score is used solely to order abilities within the band where every item is locally linear; otherwise item-level data contains information (which items fail) that the mean discards, and two models can share a mean while differing in capability profile. <strong>3.</strong> Believe the fixed test for comparing to other work and the adaptive test for estimating θ of a single model; the disagreement itself is diagnostic, because it usually means the item bank's calibration is stale for one of the two models.</p>
+    </div>
+
+    <p class="lead">
+      Everything so far assumed the benchmark is a fixed instrument measuring a moving system. In
+      practice the system has read the instrument: its training data contains the test set, its
+      developers have seen the leaderboard, and its optimisation target is the score. This week is
+      about the two failure modes that follow — contamination, which is epistemic, and Goodharting,
+      which is strategic — and why they are the same failure seen from two sides.
+    </p>
+
+    <h2>A taxonomy of contamination</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Type</th><th>Mechanism</th><th>Detectable by n-gram?</th><th>Observable signature</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Direct inclusion</strong></td><td>Test items appear verbatim in pretraining data</td><td>Yes, usually</td><td>Near-perfect exact match on affected items; implausible confidence</td></tr>
+          <tr><td><strong>Paraphrase</strong></td><td>Items rewritten in pretraining corpora, solutions sites, or synthetic data</td><td>Poorly</td><td>High accuracy with correct reasoning but unusual phrasing tolerance</td></tr>
+          <tr><td><strong>Translation</strong></td><td>Benchmark translated into another language and back</td><td>No</td><td>Cross-lingual accuracy far above translation quality</td></tr>
+          <tr><td><strong>Solution leakage</strong></td><td>Answers appear without the question (forums, textbooks, answer keys)</td><td>Sometimes</td><td>Correct final answer with implausible intermediate steps</td></tr>
+          <tr><td><strong>Benchmark-aware tuning</strong></td><td>Model or prompt tuned against the benchmark, not on its text</td><td>No</td><td>Large gains on the benchmark with no transfer to held-out sets</td></tr>
+          <tr><td><strong>Temporal leakage</strong></td><td>Test items describe events after the model's cutoff, or are constructed from future data</td><td>No</td><td>Impossible knowledge; date-sensitive anomalies</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The first three are about data; the last three are about process. Most public discussion
+      focuses on the first, which is the easiest to detect and the least interesting, because a
+      lab that includes the test set verbatim is making an error rather than executing a strategy.
+    </p>
+
+    <h2>Detection, and its blind spots</h2>
+    <p>
+      Every contamination probe is a classifier with a sensitivity and a specificity, and the
+      literature usually reports only the verdict. Here are the four families.
+    </p>
+    <h3>n-gram overlap</h3>
+    <p>
+      Tokenise both sides, look for shared <em>n</em>-grams (13 is a common choice), and flag
+      documents above a threshold. Cheap, interpretable, and blind to every transformation that
+      changes surface form. It also has a high false-positive rate on formulaic text — the
+      Instrument below demonstrates this in one click.
+    </p>
+    <div class="w" data-w="contam"></div>
+    <h3>Embedding and model-based similarity</h3>
+    <p>
+      Compare the item to training documents in a semantic space. Catches paraphrase, but the
+      threshold is unprincipled and the detector is itself a model, with the Key Problem's
+      circularity: it may consider two texts equivalent that the evaluated model treats very
+      differently.
+    </p>
+    <h3>Membership inference and loss-based tests</h3>
+    <p>
+      Exploit the fact that models fit their training data better than held-out data. Compare the
+      model's loss on a suspect item to its loss on a matched control item of similar difficulty
+      and length. Oren et al. (2024) formalise this into a statistical test with a null hypothesis
+      and a calibrated false-positive rate — the right shape for the problem, though it requires
+      access to the model's likelihoods, which frontier APIs increasingly do not expose.
+    </p>
+    <h3>Canaries and behavioural probes</h3>
+    <p>
+      Insert a unique string into the training data and test whether the model can reproduce it
+      (Carlini et al., 2021). Definitive when it fires, useless when it does not: a negative result
+      says nothing about the benchmark, because the canary is not the benchmark.
+    </p>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        The asymmetry of contamination evidence is the thing to internalise. A positive detection
+        is strong evidence of a problem. A negative detection is <em>weak</em> evidence of
+        cleanliness, because the probe's sensitivity to paraphrase and translation is low by
+        construction. Papers that report “we checked for contamination and found none” using
+        n-grams have reported that they ran a test with unknown sensitivity. Demand the
+        sensitivity, or treat the check as absent.
+      </p>
+    </div>
+
+    <h2>Data-side defences</h2>
+    <ul>
+      <li><strong>Deduplication</strong> of pretraining corpora against known benchmarks (Lee et
+      al., 2021). Effective against direct inclusion, expensive at scale, and requires knowing the
+      benchmark list in advance — which means new benchmarks are unprotected.</li>
+      <li><strong>Held-out construction.</strong> Build items from sources published after the
+      model's cutoff, or from private data. Expensive, and the items go stale as cutoffs advance.</li>
+      <li><strong>Dynamic generation.</strong> Generate items from templates or programs at
+      evaluation time (see below). Shifts the problem from memorisation to distribution shift.</li>
+      <li><strong>Contamination-resistant formats.</strong> Ask for a derivation, a counterfactual,
+      or a perturbation of the item, so that a memorised answer does not suffice. This is the most
+      promising direction and the hardest to score.</li>
+    </ul>
+
+    <h2>Dynamic benchmarks</h2>
+    <p>
+      LiveBench (White et al., 2024) and LiveCodeBench (Jain et al., 2024) rebuild items
+      continuously from recent sources, so that a model's training cutoff precedes the items. The
+      gain is real: contamination by construction is limited. The costs are equally real.
+    </p>
+    <ul>
+      <li><strong>Comparability.</strong> A score from January and a score from June are on
+      different item sets. You cannot track progress without a linking design (anchor items,
+      equating).</li>
+      <li><strong>Item quality.</strong> Fresh items are not validated items. Difficulty drifts,
+      labels are noisier, and the construct is whatever the source produced that month.</li>
+      <li><strong>Cost and cadence.</strong> Someone must curate continuously, forever, and the
+      benchmark's authority depends on their taste.</li>
+    </ul>
+    <p>
+      The honest framing: dynamic benchmarks trade contamination for a moving estimand. That is
+      often the right trade at the frontier, where the alternative is measuring memorisation, and
+      the wrong trade when you need a stable yardstick across years.
+    </p>
+
+    <h2>Goodhart, precisely</h2>
+    <p>
+      Goodhart's law is usually stated as “when a measure becomes a target, it ceases to be a good
+      measure”. Manheim &amp; Garrabrant (2018) give a taxonomy that is more useful because it
+      distinguishes mechanisms:
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Variant</th><th>Mechanism</th><th>LLM-eval instance</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Regressional</strong></td><td>Optimising a noisy proxy overfits the noise</td><td>Selecting checkpoints by a 200-item benchmark selects for luck</td></tr>
+          <tr><td><strong>Extremal</strong></td><td>Pushing a proxy past the regime where it tracked the goal</td><td>Training on benchmark-shaped data until the score saturates</td></tr>
+          <tr><td><strong>Causal</strong></td><td>Intervening on the proxy changes the goal's relationship to it</td><td>Optimising for judge approval changes the model's writing style away from correctness</td></tr>
+          <tr><td><strong>Adversarial</strong></td><td>An agent with opposed interests games the measure</td><td>Benchmark-aware tuning; sandbagging on safety evals</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Regressional Goodhart is the one that shows up first, and it is the one a single lab can
+      control: use enough items, pair your comparisons, and pre-register the metric before you see
+      the results. Extremal and causal Goodhart are field-level phenomena; they require governance,
+      not statistics.
+    </p>
+
+    <h3>The leaderboard economy</h3>
+    <p>
+      A public leaderboard creates a market. Models are submitted, ranks are published, and the
+      rank becomes a marketing asset. Three dynamics follow, all documented in the last few years.
+    </p>
+    <ol>
+      <li><strong>Submission selection.</strong> Labs submit the checkpoint that scores best, not
+      the one they ship. The leaderboard estimates the maximum over checkpoints, not the
+      checkpoint's capability.</li>
+      <li><strong>Private variants and unequal access.</strong> Where the evaluation platform is
+      operated by a lab, the operator can evaluate variants the public cannot — a structural
+      advantage that has nothing to do with the model. A 2025 analysis of the Arena ecosystem
+      called this “the leaderboard illusion”, and the mechanism is general to any
+      platform-operated ranking.</li>
+      <li><strong>Saturation and drift.</strong> As scores compress, rank becomes noise (Week 12),
+      and the leaderboard's information content falls exactly when its marketing value peaks.</li>
+    </ol>
+
+    <div class="box def">
+      <span class="label">The structural point</span>
+      <p>
+        A benchmark is a public good with a private incentive to exploit it. Every lab benefits
+        from tuning on it and none bears the cost of its decay. This is a commons problem, and
+        commons problems are not solved by better metrics — they are solved by institutional
+        design: private holdouts, rotating items, submission audits, and multiple independent
+        leaderboards whose disagreements are visible.
+      </p>
+    </div>
+
+    <h2>What contamination does to an estimate</h2>
+    <p>
+      Contamination is usually discussed qualitatively. It has a simple quantitative form, and the form
+      explains why it distorts rankings rather than merely inflating scores.
+    </p>
+    <p>
+      Let a model's true accuracy on a benchmark be <em>t</em>, and let a fraction <em>f</em> of items be
+      memorised so that they are answered correctly regardless of capability. Then the observed score is
+    </p>
+    <div class="eq">
+      ŝ = (1 − f)·t + f·1 = t + f(1 − t)
+      <span class="tag">(13.1)</span>
+    </div>
+    <p>
+      The inflation is <em>f</em>(1 − t): larger for weak models, smaller for strong ones. That is the
+      crucial asymmetry. A weak model with heavy contamination gains a lot; a strong model with the same
+      contamination gains little, because it was already getting those items right. Contamination
+      therefore <strong>compresses the score distribution and can reverse rankings</strong>.
+    </p>
+    <p>
+      Worked example. Model A: true 0.60, f = 0.30 → ŝ = 0.72. Model B: true 0.66, f = 0.05 → ŝ = 0.677.
+      B is the better model by 6 points of true accuracy, and A wins the leaderboard by 4.3. Now solve for
+      the contamination gap that reverses a given true gap: A wins iff
+      f<sub>A</sub> − f<sub>B</sub> &gt; (t<sub>B</sub> − t<sub>A</sub>)/(1 − t<sub>A</sub>). With
+      t<sub>A</sub> = 0.60 and a true gap of 0.06, a contamination difference of just 0.15 flips the
+      ordering. Fifteen percent of items — a plausible overlap for a benchmark scraped into a pretraining
+      corpus — is enough to invert a six-point capability difference.
+    </p>
+    <p>
+      This is why “our model was not trained on the test set” is the wrong denial. The relevant question
+      is not whether the <em>benchmark</em> was included but whether <em>any</em> of its content, in any
+      form, was — and the asymmetry above means a small, unremarkable overlap is sufficient to corrupt a
+      ranking while leaving the absolute score looking plausible.
+    </p>
+
+    <h2>The n-gram test, mathematically</h2>
+    <p>
+      A 13-gram overlap detector is a hypothesis test with an unstated null. For random text the chance of
+      a spurious 13-gram match between a 500-token item and a 10<sup>11</sup>-token corpus is
+      astronomically small — on the order of 10<sup>−15</sup> per pair — so the naive intuition is that
+      any match is proof of copying. That intuition is wrong for a specific and instructive reason:
+      natural text is not random, and benchmark items are extremely formulaic.
+    </p>
+    <p>
+      Consider how many 13-word sequences in a typical exam item are boilerplate: “what does this tell
+      us”, “which of the following statements is true”, “according to the passage above”. Those phrases
+      appear millions of times in any web corpus, so the effective vocabulary of 13-grams is vastly
+      smaller than V<sup>13</sup> suggests, and the false-positive rate is driven by formulaicity rather
+      than by chance. Two practical consequences: raise <em>n</em> until boilerplate stops matching (which
+      is why 13 is a common choice — it is long enough to escape most stock phrases), and always report
+      the detector's behaviour on a known-clean control set, because the interesting quantity is its
+      false-positive rate on <em>your</em> text, not on random strings.
+    </p>
+
+    <h2>Goodhart as a game</h2>
+    <p>
+      The leaderboard dynamics in the main text can be written as a small game, and the game explains
+      why individual rationality produces collective measurement failure. Let a lab's public score be
+    </p>
+    <div class="eq">
+      s<sub>public</sub> = c + e, &nbsp;&nbsp; s<sub>private</sub> = c, &nbsp;&nbsp; cost(e) = ½ke²
+      <span class="tag">(13.2)</span>
+    </div>
+    <p>
+      where <em>c</em> is capability and <em>e</em> is effort spent targeting the benchmark (data
+      curation toward its distribution, prompt tuning, checkpoint selection). Each lab maximises
+      reputation minus cost, and reputation is increasing in relative public score. The symmetric
+      equilibrium has e* = 1/(2k) for every lab: everyone tunes, nobody gains relative position, and the
+      public–private gap grows to <em>e</em>* while the ranking carries no more information than before.
+    </p>
+    <p>
+      Three features of this model match the observed world. The equilibrium is <em>inefficient</em> —
+      every lab would prefer e = 0 collectively. It is <em>stable</em>, because unilateral disarmament
+      loses rank. And it is <em>invisible</em> in the public score, because the score rises for everyone.
+      This is why the remedies are institutional (private holdouts, rotating items, audited submissions)
+      rather than statistical: no individual measurement improvement changes the payoff structure.
+    </p>
+
+    <h2>Equating a dynamic benchmark</h2>
+    <p>
+      If a benchmark refreshes monthly, its scores are on different scales every month, and a naive trend
+      line confounds capability with item difficulty. The fix is the equating of Week 12, applied with
+      anchor items that appear in consecutive versions:
+    </p>
+    <ol>
+      <li>Hold back 10% of items as anchors that persist across releases (and are never used for
+      training-time filtering).</li>
+      <li>For each release, compute the mean and SD of scores on the anchor set.</li>
+      <li>Map the new release's full score onto the original scale with Equation 12.7.</li>
+      <li>Report both the raw score and the equated score, and state the anchor set's size and drift.</li>
+    </ol>
+    <p>
+      Worked: release 1 has anchor mean 0.64, SD 0.11; release 2 has anchor mean 0.59, SD 0.10. A model
+      scoring 0.70 on release 2 equates to 0.64 + (0.11/0.10)(0.70 − 0.59) = 0.761 on the release-1
+      scale. Without equating, the release-2 number looks like a 6-point drop relative to a 0.70 on
+      release 1; with it, the model has actually improved by 6 points. Sign errors of this size are
+      routine in continuously refreshed benchmarks, and they are the price of contamination resistance.
+    </p>
+
+    <h2>What to do about it</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Role</th><th>Action</th><th>Cost</th><th>Failure if skipped</th></tr></thead>
+        <tbody>
+          <tr><td>Benchmark author</td><td>Publish a private holdout and a canary set; document the contamination probe's sensitivity</td><td>Moderate</td><td>Your benchmark becomes a training target within a year</td></tr>
+          <tr><td>Model developer</td><td>Deduplicate against benchmark lists; report contamination analyses as limitations; evaluate on a private set</td><td>High</td><td>Scores are uninterpretable and eventually discovered</td></tr>
+          <tr><td>Evaluator / auditor</td><td>Demand sensitivity, not verdicts; check temporal consistency; compare to a held-out set</td><td>Low</td><td>You certify memorisation as capability</td></tr>
+          <tr><td>Reader</td><td>Treat a saturated score as out of range; treat a large jump on one benchmark with suspicion</td><td>Zero</td><td>You update on noise</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box lab">
+      <span class="label">Lab 13 · Contaminate, then detect</span>
+      <ol class="small">
+        <li>Take a small public benchmark (200 items). Fine-tune a small model on 50% of the items verbatim. Measure the score on seen versus unseen halves.</li>
+        <li>Now paraphrase the seen half before training. Re-measure. How much of the gain survives? This is the n-gram detector's blind spot, quantified.</li>
+        <li>Implement a 13-gram detector and a loss-based detector (compare loss on suspect vs matched control items). Report each one's ROC on your contaminated model.</li>
+        <li>Write the contamination section you would put in a paper, including the sensitivity of your probe and what it would have missed.</li>
+        <li><strong>Deliverable:</strong> the two detectors' ROC curves and the honest paragraph. Note how much more informative the ROC is than a verdict.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>Design a benchmark that is contamination-resistant by construction, without being dynamic. What property must the items have, and what does that property cost in item quality?</li>
+        <li>A model improves 8 points on a public benchmark and 0.5 on a private one. Give three explanations and the experiment that distinguishes them.</li>
+        <li>If a leaderboard's top ten are within noise of each other, what is the socially optimal thing for the leaderboard to display? Defend your answer against a marketing director.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w14-frontier.html">Week 14</a>.</p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Sainz et al. (2023). NLP Evaluation in Trouble. arXiv:2310.18018.</span></li>
+      <li><span class="r">CORE</span><span class="t">Oren et al. (2024). Proving Test Set Contamination in Black Box LMs. arXiv:2310.17623.</span></li>
+      <li><span class="r">CTX</span><span class="t">Lee et al. (2021). Deduplicating Training Data Makes Language Models Better. arXiv:2107.06499.</span></li>
+      <li><span class="r">CTX</span><span class="t">White et al. (2024). LiveBench. arXiv:2406.19314; Jain et al. (2024). LiveCodeBench. arXiv:2403.07974.</span></li>
+      <li><span class="r">CTX</span><span class="t">Manheim &amp; Garrabrant (2018). Categorizing Variants of Goodhart's Law. arXiv:1803.04585.</span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 13 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/widgets.js"></script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+{
+ "protocol": {
+  "source": "Broden1-224 ADE20K scene annotations, single-scene images only",
+  "n_images": 1200,
+  "n_categories": 8,
+  "n_train": 840,
+  "n_test": 360,
+  "split": "stratified 70/30, seed 0",
+  "features": "image-max pooled activation of each unit (same as the unit cards)",
+  "probe": "standardised multinomial logistic regression, C=1",
+  "per_unit": "one-vs-rest AUC on the held-out split, max over the eight classes",
+  "claim": "availability of scene identity, not causal necessity",
+  "elapsed_s": 98.5
+ },
+ "categories": [
+  {
+   "number": 59,
+   "name": "street-s",
+   "images_in_bank": 2241,
+   "sampled": 150
+  },
+  {
+   "number": 83,
+   "name": "bedroom-s",
+   "images_in_bank": 1528,
+   "sampled": 150
+  },
+  {
+   "number": 126,
+   "name": "living_room-s",
+   "images_in_bank": 767,
+   "sampled": 150
+  },
+  {
+   "number": 130,
+   "name": "bathroom-s",
+   "images_in_bank": 738,
+   "sampled": 150
+  },
+  {
+   "number": 134,
+   "name": "kitchen-s",
+   "images_in_bank": 718,
+   "sampled": 150
+  },
+  {
+   "number": 186,
+   "name": "dining_room-s",
+   "images_in_bank": 454,
+   "sampled": 150
+  },
+  {
+   "number": 223,
+   "name": "skyscraper-s",
+   "images_in_bank": 351,
+   "sampled": 150
+  },
+  {
+   "number": 233,
+   "name": "highway-s",
+   "images_in_bank": 325,
+   "sampled": 150
+  }
+ ],
+ "pixel_baseline": {
+  "features": "32x32 RGB, flattened",
+  "train_acc": 1.0,
+  "acc": 0.4306,
+  "macro_auc": 0.7767
+ },
+ "layers": {
+  "conv1": {
+   "n_units": 64,
+   "probe": {
+    "train_acc": 0.6476,
+    "acc": 0.4444,
+    "macro_auc": 0.8254
+   },
+   "per_unit": {
+    "mean_best_auc": 0.658,
+    "median_best_auc": 0.6518,
+    "n_ge_070": 7,
+    "n_ge_075": 3,
+    "n_ge_085": 0,
+    "null": {
+     "n_perm": 50,
+     "frac_ge_075": 0.0,
+     "p95_max_auc": 0.6108
+    },
+    "best": {
+     "unit": "alexnet/conv1/ch035",
+     "auc": 0.7987,
+     "class": "skyscraper-s"
+    }
+   },
+   "scene_iou_max": 0.01296,
+   "scene_iou_spearman": 0.0228
+  },
+  "conv2": {
+   "n_units": 192,
+   "probe": {
+    "train_acc": 1.0,
+    "acc": 0.5722,
+    "macro_auc": 0.8773
+   },
+   "per_unit": {
+    "mean_best_auc": 0.6514,
+    "median_best_auc": 0.6489,
+    "n_ge_070": 29,
+    "n_ge_075": 8,
+    "n_ge_085": 0,
+    "null": {
+     "n_perm": 50,
+     "frac_ge_075": 0.0,
+     "p95_max_auc": 0.6141
+    },
+    "best": {
+     "unit": "alexnet/conv2/ch057",
+     "auc": 0.7958,
+     "class": "street-s"
+    }
+   },
+   "scene_iou_max": 0.024,
+   "scene_iou_spearman": 0.2304
+  },
+  "conv3": {
+   "n_units": 384,
+   "probe": {
+    "train_acc": 1.0,
+    "acc": 0.6611,
+    "macro_auc": 0.9225
+   },
+   "per_unit": {
+    "mean_best_auc": 0.6647,
+    "median_best_auc": 0.6558,
+    "n_ge_070": 99,
+    "n_ge_075": 26,
+    "n_ge_085": 2,
+    "null": {
+     "n_perm": 50,
+     "frac_ge_075": 0.0,
+     "p95_max_auc": 0.6147
+    },
+    "best": {
+     "unit": "alexnet/conv3/ch028",
+     "auc": 0.9376,
+     "class": "skyscraper-s"
+    }
+   },
+   "scene_iou_max": 0.02036,
+   "scene_iou_spearman": 0.1996
+  },
+  "conv4": {
+   "n_units": 256,
+   "probe": {
+    "train_acc": 1.0,
+    "acc": 0.6472,
+    "macro_auc": 0.9207
+   },
+   "per_unit": {
+    "mean_best_auc": 0.6718,
+    "median_best_auc": 0.6676,
+    "n_ge_070": 71,
+    "n_ge_075": 18,
+    "n_ge_085": 0,
+    "null": {
+     "n_perm": 50,
+     "frac_ge_075": 0.0,
+     "p95_max_auc": 0.6138
+    },
+    "best": {
+     "unit": "alexnet/conv4/ch219",
+     "auc": 0.8306,
+     "class": "skyscraper-s"
+    }
+   },
+   "scene_iou_max": 0.01421,
+   "scene_iou_spearman": -0.0187
+  },
+  "conv5": {
+   "n_units": 256,
+   "probe": {
+    "train_acc": 1.0,
+    "acc": 0.7028,
+    "macro_auc": 0.9474
+   },
+   "per_unit": {
+    "mean_best_auc": 0.6867,
+    "median_best_auc": 0.6819,
+    "n_ge_070": 92,
+    "n_ge_075": 37,
+    "n_ge_085": 3,
+    "null": {
+     "n_perm": 50,
+     "frac_ge_075": 0.0,
+     "p95_max_auc": 0.6133
+    },
+    "best": {
+     "unit": "alexnet/conv5/ch132",
+     "auc": 0.9174,
+     "class": "skyscraper-s"
+    }
+   },
+   "scene_iou_max": 0.02008,
+   "scene_iou_spearman": 0.0508
+  },
+  "fc6": {
+   "n_units": 4096,
+   "probe": {
+    "train_acc": 1.0,
+    "acc": 0.8472,
+    "macro_auc": 0.9781,
+    "shuffled_label_acc": 0.1111
+   },
+   "per_unit": {
+    "mean_best_auc": 0.6601,
+    "median_best_auc": 0.6531,
+    "n_ge_070": 1280,
+    "n_ge_075": 667,
+    "n_ge_085": 113,
+    "null": {
+     "n_perm": 50,
+     "frac_ge_075": 0.0,
+     "p95_max_auc": 0.5966
+    },
+    "best": {
+     "unit": "alexnet/fc6/n2693",
+     "auc": 0.9756,
+     "class": "skyscraper-s"
+    }
+   }
+  },
+  "fc7": {
+   "n_units": 4096,
+   "probe": {
+    "train_acc": 1.0,
+    "acc": 0.8278,
+    "macro_auc": 0.976
+   },
+   "per_unit": {
+    "mean_best_auc": 0.6073,
+    "median_best_auc": 0.581,
+    "n_ge_070": 683,
+    "n_ge_075": 353,
+    "n_ge_085": 72,
+    "null": {
+     "n_perm": 50,
+     "frac_ge_075": 0.0,
+     "p95_max_auc": 0.5783
+    },
+    "best": {
+     "unit": "alexnet/fc7/n2169",
+     "auc": 0.973,
+     "class": "skyscraper-s"
+    }
+   }
+  },
+  "fc8": {
+   "n_units": 1000,
+   "probe": {
+    "train_acc": 1.0,
+    "acc": 0.8,
+    "macro_auc": 0.9711
+   },
+   "per_unit": {
+    "mean_best_auc": 0.771,
+    "median_best_auc": 0.7659,
+    "n_ge_070": 776,
+    "n_ge_075": 569,
+    "n_ge_085": 208,
+    "null": {
+     "n_perm": 50,
+     "frac_ge_075": 0.0,
+     "p95_max_auc": 0.6137
+    },
+    "best": {
+     "unit": "alexnet/fc8/n0908",
+     "auc": 0.9835,
+     "class": "highway-s"
+    }
+   }
+  }
+ },
+ "layer_order": [
+  "conv1",
+  "conv2",
+  "conv3",
+  "conv4",
+  "conv5",
+  "fc6",
+  "fc7",
+  "fc8"
+ ],
+ "label_shuffle_fc6_acc": 0.1111
+}

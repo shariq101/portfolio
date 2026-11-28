@@ -1,0 +1,78 @@
+<div class="ch-body">
+
+<p class="epigraph">Retrieval is a mechanism the model did not write, wired into a computation it did.</p>
+
+<p>Embeddings, vector stores and retrieval-augmented generation are usually discussed as engineering, not interpretability. That is a mistake. A retrieval system puts text into the context window on the basis of a similarity the model never sees, and the model's behaviour then depends on a component outside its weights. This chapter treats retrieval as part of the mechanism.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 44.1 · The embedding is a linear map with a metric</p>
+    <p class="quote">Embeddings place tokens in a space where distance is supposed to mean similarity.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An embedding matrix <span class="term">E ∈ R^{V×d}</span> maps a token to a vector; the model then learns to read those vectors. Nothing forces the geometry to be interpretable: the map is trained end-to-end, so directions can be rotated and rescaled freely as long as downstream computation compensates.</p>
+      <p>The <b>anisotropy</b> of the space is measurable: the mean pairwise cosine of random token pairs is far from zero, and most of the variance sits in a few directions. That is the cone effect, and it means "nearest neighbour" in the raw space is partly a measure of frequency, not meaning.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That cosine similarity is a semantic metric. It is a metric on the trained space, and the space is optimised for prediction, not for the similarity judgements a retrieval system assumes.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 44.2 · Retrieval changes the causal graph</p>
+    <p class="quote">Retrieved text enters the context window, where it is indistinguishable from text the user wrote.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The model cannot tell a retrieved document from an instruction. Both are tokens. That is the prompt-injection surface, and it is a direct consequence of the architecture: there is no privileged channel for trusted content.</p>
+      <p>Mechanistically, a retrieved passage contributes to the residual stream exactly as a user turn does. Any circuit that reads the context reads the passage. The only defence inside the model is a learned distinction — if one exists — between content that came from the system and content that came from the world.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is why instruction hierarchy and spotlighting are architectural proposals rather than prompt tricks: they try to create the privileged channel the transformer does not have.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 44.3 · Memory as a write</p>
+    <p class="quote">Long-context and memory systems extend the state beyond a single forward pass.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A memory system is a read-write interface: the model writes summaries into a store and reads them back later. Each write is a lossy compression chosen by the model, and each read is an attention over retrieved items.</p>
+      <p>Interpretability questions follow directly: what does the model choose to write, what does it fail to write, and does the read reconstruct the original computation or a plausible substitute? A memory that reconstructs plausibly rather than faithfully is a confabulation engine with a database attached.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That memory improves faithfulness. It improves capability, which is a different claim, and the two can diverge.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 44.4 · What to measure</p>
+    <p class="quote">The interface between the model and its context is where most deployed behaviour is determined.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four measurements. <b>Anisotropy</b>: the mean cosine baseline, which every similarity claim must beat. <b>Attribution</b>: which retrieved passage changed the answer, by patching. <b>Injection resistance</b>: whether an instruction inside a document behaves like an instruction. <b>Memory faithfulness</b>: whether a read returns the written content or a rewrite.</p>
+      <p>Each is cheap, and each is rarely reported.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Retrieval is the largest deployed interpretability-adjacent system in the world, and it is almost never analysed with the instruments of this book. That is an opportunity, not a gap in the theory.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">44.5</span> Exercises</h2>
+<ol>
+  <li><b>Anisotropy.</b> Compute the mean cosine of random token pairs. How much of a nearest-neighbour result is frequency?</li>
+  <li><b>Attribution.</b> Patch out each retrieved passage. Which one changed the answer?</li>
+  <li><b>Injection.</b> Put an instruction in a document. Does the model follow it, and does a probe separate it from user text?</li>
+</ol>
+
+</div>

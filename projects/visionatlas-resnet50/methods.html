@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methods · ResNet-50 Lab Atlas</title>
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><i></i>ResNet-50 Lab Atlas</a>
+<nav class="nav"><a href="index.html" class="">Atlas</a><a href="units.html" class="">Units</a><a href="spatial.html" class="">Spatial</a><a href="causal.html" class="">Causal</a><a href="families.html" class="">Families</a><a href="head.html" class="">Head</a><a href="experiments.html" class="">Experiments</a><a href="methods.html" class="on">Methods</a></nav>
+</div></header>
+
+<section><div class="wrap">
+<div class="kicker">Methods and provenance</div>
+<h1 style="font-size:clamp(42px,6.6vw,80px)">How this was <em style="color:var(--acid)">measured</em></h1>
+<p class="dek">A run manifest, a frozen split, and artifacts that hash. Reproduce with one command;
+inspect any claim down to the JSONL row.</p>
+</div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">01</span><h2>Model</h2></div>
+<div class="kv">
+<div><div class="k">architecture</div><div class="v">ResNet-50</div></div>
+<div><div class="k">weights</div><div class="v">resnet50-11ad3fa6.pth</div></div>
+<div><div class="k">parameters</div><div class="v">25,557,032</div></div>
+<div><div class="k">param sha</div><div class="v">a9f07bde2ed02d5d7d175a41a3df7dd2</div></div>
+<div><div class="k">primary units</div><div class="v">16,168</div></div>
+<div><div class="k">block channels</div><div class="v">15,168</div></div>
+<div><div class="k">fc units</div><div class="v">1,000</div></div>
+<div><div class="k">device</div><div class="v">mps · torch 2.3.0</div></div>
+</div>
+<p class="note">Batch normalisation is frozen in evaluation mode for every measurement, so
+augmentation fingerprints are input-side invariances only. Unit selection never uses held-out
+images. The stem unit is the 56×56 channel after the max-pool, not the 112×112 bn1 output.</p>
+</div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">02</span><h2>Corpus and split</h2></div>
+<div class="grid cols-2">
+<div class="card"><div class="tag"><span>composition</span></div>
+<div class="big">5,220<small> images · 71 labels</small></div>
+<p style="margin-top:12px">art 500 · face 500 · graphics 320 · imagenet 2400 · nonface 400 · text 300 · texture 800</p></div>
+<div class="card"><div class="tag"><span>split</span></div>
+<div class="big">4,190<small> / 1,030</small></div>
+<p style="margin-top:12px">discovery / held-out. E6 and E7 report held-out. E1/E2/E9 use discovery.
+620 images carry binary masks (13 shape/text concepts).</p></div>
+</div></div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">03</span><h2>Sample sizes, declared before the run</h2>
+<p>The exact census is a sample; the surrogate covers every channel. Both are in the manifest.</p></div>
+<div class="grid cols-3">
+<div class="card"><div class="tag"><span>E9 exact</span></div><div class="big">510<small> units</small></div>
+<p style="margin-top:10px">× 96 images × 3 modes. Per-image effects with 95% bootstrap CIs.</p></div>
+<div class="card"><div class="tag"><span>E9 surrogate</span></div><div class="big">15,168<small> channels</small></div>
+<p style="margin-top:10px">First-order Taylor estimate of the same whole-map ablation, calibrated on the exact sample.</p></div>
+<div class="card"><div class="tag"><span>stimuli</span></div><div class="big">136<small> units</small></div>
+<p style="margin-top:10px">Top-k over 1,024 discovery images; branch and block read separately.</p></div>
+</div></div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">04</span><h2>Statistical guards</h2></div>
+<div class="grid cols-2">
+<div class="note"><b>Bypass ratio.</b> Reported only when the full-block effect's 95% CI excludes
+zero and the branch effect is positive. Otherwise null with a reason; a null is a power limit, not
+a zero.</div>
+<div class="note"><b>Border mass.</b> Judged against ring share: the outer ring is 7% of a 56×56 grid
+but 49% of a 7×7 grid. A raw fraction would flag every layer4 unit.</div>
+<div class="note"><b>Argmax patch.</b> The patch mode zeroes a square window covering 25% of the
+unit's native cells, centred on that image's argmax; it is not ERF-sized, and the census
+reports whole-map, patch and mean separately for that reason.</div>
+<div class="note"><b>Argmax ties.</b> Ties broken uniformly among maxima, dead maps excluded from the
+denominator. Taking the first argmax sends a flat channel to the top-left corner and scores it as
+a border unit.</div>
+<div class="note"><b>Head ablation.</b> The unit's own logit, never the correct-class margin. Zeroing
+a non-winning logit leaves the margin untouched.</div>
+<div class="note"><b>Resolution.</b> Every spatial statistic carries its stride tag (4/8/16/32).
+layer4 IoU is reported with the ×32 upsampling caveat; fc units are global and get no ERF.</div>
+<div class="note"><b>Order.</b> Pair ablations are order-invariant in a frozen feed-forward net.
+R4 reports interaction and rescue, not a sequential test.</div>
+</div></div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">05</span><h2>Artifact manifest</h2>
+<p>sha256 prefix of every file the run wrote. 572 files.</p></div>
+<div class="scroll"><table><thead><tr><th>file</th><th class="num">bytes</th><th>sha256</th></tr></thead>
+<tbody><tr><td>crops/conv1_15_b0.png</td><td class='num'>19,268</td><td class='num muted'>dcbc955d7da49e80</td></tr><tr><td>crops/conv1_15_b1.png</td><td class='num'>18,260</td><td class='num muted'>479561e7f3129371</td></tr><tr><td>crops/conv1_15_r0.png</td><td class='num'>19,268</td><td class='num muted'>dcbc955d7da49e80</td></tr><tr><td>crops/conv1_15_r1.png</td><td class='num'>18,260</td><td class='num muted'>479561e7f3129371</td></tr><tr><td>crops/conv1_23_b0.png</td><td class='num'>2,074</td><td class='num muted'>5839d2e9d552c03f</td></tr><tr><td>crops/conv1_23_b1.png</td><td class='num'>22,882</td><td class='num muted'>2961e87d0f2c2667</td></tr><tr><td>crops/conv1_23_r0.png</td><td class='num'>2,074</td><td class='num muted'>5839d2e9d552c03f</td></tr><tr><td>crops/conv1_23_r1.png</td><td class='num'>22,882</td><td class='num muted'>2961e87d0f2c2667</td></tr><tr><td>crops/conv1_31_b0.png</td><td class='num'>5,379</td><td class='num muted'>4e253ab3bc0f0938</td></tr><tr><td>crops/conv1_31_b1.png</td><td class='num'>9,528</td><td class='num muted'>ee4c909c4bd42621</td></tr><tr><td>crops/conv1_31_r0.png</td><td class='num'>5,379</td><td class='num muted'>4e253ab3bc0f0938</td></tr><tr><td>crops/conv1_31_r1.png</td><td class='num'>9,528</td><td class='num muted'>ee4c909c4bd42621</td></tr><tr><td>crops/conv1_39_b0.png</td><td class='num'>10,905</td><td class='num muted'>ae67b53fe3039380</td></tr><tr><td>crops/conv1_39_b1.png</td><td class='num'>15,502</td><td class='num muted'>cd278c7851757d00</td></tr><tr><td>crops/conv1_39_r0.png</td><td class='num'>10,905</td><td class='num muted'>ae67b53fe3039380</td></tr><tr><td>crops/conv1_39_r1.png</td><td class='num'>15,502</td><td class='num muted'>cd278c7851757d00</td></tr><tr><td>crops/conv1_47_b0.png</td><td class='num'>11,475</td><td class='num muted'>e6d57b215fc08323</td></tr><tr><td>crops/conv1_47_b1.png</td><td class='num'>10,336</td><td class='num muted'>cf7a210dfdc558c2</td></tr><tr><td>crops/conv1_47_r0.png</td><td class='num'>11,475</td><td class='num muted'>e6d57b215fc08323</td></tr><tr><td>crops/conv1_47_r1.png</td><td class='num'>10,336</td><td class='num muted'>cf7a210dfdc558c2</td></tr><tr><td>crops/conv1_55_b0.png</td><td class='num'>16,867</td><td class='num muted'>e0f74daf1e10abb3</td></tr><tr><td>crops/conv1_55_b1.png</td><td class='num'>18,288</td><td class='num muted'>a5d0b3fb9d84a229</td></tr><tr><td>crops/conv1_55_r0.png</td><td class='num'>16,867</td><td class='num muted'>e0f74daf1e10abb3</td></tr><tr><td>crops/conv1_55_r1.png</td><td class='num'>18,288</td><td class='num muted'>a5d0b3fb9d84a229</td></tr><tr><td>crops/conv1_63_b0.png</td><td class='num'>18,906</td><td class='num muted'>296a5bae6acf41c2</td></tr><tr><td>crops/conv1_63_b1.png</td><td class='num'>35,172</td><td class='num muted'>841b0b94f5369457</td></tr><tr><td>crops/conv1_63_r0.png</td><td class='num'>18,906</td><td class='num muted'>296a5bae6acf41c2</td></tr><tr><td>crops/conv1_63_r1.png</td><td class='num'>35,172</td><td class='num muted'>841b0b94f5369457</td></tr><tr><td>crops/conv1_7_b0.png</td><td class='num'>12,762</td><td class='num muted'>4daf9028390f80a4</td></tr><tr><td>crops/conv1_7_b1.png</td><td class='num'>16,960</td><td class='num muted'>b72328e8acdde320</td></tr><tr><td>crops/conv1_7_r0.png</td><td class='num'>12,762</td><td class='num muted'>4daf9028390f80a4</td></tr><tr><td>crops/conv1_7_r1.png</td><td class='num'>16,960</td><td class='num muted'>b72328e8acdde320</td></tr><tr><td>crops/layer1_0_130_b0.png</td><td class='num'>15,572</td><td class='num muted'>94a58d8458c04d3d</td></tr><tr><td>crops/layer1_0_130_b1.png</td><td class='num'>8,411</td><td class='num muted'>fbfeded4777b1e67</td></tr><tr><td>crops/layer1_0_130_r0.png</td><td class='num'>7,303</td><td class='num muted'>c2f0e9923ff6ee5d</td></tr><tr><td>crops/layer1_0_130_r1.png</td><td class='num'>6,290</td><td class='num muted'>885f10fb8be7cd93</td></tr><tr><td>crops/layer1_0_162_b0.png</td><td class='num'>36,113</td><td class='num muted'>4aa62a17622e9f8c</td></tr><tr><td>crops/layer1_0_162_b1.png</td><td class='num'>20,078</td><td class='num muted'>b2832219769405ac</td></tr><tr><td>crops/layer1_0_162_r0.png</td><td class='num'>6,674</td><td class='num muted'>24e311db0c564f97</td></tr><tr><td>crops/layer1_0_162_r1.png</td><td class='num'>7,232</td><td class='num muted'>2818b4be1817e221</td></tr><tr><td>crops/layer1_0_194_b0.png</td><td class='num'>12,609</td><td class='num muted'>5e3d01d94f7fdef4</td></tr><tr><td>crops/layer1_0_194_b1.png</td><td class='num'>33,047</td><td class='num muted'>cb1afd33cf410ba5</td></tr><tr><td>crops/layer1_0_194_r0.png</td><td class='num'>12,609</td><td class='num muted'>5e3d01d94f7fdef4</td></tr><tr><td>crops/layer1_0_194_r1.png</td><td class='num'>10,157</td><td class='num muted'>cf4d2da643dc912f</td></tr><tr><td>crops/layer1_0_226_b0.png</td><td class='num'>8,774</td><td class='num muted'>27c1a844059b7eae</td></tr><tr><td>crops/layer1_0_226_b1.png</td><td class='num'>18,903</td><td class='num muted'>befad95dcef1deca</td></tr><tr><td>crops/layer1_0_226_r0.png</td><td class='num'>12,228</td><td class='num muted'>25ed558bac457bbd</td></tr><tr><td>crops/layer1_0_226_r1.png</td><td class='num'>13,304</td><td class='num muted'>7f26506596488618</td></tr><tr><td>crops/layer1_0_2_b0.png</td><td class='num'>12,494</td><td class='num muted'>41fb27d1ee9f7949</td></tr><tr><td>crops/layer1_0_2_b1.png</td><td class='num'>14,025</td><td class='num muted'>a72282ccbb638c75</td></tr><tr><td>crops/layer1_0_2_r0.png</td><td class='num'>13,969</td><td class='num muted'>908fd440c22664c8</td></tr><tr><td>crops/layer1_0_2_r1.png</td><td class='num'>10,905</td><td class='num muted'>ae67b53fe3039380</td></tr><tr><td>crops/layer1_0_34_b0.png</td><td class='num'>14,382</td><td class='num muted'>cfc637c08a2088ae</td></tr><tr><td>crops/layer1_0_34_b1.png</td><td class='num'>15,719</td><td class='num muted'>4b473a7def29aa3c</td></tr><tr><td>crops/layer1_0_34_r0.png</td><td class='num'>16,435</td><td class='num muted'>e6ba4497e6fff142</td></tr><tr><td>crops/layer1_0_34_r1.png</td><td class='num'>13,401</td><td class='num muted'>3f8a7fb96fba685b</td></tr><tr><td>crops/layer1_0_66_b0.png</td><td class='num'>22,676</td><td class='num muted'>818acbd53225d1f8</td></tr><tr><td>crops/layer1_0_66_b1.png</td><td class='num'>19,186</td><td class='num muted'>cd0f484d1fd5ba29</td></tr><tr><td>crops/layer1_0_66_r0.png</td><td class='num'>9,663</td><td class='num muted'>9d252fcd169aada8</td></tr><tr><td>crops/layer1_0_66_r1.png</td><td class='num'>4,878</td><td class='num muted'>77eb59ef1b395a86</td></tr><tr><td>crops/layer1_0_98_b0.png</td><td class='num'>35,881</td><td class='num muted'>d2cfc0062ae6bd23</td></tr><tr><td>crops/layer1_0_98_b1.png</td><td class='num'>36,153</td><td class='num muted'>326b713cf0a252f1</td></tr><tr><td>crops/layer1_0_98_r0.png</td><td class='num'>9,696</td><td class='num muted'>96ced6428255b8d6</td></tr><tr><td>crops/layer1_0_98_r1.png</td><td class='num'>16,623</td><td class='num muted'>e2bd7a1002e3cca9</td></tr><tr><td>crops/layer1_1_125_b0.png</td><td class='num'>22,037</td><td class='num muted'>c07ed777cbb8aaea</td></tr><tr><td>crops/layer1_1_125_b1.png</td><td class='num'>2,355</td><td class='num muted'>68565ff7f3b6338d</td></tr><tr><td>crops/layer1_1_125_r0.png</td><td class='num'>21,207</td><td class='num muted'>2963729a507dc8af</td></tr><tr><td>crops/layer1_1_125_r1.png</td><td class='num'>18,121</td><td class='num muted'>4b189131d083188d</td></tr><tr><td>crops/layer1_1_157_b0.png</td><td class='num'>15,979</td><td class='num muted'>903760ac1195c4b5</td></tr><tr><td>crops/layer1_1_157_b1.png</td><td class='num'>20,149</td><td class='num muted'>ce2a7f020540c251</td></tr><tr><td>crops/layer1_1_157_r0.png</td><td class='num'>15,979</td><td class='num muted'>903760ac1195c4b5</td></tr><tr><td>crops/layer1_1_157_r1.png</td><td class='num'>20,149</td><td class='num muted'>ce2a7f020540c251</td></tr><tr><td>crops/layer1_1_189_b0.png</td><td class='num'>2,355</td><td class='num muted'>68565ff7f3b6338d</td></tr><tr><td>crops/layer1_1_189_b1.png</td><td class='num'>3,784</td><td class='num muted'>566b4215f17e7710</td></tr><tr><td>crops/layer1_1_189_r0.png</td><td class='num'>35,203</td><td class='num muted'>693a9ef921025b45</td></tr><tr><td>crops/layer1_1_189_r1.png</td><td class='num'>6,540</td><td class='num muted'>9872a42fd35dda08</td></tr><tr><td>crops/layer1_1_221_b0.png</td><td class='num'>8,141</td><td class='num muted'>970d3767bc245de1</td></tr><tr><td>crops/layer1_1_221_b1.png</td><td class='num'>11,602</td><td class='num muted'>345b4b78897b856c</td></tr><tr><td>crops/layer1_1_221_r0.png</td><td class='num'>5,376</td><td class='num muted'>1eb1ed99c75683e8</td></tr><tr><td>crops/layer1_1_221_r1.png</td><td class='num'>10,026</td><td class='num muted'>9fc95e9b796fc429</td></tr><tr><td>crops/layer1_1_253_b0.png</td><td class='num'>16,454</td><td class='num muted'>af8249b5be53e256</td></tr><tr><td>crops/layer1_1_253_b1.png</td><td class='num'>13,758</td><td class='num muted'>7731cfb8bc6d18e6</td></tr><tr><td>crops/layer1_1_253_r0.png</td><td class='num'>12,415</td><td class='num muted'>6759afbaa1da0055</td></tr><tr><td>crops/layer1_1_253_r1.png</td><td class='num'>426</td><td class='num muted'>c4a30e9515dbf627</td></tr><tr><td>crops/layer1_1_29_b0.png</td><td class='num'>35,234</td><td class='num muted'>1feb811fa10269b4</td></tr><tr><td>crops/layer1_1_29_b1.png</td><td class='num'>35,843</td><td class='num muted'>591f1c519245bee7</td></tr><tr><td>crops/layer1_1_29_r0.png</td><td class='num'>16,360</td><td class='num muted'>0c4022e35667b9bc</td></tr><tr><td>crops/layer1_1_29_r1.png</td><td class='num'>13,255</td><td class='num muted'>d537fef49a006013</td></tr><tr><td>crops/layer1_1_61_b0.png</td><td class='num'>13,121</td><td class='num muted'>61289d0654efb4b3</td></tr><tr><td>crops/layer1_1_61_b1.png</td><td class='num'>20,397</td><td class='num muted'>afa8cbae390ef391</td></tr><tr><td>crops/layer1_1_61_r0.png</td><td class='num'>12,102</td><td class='num muted'>7ab70962925c5ffb</td></tr><tr><td>crops/layer1_1_61_r1.png</td><td class='num'>3,534</td><td class='num muted'>20aef4f89c81cae0</td></tr><tr><td>crops/layer1_1_93_b0.png</td><td class='num'>20,606</td><td class='num muted'>1b5c3ee841539caf</td></tr><tr><td>crops/layer1_1_93_b1.png</td><td class='num'>18,312</td><td class='num muted'>a120afc355850990</td></tr><tr><td>crops/layer1_1_93_r0.png</td><td class='num'>20,606</td><td class='num muted'>1b5c3ee841539caf</td></tr><tr><td>crops/layer1_1_93_r1.png</td><td class='num'>18,312</td><td class='num muted'>a120afc355850990</td></tr><tr><td>crops/layer1_2_108_b0.png</td><td class='num'>17,776</td><td class='num muted'>18bc8919c20b3ec9</td></tr><tr><td>crops/layer1_2_108_b1.png</td><td class='num'>16,376</td><td class='num muted'>7726a5c9b961e12a</td></tr><tr><td>crops/layer1_2_108_r0.png</td><td class='num'>12,427</td><td class='num muted'>58fef37224a47107</td></tr><tr><td>crops/layer1_2_108_r1.png</td><td class='num'>15,320</td><td class='num muted'>a5e838016648426d</td></tr><tr><td>crops/layer1_2_12_b0.png</td><td class='num'>33,007</td><td class='num muted'>febc8f43bf7ad490</td></tr><tr><td>crops/layer1_2_12_b1.png</td><td class='num'>34,223</td><td class='num muted'>a1ed33eb3e740372</td></tr><tr><td>crops/layer1_2_12_r0.png</td><td class='num'>4,531</td><td class='num muted'>c00e3d8fbf73c07d</td></tr><tr><td>crops/layer1_2_12_r1.png</td><td class='num'>4,517</td><td class='num muted'>adf85d613c388249</td></tr><tr><td>crops/layer1_2_140_b0.png</td><td class='num'>24,261</td><td class='num muted'>808cc5c1b826ce0c</td></tr><tr><td>crops/layer1_2_140_b1.png</td><td class='num'>24,393</td><td class='num muted'>a79fb74f0619e47d</td></tr><tr><td>crops/layer1_2_140_r0.png</td><td class='num'>6,174</td><td class='num muted'>af3454b4f461521d</td></tr><tr><td>crops/layer1_2_140_r1.png</td><td class='num'>9,202</td><td class='num muted'>3416aec71173719f</t</tbody></table></div>
+</div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">06</span><h2>Reproduce</h2></div>
+<pre class="mono" style="background:var(--panel);border:1px solid var(--line);padding:20px;overflow:auto;font-size:11.5px;color:var(--body)">
+python3 scripts/run_real.py --stages all --artifacts artifacts/real
+python3 scripts/build_site.py --artifacts artifacts/real --site site
+python3 -m http.server 8017 --bind 127.0.0.1 -d site</pre>
+<p class="note" style="margin-top:18px">The last recorded segment took 1.2 s on
+mps; the run is split into segments and each artifact keeps its own hash. Tests: <code>pytest -q</code>. The week-67 fixture pipeline is retained under
+<code>pipeline/mlrung</code> for its unit tests; this project's real-run modules are
+<code>realtime.py</code>, <code>exp_early.py</code>, <code>exp_late.py</code>,
+<code>realresid.py</code>, <code>realverdict.py</code>, <code>realfigs.py</code>,
+<code>realsite.py</code>.</p>
+</div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">07</span><h2>What is not measured</h2></div>
+<ul class="lede" style="font-size:17px;line-height:1.75">
+<li>No Broden masks: 13 shape/text mask concepts, object concepts at image level only.</li>
+<li>No ImageNet-C, Waterbirds, CUB, pointing-game or PGD battery; ≥150 confirmed patches not claimed.</li>
+<li>No InceptionV1 rung in this build, so E22 orthology is not claimed.</li>
+<li>Exact census covers a stratified sample, not all 15,168 channels; the surrogate is calibrated, not exact.</li>
+<li>One checkpoint, one seed, one corpus. No training-dynamics claims.</li>
+</ul></div></section>
+
+<footer><div class="wrap">
+<span>VisionAtlas · rung 5 · ResNet-50 · measured, not illustrated</span>
+<span>Every number is read from an artifact in <code>artifacts/real/</code>.</span>
+</div></footer>
+</body></html>

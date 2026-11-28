@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provenance — Neuron Function Atlas</title>
+<meta name="description" content="S9 provenance ledger: run ids, artifact hashes, field coverage and a pointer-level audit of every published headline number.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="provenance">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 25 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">S9 · E9.1</span>
+      <p>Run ids are derived from each run's own files. Artifacts are hashed. A field that was never written down is reported as missing.</p>
+      <p>One T4. One seed. Degrees of freedom frozen before stage 1.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">13 · provenance (S9 · E9.1)</p>
+      <h1>Every number has an address. The gaps have names too.</h1>
+      <p class="lede">The ledger is generated from the run directories, not maintained by hand. For each session it derives a run id from the run's own status, manifest, timings and artifact hashes; inventories every file with its sha256; checks the thirteen schema fields one at a time; and binds every headline number the site prints to a JSON pointer inside a run artifact, compared at the precision the site displays.</p>
+
+      <div class="note-box blue">
+        <div class="h">What this audit does and does not show</div>
+        <p><b>It shows traceability.</b> Each row below is a published number, the artifact it came from, and a pointer that resolves to the same value. Change a byte in that artifact and the run id changes with it.</p>
+        <p><b>It does not show reproducibility.</b> The ledger can prove where a number came from. It cannot regenerate it, because no run recorded a digest of the model weights — and the weights are half of the experiment.</p>
+        <p><b>The gaps are the result.</b> Twenty-four of sixty-five field slots are not fully recorded. That is what E9.1 is for: it turns "we have the artifacts" into a list of exactly what is missing.</p>
+      </div>
+
+      <div class="stats" id="pv-head" aria-label="Ledger totals"></div>
+
+      <h2>1 · The field matrix</h2>
+      <p>Columns are the thirteen fields from <code>appendix.json#/schema</code>; rows are the five 3B sessions. Solid means recorded, hatched means partial, an outline means missing. Hover any cell for the value and the reason; click a row label to open that run's artifacts.</p>
+      <div class="chart" id="pv-matrix"></div>
+      <div class="pv-tip" id="pv-tip" hidden></div>
+      <p class="caption">Coverage counts only fully recorded fields. A field that records half its content is marked partial, because a reader cannot audit it as a whole.</p>
+
+      <h2>2 · Runs, artifacts, hashes</h2>
+      <p>Derived run ids, recorded <em>not</em> assigned. Open a run to see each field's value and the full artifact inventory.</p>
+      <div id="pv-runs"></div>
+      <div id="pv-run-detail" class="detail"></div>
+
+      <h2>3 · The headline audit</h2>
+      <p>Every row is a number that appears on this site. The middle columns are the artifact, its JSON pointer and the value found there; the last is the comparison at the displayed precision. A mismatch would be printed here, not hidden.</p>
+      <div id="pv-audit"></div>
+
+      <h2>4 · What is still missing</h2>
+      <div id="pv-caveats"></div>
+      <p class="caption">Source digest <code id="pv-src"></code> over <span id="pv-src-n"></span> files; DOF snapshot <code id="pv-dof"></code>. Rebuild with <code id="pv-cmd"></code>.</p>
+
+      <footer class="pfoot">
+        <p>Generated by <code>experiments/provenance.py</code> from the five run directories. No hash, count or field status on this page is typed by hand.</p>
+        <p><a href="ledger.html">← The chronological ledger and the failures behind these runs</a></p>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/provenance.js"></script>
+</body>
+</html>

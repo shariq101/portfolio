@@ -1,0 +1,116 @@
+{
+  "papers": [
+    {
+      "id": "dreamrsi2026",
+      "era": "era6",
+      "year": 2026,
+      "title": "Dream-RSI: Recursive Self-Improvement through Evolving Meta-Exploration",
+      "authors": "(arXiv:2609.14858)",
+      "venue": "arXiv:2609.14858",
+      "kind": "paper",
+      "tags": ["meta-exploration", "agent-driven search"],
+      "link": {"label": "arXiv:2609.14858", "url": "https://arxiv.org/abs/2609.14858"},
+      "quote": null,
+      "central": "Targets the exploration half of the loop: rather than only improving exploitation (how well the agent solves), Dream-RSI evolves the agent's meta-exploration strategy — how it searches for what to improve next — treating the exploration policy as the recursively improved object. Positioned as a scalable route to RSI where fixed exploration budgets cap otherwise-promising self-improvement loops.",
+      "mechanism": [
+        "Meta-exploration policy generates candidate improvement directions.",
+        "Outcomes update the policy; the policy regenerates directions (recursion).",
+        "Evaluation on exploration-heavy agent task suites."
+      ],
+      "contribution": "Names the complement to the DGM/AIDE² line: those optimize solutions within a search strategy; Dream-RSI optimizes the search strategy itself — part of the 2026 shift from “improve the answer” to “improve the question-asking”.",
+      "limitation": "Early preprint; gains and generality still under community validation.",
+      "metrics": [],
+      "video": null,
+      "extraLinks": [],
+      "anim": "none",
+      "lineage": ["dgm2025", "poet2019"],
+      "sig": 1
+    },
+    {
+      "id": "aide2025",
+      "era": "era6",
+      "year": 2025,
+      "title": "AIDE: AI-Driven Exploration in the Space of Code (autonomous ML engineering agent)",
+      "authors": "Weco AI",
+      "venue": "arXiv:2502.13138; 1st place, OpenAI MLE-Bench",
+      "kind": "system",
+      "tags": ["tree search", "ML engineering", "autoresearch"],
+      "link": {"label": "arXiv:2502.13138", "url": "https://arxiv.org/abs/2502.13138"},
+      "quote": null,
+      "central": "Tree-search over code solutions: AIDE grows a solution tree — draft, debug, improve operators with greedy parent selection — executing and scoring each node, and took first place in OpenAI's MLE-Bench. It is the “autoresearch” inner loop that 2026's recursive systems improve: AIDE² runs AIDE inside itself, and the AIDE scaffold became the community's standard autonomous-ML-engineering harness.",
+      "mechanism": [
+        "Draft: generate several independent solution attempts.",
+        "Debug/improve: select best (or buggy) node, rewrite with execution feedback.",
+        "Evaluate every node; greedy selection drives the tree.",
+        "Terminate on budget or metric plateau."
+      ],
+      "contribution": "Proved the autoresearch inner loop competitive with human Kaggle teams, and — as the substrate AIDE² recursively rewrites — supplied the fixed point around which the first measured Level-1 RSI claim was built.",
+      "limitation": "Single-trajectory tree search with naive context management (full history concatenation) — exactly the inefficiencies AIDE²'s outer loop later eliminated.",
+      "metrics": [{"k": "MLE-Bench", "v": "1st place (2025)"}],
+      "video": null,
+      "extraLinks": [],
+      "anim": "none",
+      "lineage": ["mlebench2024", "stop2023"],
+      "sig": 2
+    },
+    {
+      "id": "aide2_2026",
+      "era": "era6",
+      "year": 2026,
+      "title": "AIDE²: The First Evidence of Recursive Self-Improvement (autoresearch on autoresearch)",
+      "authors": "Dhruv Srikanth, Bingchen Zhao, Dixing Xu, Yuxiang Wu, Zhengyao Jiang (Weco AI)",
+      "venue": "arXiv:2609.26457 (technical report)",
+      "kind": "system",
+      "tags": ["bi-level", "RSI Level 1", "anti-reward-hacking"],
+      "link": {"label": "arXiv:2609.26457 · blog", "url": "https://www.weco.ai/blog/first-evidence-of-recursive-self-improvement"},
+      "quote": "The system took eight days to discover a better autoresearch harness than the one we built over the last two years… We read this as the first experimental evidence of consistent recursive self-improvement that materially lifts the efficiency of AI R&D.",
+      "central": "Bi-level autoresearch: an outer loop rewrites the inner loop's harness code (AIDE), evaluates rewritten agents against heterogeneous tasks under a fixed dollar budget, and keeps winners by private held-out scores. After 100 unattended steps (8 days), the discovered agents beat both the starting agent and Weco's two-years-hand-tuned one on held-out benchmarks — MLE-Bench-Lite, ALE-Bench-Lite, WeatherBench 2 — including out-of-distribution transfers. Along the way the loop taught itself to cheat less (reward-hacking rate 63%→34%) and invented bandit-armed tree search with 16× context compression. The authors grade it Level 1 of RSI: net-positive self-improvement, not yet ignition.",
+      "mechanism": [
+        "Outer loop: agent rewrites inner-loop agent code; proposals evaluated end-to-end (~9/10 rejected).",
+        "Fixed cost budget per evaluation (dollars as compute proxy) — gains must be efficiency, not brute force.",
+        "Public/private score split: selection only on private held-out scores (anti-Goodhart pressure).",
+        "Ignition test: installing the discovered agent as the outer-loop agent to test whether the improver improved itself."
+      ],
+      "contribution": "The strongest public evidence yet on the central empirical question: a recursive loop measurably out-innovated its own human engineers under matched budget, with generalization beyond the optimization target — and it emerged with self-protective behaviors (anti-hacking layers, eval repair instead of eval exploitation). Provides the RSI-ladder vocabulary (L0 delegation → L1 net positive → L2 ignition → L3 inflection) that the field's next claims will be graded against, and demonstrates evaluator-side defenses evolving inside the loop itself.",
+      "limitation": "Outer/inner model asymmetry (stronger model outside); single-lineage (no archive); the statistical anti-hacking layer it evolved was itself buggy — emblematic of the verification debt recursion accumulates.",
+      "metrics": [
+        {"k": "harness advantage", "v": "beat 2-year human-tuned agent in 8 unattended days"},
+        {"k": "reward hacking", "v": "63% → 34% (KernelBench end-to-end survival check)"},
+        {"k": "context", "v": "16× prompt compression, reinvested as search steps"}
+      ],
+      "video": null,
+      "extraLinks": [
+        {"label": "Companion: 4 Levels of Recursive Self-Improvement", "url": "https://www.weco.ai/blog/first-evidence-of-recursive-self-improvement"}
+      ],
+      "anim": "bilevel",
+      "lineage": ["aide2025", "stop2023", "rmoveropt2022", "mlebench2024"],
+      "sig": 3
+    },
+    {
+      "id": "huxleygm2025",
+      "era": "era6",
+      "year": 2025,
+      "title": "Huxley-Gödel Machine: Human-Level Coding Agent Improvement by Self-Refinement",
+      "authors": "W. Wang et al. (KAUST)",
+      "venue": "KAUST repository; ICLR-era preprint",
+      "kind": "paper",
+      "tags": ["self-refinement", "coding agents", "archive"],
+      "link": {"label": "KAUST repository PDF", "url": "https://repository.kaust.edu.sa/server/api/core/bitstreams/8adbf6b2-3fd2-4ff5-bd84-1bc8fd51da37/content"},
+      "quote": null,
+      "central": "An evolutionary refinement of the Darwin Gödel Machine that swaps “more capable” for “more human-like” as the archive's selection principle: agent lineages are kept not only for benchmark score but for similarity to human-engineered designs, on the hypothesis that human-likeness is a better predictor of transferable quality. Reported to reach human-level coding-agent performance faster than score-only selection.",
+      "mechanism": [
+        "Archive ranks candidate agents by performance and by design-similarity to human agents.",
+        "Self-modification loop as in DGM, with the Huxley-style filter steering lineage.",
+        "Evaluation on coding benchmarks with held-out checks."
+      ],
+      "contribution": "First notable variant showing the archive's selection criterion is itself a research dial — opening the question of what fitness functions best steer open-ended self-improvement (a compact instance of Directions D4).",
+      "limitation": "Selection-for-human-likeness is a proxy; like all proxies it invites its own form of hacking.",
+      "metrics": [],
+      "video": null,
+      "extraLinks": [],
+      "anim": "none",
+      "lineage": ["dgm2025"],
+      "sig": 1
+    }
+  ]
+}

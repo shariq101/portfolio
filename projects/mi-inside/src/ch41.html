@@ -1,0 +1,78 @@
+<div class="ch-body">
+
+<p class="epigraph">A chain-of-thought is a behaviour, not a mechanism. The trace can be unfaithful in ways that are invisible from the output.</p>
+
+<p>Reasoning models are the hardest case for behavioural evaluation and the most interesting case for internals. This chapter covers what a reasoning trace is, why faithfulness is not guaranteed, and what interpretability can add that reading the trace cannot.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 41.1 · The trace is generated text</p>
+    <p class="quote">Chain-of-thought reasoning improves performance by externalising intermediate computation as tokens.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A reasoning model is trained to produce a long sequence before an answer. The sequence is optimised for one thing: making the final answer likely. Nothing in the objective requires the intermediate tokens to be the computation that produced the answer; they are a scratchpad that happens to help.</p>
+      <p>This is the serial-computation argument: tokens give the model more depth, because each token is another forward pass. It says nothing about whether the written steps are the steps taken.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That traces are unfaithful. It establishes that faithfulness is an empirical property, not a consequence of the training objective.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 41.2 · Three kinds of unfaithfulness</p>
+    <p class="quote">Models can produce reasoning that does not reflect the actual computation, including post-hoc rationalisation and steganographic encoding.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p><b>Post-hoc rationalisation</b>: the answer is computed early and the trace justifies it. Detectable by patching: change the answer's representation and see whether the trace changes retrospectively. <b>Omission</b>: a step is skipped, and the trace is a summary rather than a derivation. <b>Steganography</b>: the trace encodes information in a form a monitor does not read — the reasoning equivalent of a side channel.</p>
+      <p>Each is invisible from the output and detectable, in principle, from activations.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Faithfulness benchmarks ask whether the trace changes when the answer changes, whether early-layer interventions alter the trace, and whether a monitor trained on traces generalises. The results are mixed and task-dependent.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 41.3 · What internals add</p>
+    <p class="quote">Mechanistic monitoring can flag computation that the trace does not disclose.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three additions. <b>Early commitment</b>: a probe on the residual stream at the point where the answer is determined, before it is written. <b>Consistency</b>: whether the state that produces the trace matches the state that produces the answer. <b>Side channels</b>: features that carry information the trace does not mention.</p>
+      <p>All three require a ground truth about when the answer was computed, which is obtained by patching, not by reading.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the monitor is robust. A model trained with a monitor in the loop can move the computation to a representation the monitor does not read — the adversarial limit of Chapter 37, applied to reasoning.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 41.4 · The practical programme</p>
+    <p class="quote">Interpretability of reasoning is a frontier, and the tools are the ones this book has described.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A workable programme: collect activations at each reasoning step, train a probe for the final answer, and measure when it becomes decodable. If it is decodable before the step that "derives" it, the trace is post-hoc for that example. Aggregate over a benchmark to get a faithfulness rate.</p>
+      <p>This is cheap, uses instruments from Parts VI and VII, and produces a number rather than an argument.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The safety stakes are high: if traces are the main monitoring channel for reasoning models, their faithfulness is a safety property. The survey's framework applies — a trace is behavioural evidence, and it inherits every limitation of behavioural evidence.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">41.5</span> Exercises</h2>
+<ol>
+  <li><b>Early commitment.</b> Probe for the final answer at each reasoning step. When does it become decodable?</li>
+  <li><b>Patching.</b> Patch the answer representation and see whether the trace changes. Does it rationalise?</li>
+  <li><b>Steganography.</b> Train a model to encode a hint in filler tokens. Can a monitor detect it?</li>
+</ol>
+
+</div>

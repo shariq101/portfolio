@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionAtlas — methods and limitations</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>Methods &amp; limitations</h1>
+  <div class="sub">What was actually run on this rung, what was substituted for budget, and what is not yet validated.</div>
+  <nav><a href="index.html">Overview</a><a href="units.html">Unit browser</a>
+    <a href="experiments.html">Experiments</a><a href="methods.html">Methods &amp; limitations</a></nav>
+</header>
+<main>
+  <h2>Unit definition</h2>
+  <p>A conv channel-map is one unit; an FC neuron is one unit. The channel basis is privileged in
+  CNNs but a channel is not a function, so every card separates the spatial profile (where the unit
+  fires) from the concept profile (what it fires for). ViT heads become first-class units from the
+  ViT rung onward; they do not exist in this rung.</p>
+
+  <h2>Protocol actually executed</h2>
+  <ol class="notes">
+    <li><b>Corpus.</b> ImageNet subset (Imagenette-160, 10 classes), DTD-47 textures, and a locally
+      generated synthetic set with exact masks. Perceptual-hash dedup (64-bit pHash, Hamming ≤ 5)
+      removes near-duplicates inside the discovery split and any held-out image that near-duplicates
+      a discovery image. Corpus hash is pinned.</li>
+    <li><b>Preprocessing.</b> Shortest side 146, centre crop 128, ImageNet normalisation, eval mode
+      (dropout off, BN running stats). Random-crop sensitivity is measured separately rather than
+      assumed away.</li>
+    <li><b>Calibration.</b> 512-bin per-channel histograms over (image, position) samples, border
+      ring excluded; quantiles p50/p90/p99/p99.9 plus exact max; fires = per-image max &gt; p99.
+      Top-20 activating positions stored with image and coordinate.</li>
+    <li><b>Selectivity.</b> Units × concepts AUC matrix over object, texture, shape, hue, brightness,
+      edge-density, colourfulness and domain concepts; MI with Miller–Madow correction; BH across
+      unit × concept tests within a layer.</li>
+    <li><b>Lens.</b> Class projection three ways: direct weight path (FC units, and conv5 through the
+      pooled FC6 path), linear probe, and — for CLIP only, not this rung — joint-embedding nearest
+      text. Detect-vs-write consistency is reported as a rate, not a vibe.</li>
+    <li><b>Receptive field.</b> Analytic RF from the layer stack, plus an empirically measured
+      effective RF by gradient backprop from the unit's argmax activation (mass threshold 10%).</li>
+    <li><b>Causal battery.</b> Correct-filtered ImageNet top-1 set (n = 96 images the model gets
+      right), real channel ablation (not attribution patching), a random-channel noise floor per
+      layer, full-layer group ablation, gain dose-response at the argmax location
+      {0, 0.5, 1, 2, 4, 8}×, and an input-side occlusion counterfactual.</li>
+    <li><b>Grading.</b> verified = probe AUC ≥ 0.85 ∧ |Δlogit| ≥ 3σ of the measured noise floor ∧
+      a second causal test; supported = AUC ≥ 0.70 ∧ one causal confirmation; weak; unexplained.</li>
+    <li><b>Companion experiments.</b> E3 Grad-CAM class projection for every conv unit; E4 ERF
+      census with second-moment ellipse fits (24 units/layer); E5 ten-transform augmentation
+      fingerprint (adds flip, translate); E6 Network Dissection against Broden per-pixel category
+      codes (1,200 images, 55 concepts); E7 linear/MLP/kNN block probes plus a factorial
+      shape-vs-texture cue-conflict battery; E8 activation maximisation (one unit per block);
+      E9 two-mode ablation (whole map vs argmax patch); VG1 decay-vs-transition fits with
+      bootstrap CIs; VG2 ERF growth law; VG3 duty/death census; VG4 fc6 flatten compression;
+      VG5 pairwise partner rescue.</li>
+  </ol>
+
+  <h2>Degrees of freedom pinned</h2>
+  <table><thead><tr><th>DoF</th><th>value</th><th>how it is checked</th></tr></thead><tbody>
+    <tr><td>firing threshold</td><td>per-unit p99</td><td>p90 / p99.9 sensitivity is in the histogram</td></tr>
+    <tr><td>crop policy</td><td>centre crop</td><td>random-crop p99 correlation per layer</td></tr>
+    <tr><td>BN / dropout</td><td>eval mode</td><td>pinned in config; train mode never used</td></tr>
+    <tr><td>position policy</td><td>argmax of the unit map</td><td>recorded per unit, never improvised</td></tr>
+    <tr><td>noise floor</td><td>random-channel ablation</td><td>reported per layer next to unit effects</td></tr>
+    <tr><td>checkpoint variant</td><td>torchvision IMAGENET1K_V1</td><td>state-dict SHA-256 on every card</td></tr>
+    <tr><td>multiple comparisons</td><td>BH per layer</td><td>applied over the unit × concept grid</td></tr>
+  </tbody></table>
+
+  <h2>What was not run, and why</h2>
+  <ul class="notes">
+    <li><b>Agentic explainer (Stage 5).</b> Not run this week: it needs hosted-VLM API budget, and
+      the cards are built explainer-ready (crops, maps, RF, histogram, domain profile, lens,
+      fingerprint). Labels and detection AUC are therefore null, not zero.</li>
+    <li><b>SAE / channel-token dictionary (Stage 4).</b> Still not run: scheduled for the ResNet
+      rung per the plan. This rung reports the Broden-IoU and probe baselines it must beat.</li>
+    <li><b>E8 scope.</b> Activation maximisation is a 60-step smoke gallery, one unit per block,
+      without the full diversity/prior stack. It is illustrative, not a measurement.</li>
+    <li><b>E9 scope.</b> The ablation census is sampled (4 units per layer), not exhaustive over
+      12,416 units: an exhaustive census at this scale is ~10 hours of CPU per mode.</li>
+    <li><b>Broden IoU caveat.</b> Now run on real Broden (per-pixel category codes, 55 concepts,
+      1,200 images). IoU is computed at feature resolution with the mask downsampled, and the
+      map thresholded at its top decile (NetDissect's quantile convention) with the p99 firing
+      threshold reported beside it. Coarse deep grids (10×10) cap attainable IoU, so the
+      absolute values are not comparable to the paper's 224-resolution numbers — only the
+      within-run depth profile is.</li>
+    <li><b>InceptionV1 known-answer validation.</b> That is the week 3–4 gate and has not been run in
+      this workspace. Until it is, treat these grades as internally consistent, not externally
+      validated.</li>
+    <li><b>Scale.</b> 128 px and ~4.7k images instead of 224 px and 150k. Causal tests use 96
+      correct-filtered images, which limits power for small effects — which is exactly why the
+      group ablation and the noise floor are reported alongside.</li>
+    <li><b>OOD domains.</b> ImageNet-Sketch / R / C and COCO val are not yet in the corpus; the
+      held-out split is a same-domain split, so no OOD description claim is made.</li>
+  </ul>
+
+  <h2>Provenance</h2>
+  <p>Every card carries checkpoint SHA-256, corpus hash, config hash, threshold policy and date.
+  Re-running the pipeline with the same hashes must reproduce the card; the pipeline refuses to mix
+  artifacts from different configs.</p>
+</main>
+<footer>VisionAtlas · week 5 · VGG-16 rung</footer>
+</body></html>

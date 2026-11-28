@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Causal · ResNet-50 Lab Atlas</title>
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><i></i>ResNet-50 Lab Atlas</a>
+<nav class="nav"><a href="index.html" class="">Atlas</a><a href="units.html" class="">Units</a><a href="spatial.html" class="">Spatial</a><a href="causal.html" class="on">Causal</a><a href="families.html" class="">Families</a><a href="head.html" class="">Head</a><a href="experiments.html" class="">Experiments</a><a href="methods.html" class="">Methods</a></nav>
+</div></header>
+
+<section style="padding-bottom:26px"><div class="wrap">
+<div class="kicker">V6 · causal sandbox</div>
+<h1 style="font-size:clamp(42px,6.6vw,80px)">What the model <em style="color:var(--acid)">needs</em></h1>
+<p class="dek">Three ablation modes on the same units — full block, branch only, identity-mean —
+plus pair ablations. The bypass ratio is the covariate; a causal badge earned only under
+full-block ablation is capped until branch evidence lands.</p>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+<div class="two">
+<div class="figure"><div id="scatter"></div>
+<figcaption>Bypass ratio against the full-block margin drop. Orange points are below 0.5 and flagged.
+Ratios exist only where the block-effect CI excludes zero.</figcaption></div>
+<div class="card"><div class="tag"><span>R1 summary</span><span id="r1n"></span></div>
+<div id="r1stats" class="kv" style="grid-template-columns:repeat(2,1fr)"></div>
+<p class="tiny muted" id="r1note"></p></div>
+</div>
+<div class="toolbar" style="margin-top:30px"><select id="unit"></select>
+<span class="count" id="ratio"></span></div>
+<div class="two">
+<div class="card"><div class="tag"><span>four-mode replay</span></div><div id="modes" style="margin-top:16px"></div>
+<p class="tiny muted">block = zero the post-add channel; branch = zero the pre-add branch channel;
+identity = replace the identity stream with its dataset mean; joint = branch zero + identity mean.
+Effect is the drop in the clean top-1 margin.</p></div>
+<div class="card"><div class="tag"><span>pair ablations · R4</span></div>
+<div class="scroll" style="max-height:330px;border:0"><table><thead><tr><th>pair</th><th>window</th>
+<th class="num">rescue</th><th class="num">interaction</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<p class="tiny muted">rescue = (pair − best single) / pair. 1 = fully redundant; ~0.5 additive; ~0 overlapping.</p></div>
+</div>
+</div></section>
+<script src="assets/site.js"></script><script src="assets/causal.js"></script>
+
+<footer><div class="wrap">
+<span>VisionAtlas · rung 5 · ResNet-50 · measured, not illustrated</span>
+<span>Every number is read from an artifact in <code>artifacts/real/</code>.</span>
+</div></footer>
+</body></html>

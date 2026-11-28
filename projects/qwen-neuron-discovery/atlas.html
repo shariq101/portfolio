@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive atlas — Neuron Function Atlas</title>
+<meta name="description" content="Interactive explorer for the Qwen2.5-3B attribution matrices: layer x neuron-bin heatmap, per-layer drill-down, ranking quality, group ablation intervals and cross-task overlap.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="atlas">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 23 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">3B · session 2</span>
+      <p>Ten tasks, 36 layers, 11,008 neurons per layer. Every cell is read from <code>results/run2</code>.</p>
+      <p>No simulated points. No pooled pilot numbers.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">08 · atlas</p>
+      <h1>The landscape the shortlist came from.</h1>
+      <p class="lede">An explorer for the 36 × 11,008 attribution matrix of every task. Pick a task, hover the grid, click a layer. Every value is computed from <code>results/run2/attrib/attr_*.npz</code> by <code>experiments/build.py</code>.</p>
+
+      <div class="note-box blue">
+        <div class="h">How to read the scores</div>
+        <p>These are attribution-patching scores: a first-order estimate of how much patching one neuron from the corrupt run into the clean run would restore the task metric. Signed. Positive means the neuron pushes the metric up; negative means it suppresses it.</p>
+        <p>The heatmap keeps the signed value with the largest magnitude inside each bin, so a sparse peak is not averaged away by its 68 quiet neighbours. Bins are fixed at 160 per layer.</p>
+      </div>
+
+      <h2>1 · Task</h2>
+      <div class="chipbar" id="atlas-tasks" role="group" aria-label="Choose a task"></div>
+      <div class="atlas-meta" id="atlas-taskmeta"></div>
+
+      <h2>2 · Attribution landscape</h2>
+      <div class="atlas-layout">
+        <div>
+          <div class="atlas-canvas" id="atlas-heat-wrap">
+            <canvas id="atlas-heat" height="400" aria-label="Layer by neuron-bin attribution heatmap"></canvas>
+            <div class="atlas-tip" id="atlas-heat-tip" hidden></div>
+            <div class="atlas-legend" id="atlas-heat-legend"></div>
+          </div>
+          <div class="chart">
+            <div id="atlas-curve"></div>
+            <p class="caption">Peak |attribution| per layer for the selected task. Click a point to select that layer.</p>
+          </div>
+        </div>
+        <aside class="atlas-side">
+          <h3 id="atlas-layer-title">Layer</h3>
+          <div class="atlas-bars" id="atlas-layer-bars"></div>
+          <p class="caption" id="atlas-layer-cap"></p>
+        </aside>
+      </div>
+
+      <h2>3 · Ranking quality against effect size</h2>
+      <p>Does the shortlist rank neurons correctly where the task actually has a gap? A point is one task; the dashed line is the protocol's ρ ≥ 0.5 bar. Click a point to load that task above.</p>
+      <div class="chart" id="atlas-scatter"></div>
+
+      <h2>4 · Group ablation intervals</h2>
+      <p>Mean ablation of the top 2 or 5 attributed neurons, with the task mean as the ablation value. Whisker is the prompt-level 95% interval; the small tick is the size-matched random group. A group that beats random by orders of magnitude is the signal single-neuron patching could not show.</p>
+      <div class="chipbar" id="atlas-group-toggle" role="group" aria-label="Group size"></div>
+      <div class="chart" id="atlas-groups"></div>
+
+      <h2>5 · Do tasks share neurons?</h2>
+      <p>Intersection size of each task's top-100 attributed neurons. Diagonal is 100 by construction. Off-diagonal overlap near zero means the shortlists are task-specific; large blocks would point to a shared substrate.</p>
+      <div class="chart" id="atlas-overlap"></div>
+
+      <h2>6 · The same neuron across tasks</h2>
+      <p>Union of each task's six strongest neurons. Cells are row-normalised by that neuron's own peak, so the colour reads as <em>relative</em> preference across tasks; hover for the raw attribution. Filter by neuron id or layer.</p>
+      <div class="controls">
+        <label>Find neuron<input id="atlas-search" type="search" placeholder="neuron id or layer, e.g. 9306 or 31"></label>
+        <span class="count" id="atlas-ncount"></span>
+      </div>
+      <div class="atlas-scroll" id="atlas-neurons"></div>
+
+      <h2>7 · Selectivity by layer (session 1)</h2>
+      <p>Share of the 11,008 neurons in each layer carrying at least one replicated label association. The shaded band is the protocol's predicted 10–35%; the curve sits far above it, which is the corpus effect, not a model finding.</p>
+      <div class="chart" id="atlas-selectivity"></div>
+      <p><a href="census.html">The full session-1 census — 36 × 12 domain landscape, materiality, labels per neuron and the shortlists scored against the probes →</a></p>
+      <p><a href="dictionary.html">Session 3 — the dictionary, the descriptions and the causal clamps →</a></p>
+
+      <footer class="pfoot">
+        <span>Data <code>site/data/atlas.json</code> · rebuilt by <code>experiments/build.py</code></span>
+        <span><a href="results.html">Back to results →</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/atlas.js"></script>
+</body>
+</html>

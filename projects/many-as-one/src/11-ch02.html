@@ -1,0 +1,218 @@
+<section class="chapter" id="ch2" data-toc="The Price of Ignorance">
+  <div class="chapter-head">
+    <div class="chnum">2</div>
+    <p class="kicker">Part I · The One</p>
+    <h1>The Price of Ignorance</h1>
+    <p class="dek">A mind that never experiments cannot learn, and a mind that only experiments
+      cannot earn. The simplest world in which this trade is exact is a row of doors with unknown
+      prizes behind them.</p>
+    <p class="meta">Regret · confidence bounds · Thompson sampling · <b>Laboratory 2: The Two-Armed World</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Mira</span><span class="say">Three doors. One pays more than the others.
+        I have sixty pulls. Which door first?</span></p>
+      <p><span class="who echo">Echo</span><span class="say">You are asking me for the answer, but the
+        answer is a policy: pull one, watch, and let the watching change what you pull next.</span></p>
+      <p><span class="who">Mira</span><span class="say">Then tell me the policy.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">The policy costs. Every pull spent
+        learning is a pull not spent earning. I will keep the difference, and I will call it
+        regret.</span></p>
+      <p><span class="who">Mira</span><span class="say">That is a cruel name for a tuition fee.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">It is the only name that survives
+        being compared across algorithms.</span></p>
+    </div>
+
+    <p class="dropcap">A <b>multi-armed bandit</b> is the smallest world in which learning and
+      earning compete. There are <i>K</i> arms. Arm <i>i</i> returns a reward drawn independently
+      from a distribution with unknown mean <i>μ</i><sub>i</sub>. At each step you choose an arm and
+      receive one number. You may choose again. There is no state, no transition, and no aftermath:
+      the only thing your choice changes is what you know. It is a world without consequences, which
+      makes it the perfect place to study the consequence of finding out.</p>
+
+    <p>Let <i>μ</i>* = max<sub>i</sub> <i>μ</i><sub>i</sub> be the best mean, and let
+      <i>a</i><sub>t</sub> be the arm pulled at step <i>t</i>. After <i>T</i> pulls, the
+      <b>cumulative regret</b> is</p>
+    <span class="eq"><i>R</i><sub>T</sub> <span class="op">=</span> <i>T μ</i>* <span class="op">−</span>
+      ∑<sub><i>t</i>=1</sub><sup><i>T</i></sup> <i>μ</i><sub><i>a</i><sub>t</sub></sub>.</span>
+    <p>It is the money you would have made had you known the best arm from the beginning, minus the
+      money you made. Regret is not the same as failure. A policy can fail often and regret little,
+      if its failures are cheap; another can succeed often and regret much, if its successes are on
+      the wrong arm. This distinction will matter when we read the paper's token-efficiency metric,
+      which is a ratio of success to spend rather than a count of successes.</p>
+
+    <aside class="margin"><b>Why not just maximise reward?</b>
+      <p>Because reward conflates the world with your knowledge of it. Two algorithms can earn the
+        same in one run and differ enormously in what they have learned, and therefore in what they
+        will earn in the next run. Regret compares them on the thing they are actually competing
+        for: the cost of not knowing.</p>
+    </aside>
+
+    <h2><span class="sn">2.1</span>No policy is free</h2>
+
+    <p>Suppose two worlds are identical except that arm 1 has mean 0.5 in one and 0.6 in the other.
+      A policy that never pulls arm 1 cannot tell them apart, so it must pay the same regret in both.
+      To do better it must pull arm 1, and every pull is a step not spent on the arm it currently
+      believes is best. The cost of information is therefore not an implementation detail. It is a
+      lower bound on what any learner must pay, and the bound grows with the number of arms and the
+      closeness of their means.</p>
+
+    <p>There is a classical result here — the Lai–Robbins bound — which says that for well-behaved
+      distributions, the expected regret of any uniformly good policy grows at least logarithmically
+      in <i>T</i>, with a constant that depends on the gaps between the best mean and the others:
+      roughly ∑<sub><i>i</i>≠*</sub> (log <i>T</i>)/D(<i>μ</i><sub>i</sub> ‖ <i>μ</i>*), where
+      D is a divergence between the reward distributions. The logarithm is the signature of
+      learning: each arm only needs to be ruled out once, so the cost of ruling out <i>K</i> arms
+      should grow like <i>K</i> log <i>T</i>, not like <i>T</i>. A policy that pays linear regret
+      is not merely suboptimal; it is failing to remember.</p>
+
+    <div class="mathbox">
+      <span class="label">The shape of a good answer</span>
+      <p>Any sensible bandit algorithm has the same skeleton: keep an estimate of each arm, keep a
+        measure of how uncertain that estimate is, and choose the arm with the best optimistic
+        score. The estimates improve with pulls; the uncertainty shrinks; the optimistic score
+        eventually prefers the truly best arm. Exploration is not a separate phase bolted onto
+        exploitation. It is what the uncertainty term does when the evidence is thin.</p>
+    </div>
+
+    <h2><span class="sn">2.2</span>The confidence interval is the algorithm</h2>
+
+    <p>Let <i>n</i><sub>i</sub>(<i>t</i>) be the number of times arm <i>i</i> has been pulled before
+      step <i>t</i>, and let <i>μ̂</i><sub>i</sub> be its empirical mean. If rewards are bounded in
+      [0,1], Hoeffding's inequality says that for any <i>u</i> &gt; 0,</p>
+    <span class="eq">ℙ( |<i>μ̂</i><sub>i</sub> − <i>μ</i><sub>i</sub>| ≥ <i>u</i> )
+      <span class="op">≤</span> 2 exp(−2 <i>n</i><sub>i</sub> <i>u</i><sup>2</sup>).</span>
+    <p>Set the right-hand side to a small probability that shrinks with time, for instance
+      <i>t</i><sup>−4</sup>, and solve for <i>u</i>. You get a confidence radius of order
+      √(log <i>t</i> / <i>n</i><sub>i</sub>). The <b>UCB1</b> index is exactly this optimistic
+      estimate:</p>
+    <span class="eq"><i>I</i><sub>i</sub>(<i>t</i>) <span class="op">=</span>
+      <i>μ̂</i><sub>i</sub> <span class="op">+</span>
+      √( 2 ln <i>t</i> / <i>n</i><sub>i</sub>(<i>t</i>) ).</span>
+    <p>Pull the arm with the largest index. The first term exploits; the second explores. The
+      exploration term is large precisely for arms you have not tried, and it shrinks as you try
+      them. There is no ε, no schedule, and no randomness: the algorithm is a deterministic response
+      to its own ignorance.</p>
+
+    <p>The guarantee is as elegant as the algorithm. For bounded rewards, UCB1 has expected regret
+      O(√(<i>KT</i> log <i>T</i>)), and the logarithmic lower bound is met up to constants by
+      better-tuned variants. The important word is <em>logarithmic</em>: the algorithm pays to learn
+      each arm, then stops paying. It does not keep re-learning the same fact.</p>
+
+    <div class="mathbox">
+      <span class="label">Derivation 2 · UCB, in four lines</span>
+      <p>For arm <i>i</i>, with probability at least 1 − 2<i>t</i><sup>−4</sup>,
+        |<i>μ̂</i><sub>i</sub> − <i>μ</i><sub>i</sub>| ≤ √(2 ln <i>t</i> / <i>n</i><sub>i</sub>).
+        Union-bound over <i>K</i> arms and <i>t</i> steps to make the failure probability summable.
+        On the event that all bounds hold, an arm is pulled only if its upper bound exceeds the best
+        arm's lower bound, which forces either the arm is within 2<i>u</i> of optimal or its count is
+        small. Summing the counts over the arms gives the √(<i>KT</i> log <i>T</i>) bound.</p>
+      <p>The union bound is the only place where the number of arms enters the confidence radius.
+        That is why UCB is said to be <em>optimism in the face of uncertainty</em>: it acts as if
+        the world is as good as the evidence permits, and the evidence is forced to catch up.</p>
+    </div>
+
+    <h2><span class="sn">2.3</span>Thompson sampling, or believing several futures at once</h2>
+
+    <p>UCB is frequentist: it asks what the data rule out. <b>Thompson sampling</b> is Bayesian: it
+      asks what the data make plausible, samples a world from that belief, and acts optimally in the
+      sampled world. For Bernoulli rewards, place a Beta(1,1) prior on each arm's success
+      probability. After <i>s</i><sub>i</sub> successes and <i>f</i><sub>i</sub> failures, the
+      posterior is Beta(1+<i>s</i><sub>i</sub>, 1+<i>f</i><sub>i</sub>). Draw one sample from each
+      posterior, pull the arm whose sample is largest, and update.</p>
+
+    <p>This is <em>probability matching</em>: the chance that an arm is chosen equals the posterior
+      probability that it is best. It explores in proportion to how likely exploration is to be
+      worthwhile, which is a remarkably good heuristic and, in practice, often better than UCB. It
+      also has a property we will meet again in Chapter 10: it is a policy defined by sampling, and
+      sampling is what makes a policy into a distribution rather than a rule.</p>
+
+    <p>The three algorithms in Laboratory 2 — ε-greedy, UCB, Thompson — are three answers to the
+      same question, and their regret curves separate in a way you can see. The ε-greedy curve keeps
+      a constant slope forever, because it never stops exploring at a fixed rate. UCB and Thompson
+      bend downward, because their exploration is front-loaded and then withdrawn. The bend is the
+      logarithm, drawn.</p>
+
+    <h2><span class="sn">2.4</span>Why the solo baseline is a bandit</h2>
+
+    <p>Now the reason this chapter is in a book about swarms. The paper's strongest baseline is
+      <b>best-of-N</b>: run <i>N</i> independent copies of a solo-trained agent and take the best
+      answer. At first glance this is not a bandit at all. But look at the budget. Each copy gets its
+      own attempts, its own context, its own tokens. If the copies cannot talk, the team is
+      <i>N</i> separate bandit players, each paying its own exploration cost. The team's total
+      exploration is <i>N</i> times the solo exploration, and its total tokens are <i>N</i> times
+      the solo tokens. Any apparent gain from "more agents" may be nothing but more pulls.</p>
+
+    <p>The methodological hinge of the paper is therefore not the swarm. It is the budget. A swarm
+      is worth its keep only if, at the same total allowance, it does better than <i>N</i> copies
+      learning alone. In bandit language: can the players share what they learn, so that the team
+      pays the exploration cost once rather than <i>N</i> times? If sharing is free, the team is one
+      player with <i>N T</i> pulls, and the advantage is obvious. If sharing costs tokens, the
+      advantage is a race between saved exploration and spent messages. Chapter 3 prices the
+      message. Chapter 13 describes the race.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>“A trained swarm is worth having only if it beats <i>N</i> agents working alone. This
+        best-of-<i>N</i> baseline is strong… a swarm can appear to perform better simply because it
+        runs more agents, even if its members never help each other, and these gains can shrink or
+        disappear when budgets are matched” (§1). The paper matches training and inference budgets,
+        per-agent token allowances, and the number of agent trajectories per update. That sentence
+        is the bandit lesson applied to language models.</p>
+    </div>
+
+    <p>One more thing before we leave the bandit. The regret curve is a picture of a policy's
+      relationship to its own past. A policy that remembers pays logarithmically; a policy that
+      forgets pays linearly; a policy that is copied <i>N</i> times without a shared memory pays
+      <i>N</i> times the logarithm, which is still better than linear but worse than one mind with
+      all the pulls. The swarm's promise, stated as sharply as possible, is this: <b>many histories,
+      one memory, without paying <i>N</i> times for the memory.</b> Whether that is possible is the
+      rest of the book.</p>
+
+    <h2><span class="sn">2.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>Two arms have means 0.5 and 0.6. Compute the regret of a policy that pulls the first arm
+        forever, after 100 pulls.<span class="ans">D · 100 × 0.1 = 10.</span></li>
+      <li class="c">Implement UCB1 for three Bernoulli arms. Run 500 pulls for 200 seeds and plot the
+        mean regret. Then replace the confidence radius with a constant and plot again.<span
+        class="ans">C · the constant-radius version should flatten early and then climb linearly.</span></li>
+      <li class="j">Suppose messages between bandit players are free and instantaneous. Is the team
+        of <i>N</i> players exactly equivalent to one player with <i>N T</i> pulls? Name one thing
+        that breaks the equivalence.<span class="ans">J · no answer; consider who chooses which arm,
+        and whether a pull by one player is observable to the others.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="bandit" id="lab2">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 2</span>
+      <h3>The Two-Armed World</h3>
+      <p class="lab-sub">Three doors, three learners, one currency. The vertical axis is regret: what
+        you would have earned had you known, minus what you did.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">600 pulls · bernoulli arms</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> Set the gap small and the arms become hard to tell apart: every
+        algorithm pays more, and ε-greedy's curve becomes a straight line. Set ε to 0 and watch
+        ε-greedy lock onto the wrong arm and stay there. The interesting comparison is not which
+        algorithm is best in one run; it is which curve keeps bending after 300 pulls.
+        <span class="protocol">Protocol: run each algorithm three times at the same gap. Record final
+        regret. Then double the number of pulls and ask which algorithm's regret doubled. A
+        logarithmic learner's regret should grow by much less than a factor of two.</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 2</p>
+      <p>Make three bags: A has 4 red and 6 blue, B has 5 and 5, C has 7 and 3. Draw with
+        replacement, one draw per turn, and record which bag you chose. Play 30 turns greedily after
+        the first 10 exploratory turns. Compute your regret against always choosing C.</p>
+      <p>Then play 30 turns with a rule that chooses the bag with the best observed proportion plus
+        1/√n. Which rule regretted less, and by how much?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

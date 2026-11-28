@@ -1,0 +1,51 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How often is decodable information unused?</p>
+  <p class="small"><b>Hypothesis.</b> A feature can be perfectly decodable while an intervention on its direction leaves the task untouched.</p>
+</div>
+
+<h3><span class="s">L22.1</span> Apparatus</h3>
+<p>A small MLP or transformer, scikit-learn, and a hook for activation edits. CPU, minutes.</p>
+
+<h3><span class="s">L22.2</span> Data</h3>
+<p>Synthetic, so the ground truth is controlled. Generate <span class="mono">y = 1[x₀ + x₁ &gt; 0]</span> and make <span class="mono">x₂</span> a perfect correlate of <span class="mono">y</span> during training but independent of it at test. The network learns to use <span class="mono">x₂</span> as a shortcut, then must fall back on the real rule.</p>
+
+<h3><span class="s">L22.3</span> Protocol</h3>
+<ol>
+  <li>Train the network on the correlated distribution until it reaches high accuracy.</li>
+  <li>Evaluate on a decorrelated test set. Record task accuracy.</li>
+  <li>Fit a linear probe for the sign of <span class="mono">x₂</span> on the hidden layer. Record accuracy.</li>
+  <li>Project the probe direction out of the hidden state. Record task accuracy again.</li>
+  <li>Repeat with a random direction and with the true task direction.</li>
+</ol>
+
+<h3><span class="s">L22.4</span> Code</h3>
+<pre><code>h = net[0](x)                       # hidden layer
+probe = LogisticRegression().fit(h, (x[:, 2] &gt; 0).int())
+w = torch.tensor(probe.coef_[0], dtype=torch.float32)
+w = w / w.norm()
+
+h2 = h - (h @ w).unsqueeze(1) * w   # remove the direction
+acc_after = (net[2](F.relu(h2)).argmax(1) == y).float().mean()</code></pre>
+
+<h3><span class="s">L22.5</span> Result</h3>
+<p>The probe reaches 0.997 accuracy for the unused feature. Task accuracy is 0.705 before the intervention and 0.709 after — a difference of 0.4 points, in the wrong direction. The information is perfectly decodable and causally inert.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">probe 0.997 · ablation effect 0.004</span>
+  <p>This is the cleanest demonstration in the book of why a probe's accuracy cannot be cited as evidence that a model uses a feature. The gap is the lesson.</p>
+</div>
+
+<h3><span class="s">L22.6</span> Falsification</h3>
+<p>If ablating the probe direction destroys task accuracy, the feature was used after all, and the probe found something causal. That is a valid outcome and would make the model a better example of probing than of its limits.</p>
+
+<h3><span class="s">L22.7</span> Pitfalls</h3>
+<ul>
+  <li>Training the probe on the same examples used to measure the ablation effect.</li>
+  <li>Projecting out the direction at the wrong layer.</li>
+  <li>Assuming the network uses the shortcut at all; check that it does before interpreting the result.</li>
+</ul>
+
+<h3><span class="s">L22.8</span> Extensions</h3>
+<p>Repeat with a feature that is used during training but becomes irrelevant after a distribution shift. The probe accuracy stays high while the causal effect tracks the shift — a direct measurement of the difference between "represented" and "used".</p>

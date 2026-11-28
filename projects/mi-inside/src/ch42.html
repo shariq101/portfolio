@@ -1,0 +1,78 @@
+<div class="ch-body">
+
+<p class="epigraph">Circuit discovery explains one forward pass. An agent's behaviour unfolds over thousands of them.</p>
+
+<p>Agents are where safety-relevant behaviour actually lives: planning, tool use, memory, multi-turn interaction. The survey notes that circuit methods are per-token and that trajectory-level analysis is open. This chapter states the gap precisely and sketches what a trajectory-level interpretability would need.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 42.1 · The unit mismatch</p>
+    <p class="quote">Most circuit-discovery methods identify the graph responsible for generating a specific token; behaviours that unfold across multiple tokens remain hard to isolate.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A forward pass is a function from context to next-token distribution. An agent trajectory is a sequence of such functions interleaved with environment transitions. The causal graph of the trajectory includes the model, the tools, and the memory — three systems with different semantics.</p>
+      <p>Intervening on one forward pass tells you about one decision. It does not tell you about the policy that produced the sequence of decisions, which is the object safety cares about.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That per-token analysis is useless. A trajectory is made of decisions, and each decision has a mechanism. The claim is that the aggregation is not automatic.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 42.2 · What a trajectory-level method needs</p>
+    <p class="quote">Long-horizon behaviour requires methods that aggregate across steps and separate the model's contribution from the environment's.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three requirements. <b>State</b>: the agent's memory is part of the context, so the forward pass at step 50 depends on what was written at step 3. <b>Attribution across steps</b>: which earlier decision caused this failure? <b>Counterfactual environment</b>: to test a policy, you must intervene on the model without changing the world's response.</p>
+      <p>The third is the hard one. Tool calls make the environment part of the computation, and a patching experiment that changes a tool call changes the trajectory irreversibly.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Replayable environments (a simulated filesystem, a deterministic API) are the enabling infrastructure. Without them, trajectory-level causal analysis is not reproducible.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 42.3 · Planning features</p>
+    <p class="quote">Circuit tracing has surfaced features that appear to encode plans, goals and intermediate results across a single forward pass.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A "plan" feature is a direction whose activation predicts a future action before the action is taken. That is a testable definition: probe the state at step t for the action at step t+k, and compare with a baseline that uses only the context.</p>
+      <p>If the probe beats the baseline, the model represents a plan; if it does not, the plan is reconstructed at each step from the context, which is a different mechanism with different failure modes.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the plan is used. A decodable plan can be an epiphenomenon, exactly as in Chapter 26. The causal test is an intervention on the plan direction during the trajectory.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 42.4 · Monitoring an agent</p>
+    <p class="quote">Mechanistic monitors can run at each step, flagging states that precede a policy violation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An agent monitor is a sequence model over activations: it sees the state at each step and predicts a violation. Its evaluation needs a base rate, a lead time (how many steps before the violation it fires), and an adversary.</p>
+      <p>Lead time is the metric that matters operationally: a monitor that fires after the tool call has already happened is a post-mortem, not a safeguard.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the most plausible near-term deployment of interpretability in agents, and the least validated. Lab-scale evidence is thin because replayable agent environments are new.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">42.5</span> Exercises</h2>
+<ol>
+  <li><b>Plan probe.</b> Probe step t for the action at t+3. Does it beat a context-only baseline?</li>
+  <li><b>Attribution.</b> In a failing trajectory, find the earliest step whose patched state flips the outcome.</li>
+  <li><b>Lead time.</b> Measure how early a violation monitor fires. Is it before the irreversible action?</li>
+</ol>
+
+</div>

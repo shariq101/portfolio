@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Atlas — The Dictionary Inside</title>
+<meta name="description" content="Twenty-four features reconstructed for teaching: contexts, activation profiles, downstream logits, and the neuron that would have hidden them.">
+<link rel="stylesheet" href="assets/style.css?v=1795375333">
+<script>
+(function(){try{var t=localStorage.getItem('mfc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+</head>
+<body data-page="atlas" data-base="">
+<a class="skip" href="#main">Skip to content</a>
+<div class="read-progress" aria-hidden="true"><span id="readbar"></span></div>
+<header class="site-head">
+  <div class="head-inner">
+    <a class="brand" href="index.html" aria-label="Course home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-text">The Dictionary <em>Inside</em></span>
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="syllabus.html">Syllabus</a>
+<a href="paper-map.html">Paper map</a>
+<a href="atlas.html" aria-current="page">Atlas</a>
+<a href="labs.html">Labs</a>
+<a href="math.html">Math</a>
+<a href="glossary.html">Glossary</a>
+<a href="reading.html">Reading</a>
+<a href="challenges.html">Challenges</a>
+    </nav>
+    <div class="head-tools">
+      <button class="icon-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle colour theme" title="Toggle theme">
+        <svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menu-open" aria-label="Open contents" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-drawer" id="mobile-drawer" hidden>
+  <div class="drawer-head">
+    <p class="mono">Contents</p>
+    <button class="icon-btn" id="menu-close" aria-label="Close contents">✕</button>
+  </div>
+  <nav class="drawer-nav" aria-label="Mobile contents">
+    <a href="syllabus.html">Syllabus</a>
+    <a href="paper-map.html">Paper map</a>
+    <a href="atlas.html">Feature atlas</a>
+    <a href="labs.html">Laboratory</a>
+    <a href="math.html">Mathematical toolkit</a>
+    <a href="glossary.html">Glossary</a>
+    <a href="reading.html">Annotated reading</a>
+    <a href="challenges.html">Challenges</a>
+    <div class="drawer-part">
+      <p class="mono">Weeks</p>
+      <a href="weeks/week01.html"><span>01</span>The Object of Study</a><a href="weeks/week02.html"><span>02</span>Directions, Not Neurons</a><a href="weeks/week03.html"><span>03</span>The Sparse Coding Problem</a><a href="weeks/week04.html"><span>04</span>Building a Sparse Autoencoder</a><a href="weeks/week05.html"><span>05</span>Measuring Without Ground Truth</a><a href="weeks/week06.html"><span>06</span>The Paper&#x27;s Wager</a><a href="weeks/week07.html"><span>07</span>Three Features, Three Arguments</a><a href="weeks/week08.html"><span>08</span>The Phenomenology of Features</a><a href="weeks/week09.html"><span>09</span>What the Paper Did Not Show</a><a href="weeks/week10.html"><span>10</span>Scaling the Dictionary</a><a href="weeks/week11.html"><span>11</span>Beyond One Layer, One Site</a><a href="weeks/week12.html"><span>12</span>From Features to Circuits</a><a href="weeks/week13.html"><span>13</span>The Critique</a><a href="weeks/week14.html"><span>14</span>Science, Safety, and the Next Question</a>
+    </div>
+  </nav>
+</div>
+<div class="layout-shell">
+  
+  <div class="layout">
+    <main id="main">
+      <section class="page-head">
+  <p class="kicker">Instrument · teaching reconstruction</p>
+  <h1>A field guide to features</h1>
+  <p class="lede">Twenty-four features, reconstructed from the paper and its successors: the contexts that light them up, the tokens they push, the density that makes them hard to find, and the neuron that would have hidden them.</p>
+</section>
+
+<div class="callout note">
+  <span class="c-label">Read this first</span>
+  <p>This is a teaching reconstruction, not a live model. The qualitative behaviour and, where stated, the published numbers are real; individual activation values, examples and logit weights are illustrative. The original <a href="https://transformer-circuits.pub/2023/monosemantic-features/vis/a1.html">A/1 browser</a> is the primary source. Use this atlas to build intuitions you can then test against the real thing.</p>
+</div>
+
+<div data-widget="atlas"></div>
+
+<h2 id="how">How to read a feature card</h2>
+
+<div class="split-3">
+  <div class="card">
+    <p class="mono">01 · Density</p>
+    <h4>How often does it fire?</h4>
+    <p class="small">A density of 10<sup>−4</sup> means one token in ten thousand. Rare features are harder to train, harder to find, and more likely to be missed by a small dictionary. Density is the first number to check.</p>
+  </div>
+  <div class="card">
+    <p class="mono">02 · Contexts</p>
+    <h4>What lights it up?</h4>
+    <p class="small">Look at all three examples, not just the first. Ask whether the shared property is the label you would give, or a narrower/wider pattern. The highlighted span is where the feature is strongest, not the whole story.</p>
+  </div>
+  <div class="card">
+    <p class="mono">03 · Logits</p>
+    <h4>What does it push?</h4>
+    <p class="small">The top positive and negative tokens are a linear prediction. Positive weights should be consistent with the label; negative weights often reveal what the feature is distinguishing against. A feature that promotes “the” may be a noun-phrase feature, not a determiner feature.</p>
+  </div>
+</div>
+
+<h2 id="foil">The neuron foil</h2>
+
+<p>Each card names a neuron that a neuron-only analysis might have offered as the explanation. The foil is deliberately chosen to be plausible, not stupid: it often fires on a related but broader set of contexts, or on a mixture of scripts. The point is not that neurons are always bad; it is that the feature can be more specific than any single neuron, and that the difference is visible across the activation spectrum.</p>
+
+<div class="callout pitfall">
+  <span class="c-label">The gallery effect</span>
+  <p>A curated gallery selects for vivid features. The base rate of interpretable features is lower than a browse suggests, and the best examples are not a random sample. The paper's random-sample analyses exist for this reason. When you build your own atlas, sample uniformly and report the failures alongside the hits.</p>
+</div>
+
+<h2 id="families">The families</h2>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Family</th><th>What it covers</th><th>Why it is interesting</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Script</strong></td><td>Arabic, Hebrew, Devanagari</td><td>Clean, external proxies; the canonical “invisible to neurons” case.</td></tr>
+    <tr><td><strong>Language</strong></td><td>Spanish, Chinese, legal prose</td><td>Tests whether features are languages or registers; often both.</td></tr>
+    <tr><td><strong>Science</strong></td><td>DNA, LaTeX, physics</td><td>Features with computable structure and clear logit predictions.</td></tr>
+    <tr><td><strong>Code</strong></td><td>base64, Python, SQL, errors</td><td>Grammar and semantics intertwine; tokenizer artefacts are visible.</td></tr>
+    <tr><td><strong>Web</strong></td><td>HTML, CSS, emoji</td><td>The finite-state-machine story lives here.</td></tr>
+    <tr><td><strong>Syntax</strong></td><td>determiners, quotation</td><td>Dense features that stress the sparsity assumption.</td></tr>
+    <tr><td><strong>Affect</strong></td><td>sadness, praise</td><td>Abstract concepts; the labels are contested.</td></tr>
+    <tr><td><strong>Safety</strong></td><td>sycophancy, deception</td><td>High-stakes labels; later work questions how descriptive they are.</td></tr>
+    <tr><td><strong>Entity</strong></td><td>Golden Gate Bridge</td><td>Multilingual and multimodal; the famous steering demo.</td></tr>
+    <tr><td><strong>Reasoning</strong></td><td>addition, chess</td><td>Tests whether features can be abstract operations, not just patterns.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="build">Build your own atlas</h2>
+
+<p>The atlas is a design pattern, not a fixed page. A good student atlas has four properties:</p>
+
+<ol class="steps">
+  <li><strong>Uniform sampling.</strong> Select features by index or density, not by how interesting they look. Record the rule.</li>
+  <li><strong>Full-spectrum examples.</strong> Show at least three activation intervals. A top-example-only card is an advertisement.</li>
+  <li><strong>A foil.</strong> Compare each feature to a neuron, a random direction, or a probe. The comparison is the argument.</li>
+  <li><strong>A failure field.</strong> Every card should have a “what this does not explain” line. If it does not, you have not looked hard enough.</li>
+</ol>
+
+<p>For a template, see the <a href="labs.html">lab manual</a> and the <a href="weeks/week05.html">Week 5 evaluation harness</a>. For the real thing, use the paper's browser and <a href="https://www.neuronpedia.org">Neuronpedia</a>.</p>
+
+</div>
+
+    </main>
+    
+  </div>
+</div>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <p class="mono">The Dictionary Inside</p>
+      <p>A laboratory course on sparse dictionary learning and the science of language-model features.</p>
+    </div>
+    <div class="foot-links">
+      <a href="syllabus.html">Syllabus</a>
+      <a href="paper-map.html">Paper map</a>
+      <a href="reading.html">Reading</a>
+      <a href="glossary.html">Glossary</a>
+    </div>
+    <p class="foot-note">
+      Built as a teaching reconstruction. Illustrative figures are labelled; the paper's
+      numbers are sourced from the published text. Course text CC BY 4.0.
+    </p>
+  </div>
+  <div class="pn-row"></div>
+</footer>
+
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-top">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      <input id="search-input" type="search" placeholder="Search features, methods, weeks…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span class="mono" id="search-count"></span></div>
+  </div>
+</div>
+<script src="assets/course.js?v=1795375333" defer></script>
+</body>
+</html>

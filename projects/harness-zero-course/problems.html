@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problems and answers — Harness-Zero course</title>
+<meta name="description" content="Thirteen problem sets: two ponder questions and one coding problem per week, with answers released the following week.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="problems">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Toolkit</span><span class="dot"></span><span>13 sets</span><span class="dot"></span><span>answers open</span></div>
+    <h1>Problems and answers</h1>
+    <p class="dek">The coding problem for week <em>n</em> is answered in the lecture of week
+    <em>n+1</em>. The lag is the pedagogy: you are meant to get it slightly wrong first.</p>
+
+    <div class="callout warn">
+      <span class="lbl">Spoiler policy</span>
+      <p>These answers are open because this is an archive, not a live course. If you are taking the
+      course, close this tab until the following Monday. The confusion is assessed material, and
+      reading the answer early removes the only part of the exercise that cannot be recovered.</p>
+    </div>
+
+    <div class="toc"><p class="th">Jump to a set</p><ol>
+      <li><a href="#s1">Week 1 — the loop and the transplant</a></li>
+      <li><a href="#s2">Week 2 — adapters and their blind spots</a></li>
+      <li><a href="#s3">Week 3 — mining rules</a></li>
+      <li><a href="#s4">Week 4 — selection leaks</a></li>
+      <li><a href="#s5">Week 5 — detectors before trainers</a></li>
+      <li><a href="#s6">Week 6 — edit distance</a></li>
+      <li><a href="#s7">Week 7 — the missing router</a></li>
+      <li><a href="#s8">Week 8 — budget allocation</a></li>
+      <li><a href="#s9">Week 9 — power</a></li>
+      <li><a href="#s10">Week 10 — rebuilding the audit</a></li>
+      <li><a href="#s11">Week 11 — claim drift</a></li>
+      <li><a href="#s12">Week 12 — reviewer accuracy</a></li>
+      <li><a href="#s13">Week 13 — the refusal function</a></li>
+    </ol></div>
+
+    <h2 id="s1">Week 1</h2>
+    <details class="qa"><summary><span class="qn">P1.1</span> "Model X scores 78%." What must you ask?</summary>
+      <div class="ans">Which harness (action space, tools, turn budget); which observation policy
+      (truncation, formatting); which context policy; which attempt protocol. Without all four, 78%
+      is a property of an unreported system. Table 1 moves by up to 29 points on harness alone.</div></details>
+    <details class="qa"><summary><span class="qn">P1.2</span> Is a system prompt harness or model?</summary>
+      <div class="ans">Harness. It is a deployment-controlled input; swapping it changes
+      <span class="mono">π_θ^h</span> without touching weights. If you call it part of the model, the
+      paper's distinction collapses.</div></details>
+    <details class="qa"><summary><span class="qn">C1</span> The transplant classifier</summary>
+      <div class="ans"><p>Three classes: unavailable tool (name not in <span class="mono">A_h</span>),
+      unrepresentable observation (the evidence cannot recur under <span class="mono">O_h</span>),
+      illegal transition (expressible but refused by <span class="mono">Π_h</span>). On the given
+      set, expect roughly 60% unavailable, 30% unrepresentable, 10% illegal.</p>
+      <p>Fine-tuning on the raw set teaches the model to emit non-existent tool names exactly where
+      the tool mattered; the harness parses them as malformed or as literal shell, the context fills
+      with errors, and the trial ends at the turn limit. The grader sees "turn limit", which looks
+      like reasoning failure and is schema failure.</p></div></details>
+
+    <h2 id="s2">Week 2</h2>
+    <details class="qa"><summary><span class="qn">P2.1</span> If bash can express everything, why not always train on bash?</summary>
+      <div class="ans">Expressiveness ≠ reachability under a turn budget. A tool compresses a
+      workflow into a token; bash raises per-step cost and failure probability with program length.
+      The paper's own evidence: the evolved, tool-rich harness beats bare bash by 8–26 points.</div></details>
+    <details class="qa"><summary><span class="qn">P2.2</span> Best generator, worst teacher — reconcile.</summary>
+      <div class="ans">Success measures episodes; SFT learns step distributions. Under
+      <span class="mono">h*</span>, the teacher's steps are conditioned on affordances that will not
+      exist at deployment, so the demonstrated conditional is unlearnable. High success on a
+      mismatched action space is evidence the teacher was good at a different game.</div></details>
+    <details class="qa"><summary><span class="qn">C2</span> The adapter's blind spot</summary>
+      <div class="ans">The case: <code>read_range</code> → a bash command printing 18 rows of a Python
+      list. Syntactically legal, semantically faithful, and it destroys the trajectory because
+      <em>structure</em> is lost. The next step ("sum rows 3–18") now depends on parsing inference
+      rather than a fact, and indexing errors become likely. This is the "unrepresentable
+      observation" class most adapters miss, because every byte arrived.</div></details>
+
+    <h2 id="s3">Week 3</h2>
+    <details class="qa"><summary><span class="qn">C3</span> Mine a rule</summary>
+      <div class="ans">Failure clustering on symptoms yields redundant rules; the third usually
+      subsumes the first two. Key rules to <em>observable proposal conditions</em>, not outcome
+      descriptions: stall = intent without action; error-loop = same failing command repeated;
+      finish-guard = finish without verification. Then measure false positives on successful
+      rollouts — a rule that blocks 40% of successes is a tax, not a rule.</div></details>
+
+    <h2 id="s4">Week 4</h2>
+    <details class="qa"><summary><span class="qn">C4</span> The leak</summary>
+      <div class="ans">Evaluating on the previous round's failures conditions on high difficulty or
+      non-applicability, biasing measured gains upward for components that help easy tasks and
+      downward for those that help hard ones. With 3 rounds and a ~31% baseline, a uniform component
+      looks like ~1.6× its true effect in round 1 and ~0.5× by round 3. Fix: evaluate on a fixed
+      held-out set; use the failed set only to choose what to analyse.</div></details>
+
+    <h2 id="s5">Week 5</h2>
+    <details class="qa"><summary><span class="qn">C5</span> Detectors before trainers</summary>
+      <div class="ans">A detector firing on 92% of training trajectories is saturated and cannot
+      measure what SFT added. The paper's fix is the support set: tasks where the pattern appears
+      under <span class="mono">h*</span> but not <span class="mono">h</span>, which forces baseline
+      0% and teacher 100%. The cost: behaviours the base model cannot exhibit have no support set at
+      all — the blind spot that hides USPTO's knowledge gap.</div></details>
+
+    <h2 id="s6">Week 6</h2>
+    <details class="qa"><summary><span class="qn">C6</span> Edit distance</summary>
+      <div class="ans">Bimodal: local repairs (0–15% of tokens) versus substitutions (60–90%).
+      Train on the first, log and discard the second. A substitution means the student was not ready;
+      the honest response is to fix the guidance or drop the trajectory, not to teach an unreachable
+      policy.</div></details>
+
+    <h2 id="s7">Week 7</h2>
+    <details class="qa"><summary><span class="qn">C7</span> The missing router</summary>
+      <div class="ans">With domain-disjoint harnesses and a perfect classifier, the router's ceiling
+      is the mean of per-domain bests: (39.0 + 48.2 + 38.0)/3 = 41.7 — exactly the h* row. Against
+      44.3 it loses by 2.6. So the dismissal is correct for this setup, but for a different reason
+      than stated: routing adds nothing when one harness already wins each domain. The untested
+      regime is many harnesses with overlapping domains.</div></details>
+
+    <h2 id="s8">Week 8</h2>
+    <details class="qa"><summary><span class="qn">C8</span> Budget allocation</summary>
+      <div class="ans">Late-only loses (path already committed); greedy burns budget on exploratory
+      turns where proposals are mostly fine. Adaptive wins with a simple rule: reserve at least two
+      replaces for turns after the first successful artifact is written. Intervention value is
+      highest where consequences are irreversible, and the paper's constant budget ignores that.</div></details>
+
+    <h2 id="s9">Week 9</h2>
+    <details class="qa"><summary><span class="qn">C9</span> Power</summary>
+      <div class="ans">Unpaired at n=100: ~18 points at 31% baseline, ~13 at 12%, ~20 at 50%. Paired
+      (McNemar): roughly half, depending on correlation. AppWorld's effective n is 56 scenarios.
+      USPTO's +29 and the macro +21 clear the bar; SpreadsheetBench's +5 for adapt-K does not;
+      the 44.3 vs 41.7 comparison is the weakest headline.</div></details>
+
+    <h2 id="s10">Week 10</h2>
+    <details class="qa"><summary><span class="qn">C10</span> Support threshold 10 → 3</summary>
+      <div class="ans">Recovery rises and variance widens — the same effect. Small supports are
+      dominated by detector quirks, producing bimodal per-pattern rates (near 0 or near 100). The
+      mean-of-rates is inflated by that tail; the pooled statistic moves less. At 10 tasks, a 90%
+      rate has a 95% interval of roughly 60–98%, which is the smallest support worth estimating.</div></details>
+
+    <h2 id="s11">Week 11</h2>
+    <details class="qa"><summary><span class="qn">C11</span> Claim drift</summary>
+      <div class="ans">Four clusters by <em>what the method changes</em> (prompt / code / weights /
+      the pair) and <em>what it assumes persists</em>. Nearest neighbours: OPHSD (privileged workflow
+      distillation, no interactive loop) and Qian et al. (strong-to-weak harness at inference).
+      Harness-Zero is the first to require both action-space translation <em>and</em> retention after
+      removal — which is why it inherits review latency from one lineage and data dependence from
+      the other.</div></details>
+
+    <h2 id="s12">Week 12</h2>
+    <details class="qa"><summary><span class="qn">C12</span> Reviewer accuracy</summary>
+      <div class="ans">Matched design: for each replaced turn, find controls with similar proposal
+      length, turn index and prior error count. Estimate the difference in eventual success. Validity
+      requires conditional ignorability given turn context — and reviewers intervene when things are
+      going badly, so the estimate is a <em>lower</em> bound. Consistent with "66% replacement, net
+      harmful": a coin-flip reviewer acting on the worst 66% of steps lowers expected outcome.</div></details>
+
+    <h2 id="s13">Week 13</h2>
+    <details class="qa"><summary><span class="qn">C13</span> The refusal function</summary>
+      <div class="ans"><p>Refuse a component when its effect cannot be produced by legal student
+      actions within the turn budget. The paper's own inventory yields three:</p>
+      <ul>
+        <li><code>candidate-format</code> — a review-time validity check with no student-side
+        equivalent; the student must first be able to emit valid structures.</li>
+        <li><code>command-timeout</code> — a harness-level execution guard. The reviewer can suggest
+        <code>timeout 60</code>, but cannot guarantee it; distillation raises a probability, not a
+        guarantee.</li>
+        <li><code>empty_turn_guard</code> — the student cannot reject itself; it can only learn not
+        to stall. Behavioural yes, guaranteed no.</li>
+      </ul>
+      <p>The rule: <b>guards that gate execution are distillable as dispositions, never as
+      guarantees.</b></p></div></details>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+</body>
+</html>

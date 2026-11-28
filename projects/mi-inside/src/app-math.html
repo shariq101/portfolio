@@ -1,0 +1,90 @@
+<p>This appendix derives the equations the book uses. Each derivation is short, and each is written so that the assumptions are visible — because most disagreements about interpretability are disagreements about which assumption is doing the work.</p>
+
+<h2><span class="s">F.1</span> The residual stream</h2>
+
+<p>A transformer block is a sum of writes to a shared state. With layer-norm folded into the adjacent linear maps,</p>
+
+<pre><code>h_ℓ = h_{ℓ−1} + Attn_ℓ(h_{ℓ−1}) + MLP_ℓ(h_{ℓ−1} + Attn_ℓ(h_{ℓ−1}))</code></pre>
+
+<p>Write <span class="mono">a_ℓ</span> for the attention write and <span class="mono">m_ℓ</span> for the MLP write. Then</p>
+
+<pre><code>h_L = h_0 + Σ_{ℓ=1..L} (a_ℓ + m_ℓ)</code></pre>
+
+<p>and the logits are <span class="mono">W_U h_L</span>. Expanding,</p>
+
+<pre><code>logits = W_U h_0 + Σ_ℓ W_U a_ℓ + Σ_ℓ W_U m_ℓ</code></pre>
+
+<p>so every component contributes an additive term to the logit vector. This is the <b>linear decomposition assumption</b>, and it is exact for the forward pass, not an approximation. What is not exact is the claim that the terms are independent: <span class="mono">a_ℓ</span> depends on <span class="mono">h_{ℓ−1}</span>, which contains every earlier write. The decomposition is linear in the <i>values</i> and non-linear in the <i>dependencies</i>.</p>
+
+<p>That distinction is the whole of the patching literature in one sentence. Replacing <span class="mono">a_ℓ</span> changes the logits by <span class="mono">W_U Δa_ℓ</span> directly, and by everything downstream that reads the change. A direct-effect estimate ignores the second term; a full ablation includes it.</p>
+
+<h2><span class="s">F.2</span> Attention as content-based routing</h2>
+
+<p>For head <span class="mono">r</span> at position <span class="mono">t</span>,</p>
+
+<pre><code>A^r_{t,s} = softmax_s( (x_t W_Q^r)(x_s W_K^r)^T / √d_head + mask_{t,s} )</code></pre>
+<pre><code>out^r_t = Σ_s A^r_{t,s} (x_s W_V^r) W_O^r</code></pre>
+
+<p>Define <span class="mono">W_OV = W_O W_V</span> and <span class="mono">W_QK = W_Q W_K^T</span>. The first determines <i>what</i> is copied; the second determines <i>where from</i>. Every circuit claim about attention is a claim about one of these two matrices: a head that copies the previous token has a <span class="mono">W_OV</span> near the identity on the token subspace and a <span class="mono">W_QK</span> that keys on position; an induction head has a <span class="mono">W_QK</span> that composes with the previous-token head's output.</p>
+
+<p>Composition is the reason circuits exist. If <span class="mono">W_OV</span> of head 0 writes a direction that <span class="mono">W_QK</span> of head 1 reads, the two heads form a path. The path is a product of two linear maps and a softmax, and it can be analysed exactly at small scale — which is why induction was the first circuit anyone understood completely.</p>
+
+<h2><span class="s">F.3</span> Superposition</h2>
+
+<p>Suppose the model must represent <span class="mono">n</span> features in <span class="mono">d &lt; n</span> dimensions with a linear map <span class="mono">W</span> and a reconstruction <span class="mono">W^T W x</span>. For sparse <span class="mono">x</span> with at most <span class="mono">k</span> nonzeros, the loss is</p>
+
+<pre><code>L = E_x || x − W^T W x ||² + λ ||x||_0</code></pre>
+
+<p>For a single active feature <span class="mono">i</span> with coefficient <span class="mono">x_i</span>, the reconstruction error is <span class="mono">x_i²(1 − ||w_i||²)²</span> plus cross terms <span class="mono">Σ_{j≠i} (w_i·w_j)² x_j²</span>. The first term rewards unit-norm features; the second penalises overlap. The optimum balances them: features shrink toward the unit sphere and spread out, accepting interference in exchange for capacity.</p>
+
+<p>The interference for a pair is <span class="mono">(w_i·w_j)²</span>. When <span class="mono">n/d</span> is small, features can be orthogonal and interference is zero. As <span class="mono">n/d</span> grows, the model accepts interference up to the point where the sparse loss stops improving. This is why the toy model shows a phase transition and why real models — with <span class="mono">n/d</span> in the hundreds — sit deep in the superposed regime.</p>
+
+<p>Our reproduction (Lab 08) found no sharp transition at <span class="mono">d=2, n=5</span>: mean feature-to-axis cosine stayed near 0.90 and maximum interference near 0.83 across sparsity. The honest reading is that a 2-dimensional toy cannot exhibit the phase transition; the phenomenon is a property of the ratio, and the ratio was too small.</p>
+
+<h2><span class="s">F.4</span> The sparse autoencoder objective</h2>
+
+<pre><code>f(h) = ReLU(W_e h + b_e)
+ĥ    = W_d f(h) + b_d
+L    = ||h − ĥ||² + λ ||f(h)||_1</code></pre>
+
+<p>The L1 term is a convex surrogate for L0; it shrinks small coefficients to zero, which is why SAEs produce sparse codes without a hard constraint. The gradient of L1 is constant in magnitude, so every active feature is pushed toward zero at the same rate — the source of the well-known shrinkage bias, in which active features are systematically underestimated.</p>
+
+<p>Top-k SAEs replace the penalty with a hard constraint: keep the <span class="mono">k</span> largest pre-activations and zero the rest. That removes shrinkage and makes <span class="mono">k</span> interpretable, at the cost of a non-differentiable selection (handled by the straight-through estimator or an auxiliary loss). JumpReLU learns a per-feature threshold instead, which adapts sparsity to the feature rather than applying one rate to all.</p>
+
+<p>Reconstruction quality is summarised by</p>
+
+<pre><code>R² = 1 − ||h − ĥ||² / ||h − mean(h)||²</code></pre>
+
+<p>and it should always be reported with L0. High R² at high L0 is trivial; the interesting number is the frontier.</p>
+
+<h2><span class="s">F.5</span> The patching estimator</h2>
+
+<p>Let <span class="mono">f(x; a ← a′)</span> be the model run on input <span class="mono">x</span> with activation <span class="mono">a</span> replaced by <span class="mono">a′</span> from a second run. The patching effect on a scalar metric <span class="mono">M</span> is</p>
+
+<pre><code>Δ = M(f(x; a ← a′)) − M(f(x))</code></pre>
+
+<p>Three semantics, three different estimands. <b>Zero</b> ablation asks what the model does without the component, which is often off-distribution. <b>Mean</b> ablation asks what it does with the component at its average, which keeps the distribution but removes the information. <b>Resample</b> ablation asks what it does with another input's value, which preserves the marginal but breaks the correlation with the rest of the state.</p>
+
+<p>Only resample has a clean causal reading: it is an intervention on the value, holding the input distribution fixed. Mean ablation is a good default for necessity; resample is required for sufficiency. Reporting both is the cheapest way to avoid the classic error of attributing a mean-ablation effect to information rather than to distribution shift.</p>
+
+<h2><span class="s">F.6</span> Attribution patching</h2>
+
+<p>The first-order approximation replaces the full patched forward pass with a gradient:</p>
+
+<pre><code>Δ ≈ (a′ − a)·∇_a M</code></pre>
+
+<p>valid when <span class="mono">a′ − a</span> is small. The approximation is exact for linear metrics and degrades as the intervention grows. This is why attribution patching is excellent for ranking and unreliable for magnitudes, and why any claim of the form "this edge contributes 0.3 of the logit difference" should be checked with a real ablation on the top few edges.</p>
+
+<h2><span class="s">F.7</span> Causal abstraction</h2>
+
+<p>An abstraction is a pair of maps <span class="mono">(π, τ)</span>: <span class="mono">π</span> from low-level states to high-level variables, <span class="mono">τ</span> from high-level interventions to low-level ones. It is valid when the diagram commutes:</p>
+
+<pre><code>π( f( x; τ(i) ) ) = f_high( π(x); i )</code></pre>
+
+<p>for every intervention <span class="mono">i</span> in the high-level model. IIA is the fraction of tested <span class="mono">(x, i)</span> pairs on which this holds. Two consequences follow immediately: the score depends on the intervention set, and a high score on a narrow set is weak evidence. Both are why Chapter 22 insists that the counterfactual distribution be reported alongside the number.</p>
+
+<h2><span class="s">F.8</span> The probe–causal gap</h2>
+
+<p>A probe finds <span class="mono">w</span> maximising the margin between classes on <span class="mono">h</span>. That establishes <span class="mono">y</span> is a function of <span class="mono">h</span> along <span class="mono">w</span>; it says nothing about whether the model's own computation reads <span class="mono">w</span>. The causal version replaces <span class="mono">h</span> with <span class="mono">h − (w·h)w</span> and measures the output. Our measurement: probe accuracy 0.997, task accuracy 0.705 before and 0.709 after removing the probe direction. The information is there; the computation does not use it.</p>
+
+<p>The general lesson is an inequality, not an equation: decodability ≥ usability, with a gap that must be measured per task. Any argument that moves from "a probe finds X" to "the model uses X" is invalid without the second experiment.</p>

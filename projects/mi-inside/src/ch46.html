@@ -1,0 +1,78 @@
+<div class="ch-body">
+
+<p class="epigraph">Editing a model is easy. Editing it without leaving the old capability somewhere is not.</p>
+
+<p>This chapter covers the intervention side: steering, editing, unlearning and erasure. The survey treats these as applications of localisation; the interesting question is not whether they work but what they leave behind.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 46.1 · Steering</p>
+    <p class="quote">Adding a direction to the residual stream shifts behaviour along that direction.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If a concept is linearly represented, then <span class="term">h ← h + αv</span> moves the state along the concept axis. The effect is real and often large, which is why steering is the most reproducible result in the applied literature.</p>
+      <p>The problem is <b>specificity</b>: a direction that shifts one behaviour also shifts correlated ones, and the off-target effects grow with α. A steering vector is a one-dimensional intervention on a high-dimensional representation, and the neglected dimensions are where the side effects live.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the concept is a single direction. A working steering vector is evidence of linear controllability, not of linear representation.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 46.2 · Editing facts</p>
+    <p class="quote">Knowledge editing rewrites a fact by modifying the weights that store it.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>ROME-style methods locate a fact in an MLP's key-value memory and install a new value. The edit works on the trained prompt and often on paraphrases; it fails on multi-hop questions that used the old fact, and it can be undone by subsequent fine-tuning.</p>
+      <p>The mechanism explains both: the edit changes one lookup, while the fact participates in many computations. Locality in the weights is not locality in the function.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The ripple-effect literature is the empirical study of that gap, and it is the best available evidence that factual knowledge is distributed even when a single edit appears to work.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 46.3 · Unlearning and erasure</p>
+    <p class="quote">Concept erasure removes information from representations; unlearning removes it from the weights.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Erasure is a linear-algebraic operation: project out the subspace that predicts the concept, subject to a constraint that preserves the rest. LEACE gives the optimal linear eraser under a mean-preservation constraint; PISCES extends it to concept cones.</p>
+      <p>Unlearning is a training procedure: gradient ascent on the target, descent on a retain set. Both can leave the capability in a nonlinear encoding, and both can be reversed by a small amount of fine-tuning — the erase-and-restore result.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the information is gone. Linear erasure removes linear decodability; it does not remove the information if the model can re-encode it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 46.4 · The restoration test</p>
+    <p class="quote">An intervention is only as good as its resistance to reversal.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The standard test: erase, then fine-tune on benign data, then measure whether the concept returns. If it does, the erasure removed a readout, not a representation.</p>
+      <p>The test should be reported with the number of steps to restoration and the fine-tuning set used. A concept that returns in 200 steps was never removed; it was hidden.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the single most useful evaluation in the applied literature, and it is still not standard. Adopting it would change what "unlearned" means in a model card.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">46.5</span> Exercises</h2>
+<ol>
+  <li><b>Specificity.</b> Sweep α for a steering vector. When do off-target behaviours move?</li>
+  <li><b>Ripple.</b> Edit a fact. How many multi-hop questions break?</li>
+  <li><b>Restoration.</b> Erase a concept, fine-tune on benign data, measure the return.</li>
+</ol>
+
+</div>

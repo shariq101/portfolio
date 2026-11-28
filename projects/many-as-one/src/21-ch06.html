@@ -1,0 +1,187 @@
+<section class="chapter" id="ch6" data-toc="The Combinatorial Wall">
+  <div class="chapter-head">
+    <div class="chnum">6</div>
+    <p class="kicker">Part II · The Many</p>
+    <h1>The Combinatorial Wall</h1>
+    <p class="dek">A table of every situation is a theory that cannot be written down. The way past
+      the wall is not a bigger table; it is a smaller description.</p>
+    <p class="meta">Joint actions · inbox states · parameter sharing · <b>Laboratory 6: The Wall</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Echo</span><span class="say">I have memorised what to do when E<sub>1</sub>
+        has spoken, E<sub>2</sub> is typing, and E<sub>3</sub> is silent.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">And when E<sub>4</sub> joins?</span></p>
+      <p><span class="who echo">Echo</span><span class="say">I will memorise another table.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">You have sixteen teammates and two
+        seconds. The table has thirty-two thousand rows before you have said a word.</span></p>
+      <p><span class="who">Mira</span><span class="say">Then do not memorise the row. Learn the rule
+        that generates it.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Now you are talking like a
+        generalist, which is the only way to afford a crowd.</span></p>
+    </div>
+
+    <p class="dropcap">The previous chapter made coordination sound like a matter of will: send
+      early, read carefully, do not free-ride. But there is an arithmetic obstacle underneath the
+      will, and it is the reason a swarm cannot be built by giving each agent a lookup table. Count
+      the situations. With <i>N</i> agents and |𝒜| actions each, a joint action is a tuple
+      (<i>a</i><sub>1</sub>, …, <i>a</i><sub><i>N</i></sub>), and there are |𝒜|<sup><i>N</i></sup> of
+      them. With four agents and four actions that is 256 — manageable. With sixteen agents it is
+      4<sup>16</sup> ≈ 4.3 billion. A policy that assigns a value to each joint action is a table
+      the size of a small country's census.</p>
+
+    <p>The inbox is worse in a different way. In information aggregation, an agent's knowledge of
+      who has reported can be in any of 2<sup><i>N</i>−1</sup> states: each teammate has either
+      spoken or not. With four agents that is 8; with sixteen it is 32,768. The policy cannot
+      memorise a response for each state and still generalise to a team it has never seen. It must
+      learn something like “wait until I have heard from <i>N</i>−1 distinct senders, then submit.”
+      That is a rule with a free variable <i>N</i>, and it is the kind of object that transfers to a
+      larger team. The paper makes exactly this point in Appendix E, and it is worth quoting the
+      structure of the argument: the state space is exponential, so the policy must be
+      <em>compositional</em>, not enumerative.</p>
+
+    <div class="mathbox">
+      <span class="label">The four counts</span>
+      <ol>
+        <li><b>Joint actions.</b> |𝒜|<sup><i>N</i></sup>. The cost of choosing together if every
+          combination must be evaluated separately.</li>
+        <li><b>Inbox states.</b> 2<sup><i>N</i>−1</sup>. The cost of knowing who has spoken, before
+          any content is read.</li>
+        <li><b>Deliveries.</b> <i>N</i>(<i>N</i>−1) if every agent broadcasts once. Not exponential,
+          but quadratic in the number of reads the team must absorb.</li>
+        <li><b>Orders.</b> <i>N</i>!. The number of ways the same set of messages can arrive. A
+          policy that depends on order is a policy with a factorial memory.</li>
+      </ol>
+    </div>
+
+    <h2><span class="sn">6.1</span>One policy, many histories</h2>
+
+    <p>The way out is not to make the table bigger. It is to stop having a table. Let every agent
+      share one policy <i>π</i><sub>θ</sub>, and let that policy condition on the agent's own
+      history <i>h</i><sub><i>i</i></sub>, not on a global index. The number of parameters is then
+      independent of <i>N</i>. The policy is a function, not a lookup; it can be evaluated at
+      histories it has never seen, including histories produced by a larger team. This is
+      <b>parameter sharing</b>, and it is the first structural decision in every practical
+      multi-agent system.</p>
+
+    <p>Parameter sharing buys more than memory. It buys <b>symmetry</b>. If the agents are
+      interchangeable — same tools, same prompt, same policy, only different names and different
+      private observations — then a shared policy automatically treats a permutation of the team as
+      the same team. An agent does not need to learn “what E<sub>3</sub> would do”; it needs to learn
+      “what a teammate with this history would do.” That is a much smaller thing to learn, and it is
+      the only reason a policy trained with four agents has any chance of working with twelve.</p>
+
+    <p>But symmetry is also a limitation, and it is important to be precise about what is
+      <em>not</em> shared. The policy is shared; the histories are not. Agent <i>i</i> has seen
+      different rooms, received different messages, and chosen different actions. The shared policy
+      turns those differences into different behaviour. That is how a swarm of identical copies can
+      exhibit roles without anyone assigning them: the copies are identical, but their
+      <em>situations</em> are not, and the policy is a function of the situation. Chapter 9 will
+      follow this idea into the exploration task, where agents claim different branches and report
+      different dead ends, and the resulting division of labour looks like a plan.</p>
+
+    <aside class="margin"><b>The symmetry is not free</b>
+      <p>If agents have different tools, different token allowances, or different prompts, parameter
+        sharing assumes a symmetry that does not hold. The paper's agents are deliberately
+        homogeneous: N copies of one model, same tools, fresh names. That choice is what makes the
+        negative result — no predefined roles — meaningful. A heterogeneous team would need a
+        different argument.</p>
+    </aside>
+
+    <h2><span class="sn">6.2</span>Why a rule can be learned and a table cannot</h2>
+
+    <p>There is a statistical reason and a linguistic reason. The statistical reason is sample
+      complexity: a table with 2<sup><i>N</i>−1</sup> entries needs to see enough of each entry to
+      estimate it, and the number of entries grows faster than any budget. A rule with a few
+      parameters can be estimated from a much smaller sample because it shares evidence across
+      entries. The linguistic reason is that a language model's policy is already a function of
+      text, and text has compositionality built in. “Wait until you have heard from everyone” is a
+      sentence the model can represent and apply to a new <i>N</i>; a table of 32,768 rows is not.</p>
+
+    <p>This is also why the paper's shared prompt matters. It describes the tools, the shared
+      objective, and general guidance on collaboration, while stating that no roles are assigned and
+      that working alone is allowed. The prompt is not a policy; it is a prior over policies. It
+      makes some rules easier to express — “share your number,” “read before submitting,” “do not
+      duplicate a number” — and leaves the rest to reinforcement. The policy that emerges is a
+      compromise between what the prompt makes salient and what the reward makes profitable.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>“An agent's inbox can be in 2<sup><i>N</i>−1</sup> states depending on which teammates have
+        reported, so a policy must apply a rule that depends on <i>N</i>, such as ‘wait until it has
+        heard from <i>N</i>−1 distinct senders’, rather than memorise what to do in each state”
+        (Appendix E). The policy is shared; the histories are private. The team is N copies of one
+        model, with no leader, no role, and no turn order.</p>
+    </div>
+
+    <h2><span class="sn">6.3</span>The wall is also a budget</h2>
+
+    <p>There is a second wall, made of tokens rather than states. Every message an agent reads
+      occupies context. Every token an agent generates — reasoning, tool call, message — counts
+      against its allowance. The paper's information-aggregation agents have 8,192 work tokens plus
+      1,024 final tokens each. A broadcast from every teammate means <i>N</i>−1 messages in every
+      inbox, and each message is text the agent must hold while it reasons. At <i>N</i> = 16, the
+      inbox is not merely 32,768 states; it is fifteen messages competing for a finite window with
+      the agent's own thoughts. The context limit is the wall made physical.</p>
+
+    <p>This is why the winning protocol is not “send everything to everyone continuously.” It is one
+      broadcast per agent, early, read once. The protocol is a compression of the coordination
+      problem into the smallest number of messages that still moves every missing number. The
+      combinatorial wall explains why the policy must be a rule; the token wall explains why the rule
+      must be cheap. Neither alone would produce the observed behaviour. Together they make the
+      broadcast equilibrium look less like a convention and more like an optimum.</p>
+
+    <p>So the many-agent problem has two resources: <em>states</em> and <em>tokens</em>. A shared
+      policy solves the first by replacing enumeration with composition. A communication protocol
+      solves the second by replacing conversation with a well-chosen signal. The next two chapters
+      are about the signal: what it means, when it is credible, and what it takes for everyone to
+      know that everyone has received it.</p>
+
+    <h2><span class="sn">6.4</span>Exercises</h2>
+    <ol class="exlist">
+      <li>Compute |𝒜|<sup><i>N</i></sup>, 2<sup><i>N</i>−1</sup>, and <i>N</i>(<i>N</i>−1) for
+        <i>N</i> = 4, 8, 16 with |𝒜| = 4.<span class="ans">D · 256/8/12; 65,536/128/56;
+        4.29×10<sup>9</sup>/32,768/240.</span></li>
+      <li class="c">Write a policy that waits for <i>N</i>−1 distinct senders and submits. Test it
+        with <i>N</i> from 2 to 16 and a simulated message loss rate of 10%. Where does it
+        break?<span class="ans">C · it hangs when a message is lost; a timeout or a quorum rule is
+        needed.</span></li>
+      <li class="j">Parameter sharing assumes agents are interchangeable. Name a task where that
+        assumption is false, and describe what a shared policy would have to learn to compensate.
+        <span class="ans">J · no answer; consider different tools, different context lengths, or
+        different private information structures.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="wall" id="lab6">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 6</span>
+      <h3>The Wall</h3>
+      <p class="lab-sub">Four counts of the same team, on a logarithmic axis. Move N and watch the
+        line that will not stop climbing.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">exponentials · log scale</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> The joint-action count is the one that makes enumeration impossible;
+        the inbox count is the one that makes waiting hard; the factorial is the one that makes order
+        a luxury. The message-delivery count is the only polynomial in the picture, and it is still
+        the one that fills the context window. <span class="protocol">Protocol: record the four
+        counts at N = 4, 8, 12, 16. Which count crosses one billion first? Which one would a shared
+        policy make irrelevant entirely?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 6</p>
+      <p>For a team of four, eight, and sixteen agents with four actions each, compute the number of
+        joint actions, the number of inbox states (who has reported), and the number of message
+        deliveries if everyone broadcasts once.</p>
+      <p>Which of the three grows fastest? Write one sentence a policy could follow that works for
+        every team size without a table.</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

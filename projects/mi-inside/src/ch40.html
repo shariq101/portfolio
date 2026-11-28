@@ -1,0 +1,83 @@
+<div class="ch-body">
+
+<p class="epigraph">A picture is a sequence of patches. The transformer does not know the difference — but the interpretability does.</p>
+
+<p>The survey is about language models, with a brief acknowledgement that its methods are largely architecture-agnostic in aim. This chapter takes that acknowledgement seriously and asks what changes when the input is an image. The answer is that the logic survives, the units do not, and the failure modes are new.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 40.1 · The substrate changes</p>
+    <p class="quote">A vision transformer embeds an image as a grid of patches and lets attention mix them; the class token aggregates the result.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The patch embedding is a linear map from a <span class="term">16×16×3</span> patch to <span class="term">d</span> dimensions, followed by a position embedding. Attention then routes information between patches exactly as it routes between tokens. The residual stream, the QK/OV factorisation and the MLP-as-memory story all apply without modification.</p>
+      <p>What changes is the <b>data geometry</b>: patches are two-dimensional, translation-correlated, and far more redundant than tokens. A feature that is "an edge at this orientation" appears at every position, so a dictionary trained on patch activations will find position-invariant detectors and position-specific ones mixed together.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That language-model instruments transfer unchanged. The redundancy changes the sparsity structure, so an SAE's width and L0 need re-tuning; the class token is a single position with no analogue in text, so "the final token" is not the right collection point.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 40.2 · Circuits in vision</p>
+    <p class="quote">Circuit analysis in vision transformers recovers heads that bind shape, colour and position, and MLPs that act as patch-level feature memories.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The canonical circuit is a <b>binding</b> operation: one head attends from the class token to patches with a particular colour, another to patches with a particular shape, and the MLP combines the two into a "red square" representation. This is composition across positions, exactly like induction, with colour and shape playing the roles of the previous token and the current one.</p>
+      <p>Ablation and patching work as they do in language: mean-ablate a head, measure the class logit; patch a patch activation, see whether the prediction follows.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The vision literature got here earlier and with different vocabulary — receptive fields, feature visualisation, concept activation vectors — which is why the two literatures often fail to cite each other. Chapter 3's taxonomy applies to both; the map is older than the language-model version of it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 40.3 · Multimodal models</p>
+    <p class="quote">In vision-language models, a projector maps image features into the language model's residual stream, creating a cross-modal interface.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The projector is the interesting object. It is a learned map from the vision encoder's space to the language model's space, and it determines which visual features the language model can read. A feature that exists in the encoder but is not projected is, for the language model, invisible.</p>
+      <p>That gives a clean research question: does the projector preserve the encoder's feature geometry, or does it collapse it? Crosscoders between the two spaces are the natural instrument.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Safety-relevant failures cluster at the interface: a model that describes an image correctly but is steered by an invisible perturbation, or one that ignores the image and answers from the text prior. Both are cross-modal circuit questions, and both are invisible to text-only interpretability.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 40.4 · What does not transfer</p>
+    <p class="quote">The methods are architecture-agnostic in aim, but their classic instantiations assume a token sequence.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three assumptions break. <b>Position semantics</b>: a patch's position is two-dimensional and often interpolated at test time, so positional features are not stable. <b>Redundancy</b>: adjacent patches are nearly identical, so features duplicate across positions and dictionaries learn many near-copies. <b>Superposition</b>: the encoder is trained with augmentation, which encourages invariance, which encourages many features to share directions.</p>
+      <p>Each is measurable, and each changes the numbers a lab should report.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That vision interpretability is harder. It is different: the ground truth is more often available (a synthetic scene has known objects), which makes vision a better testbed for method validation than language.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box lab">
+  <span class="blabel">A lab that should exist</span>
+  <p>Train a small ViT on a synthetic scene dataset with known objects, colours and positions. Train an SAE on the class-token residual stream. Measure whether features are object-specific, colour-specific, or conjunctive, and whether ablating a conjunctive feature removes the binding while leaving the parts. That is the vision analogue of Lab 15, and it is cheap.</p>
+</div>
+
+<h2><span class="s">40.5</span> Exercises</h2>
+<ol>
+  <li><b>Patch dictionary.</b> Train an SAE on ViT patch activations. How many features are position-invariant?</li>
+  <li><b>Binding.</b> Find a head that attends to colour and one that attends to shape. Ablate each and measure the class logit.</li>
+  <li><b>Projector.</b> Compare the feature geometry before and after the projector with a crosscoder. What collapses?</li>
+</ol>
+
+</div>

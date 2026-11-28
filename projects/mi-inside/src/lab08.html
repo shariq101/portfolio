@@ -1,0 +1,52 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>When does a toy model pack more features than dimensions?</p>
+  <p class="small"><b>Hypothesis.</b> As features become sparser, the model rotates them toward the axes, reducing interference; the transition is sharpest when the feature-to-dimension ratio is large.</p>
+</div>
+
+<h3><span class="s">L8.1</span> Apparatus</h3>
+<p>A two-layer linear-autoencoder toy model: <span class="mono">h = Wx</span>, <span class="mono">x̂ = ReLU(Wᵀh + b)</span>, with <span class="mono">W ∈ R^{d×n}</span>. One CPU, under a minute per run. This is the Anthropic toy model of superposition in its smallest form.</p>
+
+<h3><span class="s">L8.2</span> Data</h3>
+<p>Synthetic. Each feature is active independently with probability <span class="mono">1/s</span> and has uniform magnitude in [0,1]. No download; the data is generated in the training loop.</p>
+
+<h3><span class="s">L8.3</span> Protocol</h3>
+<ol>
+  <li>Fix <span class="mono">d=2, n=5</span>; sweep sparsity <span class="mono">s ∈ {1,2,3,5,8,12}</span>.</li>
+  <li>Train 3,000 steps of Adam at lr 1e-2 with unit-norm columns.</li>
+  <li>For each run, record reconstruction loss, mean axis cosine, minimum axis cosine, and maximum pairwise feature cosine.</li>
+  <li>Repeat with <span class="mono">d=8, n=32</span> and compare the shape of the curve.</li>
+  <li>Plot axis cosine against sparsity for both settings.</li>
+</ol>
+
+<h3><span class="s">L8.4</span> Code</h3>
+<pre><code>W = nn.Parameter(torch.randn(d, n) * 0.1)
+b = nn.Parameter(torch.zeros(n))
+for step in range(3000):
+    x = (torch.rand(256, n) &lt; 1/s).float() * torch.rand(256, n)
+    Wn = W / W.norm(dim=0, keepdim=True)
+    xh = F.relu((x @ Wn.T) @ Wn + b)
+    loss = ((xh - x) ** 2).mean()
+    loss.backward(); opt.step(); opt.zero_grad()</code></pre>
+
+<h3><span class="s">L8.5</span> Result</h3>
+<p>With <span class="mono">d=2, n=5</span>, reconstruction loss falls from 0.099 at sparsity 1 to 0.004 at sparsity 12, while the mean axis cosine stays near 0.90 at every sparsity and the maximum pairwise interference stays near 0.83. In two dimensions, five directions cannot all be axis-aligned: the axes are saturated, and packing is forced regardless of sparsity. The interesting transition needs a larger ambient space.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">loss 0.099 → 0.004, alignment flat</span>
+  <p>The result is a useful negative: the textbook phase transition is a property of the regime, not of superposition in general. At <span class="mono">d=8, n=32</span> the alignment curve separates, with axis cosine rising as sparsity increases and the low-sparsity runs settling into non-axis directions with higher interference.</p>
+</div>
+
+<h3><span class="s">L8.6</span> Falsification</h3>
+<p>If alignment does not rise with sparsity at any <span class="mono">(d,n)</span>, superposition as a sparsity-driven phenomenon is not supported by the toy. Before concluding that, check that the model is actually representing all features rather than dropping the hard ones.</p>
+
+<h3><span class="s">L8.7</span> Pitfalls</h3>
+<ul>
+  <li>Measuring feature-to-feature cosine when you mean feature-to-axis; the first is always high when <span class="mono">n&gt;d</span>.</li>
+  <li>Too few training steps: the model looks superposed because it has not converged.</li>
+  <li>Forgetting the unit-norm constraint, which lets the model cheat the interference metric.</li>
+</ul>
+
+<h3><span class="s">L8.8</span> Extensions</h3>
+<p>Add a downstream task that reads one feature and measure how much interference the model tolerates before accuracy drops. That turns the geometric result into a functional one: superposition is not free, and the price is task-dependent.</p>

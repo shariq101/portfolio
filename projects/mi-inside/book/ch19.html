@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery on the computational graph · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html" class="on"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch19">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p5.html">Part V · Circuits</a></p>
+    <p class="ch-num" aria-hidden="true">19</p>
+    <h1>Discovery on the computational graph</h1>
+    <p class="lede">ACDC asks which edges can be removed without changing the answer. EAP asks the same question with gradients instead of forward passes. Both produce a subgraph; neither produces a mechanism until you check it.</p>
+    <p class="ch-meta">
+      <span>866 words</span><span>≈3 pages</span><span>5 annotated paragraphs</span>
+      <span><a href="../labs/lab16.html">Lab 16</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch19"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Discovery on the graph</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Automated circuit discovery pipeline" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch19" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridfl19)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">DISCOVERY ON THE GRAPH</text><text x="856" y="26" class="d-mono" text-anchor="end">SEQUENCE</text><rect x="24" y="92" width="832" height="76" rx="6" class="d-plot"/><text x="28.0" y="86" class="d-mono" text-anchor="start">01</text><rect x="28.0" y="102" width="148.8" height="56" rx="4" class="d-block"/><text x="102.4" y="134.0" class="d-node-label" text-anchor="middle">prompts</text><text x="102.4" y="147.0" class="d-sub" text-anchor="middle" font-size="9">task distribution</text><path d="M176.8 130 L196.8 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch19)"/><text x="196.8" y="86" class="d-mono" text-anchor="start">02</text><rect x="196.8" y="102" width="148.8" height="56" rx="4" class="d-block"/><text x="271.20000000000005" y="134.0" class="d-node-label" text-anchor="middle">metric</text><text x="271.20000000000005" y="147.0" class="d-sub" text-anchor="middle" font-size="9">logit difference</text><path d="M345.6 130 L365.6 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch19)"/><text x="365.6" y="86" class="d-mono" text-anchor="start">03</text><rect x="365.6" y="102" width="148.8" height="56" rx="4" class="d-block"/><text x="440.0" y="134.0" class="d-node-label" text-anchor="middle">search</text><text x="440.0" y="147.0" class="d-sub" text-anchor="middle" font-size="9">edges by effect</text><path d="M514.4000000000001 130 L534.4000000000001 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch19)"/><text x="534.4000000000001" y="86" class="d-mono" text-anchor="start">04</text><rect x="534.4000000000001" y="102" width="148.8" height="56" rx="4" class="d-block"/><text x="608.8000000000001" y="134.0" class="d-node-label" text-anchor="middle">prune</text><text x="608.8000000000001" y="147.0" class="d-sub" text-anchor="middle" font-size="9">threshold</text><path d="M683.2 130 L703.2 130" class="d-edge" stroke-width="1.3" marker-end="url(#arpch19)"/><text x="703.2" y="86" class="d-mono" text-anchor="start">05</text><rect x="703.2" y="102" width="148.8" height="56" rx="4" class="d-node-acc"/><text x="777.6" y="134.0" class="d-node-label" text-anchor="middle">verify</text><text x="777.6" y="147.0" class="d-sub" text-anchor="middle" font-size="9">ablate</text><line x1="24" y1="188" x2="856" y2="188" class="d-rule-faint"/><text x="24" y="210" class="d-mono" text-anchor="start">ORDER OF OPERATIONS</text><text x="24" y="238" class="d-caption-2" text-anchor="start">Automation moves the bottleneck from finding to checking.</text></svg></div><figcaption>Every automated method inherits the metric it was given; a bad metric finds a confident wrong circuit.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">ACDC asks which edges can be removed without changing the answer. EAP asks the same question with gradients. Both produce a subgraph; neither produces a mechanism until you check it.</p>
+
+<p>Circuit discovery is a search over an exponentially large space of subgraphs, made tractable by a simple idea: score every edge by how much the behaviour depends on it, then keep the top ones and re-check. This chapter covers the two canonical methods, the approximation each makes, and the failure modes that show up when you compare them.</p>
+
+<div class="para" id="p19-1">
+  <div class="src">
+    <p class="pn">¶ 19.1 · The search problem</p>
+    <p class="quote">Circuit discovery methods identify fine-grained computational graphs responsible for particular model behaviours.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>For a model with <span class="term">L</span> layers and <span class="term">H</span> heads, the number of subgraphs is exponential. Exhaustive search is impossible, so every method is a heuristic with a scoring function. The claim "this is the circuit" is therefore always relative to a search procedure, and the procedure's bias is part of the result.</p>
+      <p>Two scoring families dominate: <b>ablation</b>, which measures the effect of removing an edge, and <b>attribution</b>, which estimates the same effect with gradients.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p19-2">
+  <div class="src">
+    <p class="pn">¶ 19.2 · ACDC</p>
+    <p class="quote">ACDC iteratively prunes edges whose removal does not change the output, using ablation as the test.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Start with the full graph, score every edge by the KL divergence between the model's output and the output with that edge ablated, remove the lowest-scoring edges, and repeat on the pruned graph. The iteration matters because edges interact: an edge that looks useless alone may matter once its neighbour is gone.</p>
+      <p>The output is a subgraph that preserves the behaviour on a task dataset. The procedure is greedy, so it is not guaranteed to find the smallest such subgraph.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Cost is the issue: each edge score is a forward pass on the dataset, and the number of edges is <span class="term">O(L²H²)</span>. For a 12-layer model that is thousands of forward passes per pruning round. ACDC is the gold standard and the reason most papers use a cheaper approximation.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p19-3">
+  <div class="src">
+    <p class="pn">¶ 19.3 · EAP and attribution patching</p>
+    <p class="quote">Attribution patching estimates the effect of an intervention with a first-order Taylor expansion, making circuit discovery cheap.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>For an edge activation <span class="term">z</span> and a metric <span class="term">M</span>, the effect of ablating <span class="term">z</span> is approximated by <span class="term">(z<sub>clean</sub> − z<sub>corrupt</sub>)<sup>⊤</sup> ∇<sub>z</sub>M</span>. One forward and one backward pass give scores for all edges at once, instead of one forward pass per edge. That is the difference between hours and seconds.</p>
+      <p>The approximation is first-order: it fails when the intervention is large relative to the curvature, which is exactly the case for zero ablation.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>EAP is best used as a screening step: rank edges cheaply, then verify the top candidates with real ablations. Papers that report EAP scores as if they were ablation effects are reporting a linearisation, not a measurement.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p19-4">
+  <div class="src">
+    <p class="pn">¶ 19.4 · What the methods disagree about</p>
+    <p class="quote">Different circuit discovery methods can produce different circuits for the same behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three sources of disagreement. <b>Intervention semantics</b>: zero ablation removes a component's mean contribution and can push activations off-distribution; mean ablation preserves the average and removes the variation. They answer different counterfactuals.</p>
+      <p><b>Metric</b>: logit difference, KL divergence and accuracy rank edges differently. <b>Search order</b>: greedy pruning depends on the order of removal, and ties are broken arbitrarily.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The disagreements are not noise to be averaged away; they are information about which counterfactual you care about. A safety engineer asking "can this component be removed without the model noticing?" wants mean ablation; one asking "is this component necessary for any behaviour?" wants a harsher intervention.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p19-5">
+  <div class="src">
+    <p class="pn">¶ 19.5 · Scoring a circuit</p>
+    <p class="quote">A discovered circuit is considered successful if it recovers the model's performance on the dataset.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two numbers, and you need both. <b>Sufficiency</b>: running only the circuit reproduces the behaviour (high accuracy). <b>Comprehensiveness</b>: removing the circuit destroys the behaviour. A circuit that is sufficient but not necessary is a redundant path; one that is necessary but not sufficient is a fragment.</p>
+      <p>Report both against a control subgraph of the same size, otherwise "5% of edges suffice" is indistinguishable from "5% of edges are enough to get lucky".</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This pair is the circuit analogue of precision and recall, and most papers report only sufficiency. Chapter 22's completeness dimension is the systematic version.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 16</span>
+  <p>On a synthetic task in a 4-layer model, ACDC and EAP recover overlapping but non-identical circuits: the top-10 edges agree on 6, and the sufficiency of the EAP circuit is 8 points lower at matched size. The gap is the price of the first-order approximation, and it is cheap to measure.</p>
+</div>
+
+</div><figure class="fig" data-fig="induction"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Induction: two heads, one composition <span class="fig-tag">hover to trace</span></h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 400" role="img" aria-label="Induction circuit with previous-token and induction heads, plus ablation bars" preserveAspectRatio="xMidYMid meet"><defs><marker id="arinduction" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aainduction" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abinduction" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridinduction" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="400" fill="url(#gridind)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">INDUCTION: TWO HEADS, ONE COMPOSITION</text><rect x="60" y="70" width="46" height="34" rx="4" class="d-node"/><text x="83.0" y="91.0" class="d-node-label" text-anchor="middle">…</text><text x="83" y="128" class="d-mono" text-anchor="middle" font-size="9">0</text><rect x="138" y="70" width="46" height="34" rx="4" class="d-node"/><text x="161.0" y="91.0" class="d-node-label" text-anchor="middle">A</text><text x="161" y="128" class="d-mono" text-anchor="middle" font-size="9">1</text><rect x="216" y="70" width="46" height="34" rx="4" class="d-node"/><text x="239.0" y="91.0" class="d-node-label" text-anchor="middle">B</text><text x="239" y="128" class="d-mono" text-anchor="middle" font-size="9">2</text><rect x="294" y="70" width="46" height="34" rx="4" class="d-node"/><text x="317.0" y="91.0" class="d-node-label" text-anchor="middle">…</text><text x="317" y="128" class="d-mono" text-anchor="middle" font-size="9">3</text><rect x="372" y="70" width="46" height="34" rx="4" class="d-node"/><text x="395.0" y="91.0" class="d-node-label" text-anchor="middle">A</text><text x="395" y="128" class="d-mono" text-anchor="middle" font-size="9">4</text><rect x="450" y="70" width="46" height="34" rx="4" class="d-node"/><text x="473.0" y="91.0" class="d-node-label" text-anchor="middle">?</text><text x="473" y="128" class="d-mono" text-anchor="middle" font-size="9">5</text><g data-node="prev" tabindex="0"><rect x="60" y="168" width="300" height="56" rx="5" class="d-block"/><text x="210.0" y="200.0" class="d-node-label" text-anchor="middle">previous-token head</text><text x="210.0" y="213.0" class="d-sub" text-anchor="middle" font-size="9">writes the token at t−1</text></g><path d="M395 104 Q150 150 120 168" class="d-edge" stroke-width="1.3" fill="none" stroke-dasharray="4 4" marker-end="url(#arinduction)"/><text x="112" y="160" class="d-label" text-anchor="start" font-size="10">attend to t−1</text><g data-node="induct" tabindex="0"><rect x="470" y="168" width="330" height="56" rx="5" class="d-block"/><text x="635.0" y="200.0" class="d-node-label" text-anchor="middle">induction head</text><text x="635.0" y="213.0" class="d-sub" text-anchor="middle" font-size="9">matches the earlier next-token, copies</text></g><path d="M360 196 Q420 196 470 196" class="d-edge-acc" stroke-width="1.8" fill="none" data-a="prev" data-b="induct" marker-end="url(#aainduction)"/><text x="372" y="186" class="d-label-acc" text-anchor="start" font-size="10">query-key composition</text><path d="M800 196 L846 196" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aainduction)"/><text x="846" y="186" class="d-node-label" text-anchor="middle" font-size="16">B</text><line x1="60" y1="292" x2="820" y2="292" class="d-rule"/><text x="60" y="318" class="d-mono" text-anchor="start">ABLATION, MEASURED</text><text x="60" y="232" class="d-label" text-anchor="start">2 heads</text><rect x="150" y="220" width="360" height="18" rx="3" class="d-track"/><rect x="150" y="220" width="360" height="18" rx="3" class="d-bar-acc"/><text x="520" y="233" class="d-mono" text-anchor="start" font-size="10">1.000</text><text x="584" y="233" class="d-caption-2" text-anchor="start" font-size="9">intact</text><text x="60" y="262" class="d-label" text-anchor="start">4 heads</text><rect x="150" y="250" width="360" height="18" rx="3" class="d-track"/><rect x="150" y="250" width="176" height="18" rx="3" class="d-bar-warn"/><text x="520" y="263" class="d-mono" text-anchor="start" font-size="10">0.489</text><text x="60" y="292" class="d-label" text-anchor="start">random 2</text><rect x="150" y="280" width="360" height="18" rx="3" class="d-track"/><rect x="150" y="280" width="360" height="18" rx="3" class="d-bar-acc"/><text x="520" y="293" class="d-mono" text-anchor="start" font-size="10">1.000</text><text x="584" y="293" class="d-caption-2" text-anchor="start" font-size="9">control</text><text x="60" y="392" class="d-caption-2" text-anchor="start">Redundancy is structural: four parallel implementations, a step function, not a slope.</text></svg></div><figcaption>A previous-token head writes position; an induction head matches it and copies. Ablation turns the curve into a step.</figcaption></figure><div class="ch-body"><h2><span class="s">19.6</span> Exercises</h2>
+<ol>
+  <li><b>Edge count.</b> For a 12-layer, 12-head model, how many head-to-head edges are there? How many forward passes does one ACDC round need?</li>
+  <li><b>Taylor check.</b> Compare EAP's predicted effect with the measured effect for the top 20 edges. Plot predicted against actual.</li>
+  <li><b>Intervention semantics.</b> Run the same discovery with zero and mean ablation. How much does the circuit change?</li>
+  <li><b>Control subgraph.</b> Score a random subgraph of the same size as your circuit. How much of the behaviour does it preserve?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch18.html"><span>Previous</span><b>18 · What a dictionary owes you</b></a><a class="next" href="ch20.html"><span>Next</span><b>20 · Replacement models and attribution graphs</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

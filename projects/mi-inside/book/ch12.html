@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The sparse coding problem · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html" class="on"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch12">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p4.html">Part IV · Dictionaries</a></p>
+    <p class="ch-num" aria-hidden="true">12</p>
+    <h1>The sparse coding problem</h1>
+    <p class="lede">You cannot look up a concept in a weight matrix. Dictionary learning poses the lookup as an optimisation: find an overcomplete set of directions such that each activation is a sparse non-negative combination of them.</p>
+    <p class="ch-meta">
+      <span>1,633 words</span><span>≈5 pages</span><span>6 annotated paragraphs</span>
+      <span><a href="../labs/lab11.html">Lab 11</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="attribution"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>An attribution graph <span class="fig-tag">hover to trace</span></h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 400" role="img" aria-label="Attribution graph with weighted edges from tokens to a prediction" preserveAspectRatio="xMidYMid meet"><defs><marker id="arattribution" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aaattribution" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abattribution" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridattribution" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="400" fill="url(#gridag)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">AN ATTRIBUTION GRAPH FOR ONE PROMPT</text><g data-node="Tower" tabindex="0"><rect x="70" y="90" width="96" height="40" rx="4" class="d-node"/><text x="118.0" y="114.0" class="d-node-label" text-anchor="middle">“Tower”</text></g><g data-node="Eiffel" tabindex="0"><rect x="70" y="164" width="96" height="40" rx="4" class="d-node"/><text x="118.0" y="188.0" class="d-node-label" text-anchor="middle">“Eiffel”</text></g><g data-node="in" tabindex="0"><rect x="70" y="238" width="96" height="40" rx="4" class="d-node"/><text x="118.0" y="262.0" class="d-node-label" text-anchor="middle">“in”</text></g><g data-node="L6MLP" tabindex="0"><rect x="250" y="90" width="96" height="40" rx="4" class="d-node"/><text x="298.0" y="114.0" class="d-node-label" text-anchor="middle">L6.MLP</text></g><g data-node="L8attn" tabindex="0"><rect x="250" y="164" width="96" height="40" rx="4" class="d-node"/><text x="298.0" y="188.0" class="d-node-label" text-anchor="middle">L8.attn</text></g><g data-node="L9MLP" tabindex="0"><rect x="250" y="238" width="96" height="40" rx="4" class="d-node"/><text x="298.0" y="262.0" class="d-node-label" text-anchor="middle">L9.MLP</text></g><g data-node="L12attn" tabindex="0"><rect x="430" y="120" width="96" height="40" rx="4" class="d-node"/><text x="478.0" y="144.0" class="d-node-label" text-anchor="middle">L12.attn</text></g><g data-node="L13MLP" tabindex="0"><rect x="430" y="194" width="96" height="40" rx="4" class="d-node"/><text x="478.0" y="218.0" class="d-node-label" text-anchor="middle">L13.MLP</text></g><g data-node="L18MLP" tabindex="0"><rect x="610" y="120" width="96" height="40" rx="4" class="d-node"/><text x="658.0" y="144.0" class="d-node-label" text-anchor="middle">L18.MLP</text></g><g data-node="Paris" tabindex="0"><rect x="770" y="120" width="96" height="40" rx="4" class="d-node-acc"/><text x="818.0" y="144.0" class="d-node-label" text-anchor="middle">Paris</text></g><path d="M166 110 Q160.0 82 250 110" class="d-edge-acc" stroke-width="2.6" fill="none" data-a="Tower" data-b="L6MLP" marker-end="url(#aaattribution)"/><path d="M166 184 Q160.0 156 250 184" class="d-edge-blue" stroke-width="1.4" fill="none" data-a="Eiffel" data-b="L8attn" marker-end="url(#arattribution)"/><path d="M166 184 Q160.0 156 250 258" class="d-edge-dim" stroke-width="1.0" fill="none" data-a="Eiffel" data-b="L9MLP" marker-end="url(#arattribution)"/><path d="M346 110 Q340.0 82 430 140" class="d-edge-acc" stroke-width="2.2" fill="none" data-a="L6MLP" data-b="L12attn" marker-end="url(#aaattribution)"/><path d="M346 184 Q340.0 112 430 140" class="d-edge-dim" stroke-width="1.0" fill="none" data-a="L8attn" data-b="L12attn" marker-end="url(#arattribution)"/><path d="M346 258 Q340.0 186 430 214" class="d-edge-dim" stroke-width="0.9" fill="none" data-a="L9MLP" data-b="L13MLP" marker-end="url(#arattribution)"/><path d="M526 140 Q520.0 112 610 140" class="d-edge-acc" stroke-width="2.4" fill="none" data-a="L12attn" data-b="L18MLP" marker-end="url(#aaattribution)"/><path d="M526 214 Q520.0 112 610 140" class="d-edge-dim" stroke-width="0.8" fill="none" data-a="L13MLP" data-b="L18MLP" marker-end="url(#arattribution)"/><path d="M706 140 Q690.0 112 770 140" class="d-edge-acc" stroke-width="3.0" fill="none" data-a="L18MLP" data-b="Paris" marker-end="url(#aaattribution)"/><text x="24" y="344" class="d-caption-2" text-anchor="start">Edge width is first-order attribution, not a verified causal effect.</text><text x="24" y="366" class="d-caption-2" text-anchor="start">The graph is a hypothesis; the ablation of its top edges is the test.</text><line x1="620" y1="336" x2="672" y2="336" class="d-edge-acc" stroke-width="2.4"/><text x="680" y="340" class="d-caption-2" text-anchor="start">strong</text><line x1="620" y1="356" x2="672" y2="356" class="d-edge-dim"/><text x="680" y="360" class="d-caption-2" text-anchor="start">weak / pruned</text></svg></div><figcaption>A per-prompt hypothesis with weighted edges. The graph is not the proof; the ablation of its edges is.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">You cannot look up a concept in a weight matrix. Dictionary learning poses the lookup as an optimisation.</p>
+
+<p>Part IV is about the instrument that made feature-level interpretability practical. Before the SAE, features were found by hand, one neuron at a time. The sparse coding problem is the formal statement of what "find the features" means, and its assumptions are the ones every dictionary in the next seven chapters inherits. This chapter sets up the problem, derives the objective, and is explicit about what the optimisation can and cannot identify.</p>
+
+<div class="para" id="p12-1">
+  <div class="src">
+    <p class="pn">¶ 12.1 · The problem</p>
+    <p class="quote">One straightforward paradigm is to decompose model activations into sparse linear features. Sparse autoencoders provide a principled example of this approach, learning to represent any input activation with a subset of features.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>You observe activations <span class="term">h ∈ R<sup>d</sup></span> drawn from an unknown distribution. You believe each is generated by a sparse combination of latent directions: <span class="term">h = Σ<sub>i</sub> a<sub>i</sub>φ<sub>i</sub> + noise</span>, with at most <span class="term">k</span> of the <span class="term">a<sub>i</sub></span> nonzero. You do not know the directions <span class="term">φ<sub>i</sub></span> or the coefficients. Recovering both from samples of <span class="term">h</span> is <b>sparse dictionary learning</b>.</p>
+      <p>This is an inverse problem, and like all inverse problems it is ill-posed without a prior. The prior here is sparsity; the identifiability of the answer depends on how well the prior matches the truth.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The idea predates transformers by decades: Olshausen and Field's sparse coding of natural images, Lewicki and Sejnowski's overcomplete bases, Lee and Seung's non-negative factorisation. The SAE is these ideas applied to a new data distribution, with a new set of engineering tricks. Chapter 18 makes the lineage explicit.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the model's activations were generated this way. Sparsity is a modelling assumption, not an observation. If the true code is dense, the best sparse approximation is a lossy summary that may still be useful — but it is not the model's code.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p12-2">
+  <div class="src">
+    <p class="pn">¶ 12.2 · The objective</p>
+    <p class="quote">Sparse autoencoders... learn to represent any input activation with a subset of features.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The canonical objective is</p>
+      <p class="eq">L = ‖h − W<sub>d</sub> f(h)‖² + λ‖f(h)‖<sub>1</sub>,  f(h) = ReLU(W<sub>e</sub>h + b)</p>
+      <p>with <span class="term">W<sub>e</sub> ∈ R<sup>m×d</sup></span>, <span class="term">W<sub>d</sub> ∈ R<sup>d×m</sup></span>, and <span class="term">m ≫ d</span>. The first term asks the code to preserve information; the second asks it to use few features. <span class="term">λ</span> is the exchange rate between the two.</p>
+      <p>Everything else — width, tied weights, unit-norm columns, dead-feature resampling — is engineering on top of this trade.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The L1 penalty is a convex surrogate for the L0 count of active features. It is used because L0 is combinatorial, and because L1 has a long history in compressed sensing where it provably recovers sparse solutions under coherence conditions. Those conditions are not satisfied by language-model activations, which is the quiet reason dictionary results are unstable.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the recovered directions are the generative ones. Under L1, the solution is biased: it shrinks coefficients toward zero and, when features are correlated, it tends to select one and suppress its neighbours. That bias is the "shrinkage" problem of Chapter 14, and it is present in every L1 dictionary.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p12-3">
+  <div class="src">
+    <p class="pn">¶ 12.3 · Overcompleteness</p>
+    <p class="quote">For models larger than 10B parameters, Gemma Scope and Gemma Scope 2 are the main open resources... Gao et al. explored scaling Top-k SAEs to GPT-4.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Why <span class="term">m ≫ d</span>? Because the dictionary must be able to represent combinations that the residual stream produces. A complete basis (<span class="term">m = d</span>) can represent any vector but not <em>sparsely</em> — a generic vector needs all <span class="term">d</span> coefficients. An overcomplete dictionary (<span class="term">m &gt; d</span>) gives the optimiser enough directions that a given activation can be represented by a few of them.</p>
+      <p>The expansion factor is therefore a capacity parameter: too small and the code cannot be sparse; too large and the dictionary is under-constrained and full of duplicates.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Practice converged on expansion factors of roughly 8× to 64× the model dimension for residual-stream dictionaries, with millions of features at frontier scale. Gemma Scope released dictionaries for every layer and sublayer of Gemma 2, which is what made layer-by-layer comparison possible for outside researchers.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the width is enough. A dictionary can be wide and still miss features if the sparsity penalty or the training data never exercises them. Coverage is an empirical property, not a function of width.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p12-4">
+  <div class="src">
+    <p class="pn">¶ 12.4 · Reconstruction is not interpretation</p>
+    <p class="quote">Different methods rest on different assumptions and produce different types of explanation... many extracted features may be non-causal or illusory.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The objective only asks for reconstruction and sparsity. Neither term references the model's computation. So a dictionary can achieve a perfect R² with features that the model never reads — the code is a compression of the activations, and compression is not mechanism.</p>
+      <p>This is the single most important limitation of the method, and it is structural rather than fixable by better training: the loss does not contain a causal term, so causal validity must be established separately (Chapter 15, Chapter 21).</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Empirically, a minority of features are causally efficacious under ablation, and the fraction varies by layer, dictionary and task. That is not a scandal; it is what you would expect from an objective that never asked for causality. The scandal is reporting a dictionary as if it had.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That reconstruction quality is irrelevant. It is a necessary condition: a dictionary that cannot reconstruct is certainly not describing the activations. It is just not sufficient, and the field's metrics often stop there.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p12-5">
+  <div class="src">
+    <p class="pn">¶ 12.5 · Why not PCA or ICA?</p>
+    <p class="quote">Alternative feature extraction methods include non-negative matrix factorisation, principal component analysis, independent component analysis, and supervised methods.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>PCA finds orthogonal directions of maximal variance. It is the right answer if the data is Gaussian and the code is dense — and the wrong answer here for two reasons: the true features need not be orthogonal, and variance is dominated by frequency and norm rather than meaning.</p>
+      <p>ICA finds statistically independent components, which is closer to the sparse-coding goal, but it assumes a linear mixture and a particular non-Gaussianity. NMF assumes non-negative parts, which matches ReLU activations but not signed residual-stream features.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The comparison is not "PCA bad, SAE good". It is "each method encodes a different prior, and the prior should match the structure you are trying to recover". A PCA baseline is essential precisely because it shows how much of a dictionary's interpretability comes from the data's covariance alone.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the SAE's prior is the right one. It might be; it might not. Chapter 18 sets out the comparison criteria and Chapter 15 the stability tests that would decide it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p12-6">
+  <div class="src">
+    <p class="pn">¶ 12.6 · The identifiability question</p>
+    <p class="quote">Many dictionary-learning methods can recover interpretable features even in the absence of superposition.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Identifiability asks: is the solution unique? For sparse coding, the answer is yes under conditions on the dictionary's coherence and the sparsity level — roughly, if the dictionary is incoherent enough and the code is sparse enough, the sparsest representation is unique and L1 recovers it. Those conditions are theorems about a fixed dictionary.</p>
+      <p>When you are learning the dictionary too, the guarantees weaken substantially: rotations and rescalings of the dictionary can preserve the objective, and different seeds can converge to different dictionaries with the same loss.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is why seed stability is a first-class metric (Chapter 15). If two seeds produce dictionaries with the same reconstruction and different features, the objective has not identified the features; it has identified a family, and you are reporting one member.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That dictionaries are arbitrary. Many features replicate across seeds, especially high-frequency ones. The claim is about the tail, and the tail is where the interesting features live.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The four assumptions of every dictionary</span>
+  <p><b>Linearity</b>: the activation is a linear combination of features. <b>Sparsity</b>: few are active at once. <b>Non-negativity</b>: activations are additive, not subtractive. <b>Stationarity</b>: the same dictionary applies across the data distribution. Each is false somewhere. A dictionary result should say which assumption is doing the work, and what happens when it is relaxed.</p>
+</div>
+
+</div><figure class="fig" data-fig="patching"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Activation patching</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 380" role="img" aria-label="Activation patching between two runs and the three ablation semantics" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpatching" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapatching" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpatching" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpatching" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="380" fill="url(#gridpat)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">ACTIVATION PATCHING: TWO RUNS, ONE SWAP</text><text x="60" y="66" class="d-mono" text-anchor="start">clean run</text><rect x="60" y="80" width="96" height="40" rx="4" class="d-node"/><text x="108.0" y="104.0" class="d-node-label" text-anchor="middle">The Eiffel</text><rect x="170" y="80" width="96" height="40" rx="4" class="d-node"/><text x="218.0" y="104.0" class="d-node-label" text-anchor="middle">Tower is</text><rect x="280" y="80" width="96" height="40" rx="4" class="d-node"/><text x="328.0" y="104.0" class="d-node-label" text-anchor="middle">in</text><rect x="420" y="80" width="120" height="40" rx="4" class="d-node"/><text x="480.0" y="104.0" class="d-node-label" text-anchor="middle">…</text><text x="60" y="166" class="d-mono" text-anchor="start">corrupted run</text><rect x="60" y="180" width="96" height="40" rx="4" class="d-node"/><text x="108.0" y="204.0" class="d-node-label" text-anchor="middle">The Louvre</text><rect x="170" y="180" width="96" height="40" rx="4" class="d-node"/><text x="218.0" y="204.0" class="d-node-label" text-anchor="middle">is</text><rect x="280" y="180" width="96" height="40" rx="4" class="d-node"/><text x="328.0" y="204.0" class="d-node-label" text-anchor="middle">in</text><path d="M300 120 C360 120 360 180 300 180" class="d-edge-acc" stroke-width="2" fill="none" marker-end="url(#aapat)"/><text x="310" y="156" class="d-label-acc" text-anchor="start" font-size="10">replace a</text><text x="600" y="66" class="d-mono" text-anchor="start">effect on the metric</text><text x="600" y="96" class="d-label" text-anchor="start">clean</text><rect x="676" y="84" width="170" height="16" rx="3" class="d-track"/><rect x="676" y="84" width="170" height="16" rx="3" class="d-bar"/><text x="854" y="97" class="d-mono" text-anchor="end" font-size="9">1.00</text><text x="600" y="140" class="d-label" text-anchor="start">patched</text><rect x="676" y="128" width="170" height="16" rx="3" class="d-track"/><rect x="676" y="128" width="121" height="16" rx="3" class="d-bar-acc"/><text x="854" y="141" class="d-mono" text-anchor="end" font-size="9">0.71</text><text x="600" y="184" class="d-label" text-anchor="start">control</text><rect x="676" y="172" width="170" height="16" rx="3" class="d-track"/><rect x="676" y="172" width="170" height="16" rx="3" class="d-track"/><text x="854" y="185" class="d-mono" text-anchor="end" font-size="9">1.00</text><line x1="60" y1="262" x2="820" y2="262" class="d-rule"/><text x="60" y="290" class="d-mono" text-anchor="start">THREE SEMANTICS, THREE ESTIMANDS</text><rect x="60" y="306" width="236" height="48" rx="4" class="d-block"/><text x="178.0" y="334.0" class="d-node-label" text-anchor="middle">zero</text><text x="178.0" y="347.0" class="d-sub" text-anchor="middle" font-size="9">what without it</text><rect x="318" y="306" width="236" height="48" rx="4" class="d-block"/><text x="436.0" y="334.0" class="d-node-label" text-anchor="middle">mean</text><text x="436.0" y="347.0" class="d-sub" text-anchor="middle" font-size="9">what at the average</text><rect x="576" y="306" width="236" height="48" rx="4" class="d-block"/><text x="694.0" y="334.0" class="d-node-label" text-anchor="middle">resample</text><text x="694.0" y="347.0" class="d-sub" text-anchor="middle" font-size="9">what with another input</text><text x="60" y="372" class="d-caption-2" text-anchor="start">Only resample is an intervention on the value with the distribution held fixed.</text></svg></div><figcaption>Two runs, one swap, one metric. The semantics of the swap decides what the number means.</figcaption></figure><div class="ch-body"><h2><span class="s">12.7</span> What the optimisation actually finds</h2>
+
+<p>A useful way to read a trained dictionary is as a <b>compressed sensing decoder for the activation distribution</b>. It finds the directions that let it reconstruct the most data with the fewest active codes. That objective rewards frequent, high-variance structure first — token-level and positional features — and only later, as width and sparsity allow, the rare semantic features that interpretability actually wants.</p>
+
+<p>This ordering is measurable. In Lab 11, the first features to appear are punctuation, position and frequent syntax; the abstract features appear only at larger widths. It also explains why the interesting features are the ones most likely to be unstable: they are the ones the objective cares about least.</p>
+
+<h2><span class="s">12.8</span> Exercises</h2>
+<ol>
+  <li><b>Derive the trade.</b> For a fixed dictionary, write the Lagrangian and show that increasing <span class="term">λ</span> monotonically decreases L0. Where does the curve become vertical?</li>
+  <li><b>Complete basis.</b> Show that a complete orthonormal basis can represent any vector exactly with at most <span class="term">d</span> coefficients. Why is that not sparse enough to be interesting?</li>
+  <li><b>Coherence.</b> Construct a dictionary with two nearly parallel atoms. Show that the sparsest representation of a particular vector is not unique.</li>
+  <li><b>PCA baseline.</b> Take 10 million residual-stream activations, fit PCA, and inspect the top 20 components. How many are semantic?</li>
+  <li><b>Dense truth.</b> Generate data from a dense linear model and fit a sparse dictionary. What does the dictionary recover, and why is it not the truth?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch11.html"><span>Previous</span><b>11 · Universality and the platonic hypothesis</b></a><a class="next" href="ch13.html"><span>Next</span><b>13 · Anatomy of a sparse autoencoder</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

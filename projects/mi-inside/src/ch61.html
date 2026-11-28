@@ -1,0 +1,43 @@
+<div class="ch-body">
+
+<p class="epigraph">The dictionary looks cleaner than the model because the specific feature stopped firing.</p>
+
+<p>Absorption is the failure mode in which a dictionary learns a general feature and a specific one, and the specific feature's activations get absorbed into the general one — so the specific feature fires less often than it should, and the dictionary appears to have a cleaner hierarchy than the model does.</p>
+
+<h2><span class="s">61.1</span> The setup</h2>
+
+<p>Take a model with a hierarchy: "starts with a vowel" is a general feature; "starts with the letter A" is specific. A dictionary trained on the activations should learn both. If the general feature is strong and fires whenever the specific one does, the encoder can explain the specific cases using the general feature plus a small correction — and the specific feature's coefficient is driven toward zero by the sparsity penalty.</p>
+
+<p>The result is a dictionary in which "starts with A" appears rarely or not at all, while "starts with a vowel" appears to explain A-initial tokens. The reconstruction is good; the ontology is wrong.</p>
+
+<h2><span class="s">61.2</span> Why it happens</h2>
+
+<p>It is an interaction between three things: the sparsity penalty, the hierarchy, and the encoder's freedom. Sparse coding prefers few active features; if a general feature covers most of a specific feature's cases, activating the general one and adjusting is cheaper than activating both.</p>
+
+<p>The failure is systematic, not random, which is why it is dangerous: it produces dictionaries that look more interpretable than the model, because the messy specific features have been absorbed into clean general ones.</p>
+
+<h2><span class="s">61.3</span> Detecting it</h2>
+
+<p>The standard test uses ablation, not activation. Ablate the general feature and check whether the specific concept is still decodable; if it is, something is representing it. Then check whether the specific feature's activation increases when the general one is ablated — the signature of absorption, since the dictionary's encoder is not re-run, this must be measured on the model.</p>
+
+<p>A simpler screen: for a feature that should fire on a known concept, measure its recall against a labelled set. Absorption shows up as low recall with high precision.</p>
+
+<div class="box warn">
+  <span class="blabel">The consequence</span>
+  <p>Feature counts and interpretability scores are both inflated by absorption. A dictionary with 30% absorbed features looks better on every automated metric than one without, because absorption removes the hard cases from the sample.</p>
+</div>
+
+<h2><span class="s">61.4</span> Mitigations</h2>
+
+<p>Three partial fixes. <b>Lower sparsity</b> reduces absorption at the cost of reconstruction. <b>Architectural</b>: methods that penalise feature co-occurrence or encourage hierarchical structure. <b>Evaluation</b>: report recall as well as precision, and report the ablation test on a labelled hierarchy.</p>
+
+<p>The deeper point is the one from Chapter 15: a dictionary is a model of the activations, and a model can be simpler than the thing it models. Absorption is that simplicity showing up as a missing feature.</p>
+
+<h2><span class="s">61.5</span> Exercises</h2>
+<ol>
+  <li><b>Plant.</b> Build a hierarchy. Does the specific feature survive training?</li>
+  <li><b>Recall.</b> Measure recall for the specific concept. How low is it?</li>
+  <li><b>Ablate.</b> Ablate the general feature. Does the specific concept remain?</li>
+</ol>
+
+</div>

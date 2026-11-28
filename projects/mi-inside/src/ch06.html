@@ -1,0 +1,151 @@
+<div class="ch-body">
+
+<p class="epigraph">Attention is a soft lookup. An MLP is a key–value memory. The residual stream is a bus that every layer reads and writes.</p>
+
+<p>This is the chapter the rest of the book leans on. If you can write the transformer down — not describe it, write it — then every later claim about features, circuits, patching and dictionaries has a referent. The survey's Section 4.4 does this compactly; here each equation is derived rather than stated, and the approximations that make mechanistic analysis possible are made explicit.</p>
+
+<div class="para" id="p6-1">
+  <div class="src">
+    <p class="pn">¶ 6.1 · The residual stream</p>
+    <p class="quote">Let h<sup>ℓ</sup><sub>1:T</sub>(x) ∈ R<sup>d×T</sup> denote the sequence of residual-stream activations at layer ℓ... The residual stream serves as the shared communication channel through which transformer components exchange information.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A transformer layer is <span class="term">h<sub>ℓ</sub> = h<sub>ℓ−1</sub> + Attn<sub>ℓ</sub>(h<sub>ℓ−1</sub>)</span> followed by <span class="term">h<sub>ℓ</sub> = h′<sub>ℓ</sub> + MLP<sub>ℓ</sub>(h′<sub>ℓ</sub>)</span>. Unrolling gives the additive decomposition:</p>
+      <p class="eq">h_ℓ(x) = h_0(x) + Σ<sub>k=1..ℓ</sub> [ Attn_k(h_{k−1}) + MLP_k(h′_k) ]</p>
+      <p>So the state at any depth is the token embedding plus a sum of independently computed updates. This is not an approximation; it is the architecture. It is what licenses the whole decomposition programme: each component's contribution can be studied separately because contributions add.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Additivity is the reason the residual stream is often called a "communication channel" rather than a state. A head at layer 2 writes a direction; a head at layer 9 reads it by having a query that matches that direction. No private wiring is needed: the shared vector space is the wiring. This is the architectural precondition for circuits (Chapter 7).</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That contributions are independent in effect. Adding vectors is linear, but the functions <em>reading</em> them are not: layer norm rescales, MLPs are nonlinear, attention is a softmax. Additivity holds for the writes, not for the downstream consequences — which is why ablation studies disagree depending on how they intervene (Chapter 21).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p6-2">
+  <div class="src">
+    <p class="pn">¶ 6.2 · Layer norm can be folded away</p>
+    <p class="quote">For a fixed input, layer normalisation is well approximated as an affine transformation with a scalar rescaling factor. The affine part can be folded into neighbouring parameters, and the remaining scalar normalisation term simply reweights component contributions.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p><span class="term">LN(h) = γ ⊙ (h − μ)/σ + β</span>. For a fixed <span class="term">h</span>, <span class="term">μ</span> and <span class="term">σ</span> are constants, so the operation is affine: <span class="term">h ↦ Ah + c</span> with <span class="term">A</span> diagonal. A linear map after an affine map is still linear, so <span class="term">W·LN(h) = (WA)h + Wc</span>, and the affine parameters can be absorbed into <span class="term">W</span> and the bias.</p>
+      <p>The catch is the word "fixed": <span class="term">σ</span> depends on the input, so the folded matrix is input-dependent. It is exact per forward pass and not exact as a reparameterisation of the model — which is all the analysis needs.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the licence for linearising a transformer. When a paper says "the head writes <span class="term">W<sub>OV</sub>v</span> into the stream", it is using the folded view. Without the fold, every claim about directions would have to be conditioned on a normalisation statistic that changes per token.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That normalisation is irrelevant. The scalar <span class="term">1/σ</span> reweights contributions, and in RMSNorm models it is the mechanism by which the network controls the overall scale of the residual stream — sometimes the thing a steering intervention is actually fighting. Chapter 35's dose-response curves are shaped by it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p6-3">
+  <div class="src">
+    <p class="pn">¶ 6.3 · Attention as a soft lookup</p>
+    <p class="quote">A<sup>r</sup> = softmax((Q<sup>r</sup>)<sup>⊤</sup>K<sup>r</sup> / √d<sub>head</sub>), and the head writes Δh<sup>r</sup> = W<sup>r</sup><sub>O</sub>V<sup>r</sup>(A<sup>r</sup>)<sup>⊤</sup>.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Read the two matrices separately, because they do different jobs. <span class="term">Q<sup>⊤</sup>K</span> is the <b>addressing</b>: it scores how well position <span class="term">t</span>'s query matches position <span class="term">t′</span>'s key. <span class="term">W<sub>OV</sub> = W<sub>O</sub>W<sub>V</sub></span> is the <b>payload</b>: it maps the attended value into the residual stream.</p>
+      <p>QK determines <em>where</em> to look; OV determines <em>what</em> arrives. A head can have a sharp QK pattern and a near-zero OV map, in which case it attends precisely and writes nothing. This is the formal reason attention weights are not explanations.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>QK and OV factorisation is the basis of most circuit analysis. A previous-token head is characterised by its QK: query at <span class="term">t</span> matches key at <span class="term">t−1</span>. An induction head is characterised by a composition: its query matches the key written by the previous-token head. The circuit is a statement about how these two bilinear forms align.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the head computes what its QK/OV description says. The description is of the <em>linear</em> part; the softmax makes the whole thing nonlinear, and the residual stream means the inputs to Q and K are sums of everything written before. Lab 5 measures how much of a real head's behaviour the bilinear description predicts, and the residual is not zero.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p6-4">
+  <div class="src">
+    <p class="pn">¶ 6.4 · The MLP as a key–value memory</p>
+    <p class="quote">Δh<sub>MLP</sub> = W<sub>2</sub>σ(W<sub>1</sub>h + b<sub>1</sub>) + b<sub>2</sub>... W<sub>1</sub> typically projects the activations into a much higher-dimensional space (d<sub>mlp</sub> ≫ d).</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Write the rows of <span class="term">W<sub>1</sub></span> as keys <span class="term">k<sub>i</sub></span> and the columns of <span class="term">W<sub>2</sub></span> as values <span class="term">v<sub>i</sub></span>. Then</p>
+      <p class="eq">MLP(h) = Σ<sub>i</sub> σ(k<sub>i</sub>·h + b<sub>i</sub>) · v<sub>i</sub></p>
+      <p>Each neuron is a soft key-match with a value attached; the output is a weighted sum of the values whose keys match. This is why MLPs are described as associative memories: the weights store (pattern, output) pairs, and the activation selects among them.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The expansion ratio <span class="term">d<sub>mlp</sub> ≈ 4d</span> is what makes the memory large and the representation overcomplete. It is also why recent work finds more interpretable structure natively in the MLP's hidden layer than in the residual stream: the wide layer has more room for near-orthogonal keys, so neurons there are less superposed than residual-stream coordinates (Chapter 30).</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the keys are concepts. A key can be a syntactic pattern, a positional template, or a feature that only makes sense in combination with the residual stream it reads. The memory metaphor describes the computation, not the semantics.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p6-5">
+  <div class="src">
+    <p class="pn">¶ 6.5 · The division of labour</p>
+    <p class="quote">Attention modules primarily route, aggregate, and compose information across token positions, whereas MLPs often perform feature transformation and factual knowledge retrieval. This functional separation enables more localised analyses.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The separation is architectural. Attention mixes <em>across positions</em> and is constrained by the causal mask; the MLP acts <em>within a position</em>. So attention is the only mechanism by which information moves between tokens, and the MLP is the only mechanism that transforms a position's state without moving information.</p>
+      <p>That gives a useful heuristic for reading a model: if a behaviour requires information from another token, some head must have moved it; if it requires a computation on information already present, an MLP can do it.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The heuristic is not a law. Attention heads can do small computations in their OV circuits (copying, negation, comparison), and MLPs can gate on positional information. But the division is strong enough that circuit analyses usually start by asking which heads move the relevant information and which MLPs transform it.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the separation holds in every architecture. Mixture-of-experts, gated MLPs and state-space hybrids change the accounting. Chapter 37's transferability discussion is about exactly this: methods tuned to the canonical block may not describe the models actually deployed.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p6-6">
+  <div class="src">
+    <p class="pn">¶ 6.6 · The architecture has moved</p>
+    <p class="quote">Numerous variants have since been proposed and adopted in modern architectures... Grouped Query Attention, Multi-Head Latent Attention... gated architectures such as SwiGLU... Mixture-of-Experts.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Each variant changes what is shared. GQA shares keys and values across query heads, so several "heads" read the same memory — the unit of analysis is no longer a head but a query group. MLA compresses keys and values into a low-rank latent, so the QK and OV maps are composed through a bottleneck. MoE routes each token to a subset of experts, so the computation is input-dependent and the "layer" is a mixture.</p>
+      <p>In each case the mechanistic vocabulary survives, but the objects change: what is a node in the circuit, and what does "ablating a head" mean when heads share a KV cache?</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is an under-discussed limitation. Most circuit and SAE work is done on GPT-2-style models because they are clean; the frontier is MoE with latent attention. Chapter 14's crosscoders and Chapter 20's cross-layer transcoders are partly a response — methods that do not assume a single canonical block.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That results do not transfer. Some do: induction appears in every architecture that has causal attention. But the transfer is an empirical question per mechanism, and the burden is on the paper that claims it.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">6.7</span> The equations, in one place</h2>
+
+<table>
+  <thead><tr><th>Object</th><th>Definition</th><th>What it buys</th></tr></thead>
+  <tbody>
+    <tr><td>Residual stream</td><td class="num">h<sub>ℓ</sub> = h<sub>0</sub> + Σ<sub>k≤ℓ</sub>(Attn<sub>k</sub> + MLP<sub>k</sub>)</td><td>Additive decomposition of contributions</td></tr>
+    <tr><td>Query / key</td><td class="num">Q = W<sub>Q</sub>h, K = W<sub>K</sub>h</td><td>Addressing: where to read</td></tr>
+    <tr><td>Attention</td><td class="num">A = softmax(Q<sup>⊤</sup>K/√d<sub>h</sub>)</td><td>Content-based routing, causal-masked</td></tr>
+    <tr><td>OV circuit</td><td class="num">W<sub>OV</sub> = W<sub>O</sub>W<sub>V</sub></td><td>Payload: what is written</td></tr>
+    <tr><td>MLP</td><td class="num">Σ<sub>i</sub> σ(k<sub>i</sub>·h) v<sub>i</sub></td><td>Key–value memory at a position</td></tr>
+    <tr><td>Logits</td><td class="num">W<sub>U</sub>·LN(h<sub>L</sub>)</td><td>Readout; the unembedding is a dictionary too</td></tr>
+  </tbody>
+</table>
+
+<div class="box caveat">
+  <span class="blabel">The approximation to keep in mind</span>
+  <p>Everything above treats a component's output as an independent vector added to a stream. That is exactly true. What is <em>not</em> true is that the effect of that vector is independent of the others: the downstream readers are nonlinear, and layer norm rescales the sum. So "component X contributes direction d" is a statement about writes, and "component X causes behaviour B" is a statement about reads. Confusing the two is the most common error in circuit papers.</p>
+</div>
+
+<h2><span class="s">6.8</span> Exercises</h2>
+<ol>
+  <li><b>Fold the norm.</b> Derive the affine map for LayerNorm at a fixed input. What changes if the input changes by a scalar multiple?</li>
+  <li><b>Sharp attention, silent head.</b> Construct Q, K, V, W<sub>O</sub> such that attention is one-hot on the previous token but the head's contribution to the logits is exactly zero.</li>
+  <li><b>Memory size.</b> For d = 768 and d<sub>mlp</sub> = 3072, how many key–value pairs can an MLP store at interference level ε? Relate your answer to the superposition discussion.</li>
+  <li><b>GQA accounting.</b> In a model with 32 query heads and 8 KV heads, how many distinct QK circuits exist? How many distinct OV maps?</li>
+  <li><b>Read the unembedding.</b> Take a real model's unembedding matrix and compute the cosine between the directions for "cat" and "dog". What does the geometry suggest about the output dictionary?</li>
+</ol>
+
+</div>

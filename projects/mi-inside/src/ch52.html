@@ -1,0 +1,43 @@
+<div class="ch-body">
+
+<p class="epigraph">A safety behaviour mediated by one direction: the most useful result in the applied literature, and the most easily misread.</p>
+
+<p>Refusal — the model declining a harmful request — was found to be mediated by a single direction in the residual stream. Ablating it makes the model comply; adding it makes the model refuse. The result is striking, reproducible, and a case study in the difference between a mechanism and a safety property.</p>
+
+<h2><span class="s">52.1</span> The finding</h2>
+
+<p>Take paired prompts that differ only in whether they are harmful. Compute the mean difference in residual-stream activations. The resulting direction separates the classes almost perfectly, and intervening on it flips the behaviour.</p>
+
+<p>The direction is present across layers and generalises across harm categories, which is why it looked like a universal safety feature. It is better described as a <b>refusal gate</b>: a single readout that many upstream computations feed into.</p>
+
+<h2><span class="s">52.2</span> What the intervention shows</h2>
+
+<p>Ablating the direction removes refusal on prompts the model would have declined. That is a causal result at R3 and it is strong: the intervention is clean, the effect is large, and it replicates.</p>
+
+<p>It does not show that the model is safe without the direction, or that the direction is the only thing standing between the model and harmful output. Refusal is one behaviour among many; a model can comply while still being constrained by other mechanisms, or refuse while being unsafe in other ways.</p>
+
+<div class="box warn">
+  <span class="blabel">The misreading</span>
+  <p>"Refusal is one direction, so safety is one direction" is a non sequitur. The direction gates a behaviour; the behaviour is not the property. Removing a gate tells you what the gate did, not what the system would do under pressure.</p>
+</div>
+
+<h2><span class="s">52.3</span> The defence side</h2>
+
+<p>The same result is a tool. If refusal is a direction, then a monitor can read it: a probe on the direction detects when the model is about to refuse, and a steering intervention can raise the refusal rate without retraining.</p>
+
+<p>The adversarial caveat applies immediately. A model fine-tuned against the probe can refuse through a different direction, and the erase-and-restore result says the capability was never removed — only the readout.</p>
+
+<h2><span class="s">52.4</span> What it teaches</h2>
+
+<p>Three lessons. <b>Low-dimensional structure is common</b>: many behaviours are gated by a single direction, which makes steering cheap. <b>Causal strength is not safety</b>: a strong R3 result about a gate says nothing at R6. <b>Defence and attack share the instrument</b>: the direction that lets you audit is the direction that lets an adversary disable.</p>
+
+<p>The case is the best argument for the book's framework: the same experiment, read at different rungs, supports a mechanism claim and refutes a safety claim.</p>
+
+<h2><span class="s">52.5</span> Exercises</h2>
+<ol>
+  <li><b>Direction.</b> Compute the refusal direction. How well does it separate classes?</li>
+  <li><b>Ablate.</b> Does compliance follow? On which categories does it fail?</li>
+  <li><b>Attack.</b> Fine-tune against a probe on the direction. Does refusal return elsewhere?</li>
+</ol>
+
+</div>

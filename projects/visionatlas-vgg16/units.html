@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionAtlas — unit browser</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>Unit browser</h1>
+  <div class="sub">Every card is a measurement record: statistics, stimuli, selectivity, lens, fingerprint, causal grade.</div>
+  <nav><a href="index.html">Overview</a><a href="units.html">Unit browser</a>
+    <a href="experiments.html">Experiments</a><a href="methods.html">Methods &amp; limitations</a></nav>
+</header>
+<main>
+  <div class="strip" id="strip"></div>
+  <div class="cols" style="margin-top:18px">
+    <div class="panel">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <select id="rung" style="flex:1;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:5px;padding:5px"></select>
+        <select id="layer" style="flex:1;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:5px;padding:5px"></select>
+      </div>
+      <div id="unitlist"></div>
+    </div>
+    <div id="detail" class="panel"><p style="color:#8b949e">Pick a unit.</p></div>
+  </div>
+</main>
+<footer>Grades: verified = AUC ≥ 0.85 + causal confirmation; supported = AUC ≥ 0.70 + one causal test; weak; unexplained.</footer>
+<script>
+let CARDS = {}, RUNG = "vgg16", LAYER = "all", ACTIVE = null;
+
+const gclass = g => `badge g-${g || "unscored"}`;
+const n3 = v => (v === null || v === undefined) ? "–" : (typeof v === "number" ? (Math.abs(v) < 0.001 ? v.toExponential(2) : v.toFixed(3)) : v);
+
+function loadRung() {
+  fetch(`data/${RUNG}_cards.json`).then(r => r.json()).then(c => {
+    CARDS = c;
+    const layers = [...new Set(Object.values(c).map(x => x.layer))];
+    document.getElementById("layer").innerHTML = `<option value="all">all layers</option>` +
+      layers.map(l => `<option>${l}</option>`).join("");
+    renderList();
+  });
+}
+function renderList() {
+  const items = Object.entries(CARDS)
+    .filter(([k, v]) => LAYER === "all" || v.layer === LAYER)
+    .sort((a, b) => b[1].selectivity.probe_auc - a[1].selectivity.probe_auc);
+  document.getElementById("unitlist").innerHTML = items.map(([k, v]) =>
+    `<div class="unitrow ${k === ACTIVE ? "active" : ""}" data-k="${k}">
+       <span class="id">${v.layer}/${v.channel}</span>
+       <span><span class="${gclass(v.causal.grade)}">${v.causal.grade}</span>
+       <span class="mono" style="color:#8b949e">${n3(v.selectivity.probe_auc)}</span></span></div>`).join("");
+  document.querySelectorAll(".unitrow").forEach(el =>
+    el.onclick = () => { ACTIVE = el.dataset.k; renderList(); renderDetail(CARDS[ACTIVE]); });
+}
+function renderDetail(c) {
+  const s = c.selectivity, st = c.stats, sp = c.spatial || {}, ca = c.causal || {};
+  const aug = (c.fingerprint && c.fingerprint.augmentation) || {};
+  const augRows = Object.entries(aug).filter(([k]) => k !== "identity")
+    .map(([k, v]) => `<dt>${k}</dt><dd>${v.toFixed(2)}×</dd>`).join("");
+  const conceptRows = (s.top5_concepts || []).map(t =>
+    `<tr><td>${t.concept}</td><td class="num">${t.auc.toFixed(3)}</td></tr>`).join("");
+  const dose = ca.dose_response;
+  const doseRow = dose ? `<dt>dose max|Δlogit|</dt><dd>${dose.max_abs_dlogit.map(v => v.toFixed(3)).join(" · ")}</dd>
+      <dt>occlusion drop</dt><dd>${(dose.occlusion_activation_drop * 100).toFixed(1)}%</dd>` : "";
+  const uni = ca.single_ablation;
+  document.getElementById("detail").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+      <h2 style="border:0;margin:0">${c.unit_id}</h2>
+      <span class="${gclass(ca.grade)}">${ca.grade}</span></div>
+    <div class="sub mono" style="color:#8b949e;font-size:12px">${c.kind} · ckpt ${c.provenance.ckpt_sha.slice(0,12)} · corpus ${c.provenance.corpus_hash}</div>
+    <h3>Stimuli — top activating crops</h3>
+    <div class="thumbs">${(c.stimuli.top20 || []).slice(0, 20).map(t =>
+      `<figure><img src="data/${t.crop}" title="${t.domain}/${t.label} v=${t.value.toFixed(2)}">
+       <figcaption>${t.label}<br><span class="mono">${t.value.toFixed(2)}</span></figcaption></figure>`).join("")}</div>
+    <h3>Statistics</h3>
+    <dl class="kv">
+      <dt>mean / std</dt><dd>${n3(st.mean)} / ${n3(st.std)}</dd>
+      <dt>p50 / p90</dt><dd>${n3(st.p50)} / ${n3(st.p90)}</dd>
+      <dt>p99 (threshold)</dt><dd>${n3(st.p99)}</dd>
+      <dt>max</dt><dd>${n3(st.max)}</dd>
+      <dt>dead</dt><dd>${st.dead}</dd>
+      <dt>RF analytic</dt><dd>${sp.rf_px_analytic ?? "–"} px</dd>
+      <dt>ERF measured</dt><dd>${sp.erf_px ? sp.erf_px.toFixed(1) + " px" : "–"}</dd>
+      <dt>center bias</dt><dd>${sp.center_bias !== undefined && sp.center_bias !== null ? sp.center_bias.toFixed(2) : "–"}</dd>
+    </dl>
+    <h3>Selectivity</h3>
+    <dl class="kv">
+      <dt>best concept</dt><dd>${s.best_concept}</dd>
+      <dt>probe AUC</dt><dd>${n3(s.probe_auc)}</dd>
+      <dt>concepts ≥ 0.75</dt><dd>${s.n_concepts_075}</dd>
+      <dt>synthetic IoU</dt><dd>${n3(s.synth_iou)}</dd>
+      <dt>pointing</dt><dd>${n3(s.pointing)}</dd>
+      <dt>fire density</dt><dd>${Object.entries(s.fire_density || {}).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join(" · ")}</dd>
+    </dl>
+    <table><thead><tr><th>concept</th><th>AUC</th></tr></thead><tbody>${conceptRows}</tbody></table>
+    <h3>Companion measurements</h3>
+    <dl class="kv">
+      <dt>duty cycle</dt><dd>${c.duty ? (c.duty.rate * 100).toFixed(1) + "% (" + c.duty.band + ")" : "–"}</dd>
+      <dt>CAM write class</dt><dd>${c.lens.cam_write ?? "–"}</dd>
+      <dt>Broden concept</dt><dd>${c.selectivity.broden ? c.selectivity.broden.concept + " (IoU " + c.selectivity.broden.iou.toFixed(2) + ")" : "–"}</dd>
+      <dt>ERF ellipse</dt><dd>${c.spatial.erf_ellipse ? c.spatial.erf_ellipse.major_px.toFixed(1) + " × " + c.spatial.erf_ellipse.minor_px.toFixed(1) + " px" : "–"}</dd>
+      <dt>patch / map ablation</dt><dd>${c.causal.census ? c.causal.census.patch_abs.toFixed(3) + " / " + c.causal.census.map_abs.toFixed(3) : "–"}</dd>
+      <dt>redundancy partner</dt><dd>${c.redundancy ? "c" + String(c.redundancy.partner).padStart(3, "0") + " (ρ " + c.redundancy.corr.toFixed(2) + ", sub-additive " + c.redundancy.subadditive + ")" : "–"}</dd>
+      <dt>fc6 compression</dt><dd>${c.compression ? "PR " + c.compression.participation_ratio.toFixed(0) + ", " + c.compression.position_class : "–"}</dd>
+    </dl>
+    <h3>Causal</h3>
+    <dl class="kv">
+      <dt>single-unit |Δlogit|</dt><dd>${uni ? n3(uni.mean_abs_dlogit) : "not tested"}</dd>
+      <dt>z vs noise</dt><dd>${uni ? n3(uni.z_vs_noise) : "–"}</dd>
+      ${doseRow}
+    </dl>
+    <h3>Augmentation fingerprint</h3>
+    <dl class="kv">${augRows || "<dt>not measured</dt><dd>–</dd>"}</dl>
+    <h3>Lens</h3>
+    <dl class="kv"><dt>weight path</dt><dd>${(c.lens.class_proj.path || []).join(", ") || "–"}</dd>
+    <dt>probe top</dt><dd>${(c.lens.class_proj.probe || []).join(", ")}</dd></dl>
+    <p style="color:#8b949e;font-size:12px">${c.explainer?.note || ""}</p>`;
+}
+fetch("data/summary.json").then(r => r.json()).then(s => {
+  const sel = document.getElementById("rung");
+  sel.innerHTML = Object.keys(s.rungs).map(k => `<option>${k}</option>`).join("");
+  sel.onchange = () => { RUNG = sel.value; ACTIVE = null; loadRung(); };
+  document.getElementById("strip").innerHTML = Object.entries(s.rungs).map(([k, v]) =>
+    `<span class="chip">${k} <b>${v.units} units · ${v.layers} layers</b></span>`).join("");
+  RUNG = Object.keys(s.rungs)[0] === "alexnet" && Object.keys(s.rungs).length > 1 ? "vgg16" : Object.keys(s.rungs)[0];
+  sel.value = RUNG;
+  loadRung();
+});
+document.getElementById("layer").onchange = e => { LAYER = e.target.value; renderList(); };
+</script>
+</body></html>

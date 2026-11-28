@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syllabus — Harness-Zero course</title>
+<meta name="description" content="Fourteen-week syllabus: foundations of agent harnesses, a paragraph-level reading of Harness-Zero, and four weeks on what followed.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="syllabus">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Syllabus</span><span class="dot"></span><span>14 weeks</span><span class="dot"></span><span>no exam</span></div>
+    <h1>What you will be able to do in December</h1>
+    <p class="dek">
+      Not "summarise Harness-Zero". You will be able to look at any agent system,
+      name its harness, predict which of its gains are harness-bound, design the
+      experiment that would tell you whether they can be internalised, and run it
+      on a model with nine billion parameters and one GPU.
+    </p>
+
+    <div class="toc">
+      <p class="th">On this page</p>
+      <ol>
+        <li><a href="#outcomes">Learning outcomes</a></li>
+        <li><a href="#rhythm">The weekly rhythm</a></li>
+        <li><a href="#schedule">Week-by-week schedule</a></li>
+        <li><a href="#assessment">Assessment &amp; rubric</a></li>
+        <li><a href="#reading">Reading load &amp; editions</a></li>
+        <li><a href="#policies">Policies that matter</a></li>
+      </ol>
+    </div>
+
+    <h2 id="outcomes">Learning outcomes</h2>
+    <p>By the end, a student who passes should be able to do all seven of these without
+    notes. A student who excels should be able to do them <em>and</em> explain where each
+    one breaks.</p>
+    <ol>
+      <li><strong>Separate model from harness.</strong> Given a system card or a repo, write
+      down the action space, the observation function, the context policy, and the control
+      flow — the four things a harness actually is.</li>
+      <li><strong>Reason about action-space mismatch.</strong> Predict when a trajectory
+      collected under one harness is unusable under another, and say why (unavailable
+      tools, unrepresentable observations, different turn accounting).</li>
+      <li><strong>Design a harness-evolution loop</strong> with a defensible objective,
+      a failure-clustering step, and a guard against overfitting the training split.</li>
+      <li><strong>Implement masked SFT</strong> from tokenisation to loss, and explain
+      exactly which tokens the reviewer's reasoning must never contribute to.</li>
+      <li><strong>Compare supervision signals</strong> on cost, on-policy-ness, and
+      information content — teacher rollouts, privileged-harness rollouts, reviewed
+      rollouts, oracle-answer review.</li>
+      <li><strong>Audit a behavioural claim.</strong> Turn a harness rule into a
+      deterministic trajectory detector, define its support set, and compute recovery
+      without letting the baseline score above zero by construction.</li>
+      <li><strong>Extend the recipe to a new model and domain</strong>, with a cost budget,
+      a capability pre-condition, and a falsifiable success criterion.</li>
+    </ol>
+
+    <h2 id="rhythm">The weekly rhythm</h2>
+    <p>Every week is built the same way, and the order is not negotiable — the lecture
+    assumes you did the reading, and the lab assumes you did the worked example.</p>
+
+    <div class="grid4">
+      <div class="card"><span class="tag">Before</span><h3>Read</h3>
+        <p>1–2 papers or sections. Skim once for shape, then read for the claim-evidence
+        pair. Write one sentence per section in your log.</p></div>
+      <div class="card"><span class="tag">In class</span><h3>Lecture</h3>
+        <p>Three hours. The first hour is the mechanism, the second is a worked trace
+        on the board, the third is the knife-edge: when it fails and how to repair it.</p></div>
+      <div class="card"><span class="tag">At home</span><h3>Lab</h3>
+        <p>Produces one number. You submit the number, the command that made it, and a
+        sentence on what would change it. Numbers without commands score zero.</p></div>
+      <div class="card"><span class="tag">Submit</span><h3>Problems</h3>
+        <p>Two ponder questions and one coding problem, set one week before its lecture.
+        Answers are released the following Monday and discussed in class.</p></div>
+    </div>
+
+    <div class="callout">
+      <span class="lbl">Why the coding problem is a week early</span>
+      <p>The problem set for week <em>n</em> is answered in the lecture of week <em>n+1</em>.
+      This is deliberate. A student who has already written a wrong harness-transplant
+      experiment reads the correct account of action-space mismatch with a completely
+      different attention span. Do not look up the answer early; the confusion is assessed
+      material.</p>
+    </div>
+
+    <h2 id="schedule">Week-by-week</h2>
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th style="width:44px">Wk</th><th>Topic</th><th>Reading</th><th>Lab (produces)</th><th style="width:150px">Deliverable</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="n">01</td><td><a href="w01-agent-loop.html">Agents, policies, harnesses</a></td>
+            <td>Paper §1; Yao et al. 2022 (ReAct); Yang et al. 2024 (SWE-agent)</td>
+            <td>Loop from scratch; observation truncation curve</td><td>Lab 1</td></tr>
+          <tr><td class="n">02</td><td><a href="w02-action-space.html">Action spaces &amp; tools</a></td>
+            <td>Paper §3.2 + App. B; Ning et al. 2026 (code-as-harness)</td>
+            <td>Cross-harness transplant; unavailable-call counter</td><td>Lab 2</td></tr>
+          <tr><td class="n">03</td><td><a href="w03-context.html">Context, memory, skills</a></td>
+            <td>Paper §3.1, App. A.2; Anthropic skills docs; Zhou et al. 2026 (externalisation)</td>
+            <td>Context-budget simulator; compaction ablations</td><td>Lab 3</td></tr>
+          <tr><td class="n">04</td><td><a href="w04-harness-evolution.html">Harness optimization</a></td>
+            <td>Lee et al. 2026 (meta-harness); Lin et al. 2026 (agentic harness engineering)</td>
+            <td>Three-round evolution on a toy domain</td><td>Lab 4</td></tr>
+          <tr><td class="n">05</td><td><a href="w05-sft.html">Supervised fine-tuning</a></td>
+            <td>Paper §3.3, App. D–E; Tinker SFT recipe</td>
+            <td>Masked-loss SFT on 500 toy trajectories</td><td>Lab 5</td></tr>
+          <tr><td class="n">06</td><td><a href="w06-distillation.html">Distillation signals</a></td>
+            <td>Paper §2 (privileged guidance), §4.4; Hinton et al. 2015; Zhao et al. 2026</td>
+            <td>Seven-condition signal comparison</td><td>Lab 6</td></tr>
+
+          <tr><td class="n">07</td><td><a href="paper-framing.html">Paper I — framing, ¶ by ¶</a></td>
+            <td>Abstract, §1, §2 (all)</td>
+            <td>Claim–evidence map of the introduction</td><td>Annotation 1</td></tr>
+          <tr><td class="n">08</td><td><a href="paper-method.html">Paper II — the method</a></td>
+            <td>§3.1–3.3, App. B, App. C</td>
+            <td>Hand-execute Eq. 3 on a 4-turn trace</td><td>Annotation 2</td></tr>
+          <tr><td class="n">09</td><td><a href="paper-inference.html">Paper III — inference-time results</a></td>
+            <td>§4.1–4.2, Table 1, App. F</td>
+            <td>Recompute every delta and relative gain</td><td>Annotation 3</td></tr>
+          <tr><td class="n">10</td><td><a href="paper-distill.html">Paper IV — into the weights</a></td>
+            <td>§4.3–4.5, Tables 2–4, App. D, G</td>
+            <td>Recovery audit; weighted vs unweighted means</td><td>Annotation 4</td></tr>
+
+          <tr><td class="n">11</td><td><a href="w11-lineage.html">The harness lineage</a></td>
+            <td>§2 + 12 cited works; co-evolution and foundry papers</td>
+            <td>Citation graph; claim drift table</td><td>Replication proposal</td></tr>
+          <tr><td class="n">12</td><td><a href="w12-shortcomings.html">Shortcomings &amp; extensions</a></td>
+            <td>§5; Le et al. 2026; EvoHarness-RL; OPHSD</td>
+            <td>Power analysis of the reported effect size</td><td>Lab 7</td></tr>
+          <tr><td class="n">13</td><td><a href="w13-frontier.html">Applying it to a frontier model</a></td>
+            <td>Paper §5 future work; your model's harness docs</td>
+            <td>Full recipe dry-run on a new domain</td><td>Lab 8</td></tr>
+          <tr><td class="n">14</td><td><a href="w14-capstone.html">Capstone studio</a></td>
+            <td>Reviewer packet (three anonymous submissions)</td>
+            <td>Capstone experiment + defence</td><td>Capstone</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap">Weeks 7–10 are not "the paper week". They are four weeks, one per
+    rhetorical layer: framing, mechanism, inference-time evidence, training-time evidence.
+    The paper is short enough to read in an hour and dense enough to argue with for a month.</p>
+
+    <h2 id="assessment">Assessment</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Component</th><th class="n">Weight</th><th>What is actually marked</th></tr></thead>
+        <tbody>
+          <tr><td>Labs 1–8</td><td class="n">30%</td><td>The number, the command that produced it, and one sentence on what would change it.</td></tr>
+          <tr><td>Paper annotations (×4)</td><td class="n">20%</td><td>One paragraph, one claim, one piece of evidence, one thing the paragraph does <em>not</em> establish.</td></tr>
+          <tr><td>Problem sets (×12)</td><td class="n">15%</td><td>Two ponder answers and one coding problem. Wrong-but-reasoned beats right-but-borrowed.</td></tr>
+          <tr><td>Replication proposal</td><td class="n">15%</td><td>A pre-registered experiment: hypothesis, metric, sample size, stopping rule, and the result that would falsify you.</td></tr>
+          <tr><td>Capstone</td><td class="n">20%</td><td>A working distillation run <em>or</em> a rigorous negative result, plus a 10-minute defence against two reviewers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The rubric, in one table</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Band</th><th>What the work looks like</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Distinction</strong></td><td>You found a confound the paper did not control for and designed the cheapest experiment that would settle it. Your numbers reproduce. You can state the strongest objection to your own result before the reviewer does.</td></tr>
+          <tr><td><strong>Merit</strong></td><td>Your numbers reproduce and you interpret them correctly, including the direction of every delta. You distinguish what was measured from what was inferred.</td></tr>
+          <tr><td><strong>Pass</strong></td><td>The pipeline runs end to end on the provided data and the reported number matches your log. Interpretation is thin but not wrong.</td></tr>
+          <tr><td><strong>Fail</strong></td><td>A number without a command, a chart without an axis label, or a claim stronger than its evidence. This is the same failure mode the course is about.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="reading">Reading load</h2>
+    <p>
+      The core paper is 9 pages plus appendices. We read all of it. Around it sit roughly
+      thirty cited works; you are asked to read about fourteen of them properly. Everything
+      is listed with a one-line "why this one" on the
+      <a href="references.html">references page</a>, in the order you should read it.
+    </p>
+    <div class="callout">
+      <span class="lbl">Editions</span>
+      <p>All page and section references are to <strong>arXiv:2609.24974v1</strong>
+      (21 Sep 2026). If a v2 appears, check §4.4 first — the ablation table is where a
+      revision would most likely move.</p>
+    </div>
+
+    <h2 id="policies">Policies that matter</h2>
+    <ul>
+      <li><strong>Numbers must be reproducible by a stranger.</strong> Submit the command,
+      the seed, and the commit hash. A lab without these is unmarked, not penalised.</li>
+      <li><strong>AI assistants are allowed and must be declared.</strong> What is not allowed
+      is submitting an interpretation you cannot defend in the oral defence. The paper's own
+      AI-use statement is a good model: assistants polished text and helped with code; the
+      design and the claims were the authors'.</li>
+      <li><strong>Negative results are full credit.</strong> Half the paper's tables are
+      negative results. A capstone that fails cleanly, with a competent diagnosis, is worth
+      more than one that "works" for reasons nobody can name.</li>
+      <li><strong>Compute budget.</strong> Labs 1–8 run on CPU. The capstone has a hard
+      ceiling of 4 A100-hours per student; the paper reports LoRA SFT of a 9B model over
+      487–500 trajectories, two epochs, 65k sequence length — plan accordingly and cache
+      your rollouts.</li>
+    </ul>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+</body>
+</html>

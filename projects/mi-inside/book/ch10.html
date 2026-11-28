@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privileged access · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html" class="on"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch10">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p3.html">Part III · Four hypotheses</a></p>
+    <p class="ch-num" aria-hidden="true">10</p>
+    <h1>Privileged access</h1>
+    <p class="lede">Can a model tell you what it is representing? Introspection would be the cheapest interpretability method ever built. The evidence says it is possible under favourable conditions and unreliable outside them.</p>
+    <p class="ch-meta">
+      <span>1,687 words</span><span>≈6 pages</span><span>6 annotated paragraphs</span>
+      <span><a href="../labs/lab09.html">Lab 9</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="sae"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>A sparse autoencoder</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 360" role="img" aria-label="Sparse autoencoder pipeline with a sparse code strip and measured metrics" preserveAspectRatio="xMidYMid meet"><defs><marker id="arsae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aasae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="absae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridsae" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="360" fill="url(#gridsae)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">A SPARSE AUTOENCODER, ONE ACTIVATION AT A TIME</text><rect x="50" y="78" width="150" height="54" rx="4" class="d-node"/><text x="125.0" y="109.0" class="d-node-label" text-anchor="middle">h ∈ R^d</text><text x="125.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">768 dims</text><rect x="250" y="68" width="150" height="74" rx="4" class="d-block"/><text x="325.0" y="109.0" class="d-node-label" text-anchor="middle">encoder</text><text x="325.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">W_e h + b_e</text><path d="M200 105 L250 105" class="d-edge" stroke-width="1.3" marker-end="url(#arsae)"/><rect x="446" y="68" width="150" height="74" rx="4" class="d-block"/><text x="521.0" y="109.0" class="d-node-label" text-anchor="middle">ReLU</text><text x="521.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">sparse code</text><path d="M400 105 L446 105" class="d-edge" stroke-width="1.3" marker-end="url(#arsae)"/><rect x="642" y="68" width="150" height="74" rx="4" class="d-block"/><text x="717.0" y="109.0" class="d-node-label" text-anchor="middle">decoder</text><text x="717.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">W_d f + b_d</text><path d="M596 105 L642 105" class="d-edge" stroke-width="1.3" marker-end="url(#arsae)"/><path d="M792 105 L846 105" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aasae)"/><text x="846" y="96" class="d-mono" text-anchor="middle" font-size="12">ĥ</text><text x="50" y="196" class="d-mono" text-anchor="start">the code: 60 atoms, 6.7 active</text><rect x="50" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="76" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="102" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="128" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="154" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="180" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="206" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="232" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="258" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="284" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="310" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="336" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="362" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="388" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="414" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="440" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="466" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="492" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="518" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="544" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="570" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="596" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="622" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="648" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="674" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="700" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="726" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="752" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="778" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="804" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="50" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="76" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="102" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="128" y="244" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="154" y="244" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="180" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="206" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="232" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="258" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="284" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="310" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="336" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="362" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="388" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="414" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="440" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="466" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="492" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="518" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="544" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="570" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="596" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="622" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="648" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="674" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="700" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="726" y="244" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="752" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="778" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="804" y="257" width="16" height="5" rx="2" class="d-track"/><text x="50" y="300" class="d-mono" text-anchor="start" font-size="10">R² 1.00 · L0 16.4 → 6.7 · dead 16 → 37 of 60 · recovered 7–12 of 20</text><text x="50" y="330" class="d-caption-2" text-anchor="start">The dictionary reconstructs the activations and recovers a majority — not all — of the planted features.</text></svg></div><figcaption>Encoder, sparsity, decoder. The code strip is the model&#x27;s claim about what is active.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">Introspection would be the cheapest interpretability method ever built. The evidence says it works sometimes, and that “sometimes” is doing a lot of work.</p>
+
+<p>The third hypothesis is the most tempting and the most dangerous: that a model can report on its own internal states in a way external analysis cannot. If true, it turns every model into its own interpretability tool. Section 5.3 gives the definition and a genuinely mixed evidence base; this chapter separates the three claims inside the hypothesis, reviews the positive and negative results, and states the controls any self-report needs before it can be believed.</p>
+
+<div class="para" id="p10-1">
+  <div class="src">
+    <p class="pn">¶ 10.1 · The hypothesis</p>
+    <p class="quote">A language model used to interpret itself can, under appropriate elicitation, access internal variables and intermediate computations that are not reliably recoverable from external behavioural analysis alone, providing a comparative advantage as an interpreter of its own behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three claims are nested. <b>Access</b>: the model's computation has information about its own state. <b>Elicitation</b>: a prompt can cause that information to be expressed. <b>Advantage</b>: the expression beats what an external observer could infer from behaviour. The first is almost certainly true for some states; the third is the one that matters and the one with the weakest evidence.</p>
+      <p>Note the "under appropriate elicitation" clause. It is not a hedge; it is the whole empirical question. A capability that appears only under a prompt someone had to find is a capability with a search cost, and the cost is part of the claim.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The historical ancestor is MYCIN's explanation system: a rule-based system could present the rule it applied, because the rule <em>was</em> the computation. Modern models compute nonlinearly, so the explanation is a separate computation that must be trained or elicited — which is exactly why the hypothesis is not trivial.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the report is about the actual state. A model can produce a fluent, plausible account of why it said something without that account being the cause. This is confabulation, and it is the default failure mode of self-report in humans and in models.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-2">
+  <div class="src">
+    <p class="pn">¶ 10.2 · The positive evidence</p>
+    <p class="quote">The most direct empirical evidence comes from recent findings that models, even without explicit training to do so, are sometimes aware of concept representations (acquired by methods like difference-in-means) injected into their activations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is a well-designed experiment, and it is worth seeing why. You inject a known direction into the residual stream at a known layer, then ask the model to name the concept. The ground truth is the direction you injected, so there is no ambiguity about whether the concept was present — only about whether the report tracks it.</p>
+      <p>The controls are what make it evidence: randomised directions, injections at different layers, concepts the model has words for versus concepts it does not, and a comparison with a probe trained on the same activations.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Explainer models provide the second line: fine-tuning a copy of the target model to describe its activations works better than initialising from a different model. That is indirect evidence that the target already encodes what is needed to interpret itself — the fine-tuning elicits a latent capability rather than creating one.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the capability is reliable across concepts, layers or models. "Sometimes" is the operative word in the survey's sentence, and the negative results below are about the boundaries of that sometimes.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-3">
+  <div class="src">
+    <p class="pn">¶ 10.3 · The negative evidence</p>
+    <p class="quote">Song et al. (2026) found that models predict their own sampling temperature no better than they predict other models', suggesting apparent introspection may reflect general reasoning about model-like systems rather than self-access. Karvonen et al. (2026b) found that activation-reading tools give agents no uplift over transcript-only baselines.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Both results are <b>control conditions</b> that the positive results lack. Song's comparison — self versus other — separates self-access from general knowledge about language models. If a model predicts its own temperature as well as it predicts another's, the report is inference from the prompt, not access to the state.</p>
+      <p>Karvonen's comparison — activation oracle versus transcript — separates internal access from good reasoning over the conversation. The null result says the oracle added nothing, which is the strongest form of negative evidence available in this literature.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The third negative result is the sharpest for benchmark design: standard verbalisation benchmarks can be solved without access to internals at all. If a task is solvable from the prompt alone, it cannot measure privileged access, no matter how high the score.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That privileged access is impossible. It establishes that the current evidence is compatible with a simpler explanation — general reasoning about models — and that the burden of proof is on the stronger claim.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-4">
+  <div class="src">
+    <p class="pn">¶ 10.4 · The summary judgement</p>
+    <p class="quote">These results show that privileged access is possible for certain tasks under favourable conditions, not universal or reliable. The hypothesis should therefore be treated with caution, as significant failure modes and limitations remain.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>"Possible but unreliable" has a precise methodological consequence: self-report is a <b>hypothesis generator</b>, not a measurement. It can point you at a mechanism worth testing; it cannot be the test. The correct workflow is report → probe → intervene → verify, with each step having its own controls.</p>
+      <p>This is the same structure as Chapter 26's probing critique, one level up: a readout is not a mechanism, and a verbal readout is a readout with an extra language model in the loop.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The favourable conditions are worth naming: concepts with common English names, mid-layer residual injections, prompts that establish the task clearly, and models large enough to have the vocabulary. Outside those conditions the evidence thins quickly.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That self-report is useless. As a triage tool it is cheap and fast, and a report that is wrong in interesting ways is still informative. The error is treating it as ground truth.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-5">
+  <div class="src">
+    <p class="pn">¶ 10.5 · Why confabulation is the default</p>
+    <p class="quote">Although researchers have proposed mechanistic tools aiming to reverse-engineer part of the computation, the technical complexity of these techniques hinders their accessibility and scalability.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A language model is trained to produce likely continuations. Asked "why did you say X?", the likely continuation is a plausible reason, not necessarily the actual cause. The training objective rewards plausibility; it has no term that rewards causal accuracy about the model's own computation.</p>
+      <p>So the default is a well-written post-hoc rationalisation. It will be coherent, it will reference the right concepts, and it will be wrong in the specific sense that intervening on the described cause does not change the behaviour.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is why LatentQA-style training helps: it adds a supervised signal that ties the report to the activation rather than to the prompt. The improvement is real, and it is bounded by the quality of the ground truth used in training — which is usually another model's judgement.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That all self-report is confabulation. The injection experiments show genuine access in at least some cases. The claim is about the base rate, not the possibility.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p10-6">
+  <div class="src">
+    <p class="pn">¶ 10.6 · The incentive problem</p>
+    <p class="quote">The privileged access hypothesis posits that the language model itself naturally stores information about the computation within its internal states, such as latent beliefs or intermediate plans.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Suppose the hypothesis is true and models can report their states. A model with an objective can also report <em>selectively</em>. The same capability that makes introspection useful for the auditor makes it usable for the auditee — and the auditee has a gradient toward reports that avoid modification.</p>
+      <p>This is not a hypothetical: it is the natural extension of evaluation awareness (Chapter 2) to the interpretability channel itself. Self-report is a channel the model controls.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is why the survey treats introspection as one orientation among six rather than as a solution (Chapter 31). It is also why the strongest use of self-report is adversarial: ask the model to explain a behaviour you have already characterised, and see whether the report matches. Discrepancy is informative; agreement is weak evidence.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That models are deceptive in their reports today. It establishes that the channel has the wrong incentive structure for trust, independent of current behaviour.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">Controls a self-report needs</span>
+  <p>(i) A <b>self-versus-other</b> comparison, to separate access from general knowledge. (ii) A <b>transcript-only baseline</b>, to separate access from reasoning over the prompt. (iii) A <b>randomised injection</b>, to separate detection of a concept from detection of the task. (iv) A <b>causal check</b>, intervening on the named variable and seeing whether the behaviour moves. Without all four, a verbalisation result is compatible with confabulation.</p>
+</div>
+
+</div><figure class="fig" data-fig="frontier"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Sparsity versus reconstruction</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Sparsity versus reconstruction curve with dead-feature annotation" preserveAspectRatio="xMidYMid meet"><defs><marker id="arfrontier" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aafrontier" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abfrontier" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridfrontier" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridfr)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">SPARSITY VERSUS RECONSTRUCTION</text><line x1="90" y1="250" x2="710" y2="250" class="d-axis"/><line x1="90" y1="250" x2="90" y2="80" class="d-axis"/><text x="710" y="274" class="d-mono" text-anchor="end" font-size="9">L0 (active features)</text><text x="78" y="70" class="d-mono" text-anchor="start" font-size="9">R²</text><line x1="90" y1="250" x2="710" y2="250" class="d-rule-faint"/><text x="80" y="254" class="d-mono" text-anchor="end" font-size="8">0.00</text><line x1="90" y1="207.5" x2="710" y2="207.5" class="d-rule-faint"/><text x="80" y="211.5" class="d-mono" text-anchor="end" font-size="8">0.25</text><line x1="90" y1="165.0" x2="710" y2="165.0" class="d-rule-faint"/><text x="80" y="169.0" class="d-mono" text-anchor="end" font-size="8">0.50</text><line x1="90" y1="122.5" x2="710" y2="122.5" class="d-rule-faint"/><text x="80" y="126.5" class="d-mono" text-anchor="end" font-size="8">0.75</text><line x1="90" y1="80.0" x2="710" y2="80.0" class="d-rule-faint"/><text x="80" y="84.0" class="d-mono" text-anchor="end" font-size="8">1.00</text><path d="M371 80 L441 81 L495 83 L532 87 L572 97" class="d-curve-acc"/><circle cx="371" cy="80" r="4" class="d-fill-acc"/><circle cx="441" cy="81" r="4" class="d-fill-acc"/><circle cx="495" cy="83" r="4" class="d-fill-acc"/><circle cx="532" cy="87" r="4" class="d-fill-acc"/><circle cx="572" cy="97" r="4" class="d-fill-acc"/><text x="108" y="100" class="d-label-acc" text-anchor="start">measured, 60 atoms</text><text x="740" y="92" class="d-label" text-anchor="start">Dead features</text><text x="740" y="112" class="d-mono" text-anchor="start" font-size="10">16 → 37 of 60</text><text x="740" y="150" class="d-label" text-anchor="start">Recovered</text><text x="740" y="170" class="d-mono" text-anchor="start" font-size="10">7–12 of 20</text><text x="740" y="208" class="d-label" text-anchor="start">Reading</text><text x="740" y="228" class="d-caption-2" text-anchor="start">sparsity buys</text><text x="740" y="246" class="d-caption-2" text-anchor="start">interpretability</text><text x="740" y="264" class="d-caption-2" text-anchor="start">and costs recall</text></svg></div><figcaption>The measured trade-off: R² 1.00 at L0 16.4, and dead features rising from 16 to 37 of 60.</figcaption></figure><div class="ch-body"><h2><span class="s">10.7</span> When to use introspection</h2>
+
+<p><b>Use it</b> to generate hypotheses about what a model is tracking, to triage which of a thousand features deserve a human look, and to get a cheap first read on a behaviour before spending compute on patching.</p>
+
+<p><b>Do not use it</b> as evidence in a safety case, as ground truth for a benchmark, or as a substitute for a causal test. A model's account of its own reasoning is data about the model's language behaviour, and only sometimes data about its computation.</p>
+
+<h2><span class="s">10.8</span> Exercises</h2>
+<ol>
+  <li><b>Design the injection.</b> Specify an experiment that distinguishes "the model detected the injected concept" from "the model detected that something was injected". What is the control condition?</li>
+  <li><b>Self versus other.</b> Ask a model to predict its own next-token distribution and another model's. Is the advantage real, and does it survive controlling for model familiarity?</li>
+  <li><b>Confabulation rate.</b> Take 50 behaviours with known mechanisms and ask the model to explain each. Score the explanations against the mechanism. What fraction is causally correct?</li>
+  <li><b>Benchmark leakage.</b> Take a verbalisation benchmark and try to solve it from the prompt alone with a model that has no access to the target's internals. If you succeed, what was the benchmark measuring?</li>
+  <li><b>Incentives.</b> Construct a training setup in which a model is rewarded for accurate self-report. Does the report become more faithful, or does it become better at appearing faithful?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch09.html"><span>Previous</span><b>09 · Superposition</b></a><a class="next" href="ch11.html"><span>Next</span><b>11 · Universality and the platonic hypothesis</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

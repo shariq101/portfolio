@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger — Neuron Function Atlas</title>
+<meta name="description" content="Run ledger, provenance schema, deviations and the commands that regenerate every artifact.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="ledger">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 23 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">pilot · 0.5B</span>
+      <p>Target <code>Qwen/Qwen2.5-3B</code>. Instruct weights only for refusal rows and model diffing.</p>
+      <p>One T4. One seed. Degrees of freedom frozen before stage 1.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">07 · ledger</p>
+      <h1>Every number has an address.</h1>
+      <p class="lede">A result without a run id, a corpus hash, a DOF snapshot and a sample size is not a result. This page is the pilot's audit trail, including the three infrastructure failures that shaped how it was run.</p>
+
+      <h2>Pilot run ledger</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>id</th><th>stage</th><th>work</th><th>result</th><th>artifact</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">P-00</td><td>selftest</td><td>Identity, layer wipe, patch identity, one neuron (0.5B, CPU)</td><td><span class="chip olive">passed</span></td><td class="mono">results/pilot/selftest.json</td></tr>
+            <tr><td class="mono">P-01</td><td>cards</td><td>Smoke: 2 layers × 24 prompts, 78 s</td><td><span class="chip olive">passed</span></td><td class="mono">results/smoke</td></tr>
+            <tr><td class="mono">P-02</td><td>cards</td><td>5 layers × 64 prompts, 191 s, 32 MB</td><td><span class="chip olive">passed</span></td><td class="mono">results/pilot2/cards</td></tr>
+            <tr><td class="mono">P-03</td><td>probes</td><td>12 labels × 40 × 2 splits, 5 layers, 95 s</td><td><span class="chip olive">passed</span></td><td class="mono">results/pilot2/probes</td></tr>
+            <tr><td class="mono">P-04</td><td>attrib</td><td>10 tasks × 32 pairs, 40 patched neurons/task, 225 s</td><td><span class="chip olive">passed</span></td><td class="mono">results/pilot2/attrib</td></tr>
+            <tr><td class="mono">P-05</td><td>evaluate</td><td>Read-only aggregation of the above</td><td><span class="chip olive">passed</span></td><td class="mono">results/pilot2/summary.json</td></tr>
+            <tr><td class="mono">P-06</td><td>sae</td><td>TopK SAE, layers 12 and 18, width 1×, 180 steps</td><td><span class="chip ember">gates failed</span></td><td class="mono">results/pilot2/sae</td></tr>
+            <tr><td class="mono">P-07</td><td>causal</td><td>20 attributed neurons × mean/zero ablation and ±3 sd clamp</td><td><span class="chip olive">run</span> 9/20</td><td class="mono">results/pilot2/causal</td></tr>
+            <tr><td class="mono">P-08</td><td>explain</td><td>12 neurons, local self-explainer</td><td><span class="chip ember">degenerate</span></td><td class="mono">results/pilot2/explain</td></tr>
+            <tr><td class="mono">P-09</td><td>attrib</td><td>Re-run with 2-way and 5-way group ablation</td><td><span class="chip olive">run</span></td><td class="mono">results/pilot2/attrib</td></tr>
+            <tr><td class="mono">P-10</td><td>kaggle runner</td><td>Local dry run of <code>kaggle/run.py</code>, 0.5B selftest</td><td><span class="chip olive">passed</span></td><td class="mono">results/kaggle-smoke</td></tr>
+            <tr><td class="mono">P-11</td><td>kaggle push</td><td>Kernel v4–v5 pushed while dataset version processed</td><td><span class="chip ember">cancelled at queue</span></td><td class="mono">results/kaggle-push-first*.log</td></tr>
+            <tr><td class="mono">P-12</td><td>kaggle run v6</td><td>3B cards stage, 76.8 s</td><td><span class="chip ember">failed</span> CUDA tensor→numpy</td><td class="mono">/tmp/nq_kout2</td></tr>
+            <tr><td class="mono">P-13</td><td>kaggle run v7</td><td>3B cards + probes, profile <code>first</code>, 66.2 min</td><td><span class="chip olive">complete</span></td><td class="mono">results/run1/results3b</td></tr>
+            <tr><td class="mono">P-14</td><td>kaggle run v8</td><td>3B attribution, 10 tasks, 301 s</td><td><span class="chip ember">failed</span> patch batch shape (12 vs 8)</td><td class="mono">results/kaggle-push-attrib.log</td></tr>
+            <tr><td class="mono">P-15</td><td>kaggle run v9</td><td>3B attribution, 10 tasks, exact patching and 2-/5-way groups, 11.0 min</td><td><span class="chip olive">complete</span> ρ 0.705 median</td><td class="mono">results/run2/attrib</td></tr>
+            <tr><td class="mono">P-16</td><td>build</td><td>Atlas arrays: 36 × 160 bins per task, top-12 per layer, top-100 overlap, 57 cross-task neurons</td><td><span class="chip olive">passed</span></td><td class="mono">site/data/atlas.json</td></tr>
+            <tr><td class="mono">P-17</td><td>build</td><td>Session-1 census: 36 × 12 association/replication shares, materiality at four τ, labels per neuron, 500 attributed neurons scored against the probes</td><td><span class="chip olive">passed</span> H1 median 97.9%, 23/36 layers at the 85% bar</td><td class="mono">site/data/census.json</td></tr>
+            <tr><td class="mono">P-21</td><td>provenance</td><td>Session 6 (E9.1): run ids derived from each run's own files, 298 artifacts hashed, 13 schema fields checked per run, every published headline number bound to an artifact pointer</td><td><span class="chip olive">run</span> 41/65 fields recorded; 15/15 headlines verified; model hash missing everywhere</td><td class="mono">ledger/index.json</td></tr>
+            <tr><td class="mono">P-20</td><td>utility</td><td>Session 5: E8.1 steering (5 verified neurons × 4 doses × 3 arms), E8.2 unlearning one fact with its top 5 neurons, E8.3 pruning 30% in three arms</td><td><span class="chip olive">mixed</span> steering 4/5 vs random but 1/5 vs lens; unlearning 0.6% suppression (miss); pruning score arm +44.6% loss vs random +63.7%</td><td class="mono">results/run5/utility</td></tr>
+            <tr><td class="mono">F-10</td><td>utility</td><td>First pruning arm died on the T4: a float32 mask multiplied into float16 activations promoted the product and <code>down_proj</code> rejected the dtype</td><td><span class="chip ember">failed → fixed</span></td><td class="mono">mask.to(h.dtype)</td></tr>
+            <tr><td class="mono">P-19</td><td>diff</td><td>Session 4: E7.1 base↔Instruct, 1,100 identical prompts through both checkpoints, per-neuron firing density at 36 layers, paired sign-flip null, split-half stability, norm-gain control, eight battery tasks</td><td><span class="chip ember">weak</span> 96,405 diff neurons, 27% not gain-explained, 37k tokens against a 3M design</td><td class="mono">results/run4/diff</td></tr>
+            <tr><td class="mono">F-09</td><td>diff</td><td>The smoke run on two tiny checkpoints flagged 32 "diff neurons" whose density delta was exactly 0.0: with no effect floor, a zero permutation threshold makes every tie sign-stable</td><td><span class="chip ember">failed → fixed</span></td><td class="mono">2-point effect floor</td></tr>
+            <tr><td class="mono">P-18</td><td>build</td><td>Session 3: SAE at L4/L12, 100 self-descriptions, 110 causal clamp/ablate tests, evaluate gate</td><td><span class="chip ember">mixed</span> H7 missed, H6 at bar, H1 0.8489 against 0.85</td><td class="mono">results/run3</td></tr>
+            <tr><td class="mono">F-05</td><td>kaggle</td><td>A second, prior-results dataset was declared by the kernel metadata but never mounted; the runner reported "no prior results attached"</td><td><span class="chip ember">failed → fixed</span></td><td class="mono">bundle in code dataset</td></tr>
+            <tr><td class="mono">F-06</td><td>explain</td><td>Stage 5 died at neuron 21: a silent neuron fell into a <code>topk_L31.npz</code> branch that session 1 never exported</td><td><span class="chip ember">failed → fixed</span></td><td class="mono">empty positives allowed</td></tr>
+            <tr><td class="mono">F-07</td><td>export</td><td>Flat artifact copy made every stage's <code>summary.json</code> overwrite the previous one; explain and evaluate were lost from the first complete run</td><td><span class="chip ember">failed → fixed</span></td><td class="mono">relative paths kept</td></tr>
+            <tr><td class="mono">F-08</td><td>kaggle</td><td><code>set -e</code> plus a non-zero <code>datasets status</code> while a version was being created aborted a push silently after upload</td><td><span class="chip ember">failed → fixed</span></td><td class="mono">status || true</td></tr>
+            <tr><td class="mono">F-01</td><td>load</td><td>HF cache directory missing under the system user</td><td><span class="chip ember">failed → fixed</span></td><td class="mono">HF_HOME=.hf_cache</td></tr>
+            <tr><td class="mono">F-02</td><td>cards</td><td>Disk 99% full, 2.1 GB free; optional artifacts could not be written</td><td><span class="chip ember">degraded</span></td><td class="mono">--save-optional 0</td></tr>
+            <tr><td class="mono">F-03</td><td>all</td><td>System Python has no torch; the run needs the project venv</td><td><span class="chip ember">failed → fixed</span></td><td class="mono">.venv/bin/python</td></tr>
+            <tr><td class="mono">F-04</td><td>all</td><td>A foreground timeout killed the child process mid-cards</td><td><span class="chip ember">failed → fixed</span></td><td class="mono">background process</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">The failures are part of the record. Each one changed a command, a flag or the execution mode, and none changed a measurement rule.</p>
+
+      <h2>What the failures taught the protocol</h2>
+      <div class="grid two">
+        <div class="cell"><span class="idx">F-02 · disk</span><h3>Report the degraded run</h3><p>Bands, input-side rows and link lists were disabled, so the pilot's cards are thinner than the 3B cards will be. The results page says so rather than implying full coverage. A pre-flight disk check is now part of stage 0.</p></div>
+        <div class="cell"><span class="idx">F-04 · process</span><h3>A run is a process with a log</h3><p>The first attempt died when its parent shell timed out and the log stopped at the stage header. Background execution with an explicit log path is now the only way a long stage is started.</p></div>
+      </div>
+
+      <h2>Provenance schema</h2>
+      <p>Fourteen fields per record. The DOF table is copied, not referenced, so an old record keeps the values it actually ran under.</p>
+      <div id="schema-table"></div>
+
+      <h2>Reproduce the pilot</h2>
+      <pre class="mono" style="background:var(--paper-2);border:1px solid var(--rule);padding:14px 16px;overflow:auto;font-size:11.5px;line-height:1.7">cd qwen-neuron-discovery
+export HF_HOME=$PWD/../.hf_cache
+
+../.venv/bin/python -m nq.cli --stage selftest \
+  --model Qwen/Qwen2.5-0.5B --device cpu --results results/pilot
+
+../.venv/bin/python -m nq.cli --stage cards \
+  --model Qwen/Qwen2.5-0.5B --device cpu --results results/pilot2 \
+  --n-prompts 64 --layers 0,6,12,18,23 --token-layers 6,18 \
+  --n-token-prompts 24 --maxlen 64 --save-optional 0
+
+../.venv/bin/python -m nq.cli --stage probes  --results results/pilot2 \
+  --n-per-label 40 --layers 0,6,12,18,23 --maxlen 64
+
+../.venv/bin/python -m nq.cli --stage attrib  --results results/pilot2 \
+  --n-pairs 32 --patch-pairs 4 --n-patch 40 --layers 0,6,12,18,23 --maxlen 64
+
+../.venv/bin/python -m nq.cli --stage evaluate --results results/pilot2 \
+  --layers 0,6,12,18,23 --maxlen 64
+
+../.venv/bin/python experiments/build.py</pre>
+
+      <h2>Deviations from the protocol</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>protocol says</th><th>pilot did</th><th>reason</th></tr></thead>
+          <tbody>
+            <tr><td>3B base, 36 layers</td><td>0.5B, 24 layers, 5 sampled</td><td>pilot is CPU-bound; sized to validate code paths, not to estimate 3B behaviour</td></tr>
+            <tr><td>3M tokens discovery</td><td>64 prompts for cards, 960 for probes</td><td>runtime; every code path exercised at least once</td></tr>
+            <tr><td>2M-token calibration quantiles</td><td>quantiles computed on the 64-prompt capture</td><td>calibration stage not run separately at pilot scale</td></tr>
+            <tr><td>Top-20 + bands + negative tail</td><td>Top-16 only</td><td>disk (F-02)</td></tr>
+            <tr><td>Full task battery (3,600 pairs)</td><td>320 pairs (32/task)</td><td>CPU budget; validity filter still applied per task</td></tr>
+            <tr><td>v2 cards: 1,200 prompts / 240 token prompts / 60 per label</td><td>session 1: 400 / 80 / 40 (profile <code>first</code>)</td><td>fit one T4 session; the resolved sizes are in <code>stage_status.json</code></td></tr>
+            <tr><td>Transcoders, hosted descriptions, dose–response</td><td>SAE at 1× width, local self-explainer, single clamp</td><td>staging; the 3B run uses two transcoder layers, a different model family and four doses</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>File map</h2>
+      <dl class="kv">
+        <dt>PROTOCOL.md</dt><dd>The preregistration: definitions, hypotheses, stages, statistics, failure modes.</dd>
+        <dt>experiments/</dt><dd>The registry (frame, catalogues, appendix) and <code>build.py</code>, the only generator.</dd>
+        <dt>docs/EXPERIMENTS.md</dt><dd>The register, generated; 45 experiments with their decision rules.</dd>
+        <dt>docs/RESULTS.md</dt><dd>The pilot, generated; every number read from an artifact.</dd>
+        <dt>nq/</dt><dd>The instrument and stages: model hooks, corpus, cards, probes, attribution, dictionaries, description, causal, evaluation.</dd>
+        <dt>results/pilot2/</dt><dd>Pilot artifacts: cards, probes, attribution, battery, summary, timings.</dd>
+        <dt>site/</dt><dd>This atlas. Static HTML, no build step, data in <code>site/data</code>.</dd>
+      </dl>
+
+      <div class="note-box">
+        <div class="h">What is still missing</div>
+        <p>No 3B artifact exists yet: no cards, no battery, no dictionary. The ledger lists only what ran. The registry lists what is designed, and the two are never merged into one number.</p>
+        <p>The Kaggle entrypoint now runs stages one at a time in gate order with v2 sample sizes, stops on the first failure, and records the implemented / not-implemented lists in <code>stage_status.json</code>. A stage whose artifact already exists is skipped unless <code>NQ_FORCE=1</code>, so a session continues where the last one stopped. Session 1 is complete: 400 card prompts across 36 layers and 12 probe labels at 40 examples, 66.2 min, no failed stage; median 66.8% of the 11,008 neurons per layer carry a replicated label association, which reproduces the pilot's corpus effect at 3B. Session 2 (attribution, exact patching, group ablation) completed in 11.0 min under the <code>attrib</code> profile: median ρ 0.705 against real patching, top-neuron restoration positive on 9/10 tasks, and 5-way group effects 30–22,000× the size-matched random control. Both 3B sessions have now executed on Kaggle. It still cannot run the GPT-2 harness, the attention-head battery, a transcoder, absorption, the out-of-domain or PII probes, the agentic loop, model diffing or the utility tests.</p>
+      </div>
+
+      <footer class="pfoot">
+        <span>Ledger generated 23 November 2026 · pilot 0.5B · protocol v2</span>
+        <span><a href="data/PROTOCOL.md">PROTOCOL.md</a> · <a href="data/EXPERIMENTS.md">EXPERIMENTS.md</a> · <a href="data/RESULTS.md">RESULTS.md</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

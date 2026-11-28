@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Jacobian lens · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html" class="on"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch24">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p6.html">Part VI · Reading a representation</a></p>
+    <p class="ch-num" aria-hidden="true">24</p>
+    <h1>The Jacobian lens</h1>
+    <p class="lede">A representation&#x27;s meaning is not only what it decodes to now, but what it would do downstream. The Jacobian lens answers the counterfactual question — and makes explicit that &#x27;meaning&#x27; has a causal definition.</p>
+    <p class="ch-meta">
+      <span>558 words</span><span>≈2 pages</span><span>4 annotated paragraphs</span>
+      
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch24"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>The Jacobian lens</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 330" role="img" aria-label="Disposition read through the Jacobian" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch24" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridcv24)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">THE JACOBIAN LENS</text><text x="856" y="26" class="d-mono" text-anchor="end">FUNCTION</text><line x1="90" y1="258" x2="650" y2="258" class="d-axis"/><line x1="90" y1="258" x2="90" y2="110" class="d-axis"/><text x="650" y="296" class="d-mono" text-anchor="end" font-size="9">layer</text><text x="24" y="104" class="d-mono" text-anchor="start" font-size="9">disposition</text><line x1="90" y1="258" x2="650" y2="258" class="d-rule-faint"/><text x="80" y="262" class="d-mono" text-anchor="end" font-size="8">0.0</text><line x1="90" y1="184.0" x2="650" y2="184.0" class="d-rule-faint"/><text x="80" y="188.0" class="d-mono" text-anchor="end" font-size="8">0.5</text><line x1="90" y1="110.0" x2="650" y2="110.0" class="d-rule-faint"/><text x="80" y="114.0" class="d-mono" text-anchor="end" font-size="8">1.0</text><line x1="90" y1="258" x2="90" y2="262" class="d-axis"/><text x="90" y="276" class="d-mono" text-anchor="middle" font-size="8">0.0</text><line x1="370" y1="258" x2="370" y2="262" class="d-axis"/><text x="370.0" y="276" class="d-mono" text-anchor="middle" font-size="8">0.5</text><line x1="650" y1="258" x2="650" y2="262" class="d-axis"/><text x="650.0" y="276" class="d-mono" text-anchor="middle" font-size="8">1.0</text><path d="M90 240 L202 225 L314 202 L426 177 L538 143 L650 122 L650 258 L90 258 Z" class="d-area-acc"/><path d="M90 240 L202 225 L314 202 L426 177 L538 143 L650 122" class="d-curve-acc"/><circle cx="90" cy="240" r="4" class="d-fill-acc"/><circle cx="202" cy="225" r="4" class="d-fill-acc"/><circle cx="314" cy="202" r="4" class="d-fill-acc"/><circle cx="426" cy="177" r="4" class="d-fill-acc"/><circle cx="538" cy="143" r="4" class="d-fill-acc"/><circle cx="650" cy="122" r="4" class="d-fill-acc"/><circle cx="650" cy="122" r="9" class="d-halo"/><text x="650" y="98" class="d-mono" text-anchor="end" font-size="10">Δ +0.80</text><text x="360" y="96" class="d-label-acc d-mark" text-anchor="start" font-size="10">what the state would cause</text><text x="700" y="92" class="d-mono" text-anchor="start">LOGIT LENS</text><text x="700" y="112" class="d-caption-2" text-anchor="start">what it currently says</text><text x="700" y="136" class="d-mono" text-anchor="start">JACOBIAN</text><text x="700" y="156" class="d-caption-2" text-anchor="start">what it is disposed to do</text></svg></div><figcaption>Disposition is the causal question; a lens that reads content answers a different one.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">A representation's meaning is not only what it decodes to now, but what it would do downstream.</p>
+
+<p>The logit lens asks what a state says. The Jacobian lens asks what it is disposed to influence — a counterfactual question that makes "meaning" a causal notion. This chapter covers the method, its cost, and the conceptual shift it represents.</p>
+
+<div class="para" id="p24-1">
+  <div class="src">
+    <p class="pn">¶ 24.1 · Disposition, not content</p>
+    <p class="quote">The Jacobian lens decodes computational dispositions: what a representation would cause, rather than what it currently is.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>For a state <span class="term">h<sub>ℓ</sub></span>, compute <span class="term">J = ∂logits/∂h<sub>ℓ</sub></span> and read the directions in <span class="term">h</span> that most affect each output token. A direction with a large positive Jacobian entry for token <span class="term">t</span> is one whose increase would promote <span class="term">t</span>.</p>
+      <p>This is a local linearisation of the rest of the network — the same approximation EAP uses, applied to interpretation rather than discovery.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The shift is from "what is represented" to "what is actionable". For safety, the second is often what you need: a direction you can push to change behaviour.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p24-2">
+  <div class="src">
+    <p class="pn">¶ 24.2 · Cost and approximation</p>
+    <p class="quote">Jacobian-based methods require a backward pass per token, which limits their use to small models or sampled positions.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A full Jacobian is <span class="term">d × V</span>, which is enormous. Practical implementations compute a vector-Jacobian product for a small set of output tokens, or a low-rank sketch. The result is a projection of the true Jacobian, and the projection is chosen by the analyst.</p>
+      <p>First-order validity fails when the intervention is large, exactly as in attribution patching.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>For a 7B model, a per-position Jacobian sketch is affordable on a GPU; a full one is not. The method is therefore most useful for case studies, not for monitoring.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p24-3">
+  <div class="src">
+    <p class="pn">¶ 24.3 · What it adds</p>
+    <p class="quote">Dispositions can differ from decoded content: a state can decode to one token and be disposed to produce another.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The logit lens reads the state through the unembedding; the Jacobian reads it through the <em>remaining computation</em>. When the two disagree, the disagreement is the effect of the later layers — which is precisely the part the logit lens cannot see.</p>
+      <p>That makes the pair a useful diagnostic: agreement means the state is near the output; disagreement localises the work.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p24-4">
+  <div class="src">
+    <p class="pn">¶ 24.4 · The conceptual point</p>
+    <p class="quote">Meaning has a causal definition: a representation means what it would do.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is the interventionist theory of representation applied to networks. A state represents <span class="term">X</span> if intervening on it as if it were <span class="term">X</span> produces the effects <span class="term">X</span> would. The Jacobian is the local derivative that makes this quantitative.</p>
+      <p>It is also the honest definition for safety: a representation you cannot intervene on is a description, not a lever.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The cost is that "meaning" becomes relative to the intervention distribution. A direction that is disposed to promote a token on one prompt may be inert on another. The Jacobian is local, and locality is a real limitation.</p>
+    </div>
+  </div>
+</div>
+
+</div><figure class="fig" data-fig="patching"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Activation patching</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 380" role="img" aria-label="Activation patching between two runs and the three ablation semantics" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpatching" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapatching" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpatching" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpatching" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="380" fill="url(#gridpat)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">ACTIVATION PATCHING: TWO RUNS, ONE SWAP</text><text x="60" y="66" class="d-mono" text-anchor="start">clean run</text><rect x="60" y="80" width="96" height="40" rx="4" class="d-node"/><text x="108.0" y="104.0" class="d-node-label" text-anchor="middle">The Eiffel</text><rect x="170" y="80" width="96" height="40" rx="4" class="d-node"/><text x="218.0" y="104.0" class="d-node-label" text-anchor="middle">Tower is</text><rect x="280" y="80" width="96" height="40" rx="4" class="d-node"/><text x="328.0" y="104.0" class="d-node-label" text-anchor="middle">in</text><rect x="420" y="80" width="120" height="40" rx="4" class="d-node"/><text x="480.0" y="104.0" class="d-node-label" text-anchor="middle">…</text><text x="60" y="166" class="d-mono" text-anchor="start">corrupted run</text><rect x="60" y="180" width="96" height="40" rx="4" class="d-node"/><text x="108.0" y="204.0" class="d-node-label" text-anchor="middle">The Louvre</text><rect x="170" y="180" width="96" height="40" rx="4" class="d-node"/><text x="218.0" y="204.0" class="d-node-label" text-anchor="middle">is</text><rect x="280" y="180" width="96" height="40" rx="4" class="d-node"/><text x="328.0" y="204.0" class="d-node-label" text-anchor="middle">in</text><path d="M300 120 C360 120 360 180 300 180" class="d-edge-acc" stroke-width="2" fill="none" marker-end="url(#aapat)"/><text x="310" y="156" class="d-label-acc" text-anchor="start" font-size="10">replace a</text><text x="600" y="66" class="d-mono" text-anchor="start">effect on the metric</text><text x="600" y="96" class="d-label" text-anchor="start">clean</text><rect x="676" y="84" width="170" height="16" rx="3" class="d-track"/><rect x="676" y="84" width="170" height="16" rx="3" class="d-bar"/><text x="854" y="97" class="d-mono" text-anchor="end" font-size="9">1.00</text><text x="600" y="140" class="d-label" text-anchor="start">patched</text><rect x="676" y="128" width="170" height="16" rx="3" class="d-track"/><rect x="676" y="128" width="121" height="16" rx="3" class="d-bar-acc"/><text x="854" y="141" class="d-mono" text-anchor="end" font-size="9">0.71</text><text x="600" y="184" class="d-label" text-anchor="start">control</text><rect x="676" y="172" width="170" height="16" rx="3" class="d-track"/><rect x="676" y="172" width="170" height="16" rx="3" class="d-track"/><text x="854" y="185" class="d-mono" text-anchor="end" font-size="9">1.00</text><line x1="60" y1="262" x2="820" y2="262" class="d-rule"/><text x="60" y="290" class="d-mono" text-anchor="start">THREE SEMANTICS, THREE ESTIMANDS</text><rect x="60" y="306" width="236" height="48" rx="4" class="d-block"/><text x="178.0" y="334.0" class="d-node-label" text-anchor="middle">zero</text><text x="178.0" y="347.0" class="d-sub" text-anchor="middle" font-size="9">what without it</text><rect x="318" y="306" width="236" height="48" rx="4" class="d-block"/><text x="436.0" y="334.0" class="d-node-label" text-anchor="middle">mean</text><text x="436.0" y="347.0" class="d-sub" text-anchor="middle" font-size="9">what at the average</text><rect x="576" y="306" width="236" height="48" rx="4" class="d-block"/><text x="694.0" y="334.0" class="d-node-label" text-anchor="middle">resample</text><text x="694.0" y="347.0" class="d-sub" text-anchor="middle" font-size="9">what with another input</text><text x="60" y="372" class="d-caption-2" text-anchor="start">Only resample is an intervention on the value with the distribution held fixed.</text></svg></div><figcaption>Two runs, one swap, one metric. The semantics of the swap decides what the number means.</figcaption></figure><div class="ch-body"><h2><span class="s">24.5</span> Exercises</h2>
+<ol>
+  <li><b>Lens disagreement.</b> Find a position where the logit lens and Jacobian lens disagree. Ablate the Jacobian direction and check which was right.</li>
+  <li><b>Rank.</b> Compare a rank-8 sketch with the full Jacobian on a small model. How much of the top-10 token ranking survives?</li>
+  <li><b>Locality.</b> Compute the Jacobian on two prompts with the same state. How different are the dispositions?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch23.html"><span>Previous</span><b>23 · Logit lens and tuned lens</b></a><a class="next" href="ch25.html"><span>Next</span><b>25 · Verbalisation: Patchscopes and LatentQA</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

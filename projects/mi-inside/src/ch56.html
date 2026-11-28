@@ -1,0 +1,43 @@
+<div class="ch-body">
+
+<p class="epigraph">Millions of features, a public catalogue, and a fidelity number that decides what the catalogue can be used for.</p>
+
+<p>Dictionary learning went from a toy demonstration to industrial infrastructure in about three years. This case study covers the scaling results: what a large dictionary contains, how it is evaluated, and where the numbers stop supporting the claims.</p>
+
+<h2><span class="s">56.1</span> The scaling result</h2>
+
+<p>Public dictionaries for open models now contain tens of millions of features across layers and widths. The headline finding is that feature interpretability — measured by human raters or by an automated scorer — improves with dictionary width and with model size, and that a small fraction of features account for most of the activation mass on any given input.</p>
+
+<p>The second finding is less quoted: most features are rare. A dictionary's feature count is dominated by atoms that fire on a handful of tokens, and those are exactly the atoms least likely to replicate across seeds.</p>
+
+<h2><span class="s">56.2</span> Evaluation</h2>
+
+<p>Four numbers matter. <b>Reconstruction</b>: R² at a stated L0. <b>Sparsity</b>: the L0 or the L1, stated per token. <b>Dead features</b>: the fraction that never fires. <b>Interpretability</b>: the fraction a rater or scorer can name, with the scoring rubric published.</p>
+
+<p>Our small-scale run gives the shape of the trade-off: R² 1.00 at L0 16.4, falling to L0 6.7 as the penalty rises, with dead features rising from 16 to 37 out of 60. The direction is what transfers; the magnitudes are toy.</p>
+
+<h2><span class="s">56.3</span> Transcoders and cross-layer dictionaries</h2>
+
+<p>A transcoder learns the input-to-output map of a sublayer rather than reconstructing its input. That makes the dictionary a model of the computation rather than of the state, which is what circuit tracing needs.</p>
+
+<p>Cross-layer transcoders replace MLPs and attention outputs across the whole model, producing an attribution graph per prompt. The price is fidelity: with attention frozen and error correction enabled, top-1 agreement with the target is around half on Pile prompts.</p>
+
+<div class="box warn">
+  <span class="blabel">The number to remember</span>
+  <p>Half. A graph traced through a replacement that agrees on half the prompts is a hypothesis about the replacement. The published work is careful about this; secondary summaries often are not.</p>
+</div>
+
+<h2><span class="s">56.4</span> What the catalogue can support</h2>
+
+<p>A public dictionary supports exploration: find features that fire on a concept, check whether they are causally relevant, and use them as handles. It does not support a claim that the model has exactly this many concepts, because the count depends on width, sparsity and seed.</p>
+
+<p>The right use is as an instrument with a known error bar. The wrong use is as an inventory.</p>
+
+<h2><span class="s">56.5</span> Exercises</h2>
+<ol>
+  <li><b>Trade-off.</b> Plot R² against L0 for your dictionary. Where is the knee?</li>
+  <li><b>Dead.</b> What fraction of features never fire? Does it grow with sparsity?</li>
+  <li><b>Fidelity.</b> If you use a transcoder, measure agreement on the prompts where the circuit is active.</li>
+</ol>
+
+</div>

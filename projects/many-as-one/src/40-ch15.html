@@ -1,0 +1,207 @@
+<section class="part-open" id="part4">
+  <p class="kicker">Part IV</p>
+  <div class="roman">IV</div>
+  <h2>The Evidence</h2>
+  <p class="epi">“Twenty-five times more than what? The question is not rude. It is the whole of
+    science.”
+    <cite>Mira, reading a headline</cite></p>
+  <p style="max-width:36rem">A result is a number plus the comparison that gives it meaning. This
+    part reads the paper's experiments the way a referee should: first the budgets, then the
+    baselines, then the numbers, then the behaviours behind them, and finally the edge of what the
+    evidence can support. The book does not stop at the abstract; it stops at the limitations, which
+    is where the next experiment begins.</p>
+  <div class="inside">
+    <div>
+      <h4>Chapters</h4>
+      <ol>
+        <li><span>15</span>The Experiment</li>
+        <li><span>16</span>The Numbers</li>
+        <li><span>17</span>What Emerges</li>
+        <li><span>18</span>The Edge of the Map</li>
+      </ol>
+    </div>
+    <div>
+      <h4>Laboratories</h4>
+      <ol>
+        <li><span>15</span>The Budget Matcher</li>
+        <li><span>16</span>The Replication Desk</li>
+        <li><span>17</span>The Protocol Observatory</li>
+        <li><span>18</span>Build Your Own Swarm</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="ch15" data-toc="The Experiment">
+  <div class="chapter-head">
+    <div class="chnum">15</div>
+    <p class="kicker">Part IV · The Evidence</p>
+    <h1>The Experiment</h1>
+    <p class="dek">Before a swarm can be impressive, its budget must be boring. Matched problems,
+      matched trajectories, matched tokens, matched optimiser — and then one number at a time.</p>
+    <p class="meta">Controls · budget matching · seeds · paired tests · <b>Laboratory 15: The Budget Matcher</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Echo</span><span class="say">My team solved twice as many problems as the
+        solo agent.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">How many agents in your
+        team?</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Two.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Then you have told me that two agents
+        did twice the work of one. I am not impressed. I am doing
+        arithmetic.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">But they talked to each
+        other.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Show me the bill for the talking, and
+        the same bill for two agents who did not talk. Then I will be
+        impressed.</span></p>
+    </div>
+
+    <p class="dropcap">The paper's central comparison is not “swarm versus solo.” It is “swarm versus
+      the same resources spent on independent agents.” That distinction is the experiment. A team of
+      <i>N</i> agents has <i>N</i> times the rollouts, <i>N</i> times the tokens per attempt, and
+      <i>N</i> times the chance that one of them gets lucky. If the team wins under those conditions,
+      it has not shown that coordination helped; it has shown that more compute helped. The paper
+      therefore matches training and inference budgets, per-agent token allowances, and the number of
+      agent trajectories per update, and then asks whether the communicating team still wins.</p>
+
+    <p>The controls are listed in the paper's Table 1, and each isolates a different ingredient.
+      <b>Solo (SFT+RL)</b> trains one agent with an individual reward and evaluates independent copies
+      as best-of-<i>N</i>. <b>s³ − communication</b> keeps the team reward but disables messaging.
+      <b>s³: individual reward</b> keeps messaging but rewards each agent for its own success.
+      <b>s³: online SFT</b> imitates successful communicating teams sampled from the current policy.
+      <b>SFT only / initial</b> is the fine-tuned or base checkpoint without RL. <b>s³ − SFT</b>
+      trains from the base model with team reward and messaging. <b>Solo RL (no SFT)</b> is
+      single-agent RL from the base model. Within each task, matched learners use the same problems,
+      the same number of agent trajectories per update, the same per-agent token allowance, and the
+      same optimiser.</p>
+
+    <h2><span class="sn">15.1</span>What “matched” means in tokens</h2>
+
+    <p>For exploration, the team learner sees 16 problems × 8 teams of 4 agents = 512 agent
+      trajectories per update. The solo learner sees the same 16 problems and 512 single-agent
+      episodes, with the same per-agent allowance. The solo learner's advantages are normalised over
+      32 agents per problem; the team learner's over 8 teams. The loss averages tokens within each
+      episode, then over episodes. The two learners therefore see the same number of trajectories and
+      the same token budget. The difference is only how the trajectories are grouped and rewarded.</p>
+
+    <p>For aggregation, the team learner sees 32 problems × 8 teams of 4 agents = 256 teams per
+      update. There is no solo learner, because a single agent cannot succeed without the others'
+      numbers; the relevant controls are the communicating ablations. The online-SFT control uses the
+      same collection budget but trains only on successful teams, imitating all their generated
+      actions, including redundant messages. Failed teams get zero weight. An update with no
+      successful team skips the optimiser step but still counts toward the budget.</p>
+
+    <p>The evaluation is similarly disciplined. There are 32 held-out problems per task, disjoint
+      from training. For each policy and team size <i>N</i> ∈ {1, 2, 4, 6, 8, 12, 16}, the paper uses
+      six evaluation seeds, one team or population attempt per problem per seed, fresh names in every
+      episode, and the training allowance per agent. The reported value is the mean and standard
+      error across the six seed means. Statistical comparisons are two-sided paired <i>t</i> tests
+      with Bonferroni correction, and paired effect sizes are reported as <i>d</i><sub>z</sub>. These
+      are not decorations. They are the difference between a result and an anecdote.</p>
+
+    <div class="mathbox">
+      <span class="label">Token efficiency</span>
+      <p>For each seed,</p>
+      <span class="eq">eff <span class="op">=</span>
+        <span class="frac"><span class="num">SR · <i>N L</i></span>
+        <span class="den"><i>T̄</i></span></span>,</span>
+      <p>where SR is the solve rate, <i>N L</i> is the team's total allowance, and <i>T̄</i> is the
+        mean number of tokens the team generated. A team that solves every problem while spending its
+        whole allowance has efficiency 1; spending half as much doubles it. The metric is a ratio of
+        success to spend, not a count of successes. It is the closest thing in the paper to an
+        economic claim.</p>
+    </div>
+
+    <h2><span class="sn">15.2</span>Why the cost is charged only on success</h2>
+
+    <p>The team reward is <i>R</i> = <i>S</i>(1 − λ min(1, ∑|<i>τ</i><sub><i>i</i></sub>|/(<i>N L</i>))).
+      The cost is inside the success indicator. If a team fails, it pays nothing, no matter how many
+      tokens it burned. This looks generous, and it is deliberate: charging failures would reward a
+      failing team for quitting early. A team that gives up after ten tokens would pay less than a
+      team that tries for a thousand, and the policy would learn to give up. The paper wants the
+      policy to learn to succeed cheaply, not to fail cheaply.</p>
+
+    <p>The cost is also scale-free. It is the fraction of the team's total allowance <i>N L</i>, not
+      an absolute token count, so a team of any size that spends half its allowance pays the same
+      cost. This matters for the scaling experiments: a 16-agent team is not punished for being
+      larger, only for spending a larger fraction of its (larger) allowance. The normalisation is a
+      choice about what “expensive” means, and the paper states it plainly.</p>
+
+    <h2><span class="sn">15.3</span>The comparisons that carry the argument</h2>
+
+    <p>Four comparisons do most of the work. The first is <b>s³ versus online SFT</b> on aggregation:
+      imitation of successful teams does not learn the protocol, because it copies redundant messages
+      and cannot represent the absence of a message. The second is <b>s³ versus individual reward</b>:
+      aligned team incentives are not the same as aligned individual incentives, and the individual
+      reward learns silence. The third is <b>s³ versus no communication</b> on exploration: removing
+      the channel costs about 19 percentage points at four agents, which is the cleanest estimate of
+      what communication buys. The fourth is <b>s³ versus solo best-of-N</b> at larger team sizes:
+      the communicating swarm reaches high success with fewer agents, and the advantage persists
+      through twelve agents.</p>
+
+    <p>Each comparison has a different null hypothesis. The online-SFT comparison asks whether
+      imitation is enough. The individual-reward comparison asks whether the shared reward matters.
+      The no-communication comparison asks whether the channel matters. The best-of-N comparison asks
+      whether coordination matters at all, once compute is matched. A paper that reported only the
+      last would be vulnerable to the first three; a paper that reported only the first three would be
+      vulnerable to the last. The design is strong because it reports all four.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>Training: 200 RL updates; team size 4; <i>G</i> = 8 attempts per problem; 32 aggregation
+        problems × 8 teams or 16 exploration problems × 8 teams per update. Evaluation: 32 held-out
+        problems, six seeds, <i>N</i> ∈ {1, 2, 4, 6, 8, 12, 16}, one attempt per problem per seed,
+        fresh names, training allowance. Statistics: paired two-sided <i>t</i> tests, Bonferroni
+        correction, <i>d</i><sub>z</sub> (Appendix A, M).</p>
+    </div>
+
+    <h2><span class="sn">15.4</span>Exercises</h2>
+    <ol class="exlist">
+      <li>A team of 8 solves 40% of problems and spends 50% of its allowance. Compute token
+        efficiency.<span class="ans">D · 0.4 / 0.5 = 0.8.</span></li>
+      <li class="c">Simulate best-of-N with a per-attempt success probability of 0.2. How many
+        attempts are needed to reach 90% success? Compare that to a communicating team of four with
+        an effective per-team success probability of 0.6.<span class="ans">C · about 11 attempts for
+        best-of-N; the team reaches 90% with fewer attempts if its per-team probability is
+        higher.</span></li>
+      <li class="j">Why is there no solo baseline for information aggregation? What would a solo
+        baseline even mean?<span class="ans">J · no answer; a single agent lacks the other agents'
+        private numbers, so the task is impossible except by guessing.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="budget" id="lab15">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 15</span>
+      <h3>The Budget Matcher</h3>
+      <p class="lab-sub">One purse, two ways to spend it: N independent attempts, or a team of N that
+        shares what it finds. Find the team size that buys the most success.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">matched tokens · best-of-n vs swarm</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> Best-of-N is a flat line: the budget is spent on independent attempts,
+        and the team size does not change how many attempts the purse buys. The swarm line bends
+        because a larger team spends more per attempt but shares the result; there is an optimum
+        where the sharing gain stops paying for the team's overhead. <span class="protocol">Protocol:
+        hold the budget at 64 attempts and the solo success at 0.2. Find the swarm size that maximises
+        success at communication gain 1.5 and message overhead 0.1. Then raise the overhead to 0.5
+        and find it again. What happened to the optimum?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 15</p>
+      <p>A purse buys 24 attempts. A solo attempt succeeds with probability 0.2. Option A: 24
+        independent attempts. Option B: teams of 3, each team costing 3 attempts plus 1 attempt of
+        message overhead, with each team's success probability 0.55.</p>
+      <p>Which option has the higher chance of at least one success? Which has the lower cost per
+        success? Show the arithmetic.</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

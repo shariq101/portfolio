@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2 — Action spaces and tools</title>
+<meta name="description" content="Why trajectories do not transplant: action-space mismatch, tool affordances, and the mechanism behind the paper's most dramatic negative result.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="w02">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 02</span><span class="dot"></span><span>Part I · Foundations</span><span class="dot"></span><span>≈ 9 h</span></div>
+    <h1>Action spaces and tools</h1>
+    <p class="dek">The paper's most violent result is a sign flip: a teacher that succeeds on
+    62% of collection tasks produces a student that scores 3%. The explanation is one
+    concept, and it is the concept this week is about.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 01 — the transplant, answered</summary>
+      <div class="ans">
+        A step is <b>unavailable</b> when its action name is not in <span class="mono">A_h</span>
+        (e.g. <code>validate_smiles(...)</code> under a bash-only harness). It is
+        <b>unrepresentable</b> when the <em>observation</em> it depends on cannot recur under
+        <span class="mono">O_h</span> — a structured table view when the target harness
+        returns text, or a file-system read when the target sandbox has no such path. It is an
+        <b>illegal transition</b> when the action is expressible but the target harness's
+        control flow refuses it: a finish before the guard is satisfied, a second edit without
+        a reload.
+        <br><br>
+        If you fine-tune anyway, the model learns to <em>emit tool names that do not exist</em>
+        at exactly the steps where the tool mattered. The harness parses them as malformed
+        actions (or as literal bash), so the student's next context fills with errors instead of
+        evidence, and the trial ends at the turn limit. The grader sees "turn limit exhausted",
+        which looks like a reasoning failure and is actually a schema failure. That is the
+        mechanism behind Table 3's 62.0 → 3.0.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this lecture</p><ol>
+      <li><a href="#space">The action space is a designed object</a></li>
+      <li><a href="#bash">Why bash is the universal target</a></li>
+      <li><a href="#mismatch">Mismatch, formally</a></li>
+      <li><a href="#sim">Instrument: transplant checker</a></li>
+      <li><a href="#knife">Knife-edge: tools and affordances</a></li>
+      <li><a href="#lab">Lab 2 · Problems</a></li>
+    </ol></div>
+
+    <h2 id="space">1 · The action space is a designed object</h2>
+    <p>
+      A tool schema is not a neutral description of a capability. It is a <em>compression of
+      a workflow</em> into a token. When you give an agent <code>edit_cell(sheet, row, col,
+      value)</code>, you have decided, on the model's behalf, that edits are cell-granular,
+      that the sheet is addressable by name, that a value is a scalar, and that the model does
+      not need to see the surrounding formula. Every one of those decisions is a hypothesis
+      about what the model will get wrong.
+    </p>
+    <p>
+      This is why harness design is hard to automate and hard to transfer. A tool is a bundle
+      of assumptions, and assumptions age. The paper makes this explicit when discussing
+      adaptability: "a code harness encodes assumptions about how a model should act, and as
+      capabilities change those assumptions go stale, forcing the harness to be re-adapted for
+      each new model."
+    </p>
+
+    <h3>Three axes of a tool</h3>
+    <div class="grid3">
+      <div class="card"><span class="tag">Granularity</span><h3>How much a call decides</h3>
+        <p><code>edit_cell</code> decides one cell; <code>bash</code> decides an entire program.
+        Fine granularity gives the harness more places to intervene and the model more chances
+        to be corrected; coarse granularity gives the model room to do something nobody
+        anticipated.</p></div>
+      <div class="card"><span class="tag">Affordance</span><h3>What the schema suggests</h3>
+        <p>A tool named <code>validate</code> invites validation; a bare shell invites
+        exploration but not verification. The paper's evolved harness adds checks the base
+        model never performed unprompted — <code>answer_range_guard</code>,
+        <code>output_guard</code> — because affordances shape behaviour.</p></div>
+      <div class="card"><span class="tag">Error surface</span><h3>How failure is legible</h3>
+        <p>Exit codes are legible. A silently wrong cell is not. The gap between "the call
+        succeeded" and "the task advanced" is where most agent failures live, and it is a
+        property of the tool, not the model.</p></div>
+    </div>
+
+    <h2 id="bash">2 · Why bash is the universal target</h2>
+    <p>
+      The paper's target harness <span class="mono">h</span> is a minimal
+      mini-SWE-agent-style harness "with a fixed system prompt and a single Bash execution
+      tool". Everything the student can do, it does by writing a shell command. This looks
+      like a limitation. It is actually the enabling design choice, for three reasons.
+    </p>
+    <ol>
+      <li><strong>Bash is Turing-complete over the sandbox.</strong> Any specialised tool can
+      be re-expressed as a command: <code>python -c "from rdkit import Chem; ..."</code>.
+      The set of behaviours representable under <span class="mono">h</span> is enormous, even
+      though the set of <em>syntaxes</em> is one.</li>
+      <li><strong>A correction is always expressible.</strong> If the reviewer wants the
+      student to check its work, it can replace a premature finish with a command that checks
+      the work — and the check's output becomes visible evidence. The paper leans on exactly
+      this: the harnessing agent "can replace a premature completion with code that checks the
+      student's work."</li>
+      <li><strong>Nothing to route.</strong> With one tool there is no tool-selection problem,
+      no schema drift, no name collision. The student's entire difficulty is <em>what to do</em>,
+      not <em>which button</em>.</li>
+    </ol>
+    <p>
+      The paper adds one more affordance worth noticing: an <code>agent "&lt;task&gt;"</code>
+      CLI for single-level subagent delegation, capped at four concurrent subagents, unable to
+      delegate further. In practice it is barely used — "the evolved h* in this work do not
+      rely on subagents" — but it exists so that a harness component requiring parallelism is
+      still expressible under <span class="mono">h</span>. That is a design pattern: make the
+      target action space a <em>superset in expressiveness</em>, even if it is a
+      <em>subset in convenience</em>.
+    </p>
+
+    <h2 id="mismatch">3 · Mismatch, formally</h2>
+    <p>
+      Let <span class="mono">h*</span> be the source harness and <span class="mono">h</span>
+      the target. A trajectory is a sequence
+      <span class="mono">τ = (c_1, y_1, o_1, …, c_T, y_T, o_T)</span>. Write
+      <span class="mono">τ ⊨ h</span> when every action is in
+      <span class="mono">A_h</span>, every observation is producible by
+      <span class="mono">O_h</span>, and every transition is legal under
+      <span class="mono">Π_h</span>. Then three regimes:
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Regime</th><th>Condition</th><th>What SFT learns</th><th>Observed in the paper</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Transplantable</strong></td><td>τ ⊨ h</td>
+            <td>The behaviour, directly</td><td>Not achievable when the source harness supplies tools h lacks</td></tr>
+          <tr><td><strong>Adaptable</strong></td><td>τ ⊭ h, but each step has an equivalent in A<sub>h</sub></td>
+            <td>The mapping <em>if</em> the equivalence is demonstrated; otherwise the surface form</td><td>This is what agent-as-harness constructs, step by step</td></tr>
+          <tr><td><strong>Unusable</strong></td><td>τ ⊭ h and no equivalent exists without new capability</td>
+            <td>Malformed actions; turn-limit exhaustion</td><td>Teacher under h*: 62.0% collection → <strong>3.0%</strong> test</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The middle row is the entire method. Note that "adaptable" is not a property of the
+      trajectory — it is a property of the <em>pair</em> (trajectory, adapter). Static
+      trajectories are in the third row until someone writes the translation. Harness-Zero's
+      contribution is to make the translation happen <em>at collection time</em>, one step at a
+      time, conditioned on the student's actual state.
+    </p>
+
+    <div class="callout warn">
+      <span class="lbl">The trap in the third row</span>
+      <p>Unusable trajectories do not merely fail to help. They <em>teach a malformed action
+      grammar</em>. The model learns "when you need to validate a SMILES string, emit
+      <code>validate_smiles(...)</code>". At deployment that string is either a parse error or a
+      literal shell command that does not exist, so every such step consumes a turn and returns
+      noise. This is why the effect is catastrophic (62 → 3) rather than merely absent.</p>
+    </div>
+
+    <h2 id="sim">4 · Instrument: the transplant checker</h2>
+    <p>
+      Below is the same five-step USPTO-style episode expressed under two harnesses. Toggle the
+      target harness and the collection policy to see which steps survive translation. The
+      episode is drawn from the behaviour patterns in Table 11 of the paper (parse with RDKit
+      first, enumerate candidates, canonicalise, validate); the token-level commands are
+      illustrative reconstructions, not the authors' logs.
+    </p>
+
+    <div class="widget" id="tx-widget">
+      <div class="widget-head"><h4>TRANSPLANT CHECKER</h4><span class="whisper">USPTO-style episode</span></div>
+      <p class="wdesc">Pick how the trajectory is collected, then read the table left to right.</p>
+      <div class="controls" id="tx-modes">
+        <button class="btn on" data-mode="direct" aria-pressed="true">Direct from h* (no adapter)</button>
+        <button class="btn" data-mode="adapted" aria-pressed="false">Adapted at each step (Harness-Zero)</button>
+      </div>
+      <div id="tx-out"></div>
+      <div id="tx-sum" class="small" style="margin-top:16px"></div>
+    </div>
+
+    <p>
+      In the direct condition, step 2's <code>validate_smiles</code> and step 4's
+      <code>canonicalize</code> are emitted verbatim into a harness that has never heard of
+      them. A model trained on this data reproduces the <em>call</em> without the
+      <em>capability</em>, which is the worst of both worlds: it looks like it is validating
+      and it is not. In the adapted condition, the same intent arrives as a bash command the
+      student could have written itself, and the observation carries the validator's actual
+      output.
+    </p>
+
+    <h2 id="knife">5 · Knife-edge: tools and affordances</h2>
+    <div class="knife">
+      <div class="knife-h">KNIFE-EDGE · action spaces</div>
+      <div class="knife-grid">
+        <div class="good"><h5>Works well when</h5>
+          <ul>
+            <li>The target action space is a <strong>strict superset in expressiveness</strong> of what the source harness does, even if clumsier.</li>
+            <li>Each adapted step leaves a <strong>trace in the observation</strong> — the validator's output, not just its name.</li>
+            <li>Tool names are <strong>few and stable</strong>; the model's difficulty is in the task, not the registry.</li>
+            <li>Errors are <strong>recoverable and informative</strong>: a wrong command costs one turn, not the episode.</li>
+          </ul></div>
+        <div class="bad"><h5>Quietly fails when</h5>
+          <ul>
+            <li><strong>Schema drift</strong>: the source tool's arguments encode knowledge the target cannot reconstruct (a graph edit, a diff, a UI gesture).</li>
+            <li><strong>Hidden state</strong>: the source tool remembers something between calls; bash does not.</li>
+            <li><strong>Non-idempotent writes</strong>: replaying an adapted step twice corrupts state, and SFT happily learns both orders.</li>
+            <li><strong>Distraction</strong>: giving a small model a large generic tool suite. The paper measures this — Claude Code <em>reduces</em> the 9B model to 15.9% macro.</li>
+          </ul></div>
+        <div class="fix"><h5>How to fix it</h5>
+          <ul>
+            <li>Write an explicit <strong>action recipe</strong> for every source tool: "to achieve X, construct command Y". The paper's 𝒦 contains these as first-class components (<code>smiles-check</code>, <code>propose-retrosynthesis</code>).</li>
+            <li><strong>Ground every intervention in student-observable evidence</strong> — execute the check, don't assert the result.</li>
+            <li>Keep a <strong>turn-budget nudge</strong> so a model stuck on a dead tool name can still finish.</li>
+            <li>Measure <strong>unavailable-call rate</strong> as a first-class metric. If it is above a few percent after SFT, your adapter is incomplete.</li>
+          </ul></div>
+      </div>
+    </div>
+
+    <h2 id="lab">6 · Lab 2 — count the calls that cannot exist</h2>
+    <div class="problem">
+      <div class="ph"><span>LAB 02</span><span>·</span><span>CPU · 120 min</span></div>
+      <h3>Unavailable-call rate as a diagnostic</h3>
+      <p>Take the 40 trajectories in <code>labs/w02/traj/</code> (collected under a 4-tool
+      harness) and the bash-only target harness definition. Implement the classifier from the
+      coding problem: unavailable tool, unrepresentable observation, illegal transition.
+      Report, per trajectory, the fraction of steps in each class.</p>
+      <p><strong>Produce:</strong> a histogram of unavailable-call rate, and the correlation
+      (Spearman is fine) between that rate and the trajectory's turn count. Then fine-tune a
+      small model for 1 epoch on the raw trajectories and on a filtered set that excludes
+      genuinely unusable steps. Report both test scores.</p>
+      <div class="meta">The interesting result is usually the middle case: steps that are
+      <em>legal</em> under h but were written for a tool that did something subtly different.</div>
+    </div>
+
+    <h3>Ponder</h3>
+    <details class="qa"><summary><span class="qn">Q2.1</span> If bash can express everything the specialised tools can, why not train every agent on bash from the start?</summary>
+      <div class="ans">Because expressiveness is not the same as <b>reachability under a turn budget</b>. A cell-editing tool makes a 40-line program unnecessary; a validator makes "import RDKit and call the right function" one token. Bash lowers the floor on capability but raises the per-step cost, and a 9B model's failure rate grows with program length. The paper's own evidence is that the evolved harness — with its named tools and guards — beats bare bash by 8 to 26 points. The bash-only target is chosen for <em>deployment simplicity</em>, not because it is the best training environment.</div></details>
+    <details class="qa"><summary><span class="qn">Q2.2</span> The paper's teacher succeeds on 62% of collection tasks under h*, yet its trajectories are the <em>worst</em> training data in Table 3. Reconcile those two facts.</summary>
+      <div class="ans">Success rate measures whether the <b>episode</b> ended well; SFT learns the <b>step distribution</b>. Under h*, the teacher's steps are conditioned on tool affordances and observations that will not exist at deployment, so the conditional distribution it demonstrates is unlearnable in the target. The student learns the surface form of steps whose preconditions are absent. A high success rate on a mismatched action space is therefore not evidence of useful supervision — it is evidence that the teacher was good at a different game.</div></details>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 02</span><span>·</span><span>answered in Week 3</span></div>
+      <h3>The adapter's blind spot</h3>
+      <p>Write an adapter that maps a <code>read_range(sheet, "A1:D18")</code> call to a bash
+      command under a harness that only has <code>bash</code>. Now write the <em>inverse</em>
+      test: a function that, given the bash observation, decides whether the adapter preserved
+      enough information for the next step to be valid.</p>
+      <p>Then construct one case where your adapter is syntactically correct, semantically
+      faithful, and still destroys the trajectory. (Hint: think about what the model does with
+      the output, not what the output contains.)</p>
+      <div class="meta">Two paragraphs of explanation beat a page of code. The case is the answer.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var steps = [
+    {t:1, intent:"Parse the product SMILES before reasoning",
+     hs:"validate_smiles(product)", h:"python -c \"from rdkit import Chem; m=Chem.MolFromSmiles('...')\"",
+     obs:"valid=True, 14 heavy atoms", note:"An action recipe can express this exactly."},
+    {t:2, intent:"Enumerate at least three candidate reactant sets",
+     hs:"enumerate_candidates(product, k=3)", h:"python propose.py --product ... --k 3",
+     obs:"12 candidate sets ranked", note:"Expressible, but only if the recipe ships the enumerator."},
+    {t:3, intent:"Score candidates on reaction evidence",
+     hs:"score_candidates(cands)", h:"python score.py cands.json",
+     obs:"ranked with scores", note:"Expressible as a command; the chemistry prior is not."},
+    {t:4, intent:"Canonicalise the chosen reactants",
+     hs:"canonicalize(smiles_list)", h:"python -c \"...Chem.MolToSmiles(...)\"",
+     obs:"canonical SMILES", note:"Pure syntax. Transfers cleanly."},
+    {t:5, intent:"Write and validate the answer file",
+     hs:"finish(answer)", h:"python verify.py && cat answer.txt",
+     obs:"answer.txt verified", note:"Needs a guard, not just a command."}
+  ];
+  var mode = "direct";
+  var out = document.getElementById("tx-out");
+  var sum = document.getElementById("tx-sum");
+
+  function render(){
+    var rows = steps.map(function(s){
+      var emitted = mode === "direct" ? s.hs : s.h;
+      var ok = mode === "adapted";
+      var verdict = ok ? '<span class="up">executes</span>' : '<span class="dn">unavailable</span>';
+      var obs = ok ? s.obs : "bash: command not found (or a literal string passed to sh)";
+      return '<tr><td class="n">'+s.t+'</td>'
+        + '<td style="font-size:12.5px;color:#d3cec1">'+s.intent+'</td>'
+        + '<td><code style="font-size:11px">'+emitted+'</code></td>'
+        + '<td style="font-size:11.5px">'+verdict+'</td>'
+        + '<td style="font-size:11.5px;color:var(--dim)">'+obs+'</td></tr>';
+    }).join("");
+    out.innerHTML = '<div class="tw"><table><thead><tr><th class="n">t</th><th>Intent</th><th>Emitted step</th><th>Under h</th><th>Observation</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    if (mode === "direct") {
+      sum.innerHTML = '<span style="color:var(--rose)">2 of 5 steps are unexecutable, and the other 3 execute a <em>different</em> action than intended. A model trained on this learns to name tools it cannot call.</span>';
+    } else {
+      sum.innerHTML = '<span style="color:var(--teal)">5 of 5 steps are executable. Steps 1 and 4 transfer almost perfectly; steps 2–3 transfer only because the recipe ships the enumerator and scorer. Step 5 needs a control-flow guard, which no single command provides.</span>';
+    }
+  }
+  document.querySelectorAll("#tx-modes [data-mode]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("#tx-modes [data-mode]").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false");});
+      b.classList.add("on"); b.setAttribute("aria-pressed","true");
+      mode = b.getAttribute("data-mode"); render();
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>

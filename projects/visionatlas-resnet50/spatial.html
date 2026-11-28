@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial · ResNet-50 Lab Atlas</title>
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><i></i>ResNet-50 Lab Atlas</a>
+<nav class="nav"><a href="index.html" class="">Atlas</a><a href="units.html" class="">Units</a><a href="spatial.html" class="on">Spatial</a><a href="causal.html" class="">Causal</a><a href="families.html" class="">Families</a><a href="head.html" class="">Head</a><a href="experiments.html" class="">Experiments</a><a href="methods.html" class="">Methods</a></nav>
+</div></header>
+
+<section style="padding-bottom:26px"><div class="wrap">
+<div class="kicker">V9 · spatial explorer</div>
+<h1 style="font-size:clamp(42px,6.6vw,80px)">Where a unit <em style="color:var(--acid)">looks</em></h1>
+<p class="dek">Stride-scaled footprints, corpus spatial density, border excess and effective
+receptive fields. A layer1 cell is 4 px of input; a layer4 cell is 32 px. The overlay says which.</p>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+<div class="toolbar"><select id="unit"></select>
+<span class="count" id="facts"></span></div>
+<div class="two">
+<div class="card"><div class="tag"><span>corpus spatial density</span><span id="bm"></span></div>
+<div id="heat" style="margin-top:18px"></div>
+<div class="legend"><span><i style="background:rgba(217,255,75,.9)"></i>more activating mass</span>
+<span><i style="background:rgba(217,255,75,.08)"></i>less</span></div>
+<p class="tiny muted" style="margin-top:12px">Density is the channel's positive activation summed over
+the discovery split, normalised per channel and pooled to 8×8. It is a corpus profile, not one image.</p>
+</div>
+<div class="card"><div class="tag"><span>stride footprint</span><span id="gridlab"></span></div>
+<div id="footprint" style="margin-top:18px"></div>
+<p class="tiny muted" style="margin-top:12px">One cell of the native grid, scaled to the input.
+Cumulative stride 4 / 8 / 16 / 32 for stem+layer1 through layer4.</p>
+<div class="kv" style="grid-template-columns:repeat(2,1fr);margin-top:18px">
+<div><div class="k">border mass</div><div class="v" id="borderv"></div></div>
+<div><div class="k">ring share</div><div class="v" id="ringv"></div></div>
+<div><div class="k">ERF area</div><div class="v" id="erfv"></div></div>
+<div><div class="k">alias z</div><div class="v" id="aliasv"></div></div>
+</div></div>
+</div>
+<div class="grid cols-2" style="margin-top:26px">
+<div class="card"><div class="tag"><span>top stimuli · block output</span></div>
+<div id="stim" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px"></div></div>
+<div class="card"><div class="tag"><span>effective receptive field</span></div>
+<div id="erf" style="margin-top:16px"></div>
+<p class="tiny muted">95%-mass input-gradient ellipse at the unit's argmax cell; 14×14 pooled energy.
+fc units are global: no ERF, no spatial dashboard.</p></div>
+</div>
+</div></section>
+<script src="assets/site.js"></script><script src="assets/spatial.js"></script>
+
+<footer><div class="wrap">
+<span>VisionAtlas · rung 5 · ResNet-50 · measured, not illustrated</span>
+<span>Every number is read from an artifact in <code>artifacts/real/</code>.</span>
+</div></footer>
+</body></html>

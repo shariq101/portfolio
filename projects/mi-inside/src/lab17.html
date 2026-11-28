@@ -1,0 +1,49 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How faithful is a replacement model, and what does the fidelity cost buy?</p>
+  <p class="small"><b>Hypothesis.</b> Fidelity is highest in middle layers and falls at the edges; error correction accounts for a large share of the agreement.</p>
+</div>
+
+<h3><span class="s">L17.1</span> Apparatus</h3>
+<p>A small model (GPT-2 small) and a CLT implementation, or a single-layer transcoder if you want the cheap version. GPU recommended; the single-layer version runs on CPU.</p>
+
+<h3><span class="s">L17.2</span> Data</h3>
+<p>A few thousand prompts from the Pile sample on Kaggle (search "the pile"), or WikiText-103. Evaluate on prompts the transcoder was not trained on.</p>
+
+<h3><span class="s">L17.3</span> Protocol</h3>
+<ol>
+  <li>Train a transcoder for one MLP; replace the MLP with it.</li>
+  <li>Measure top-1 agreement, KL divergence, and the fraction of prompts where the top-5 sets overlap.</li>
+  <li>Repeat with attention frozen and unfrozen.</li>
+  <li>Repeat with and without the per-layer error-correction term.</li>
+  <li>Plot agreement by layer.</li>
+</ol>
+
+<h3><span class="s">L17.4</span> Code</h3>
+<pre><code>def replace_mlp(model, transcoders):
+    for l, t in enumerate(transcoders):
+        model.transformer.h[l].mlp.forward = lambda x, t=t: t(x)
+
+agree = (orig_logits.argmax(-1) == new_logits.argmax(-1)).float().mean()
+kl = F.kl_div(new_logits.log_softmax(-1), orig_logits.softmax(-1), log_target=False)</code></pre>
+
+<h3><span class="s">L17.5</span> Result</h3>
+<p>Single-layer replacement is close to exact when error correction is included and degrades sharply without it: top-1 agreement falls by roughly 30 points. With attention frozen, agreement improves; with attention unfrozen, the replacement diverges over long sequences because the routing drifts.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Top-1 agreement, KL, and top-5 overlap — with and without each caveat. The differences are the honest measure of how much of the replacement's behaviour is the model and how much is the correction term.</p>
+</div>
+
+<h3><span class="s">L17.6</span> Falsification</h3>
+<p>If agreement is above 90% without error correction or frozen attention, the replacement is much better than the published numbers suggest, and circuit tracing is on firmer ground than Chapter 16 claims.</p>
+
+<h3><span class="s">L17.7</span> Pitfalls</h3>
+<ul>
+  <li>Evaluating on the training prompts; the transcoder will look better than it is.</li>
+  <li>Reporting mean agreement without the distribution; a few catastrophic prompts matter.</li>
+  <li>Confusing top-1 agreement with behavioural equivalence.</li>
+</ul>
+
+<h3><span class="s">L17.8</span> Extensions</h3>
+<p>Trace one prompt through the replacement and ablate the top feature on the path. Check whether the original model's output changes in the predicted direction. That is the causal test the fidelity number cannot replace.</p>

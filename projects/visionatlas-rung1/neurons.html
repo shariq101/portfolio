@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neuron map · what fires for this image · VisionAtlas R1</title>
+<meta name="description" content="Pick a corpus image and see the top-firing channel in each conv layer, with a draggable probe across five activation maps.">
+<link rel="stylesheet" href="./assets/style.css?v=20">
+</head>
+<body>
+<aside class="rail">
+  <a class="brand" href="./">
+    <span class="mark">VisionAtlas · rung 1 of 6</span>
+    <span class="name">VisionAtlas</span>
+    <span class="sub">torchvision AlexNet · 10,344 units</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="./" data-page="index"><span class="n">00</span>Overview</a>
+    <a href="./census.html" data-page="census"><span class="n">01</span>Census</a>
+    <a href="./atlas.html" data-page="atlas"><span class="n">02</span>Atlas</a>
+    <a href="./visuals.html" data-page="visuals"><span class="n">03</span>Visuals</a>
+    <a href="./companion.html" data-page="companion"><span class="n">04</span>Companion A1–A5</a>
+    <a href="./frontier.html" data-page="frontier"><span class="n">05</span>Frontier pass</a>
+    <a href="./methods.html" data-page="methods"><span class="n">06</span>Methods &amp; limits</a>
+    <a href="./erf.html" data-page="erf"><span class="n">07</span>ERF lab</a>
+    <a href="./neurons.html" data-page="neurons"><span class="n">08</span>Neurons</a>
+  </nav>
+  <div class="rail-foot">
+    <span class="tag">AlexNet · IMAGENET1K_V1</span>
+    <p>61,100,840 parameters · 1,152 conv maps · 8,192 hidden FC units.</p>
+    <p>Every figure is read from an artifact in the repository.</p>
+  </div>
+</aside>
+
+<main class="wrap">
+  <p class="eyebrow">Neuron map · interactive</p>
+  <h1>Which neurons fire for this image?</h1>
+  <p class="lede">Pick an image, then drag the probe. Each conv layer contributes its strongest channel, the point where it peaks, and the spatial map of its activation. The same point is marked on all five maps.</p>
+
+  <div class="kpis" id="act-kpis"></div>
+
+  <section class="erf-shell" id="act-shell">
+    <div class="erf-main">
+      <div class="erf-picker-head">
+        <span class="small">Choose a corpus image</span>
+        <span class="tiny muted">10 precomputed</span>
+      </div>
+      <div id="act-picker" class="erf-picker" role="group" aria-label="Choose an image"></div>
+
+      <div id="act-stage" class="erf-stage" tabindex="0" role="application" aria-label="Drag the probe. Arrow keys nudge; Home centres it.">
+        <img id="act-img" alt="">
+        <svg id="act-svg" viewBox="0 0 224 224" aria-hidden="true"></svg>
+        <span class="erf-hint">drag probe</span>
+      </div>
+      <div class="erf-under">
+        <span id="act-xy" class="mono tiny" aria-live="polite">x 112 · y 112</span>
+        <span id="act-caption" class="tiny muted"></span>
+      </div>
+    </div>
+
+    <aside class="erf-side">
+      <div class="erf-modes" role="group" aria-label="Probe actions">
+        <button type="button" class="erf-mode" id="act-centre">centre</button>
+        <button type="button" class="erf-mode" id="act-peak">largest peak</button>
+      </div>
+      <p class="tiny muted" id="act-note">Drag the image or any map. Click a layer row to jump to that unit's peak.</p>
+      <div id="act-list" class="act-list" aria-label="Top channel per layer"></div>
+      <div class="note">
+        <b>What you are seeing.</b> For each layer, the channel with the strongest peak response to this image.
+        The card below is that channel's own spatial activation map, normalised to its own peak — not a sum
+        over channels, and not comparable across layers by colour. The peak ring marks where that channel
+        fires hardest; the probe reads its activation at your point. Probe values are bilinear reads of a
+        28×28 resample of the native map. Peak values are raw activations, useful within a layer, not a
+        calibrated cross-layer scale.
+      </div>
+      <p class="tiny muted" style="margin-top:10px">Activations are precomputed for the 10-image corpus.
+        Switching the image jumps the probe to the new strongest peak; the other units and maps change with it.</p>
+    </aside>
+  </section>
+
+  <section class="erf-layers-wrap">
+    <div class="erf-layers-head act-head">
+      <span class="mono tiny">per layer · top-1 channel map</span>
+      <span class="act-scale"><span>low</span><i aria-hidden="true"></i><span>high</span></span>
+    </div>
+    <div id="act-cards" class="erf-layers"></div>
+  </section>
+
+  <p class="tiny muted" id="act-foot" style="margin-top:18px"></p>
+</main>
+<script src="./assets/common.js?v=10"></script>
+<script>VA.activeNav();</script>
+<script src="./assets/neurons.js?v=2"></script>
+</body>
+</html>

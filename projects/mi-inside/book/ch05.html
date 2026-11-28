@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neurons are not concepts · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html" class="on"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch05">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p2.html">Part II · Foundations</a></p>
+    <p class="ch-num" aria-hidden="true">05</p>
+    <h1>Neurons are not concepts</h1>
+    <p class="lede">The first thing anyone does with a network is look at a neuron. The second thing is notice it fires for cat faces, car grills and the word &#x27;however&#x27;. Polysemanticity is not noise; it is a consequence of representing more properties than you have dimensions.</p>
+    <p class="ch-meta">
+      <span>1,709 words</span><span>≈6 pages</span><span>5 annotated paragraphs</span>
+      <span><a href="../labs/lab04.html">Lab 4</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch05"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Why neurons are polysemantic</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Concept overlap per neuron" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch05" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch05" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch05" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch05" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridbr05)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">WHY NEURONS ARE POLYSEMANTIC</text><text x="856" y="26" class="d-mono" text-anchor="end">MEASURE</text><line x1="286" y1="66" x2="286" y2="284" class="d-rule-faint"/><text x="286" y="58" class="d-mono" text-anchor="middle" font-size="8">0.00</text><line x1="381" y1="66" x2="381" y2="284" class="d-rule-faint"/><text x="381.0" y="58" class="d-mono" text-anchor="middle" font-size="8">0.25</text><line x1="476" y1="66" x2="476" y2="284" class="d-rule-faint"/><text x="476.0" y="58" class="d-mono" text-anchor="middle" font-size="8">0.50</text><line x1="571" y1="66" x2="571" y2="284" class="d-rule-faint"/><text x="571.0" y="58" class="d-mono" text-anchor="middle" font-size="8">0.75</text><line x1="666" y1="66" x2="666" y2="284" class="d-rule-faint"/><text x="666" y="58" class="d-mono" text-anchor="middle" font-size="8">1.00</text><text x="24" y="92" class="d-label" text-anchor="start">neuron 1</text><rect x="286" y="78" width="380" height="20" rx="3" class="d-track"/><rect x="286" y="78" width="312" height="20" rx="3" class="d-bar-acc"/><text x="676" y="93" class="d-mono" text-anchor="start" font-size="10">0.82</text><text x="716" y="93" class="d-caption-2" text-anchor="start">3 concepts</text><text x="24" y="144" class="d-label" text-anchor="start">neuron 2</text><rect x="286" y="130" width="380" height="20" rx="3" class="d-track"/><rect x="286" y="130" width="243" height="20" rx="3" class="d-bar-moss"/><text x="676" y="145" class="d-mono" text-anchor="start" font-size="10">0.64</text><text x="716" y="145" class="d-caption-2" text-anchor="start">2 concepts</text><text x="24" y="196" class="d-label" text-anchor="start">neuron 3</text><rect x="286" y="182" width="380" height="20" rx="3" class="d-track"/><rect x="286" y="182" width="346" height="20" rx="3" class="d-bar-acc"/><text x="676" y="197" class="d-mono" text-anchor="start" font-size="10">0.91</text><text x="716" y="197" class="d-caption-2" text-anchor="start">4 concepts</text><text x="24" y="248" class="d-label" text-anchor="start">neuron 4</text><rect x="286" y="234" width="380" height="20" rx="3" class="d-track"/><rect x="286" y="234" width="133" height="20" rx="3" class="d-bar-moss"/><text x="676" y="249" class="d-mono" text-anchor="start" font-size="10">0.35</text><text x="716" y="249" class="d-caption-2" text-anchor="start">1 concept</text><text x="24" y="306" class="d-mono" text-anchor="start">0 — 1 SCALE</text></svg></div><figcaption>A single neuron responds to a mixture; the mixture is why neuron-level explanation fails.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">The first thing anyone does with a network is look at a neuron. The second thing is notice it fires for cat faces, car grills and the word “however”.</p>
+
+<p>Polysemanticity is where mechanistic interpretability begins, because it is the first observation that makes the neuron — the obvious unit — untenable. This chapter gives the survey's definition, derives the response from linear algebra rather than anecdote, and shows what follows: if neurons are not concepts, something else must be, and the search for that something is the rest of Part IV.</p>
+
+<div class="para" id="p5-1">
+  <div class="src">
+    <p class="pn">¶ 5.1 · The neuron as a hypothesis</p>
+    <p class="quote">For a single neuron n<sup>ℓ</sup> in layer ℓ, consider its activation at token position t... We can straightforwardly interpret a neuron if it responds to a single concept.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A neuron in an MLP computes <span class="term">a<sub>i</sub>(h) = σ(w<sub>i</sub><sup>⊤</sup>h + b<sub>i</sub>)</span>. Its pre-activation is a linear functional of the residual stream; its activation is that functional passed through a threshold. So a neuron is <em>by construction</em> a half-space detector: it fires when the projection of the state onto <span class="term">w<sub>i</sub></span> exceeds a threshold.</p>
+      <p>"This neuron means X" is therefore the hypothesis that <span class="term">w<sub>i</sub></span>'s direction and the concept X's direction coincide. That is a strong geometric claim about a single vector in a 4,000-dimensional space.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The early neuron-interpretation literature was not naive. It had a procedure — find max-activating inputs, describe them, check that ablation changes the associated behaviour — and it produced real findings: edge detectors, bracket counters, quote trackers. The problem is that the procedure works for a minority of units and the minority is what gets published.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That any neuron is monosemantic. The definition is a limiting case; the empirical question is the distribution of unit purity across a layer, which Lab 4 measures rather than illustrates.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p5-2">
+  <div class="src">
+    <p class="pn">¶ 5.2 · The definition</p>
+    <p class="quote">A neuron n<sup>ℓ</sup> is <b>polysemantic</b> if there exist two distinct concepts c<sub>1</sub> and c<sub>2</sub>, together with corresponding sets of inputs x<sub>1</sub> and x<sub>2</sub> as well as token positions of interest t<sub>c1</sub> and t<sub>c2</sub>, such that n<sup>t<sub>c1</sub></sup><sub>ℓ</sub>(x<sub>1</sub>) and n<sup>t<sub>c2</sub></sup><sub>ℓ</sub>(x<sub>2</sub>) are both large, and interventions on these activations causally influence model behaviour associated with both concepts.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four conditions, and the fourth is what makes this a mechanistic rather than a descriptive definition: (i) two concepts that are distinct, (ii) two input sets, (iii) both activations large, (iv) intervening on the same unit affects both behaviours. Condition (iv) is what rules out coincidence — a unit that happens to fire on two unrelated inputs but is not read by either computation is not polysemantic, it is merely noisy.</p>
+      <p>Note also what the definition does not require: that the concepts be human-nameable. A unit can be polysemantic across two machine-specific concepts, and we would not be able to say which.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The causal clause is often dropped in informal use, which makes "polysemantic" sound like "fires for many things". Those are different claims, and the weaker one is much easier to satisfy: every unit in a deep network fires for many things, because the input distribution is rich. The interesting claim is that the <em>computation</em> conflates them.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>How common polysemanticity is, or whether it is a property of the model or of our description. A unit that looks polysemantic under a bad vocabulary may be perfectly monosemantic under a good one — which is the strongest argument for learning dictionaries rather than naming units by hand.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p5-3">
+  <div class="src">
+    <p class="pn">¶ 5.3 · Why it happens</p>
+    <p class="quote">Follow-up studies have found that, due to representational constraints and superposition, individual neurons often respond strongly to multiple concepts that appear unrelated from a human perspective.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The linear-algebra version. A layer has <span class="term">d</span> dimensions and must represent <span class="term">n</span> concepts with <span class="term">n &gt; d</span>. If the concepts are sparse — only a few active at once — the network can represent them as nearly-orthogonal directions in a <span class="term">d</span>-dimensional space, with small interference between any pair. The cost of the packing is that no single coordinate axis corresponds to a single concept, because the directions are not axis-aligned. A neuron is a coordinate axis. Hence polysemanticity.</p>
+      <p>This is the whole argument of Chapter 9 in one paragraph, and it is a <em>prediction</em>: polysemanticity should increase with the ratio of concepts to dimensions, and decrease with sparsity. Lab 8 tests it directly.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Anthropic's toy model of superposition made this measurable in a 2-D or 5-D autoencoder with up to 50 features, and found exactly the predicted phase structure: below a sparsity threshold, features are packed and interference is tolerated; above it, features become axis-aligned. The toy is small and the phenomenon is real.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That superposition is the <em>only</em> cause. Polysemanticity can also arise from genuine conceptual overlap (a neuron for "legal" is legitimately involved in law, courts and contracts), from optimisation artefacts, and from the fact that the residual stream is a sum of many features. The superposition story is the best-supported, not the exclusive, explanation.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p5-4">
+  <div class="src">
+    <p class="pn">¶ 5.4 · The consequence for the unit of analysis</p>
+    <p class="quote">Polysemanticity complicates neuron-level explanations and suggests that human-interpretable semantic content may not be aligned with individual neurons. This motivates searching for representational units beyond individual neurons.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The move is a change of basis. If the model represents concepts as directions that are not coordinate axes, then the right unit is a direction — or a small set of directions — not a coordinate. Formally, we are looking for a matrix <span class="term">W ∈ R<sup>d×m</sup></span> whose columns are the model's features, such that <span class="term">h ≈ W a</span> with <span class="term">a</span> sparse. That is dictionary learning, and it is the subject of Part IV.</p>
+      <p>The change of basis is not free: it replaces "look at a neuron" with "infer a dictionary", which introduces an optimisation problem, a sparsity prior, and a new set of failure modes. The field traded an obvious unit for a better one, and inherited the problems of the trade.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Two responses competed historically. One was to find monosemantic neurons by searching harder — the "polysemanticity is rare, we just need better tools" position. The other was to abandon neurons for learned dictionaries. The evidence has largely favoured the second, but the first was not foolish: if the model's features were axis-aligned, dictionaries would be unnecessary.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the dictionary's units are the model's. A dictionary imposes a prior (sparsity, non-negativity, linearity); a model that does not satisfy the prior will be described badly. Chapter 15 is about detecting that mismatch and Chapter 18 about the alternatives.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p5-5">
+  <div class="src">
+    <p class="pn">¶ 5.5 · The honest version of the anecdote</p>
+    <p class="quote">Most interpretability research focuses on concepts that humans can readily understand. Identifying and characterising concepts that matter to a model's computation but do not map neatly onto human-understandable categories remains underexplored.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>There is a selection effect at work in every neuronpedia-style gallery. Units are included because a human found them describable. Describability is correlated with frequency, concreteness and cultural salience — not with causal importance. So the visible catalogue is biased toward the concepts we already have words for, while the units that matter most to the computation may be the ones nobody can name.</p>
+      <p>This is not a small bias. It is a systematic distortion of the field's picture of what models contain.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey flags this as underexplored, and it is one of the more actionable research directions: build evaluations where the ground-truth concepts are machine-specific (for example, features of a synthetic task with known structure) and measure whether interpretability methods recover them. Lab 27 does exactly this with a synthetic feature model.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That unnamed concepts are in the majority. It establishes that we do not know the ratio, because the sampling procedure cannot see the denominator.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 4</span>
+  <span class="metric">purity distribution, not a gallery</span>
+  <p>Collect activations for every MLP neuron in a small model on a labelled corpus, fit a mixture over input categories, and report the distribution of "how much of this unit's top-decile activation mass comes from one category". The median and the 90th percentile tell you whether neurons are mostly monosemantic with a polysemantic tail, or mostly mixed. The answer changes which instrument you should build.</p>
+</div>
+
+</div><figure class="fig" data-fig="attention"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Attention as a soft lookup</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 360" role="img" aria-label="Attention pattern as a heatmap with query and key labels" preserveAspectRatio="xMidYMid meet"><defs><marker id="arattention" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aaattention" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abattention" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridattention" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="360" fill="url(#gridatt)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">ATTENTION AS A SOFT LOOKUP</text><text x="212.0" y="50" class="d-mono" text-anchor="middle" font-size="9">The</text><text x="256.0" y="50" class="d-mono" text-anchor="middle" font-size="9">Eiffel</text><text x="300.0" y="50" class="d-mono" text-anchor="middle" font-size="9">Tower</text><text x="344.0" y="50" class="d-mono" text-anchor="middle" font-size="9">is</text><text x="388.0" y="50" class="d-mono" text-anchor="middle" font-size="9">in</text><text x="432.0" y="50" class="d-mono" text-anchor="middle" font-size="9">Paris</text><text x="180" y="87" class="d-mono" text-anchor="end" font-size="9">The</text><text x="180" y="131" class="d-mono" text-anchor="end" font-size="9">Eiffel</text><text x="180" y="175" class="d-mono" text-anchor="end" font-size="9">Tower</text><text x="180" y="219" class="d-mono" text-anchor="end" font-size="9">is</text><text x="180" y="263" class="d-mono" text-anchor="end" font-size="9">in</text><text x="180" y="307" class="d-mono" text-anchor="end" font-size="9">Paris</text><rect x="190" y="60" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="60" width="42" height="42" class="d-cell-off"/><rect x="278" y="60" width="42" height="42" class="d-cell-off"/><rect x="322" y="60" width="42" height="42" class="d-cell-off"/><rect x="366" y="60" width="42" height="42" class="d-cell-off"/><rect x="410" y="60" width="42" height="42" class="d-cell-off"/><rect x="190" y="104" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="104" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="278" y="104" width="42" height="42" class="d-cell-off"/><rect x="322" y="104" width="42" height="42" class="d-cell-off"/><rect x="366" y="104" width="42" height="42" class="d-cell-off"/><rect x="410" y="104" width="42" height="42" class="d-cell-off"/><rect x="190" y="148" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="148" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.23"/><rect x="278" y="148" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.23"/><rect x="322" y="148" width="42" height="42" class="d-cell-off"/><rect x="366" y="148" width="42" height="42" class="d-cell-off"/><rect x="410" y="148" width="42" height="42" class="d-cell-off"/><rect x="190" y="192" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="192" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.22"/><rect x="278" y="192" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.22"/><rect x="322" y="192" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.22"/><rect x="366" y="192" width="42" height="42" class="d-cell-off"/><rect x="410" y="192" width="42" height="42" class="d-cell-off"/><rect x="190" y="236" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="236" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.16"/><rect x="278" y="236" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="322" y="236" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.16"/><rect x="366" y="236" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.16"/><rect x="410" y="236" width="42" height="42" class="d-cell-off"/><rect x="190" y="280" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.83"/><rect x="234" y="280" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.39"/><rect x="278" y="280" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.15"/><rect x="322" y="280" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.15"/><rect x="366" y="280" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.95"/><rect x="410" y="280" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.15"/><text x="190" y="350" class="d-caption-2" text-anchor="start">columns: keys (what is read) · rows: queries (where from)</text><path d="M388.0 292 L388.0 314" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aaattention)"/><text x="398.0" y="326" class="d-label-acc" text-anchor="start">induction: attend to the token after the last “The”</text><text x="560" y="90" class="d-mono" text-anchor="start" font-size="11">A[t,s] ∝ exp(qₜ·kₛ / √d)</text><text x="560" y="122" class="d-caption" text-anchor="start">W_QK decides where.</text><text x="560" y="148" class="d-caption" text-anchor="start">W_OV decides what.</text><text x="560" y="188" class="d-caption-2" text-anchor="start">A head is a pair of matrices</text><text x="560" y="208" class="d-caption-2" text-anchor="start">and a softmax — nothing else.</text><rect x="560" y="236" width="260" height="64" rx="5" class="d-block"/><text x="690.0" y="272.0" class="d-node-label" text-anchor="middle">pattern × payload</text><text x="690.0" y="285.0" class="d-sub" text-anchor="middle" font-size="9">the whole head</text></svg></div><figcaption>A pattern over keys and a payload through W_OV. The two matrices are the whole head.</figcaption></figure><div class="ch-body"><h2><span class="s">5.6</span> Three objections</h2>
+
+<p><b>“Polysemanticity is an artefact of the description.”</b> Partly. Any description imposes a vocabulary, and a unit can look mixed under one and pure under another. But the causal clause in the survey's definition is vocabulary-independent: if intervening on the unit changes two unrelated behaviours, the conflation is in the model, not only in the label.</p>
+
+<p><b>“Neurons are still useful.”</b> Yes — for localisation, for cheap interventions, and for building intuition. The claim is not that neurons are useless, but that they are the wrong <em>unit of explanation</em>. A neuron can be a useful handle without being a concept.</p>
+
+<p><b>“Superposition is unproven at scale.”</b> Fair. The toy model demonstrates the mechanism; whether frontier models sit in the superposed regime is inferred from the failure of neuron-level descriptions, not proved. Chapter 15's identifiability results are the closest thing to a direct test, and they are not comforting.</p>
+
+<h2><span class="s">5.7</span> Exercises</h2>
+<ol>
+  <li><b>Half-space intuition.</b> For a neuron with weight vector <span class="term">w</span>, describe the set of inputs that maximally activate it. Why is that set a direction rather than a point?</li>
+  <li><b>Causal clause.</b> Construct a unit that fires for two concepts but whose ablation affects neither. Is it polysemantic under the survey's definition? What does that tell you about the definition?</li>
+  <li><b>Packing arithmetic.</b> In <span class="term">d = 64</span> dimensions, how many near-orthogonal directions can you fit at pairwise cosine below 0.1? How does the answer scale with the tolerance?</li>
+  <li><b>Selection effect.</b> Take 100 random neurons from a small model and 100 from a neuronpedia gallery. Compare their firing-rate distributions. What does the difference tell you about the gallery?</li>
+  <li><b>The alternative.</b> If features were axis-aligned, what would a dictionary learn? Run the experiment in Lab 11 on a model trained with an L1 penalty on activations and see.</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch04.html"><span>Previous</span><b>04 · Behavioural versus mechanistic understanding</b></a><a class="next" href="ch06.html"><span>Next</span><b>06 · The transformer, written out</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

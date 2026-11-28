@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2 · Tokens are the unit — The Measurement Engine</title>
+<meta name="description" content="BPE, byte fallback, leading spaces, tokenizer mismatch, and why bits-per-byte exists.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w02">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 02 <em>·</em> Part 0 · Instrumentation</p>
+    <h1>Tokens are the unit
+      <span class="sub">A language model does not assign a probability to a sentence. It assigns probabilities to a segmentation of that sentence, and you did not choose the segmentation.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Sennrich et al. (2016); Kudo (2018) §3; Gao et al. (2020) §2</dd></div>
+      <div><dt>Lab</dt><dd>Log-probability arithmetic; bits per byte</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 3</dd></div>
+      <div><dt>Tools</dt><dd>Instruments 01 and 02</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 1</span>
+      <p class="small"><strong>1.</strong> “75.1 vs 74.2 ± 0.7” is a 1.3-SE difference under an independence assumption that is false for clustered items; the defensible abstract sentence is “within noise of the prior model on this benchmark”, and the honest rebuttal is “the intervals overlap and the protocol was not held fixed”. <strong>2.</strong> In descending prior order: prompt template / answer-string vs letter, number and order of few-shot examples, length normalisation, parser (first-line vs regex), dataset revision or split, tokenizer/leading-space handling, harness version, and only then sampling or seeds. <strong>3.</strong> Track the dispersion of top-10 scores over time against the dispersion of a held-out, non-public item pool; decay shows up as the public pool's scores compressing while the private pool's do not.</p>
+    </div>
+
+    <p class="lead">
+      Last week we said a score is a statistic over items. This week we go one level deeper: each
+      item is scored by summing log-probabilities over <em>tokens</em>, and the token count is a
+      property of a tokenizer. Almost every subtle bug in an evaluation harness lives in the gap
+      between the string you wrote and the integer sequence the model saw.
+    </p>
+
+    <h2>Why subwords at all</h2>
+    <p>
+      A model needs a finite vocabulary. Character-level models make sequences long and dilute
+      each prediction's information; word-level models cannot represent unseen words and explode
+      in vocabulary size. Byte-pair encoding (Sennrich et al., 2016) sits between: start from
+      characters (or bytes), repeatedly merge the most frequent adjacent pair, and stop at a
+      chosen vocabulary size. The result is a data-driven segmentation where frequent strings
+      become single tokens and rare strings decompose into pieces.
+    </p>
+    <p>
+      Two properties matter for evaluation, and neither is obvious from the algorithm.
+    </p>
+    <p>
+      <strong>First, the segmentation is not canonical.</strong> “ lower” and “lower” are
+      different tokens in most BPE vocabularies, because the merge statistics of a word at the
+      start of a sentence differ from those mid-sentence. The leading space is <em>inside</em> the
+      token. Your prompt template's whitespace decisions therefore change the token sequence, and
+      hence the probabilities, before the model has read a single word of content.
+    </p>
+    <p>
+      <strong>Second, the mapping is lossy in a specific direction.</strong> Byte-level BPE with
+      byte fallback can encode any Unicode string, so nothing is truly out-of-vocabulary. But a
+      character that is rare in the training data may cost three or four tokens, and its
+      probability is the product of three or four conditional probabilities. A name in Devanagari
+      and a name in English can be equally well known to the model and receive wildly different
+      total log-probabilities, purely because one is fragmented.
+    </p>
+
+    <div class="box def">
+      <span class="label">Definition · bits per byte</span>
+      <p>
+        For a text with <em>B</em> UTF-8 bytes and tokens <em>t</em><sub>1..N</sub>,
+        BPB = −(1/B) Σ log<sub>2</sub> p(t<sub>i</sub> | t<sub>&lt;i</sub>). It is the
+        cross-entropy per byte, and it is comparable across tokenizers because bytes are a
+        property of the text, not of the model. Gao et al. (2020) popularised it for exactly this
+        reason.
+      </p>
+    </div>
+
+    <p>
+      The relationship to perplexity is worth memorising, because it explains why perplexities
+      from two papers are so often incomparable:
+    </p>
+    <div class="eq">
+      ln ppl = (1/N) Σ (−ln p<sub>i</sub>) = (B/N) · BPB · ln 2
+      &nbsp;&nbsp;⟹&nbsp;&nbsp; ppl = 2<sup>(B/N) · BPB</sup>
+      <span class="tag">(2.1)</span>
+    </div>
+    <p>
+      Here <em>B/N</em> is the average bytes per token, which is a property of the tokenizer. A
+      model with a more aggressive tokenizer (more bytes per token) gets a <em>lower</em>
+      perplexity at identical BPB. So a perplexity table that does not fix the tokenizer is
+      measuring tokenizer granularity as much as language modelling. This is why the paper's
+      Appendix A.3 insists on reporting tokenization-agnostic measures, and why the harness
+      reports all three.
+    </p>
+
+    <h2>Instrument: watch the product</h2>
+    <p>
+      Below, the same content is scored under three surface forms. Change the normalisation and
+      watch which quantity moves. The point is not that one is right; it is that they answer
+      different questions and only one of them is stable under a tokenizer swap.
+    </p>
+    <div class="w" data-w="logprob"></div>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        Adding a token multiplies the probability by a factor below one. So <em>any</em> total
+        log-likelihood comparison between two strings of different length is contaminated by
+        length. This is not a subtle statistical fact; it is arithmetic. And yet the majority of
+        multiple-choice evaluations in the literature compare exactly such quantities, which is
+        why every harness has a length-normalisation switch and why the switch changes published
+        rankings. Week 3 is the full anatomy of that switch.
+      </p>
+    </div>
+
+    <h2>Instrument: whitespace segments</h2>
+    <p>
+      The strip below segments a rendered prompt the way a byte-level BPE tokenizer roughly would:
+      whitespace binds to the following word. Note what happens at the boundary between the
+      prompt and the answer. If your template ends with <code>"Answer:"</code> and your target
+      string begins with a space, the model scores <code>" hardness"</code> as one token. If your
+      template ends with <code>"Answer: "</code> and your target begins without a space, the model
+      scores <code>"hardness"</code> — a different token with a different probability, and
+      sometimes a different number of tokens for the same word.
+    </p>
+    <div class="w" data-w="format"></div>
+
+    <p>
+      This is precisely the problem the paper's Appendix A discusses under “shifting trailing
+      prompt whitespace into each target string”. The harness resolves it by convention: the
+      trailing space belongs to the target. The convention is arbitrary but it must be
+      <em>shared</em>, because two conventions produce two different numbers for the same model
+      and the same benchmark. Reproducibility, at this level, is a whitespace treaty.
+    </p>
+
+    <h2>Tokenizer conformance: the cheapest test you are not running</h2>
+    <p>
+      Every harness should ship a conformance test: a fixed string, its expected token ids under a
+      fixed tokenizer revision, and an assertion that the backend returns those ids. The test
+      catches, in milliseconds, the class of bug that otherwise surfaces as a mysterious 2-point
+      drop:
+    </p>
+    <pre><code><span class="c"># conformance.py — run before any evaluation</span>
+<span class="k">FIXTURE</span> = <span class="s">" the answer is Paris"</span>
+<span class="k">EXPECTED</span> = [<span class="n">29871</span>, <span class="n">470</span>, <span class="n">1234</span>, <span class="n">338</span>, <span class="n">8612</span>]  <span class="c"># illustrative ids</span>
+
+<span class="k">def</span> conformance(backend):
+    ids = backend.encode(<span class="k">FIXTURE</span>, add_special_tokens=<span class="k">False</span>)
+    <span class="k">assert</span> ids == <span class="k">EXPECTED</span>, (
+        <span class="s">f"tokenizer drift: {ids} != {EXPECTED}"</span>
+    )
+    <span class="c"># and the inverse: decoding must round-trip exactly</span>
+    <span class="k">assert</span> backend.decode(ids) == <span class="k">FIXTURE</span>
+    <span class="c"># and the scored span must be one token longer than the context</span>
+    <span class="k">assert</span> len(backend.encode(<span class="s">"Answer:"</span> + <span class="k">FIXTURE</span>)) == \
+           len(backend.encode(<span class="s">"Answer:"</span>)) + len(ids)
+</code></pre>
+    <p>
+      The third assertion is the one people forget. Tokenizers are not, in general, concatenative:
+      <code>encode(a + b) ≠ encode(a) + encode(b)</code>, because the merge rules cross the
+      boundary. A harness that computes “the log-probability of the continuation given the
+      context” by encoding the context and the continuation separately is measuring a slightly
+      different string than one that encodes the concatenation and takes the suffix. The
+      difference is usually small — and occasionally enormous, when a merge fuses the last
+      context token with the first target token.
+    </p>
+
+    <h2>BPE, exactly</h2>
+    <p>
+      You cannot reason about a tokenizer quirk unless you can reproduce the algorithm that produced
+      it. Byte-pair encoding, as used for language models, is four lines:
+    </p>
+    <pre><code><span class="k">def</span> train(corpus, vocab_size):
+    vocab  = sorted(set(<span class="s">"".join</span>(corpus)))          <span class="c"># start from characters</span>
+    words  = {w: list(w) <span class="k">for</span> w <span class="k">in</span> corpus}         <span class="c"># each word = list of symbols</span>
+    <span class="k">while</span> len(vocab) &lt; vocab_size:
+        counts = Counter(pair <span class="k">for</span> w <span class="k">in</span> words
+                         <span class="k">for</span> pair <span class="k">in</span> zip(words[w], words[w][<span class="n">1</span>:]))
+        (a, b), _ = counts.most_common(<span class="n">1</span>)[<span class="n">0</span>]      <span class="c"># deterministic tie-break matters</span>
+        words = {w: merge(words[w], a, b) <span class="k">for</span> w <span class="k">in</span> words}
+        vocab.append(a + b)
+    <span class="k">return</span> vocab
+</code></pre>
+    <p>
+      Trace it on a corpus small enough to check by hand: <code>low</code> ×5, <code>lower</code> ×2,
+      <code>newest</code> ×6, <code>widest</code> ×3, starting from characters. The first three merges
+      are:
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Iteration</th><th>Most frequent pair</th><th>Count</th><th>Words after the merge</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>e</code> + <code>s</code> → <code>es</code></td><td class="num">9</td><td>low·5, lower·2, n e w <b>es</b> t·6, w i d <b>es</b> t·3</td></tr>
+          <tr><td>2</td><td><code>es</code> + <code>t</code> → <code>est</code></td><td class="num">9</td><td>low·5, lower·2, n e w <b>est</b>·6, w i d <b>est</b>·3</td></tr>
+          <tr><td>3</td><td><code>l</code> + <code>o</code> → <code>lo</code></td><td class="num">7</td><td><b>lo</b> w·5, <b>lo</b> w e r·2, …</td></tr>
+        </tbody>
+        <caption>Iteration 1 is a tie between (e,s) and (s,t), both at 9. The tie-break is arbitrary but must be fixed, which is one reason two “identical” BPE tokenizers can differ.</caption>
+      </table>
+    </div>
+    <p>
+      Two facts fall out that matter for evaluation. First, merges are driven by frequency, so a
+      string's segmentation depends on how often its pieces occurred <em>during tokenizer training</em> —
+      a corpus-level fact about 2019 web text, not a property of your prompt. Second, because the
+      merges stop at a vocabulary budget, the segmentation of a rare word is a chain of whatever
+      substrings happened to be common, which is why a name in one orthography can cost four tokens
+      and the same name transliterated can cost one.
+    </p>
+    <p>
+      Modern tokenizers add two layers. A <strong>pre-tokenizer</strong> splits text on a regex before
+      BPE, so merges never cross word or punctuation boundaries; and a <strong>byte fallback</strong>
+      layer guarantees that any Unicode string is encodable, at the cost of fragmenting characters
+      the vocabulary never saw. Neither layer is visible in a leaderboard, and both change the
+      number.
+    </p>
+
+    <h2>Where the leading space comes from</h2>
+    <p>
+      The single most consequential detail in prompt construction is that whitespace is part of the
+      token. It follows from the pre-tokenizer. GPT-2's regex begins its word branch with an optional
+      space:
+    </p>
+    <pre><code><span class="s">'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+</span>
+</code></pre>
+    <p>
+      The <code>?</code> before <code>\p{L}</code> means the space is captured <em>with</em> the word,
+      producing tokens like <code>Ġthe</code> (the Ġ is a literal space marker). SentencePiece, used by
+      Llama and T5, does the same thing differently: it replaces spaces with <code>▁</code> (U+2581)
+      and trains merges over that alphabet, so <code>▁the</code> is one symbol. Either way, the string
+      <code>"the"</code> and the string <code>" the"</code> are different tokens with independently
+      learned statistics, and a model can be far more confident about one than the other.
+    </p>
+    <p>
+      This is why the harness has a whitespace treaty: the trailing space of the prompt is moved into
+      the target string, so that every candidate is scored with its leading space attached. The
+      convention is arbitrary; the <em>consistency</em> is not. If task A attaches the space and task
+      B does not, the two tasks' scores are not on the same scale, and a table that mixes them is
+      averaging two units.
+    </p>
+
+    <h2>Cross-tokenizer comparison, worked</h2>
+    <p>
+      Take 1,000 bytes of English. Tokenizer A produces 250 tokens; tokenizer B produces 200. Model A
+      assigns a mean log-probability of −1.80 per token; model B, −2.10. Which model is the better
+      language model?
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Quantity</th><th class="num">Model A</th><th class="num">Model B</th><th>Formula</th></tr></thead>
+        <tbody>
+          <tr><td>Tokens</td><td class="num">250</td><td class="num">200</td><td>tokenizer property</td></tr>
+          <tr><td>Total log P (nats)</td><td class="num">−450.0</td><td class="num">−420.0</td><td>N·μ</td></tr>
+          <tr><td>Per-token NLL</td><td class="num">1.80</td><td class="num">2.10</td><td>−total/N</td></tr>
+          <tr><td>Perplexity</td><td class="num">6.05</td><td class="num">8.17</td><td>e<sup>NLL</sup></td></tr>
+          <tr><td>Bits per byte</td><td class="num">0.649</td><td class="num">0.606</td><td>−total/(B·ln2)</td></tr>
+        </tbody>
+        <caption>The two metrics disagree. Perplexity says A; bits per byte says B. BPB is correct here, because it is normalised by a property of the text rather than of the tokenizer.</caption>
+      </table>
+    </div>
+    <p>
+      Make sure you can see <em>why</em> the ranking flips. B's tokenizer is the more aggressive one:
+      it compresses 1,000 bytes into 200 tokens, or 5.0 bytes per token, where A needs 250 tokens at
+      4.0 bytes each. Every token B predicts therefore carries more information, so its per-token NLL
+      is mechanically higher and its perplexity looks worse, without any difference in modelling
+      quality. BPB divides by the invariant, so the tokenizer cancels: B wins on the only comparison
+      that survives a tokenizer swap. This is Equation 2.1 applied in anger, and it is why every
+      serious perplexity table states a tokenizer.
+    </p>
+
+    <h2>Perplexity engineering: windows, strides, and what is actually scored</h2>
+    <p>
+      Rolling log-likelihood on documents longer than the context window requires a choice, and the
+      choice changes the number. With windows of length <em>L</em> advanced by stride <em>s</em> and only
+      the last <em>s</em> tokens of each window scored, every scored token has at least <em>L − s</em>
+      tokens of preceding context. Setting <em>s = L</em> recovers the naive non-overlapping scheme, in
+      which one token per window is scored with <em>zero</em> context.
+    </p>
+    <div class="eq">
+      minimum context per scored token = L − s &nbsp;&nbsp;·&nbsp;&nbsp; cost = L / s forward passes
+      <span class="tag">(2.2)</span>
+    </div>
+    <p>
+      With L = 4,096 and s = 1,024, every token sees at least 3,072 tokens of context at four times
+      the compute. Two consequences. First, a strided perplexity is systematically <em>lower</em> than a
+      chunked one on the same model and data, so the two are not comparable. Second, the size of the
+      gap depends on the model: a model with strong long-range modelling benefits less from extra
+      context than a model that relies on local statistics, so the ranking can change with the
+      windowing scheme even at fixed <em>L</em>. The paper is explicit that the harness follows the
+      non-overlapping convention, which is a decision about comparability, not about correctness.
+    </p>
+    <p>
+      There is a third subtlety that catches people writing their own evaluator: documents are not
+      independent, but a corpus-level perplexity is a single number computed over all tokens. Its
+      standard error is therefore not √(var/n) over documents; the tokens within a document are
+      correlated, and the effective sample size is closer to the number of documents than the number
+      of tokens. Report a bootstrap over documents if you report an interval at all.
+    </p>
+
+    <h2>When token-level measurement works, and when it fails</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Situation</th><th>Works</th><th>Suffers</th><th>Repair</th></tr></thead>
+        <tbody>
+          <tr><td>Perplexity across models</td><td>Same tokenizer, same data, same context length</td><td>Different tokenizers, different context, different chunking</td><td>Report BPB; fix the tokenizer for comparison; strided windows</td></tr>
+          <tr><td>MC log-likelihood</td><td>Same-length answer strings</td><td>Length confound; leading-space mismatch</td><td>Normalise; or score letters (all one token)</td></tr>
+          <tr><td>Multilingual</td><td>High-resource scripts with compact tokens</td><td>Fragmented scripts inflate token counts and deflate likelihood</td><td>Per-byte or per-character metrics; report token counts by language</td></tr>
+          <tr><td>Code</td><td>Whitespace-sensitive vocabularies</td><td>Indentation tokens; tokenizer trained mostly on Python</td><td>Conformance fixtures per language; unit-test the exact prefix</td></tr>
+          <tr><td>Long context</td><td>Chunking aligned to document boundaries</td><td>“Early token curse”: the first tokens of each window are unpredicable</td><td>Strided windows; report stride; don't compare across context lengths</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box lab">
+      <span class="label">Lab 2 · The arithmetic of a probability</span>
+      <ol class="small">
+        <li>Pick five sentences of different lengths. For each, compute log P under a small local model, in three surface forms: with leading space, without, and with a trailing newline.</li>
+        <li>Report, for each: token count, total log P, per-token NLL, bits per byte. Show that BPB is stable across the first two forms and that total log P is not.</li>
+        <li>Now compute the same sentence under two <em>different</em> tokenizers and show that perplexity differs while BPB is close. Explain the residual difference (hint: byte fallback and normalisation of Unicode).</li>
+        <li><strong>Break it:</strong> write a “scorer” that encodes context and continuation separately, and one that encodes the concatenation. Find a sentence where the two disagree by more than 0.5 nats. Explain which is correct and why.</li>
+        <li><strong>Deliverable:</strong> a conformance test file you would actually ship.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>Two models report WikiText-103 perplexity of 6.1 and 6.4. Model A uses a 32k vocabulary, model B a 50k vocabulary. Which is better at language modelling, and what single number would settle it?</li>
+        <li>Your multiple-choice harness scores answer strings. You notice that the correct answers average 2.1 tokens and the distractors 1.4. Predict the direction of the bias, then design a fix that does not use length normalisation.</li>
+        <li>Is <code>encode(a+b) = encode(a) + encode(b)</code> ever true for BPE? Characterise the conditions under which a harness can safely score a continuation separately.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w03-scoring.html">Week 3</a>.</p>
+    </div>
+
+    <div class="box">
+      <span class="label">Coding problem · ponder before Week 3</span>
+      <p class="small">
+        Implement <code>bpb(logprobs_nats, text_bytes)</code>, <code>ppl(logprobs_nats)</code>, and
+        a function that converts between them given a tokenizer, then verify Equation 2.1
+        numerically to 6 decimal places on 20 random strings. Then implement
+        <code>score_pair(ctx, cont)</code> two ways — concatenated and separate — and report the
+        discrepancy distribution over 1,000 pairs from a real dataset. Bring the histogram to
+        Week 3.
+      </p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Sennrich, Haddow &amp; Birch (2016). Neural Machine Translation of Rare Words with Subword Units.
+        <span class="why">The BPE paper. Read §3 only; the rest is MT.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Gao et al. (2020). The Pile, §2.2 and Appendix.
+        <span class="why">Where bits-per-byte becomes the standard cross-tokenizer metric.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Kudo (2018). Subword Regularization.
+        <span class="why">Multiple segmentations of the same string are all valid — the core reason a score is segmentation-dependent.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Press et al. (2020). Shortformer, §4 (early token curse).
+        <span class="why">Why sliding-window perplexity is not comparable to full-context perplexity.</span></span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 2 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/widgets.js"></script>
+</body>
+</html>

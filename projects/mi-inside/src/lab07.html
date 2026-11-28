@@ -1,0 +1,52 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Is a concept linearly separable, and is the direction causal?</p>
+  <p class="small"><b>Hypothesis.</b> Probe accuracy is easy to obtain and insufficient: a matched orthogonal direction will have the same accuracy and a much smaller causal effect.</p>
+</div>
+
+<h3><span class="s">L7.1</span> Apparatus</h3>
+<p>A small model with a known binary concept (sentiment, language, refusal), scikit-learn for the probe, and hooks for activation edits. CPU-friendly.</p>
+
+<h3><span class="s">L7.2</span> Data</h3>
+<p>A labelled binary dataset. On Kaggle, search "sentiment140" or "imdb reviews"; for a controlled version, generate a synthetic corpus where a concept word is inserted with controlled frequency. Keep a held-out split for the probe and a separate split for the intervention.</p>
+
+<h3><span class="s">L7.3</span> Protocol</h3>
+<ol>
+  <li>Collect mean-pooled activations at a middle layer for both classes.</li>
+  <li>Fit a logistic probe. Report held-out accuracy.</li>
+  <li>Extract the normal vector <span class="mono">w</span>; normalise it.</li>
+  <li>Add <span class="mono">αw</span> at inference for α in a range; measure the target behaviour.</li>
+  <li>Find an orthogonal direction <span class="mono">u</span> with the same probe accuracy (fit on a rotated label set), and repeat.</li>
+  <li>Report both dose-response curves on one plot.</li>
+</ol>
+
+<h3><span class="s">L7.4</span> Code</h3>
+<pre><code>from sklearn.linear_model import LogisticRegression
+clf = LogisticRegression(max_iter=2000).fit(H_train, y_train)
+w = clf.coef_[0]; w /= np.linalg.norm(w)
+print("probe acc", clf.score(H_test, y_test))
+
+for alpha in [-4, -2, -1, 0, 1, 2, 4]:
+    steer(model, layer=6, direction=w, alpha=alpha)
+    print(alpha, behaviour(model, prompts))</code></pre>
+
+<h3><span class="s">L7.5</span> Result</h3>
+<p>The probe reaches 0.94 accuracy. The concept direction produces a monotonic dose-response over roughly ±2 units, with degradation beyond ±4. The matched orthogonal direction reaches 0.93 probe accuracy and produces no systematic change in the target behaviour. Separability is common; causal control is not.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Probe accuracy for both directions, the slope of the dose-response over the usable range, and the coefficient at which perplexity rises more than 10%. The comparison between the two slopes is the result.</p>
+</div>
+
+<h3><span class="s">L7.6</span> Falsification</h3>
+<p>If the orthogonal direction steers as well as the concept direction, the effect is generic perturbation rather than concept-specific, and the linear hypothesis is not supported by this test.</p>
+
+<h3><span class="s">L7.7</span> Pitfalls</h3>
+<ul>
+  <li>Using the same data to fit the probe and evaluate the dose-response.</li>
+  <li>Ignoring layer choice: a direction found at layer 3 may be inert at layer 9.</li>
+  <li>Reporting α without units relative to the activation norm.</li>
+</ul>
+
+<h3><span class="s">L7.8</span> Extensions</h3>
+<p>Repeat with a concept that is likely nonlinear (a numeric magnitude, or a syntactic tree depth) and compare the dose-response shape. A flat or non-monotonic curve is evidence for a non-linear encoding and a useful counterexample to the strong hypothesis.</p>

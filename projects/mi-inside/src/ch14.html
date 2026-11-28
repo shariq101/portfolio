@@ -1,0 +1,100 @@
+<div class="ch-body">
+
+<p class="epigraph">Every fix to the L1 baseline changes the metric the baseline was winning on. That is not a scandal; it is what happens when the instrument and the target move together.</p>
+
+<p>The dictionary literature since 2024 has been a sequence of architectural patches: Gated SAEs separate detection from magnitude, Top-k fixes the number of active features, JumpReLU learns the threshold, Matryoshka nests dictionaries of different sizes. This chapter explains what each fixes, what it costs, and why the comparisons are harder than they look.</p>
+
+<div class="para" id="p14-1">
+  <div class="src">
+    <p class="pn">¶ 14.1 · The shrinkage problem</p>
+    <p class="quote">Gated SAEs achieved a better reconstruction–sparsity trade-off while retaining λ. They also avoid the shrinkage effect by separating feature detection from magnitude estimation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Under L1, the encoder must make one decision — how much to activate — that conflates two: <em>is the feature present?</em> and <em>how strong is it?</em> The penalty biases the magnitude downward, so a present-but-weak feature is reported as absent. A gated SAE splits the computation into a gate <span class="term">g(h) ∈ {0,1}</span> and a magnitude <span class="term">m(h) ≥ 0</span>, penalising the gate rather than the magnitude.</p>
+      <p>The result is that a detected feature keeps its true scale, which matters for any downstream use that reads magnitudes — steering strength, ranking, or thresholding.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The cost is an extra encoder and a harder optimisation; in practice the gain is real but modest on reconstruction, and larger on the interpretability of weak features. That is exactly the kind of trade the frontier plot is designed to expose.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p14-2">
+  <div class="src">
+    <p class="pn">¶ 14.2 · Top-k</p>
+    <p class="quote">Top-k SAEs fix the number of active features per input, replacing the L1 penalty with a hard sparsity constraint.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Instead of penalising the sum of activations, keep the <span class="term">k</span> largest pre-activations and zero the rest. This makes L0 exactly <span class="term">k</span> by construction, removes the shrinkage bias, and makes the sparsity level a hyperparameter you set rather than a quantity you tune λ to hit.</p>
+      <p>The trade: the code is no longer a continuous function of the input (the top-k operator is piecewise constant), and features that are fourth-largest never appear.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Top-k is the cleanest baseline for causal work because L0 is controlled, which means ablation studies compare like with like. Gao et al. scaled it to GPT-4-scale activations, which is the strongest evidence that the approach survives width.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p14-3">
+  <div class="src">
+    <p class="pn">¶ 14.3 · JumpReLU</p>
+    <p class="quote">JumpReLU SAEs learn a per-feature threshold, producing a sparse code without an explicit L1 term.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>JumpReLU is <span class="term">f<sub>i</sub>(h) = z<sub>i</sub>(h) · 1[z<sub>i</sub>(h) &gt; θ<sub>i</sub>]</span>: a hard threshold with a learned per-feature value. Below the threshold the feature is exactly zero; above it, the magnitude passes through unchanged. No shrinkage, and the threshold can adapt to each feature's natural scale.</p>
+      <p>The discontinuity makes gradients awkward, which is solved with a straight-through estimator — a bias the method inherits and rarely quantifies.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Gemma Scope used JumpReLU for its released dictionaries, which makes it the de facto standard for large open models. That matters for reproducibility: if your method is compared against Gemma Scope, you are comparing against JumpReLU, not L1.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p14-4">
+  <div class="src">
+    <p class="pn">¶ 14.4 · Nested and adaptive widths</p>
+    <p class="quote">Matryoshka SAEs train nested dictionaries so that a prefix of features is itself a usable dictionary.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Train one dictionary whose first <span class="term">m</span><sub>1</sub> features must reconstruct well, then <span class="term">m</span><sub>2</sub> &gt; <span class="term">m</span><sub>1</sub>, and so on. The nested losses force the important features to occupy the early indices, so you can truncate at inference time and keep a usable dictionary. It is a curriculum on width.</p>
+      <p>The side effect is a natural importance ordering, which is useful when you can only inspect a hundred features.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The idea mirrors progressive neural scaling and has the same appeal: one training run, many operating points. The cost is that the early features are optimised for a harder objective, which can make them broader and less specific.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p14-5">
+  <div class="src">
+    <p class="pn">¶ 14.5 · The comparison problem</p>
+    <p class="quote">Because the standard L1 SAE is now used mainly as a baseline, comparisons against it partly reflect shrinkage rather than dictionary quality alone.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three confounds make cross-paper comparison unreliable. <b>L0 matching</b>: a method evaluated at its best L0 is not comparable to a baseline at a different L0. <b>Width matching</b>: more atoms improve everything, so a wider variant wins for reasons unrelated to its architecture. <b>Metric matching</b>: reconstruction, probe transfer and human interpretability rank dictionaries differently.</p>
+      <p>The only honest comparison is a frontier at matched width, with several metrics, on the same activations.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Lab 12 does exactly this with four architectures at matched L0 and reports where the ranking flips. In the published literature the ranking does flip: Gated wins on weak-feature recovery, Top-k wins on causal ablations, JumpReLU wins on large-scale stability.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box caveat">
+  <span class="blabel">What “better dictionary” means</span>
+  <p>There is no single ordering. A dictionary is better <em>for a use</em>: reconstruction, feature discovery, circuit tracing, steering, or monitoring. The variant literature often reports a single scalar and lets the reader assume the use. Ask which use the metric serves before accepting the ranking.</p>
+</div>
+
+<h2><span class="s">14.6</span> Exercises</h2>
+<ol>
+  <li><b>Shrinkage.</b> For an orthogonal design, compare the L1 solution and the Top-k solution for a feature with true coefficient 0.1 and λ = 0.2. Which reports it?</li>
+  <li><b>L0 matching.</b> Take two published SAE variants and find their reported L0. Are they comparable? If not, what would you need to re-run?</li>
+  <li><b>Threshold learning.</b> Derive the gradient of a JumpReLU threshold under a straight-through estimator. What is the bias?</li>
+  <li><b>Matryoshka prefix.</b> Train a nested dictionary with three prefixes and plot R² of each prefix against its width. Does the ordering hold?</li>
+</ol>
+
+</div>

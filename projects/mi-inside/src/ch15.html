@@ -1,0 +1,100 @@
+<div class="ch-body">
+
+<p class="epigraph">A dictionary without a stability report is a hypothesis, not a measurement.</p>
+
+<p>The survey's Section 6.5 lists the failure modes that decide whether a dictionary is an instrument or a Rorschach test: dead features, duplication, absorption, splitting, seed instability, and a deeper identifiability problem. This chapter takes each in turn, gives the mechanism that produces it, and specifies the measurement that detects it.</p>
+
+<div class="para" id="p15-1">
+  <div class="src">
+    <p class="pn">¶ 15.1 · Dead features</p>
+    <p class="quote">Dead features are units that never activate on the training distribution, and therefore receive no gradient.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A ReLU unit with negative pre-activation on every input has zero gradient and zero output. It is dead in the strong sense: no amount of further training revives it. The fraction of dead units is a function of initialisation, learning rate and sparsity — higher sparsity kills more units.</p>
+      <p>The measurement is trivial (count units whose maximum activation over a large sample is zero) and the reporting is not: dead units are often excluded from the reported L0, which inflates the apparent efficiency of the dictionary.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Resampling — reinitialising dead units to point at high-reconstruction-error inputs — is the standard fix. It works, and it changes the dictionary, which means a dictionary trained with resampling is not comparable to one without.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p15-2">
+  <div class="src">
+    <p class="pn">¶ 15.2 · Duplication</p>
+    <p class="quote">Feature duplication occurs when multiple dictionary atoms learn the same direction.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If two atoms are nearly parallel, the reconstruction can split a feature's coefficient between them arbitrarily. The objective is indifferent, so the split is determined by initialisation. The dictionary then reports two features where the model has one, and a downstream circuit trace sees two nodes where there is one.</p>
+      <p>Detection: compute pairwise cosine among decoder columns and count pairs above a threshold. Report the distribution, not the count above an arbitrary cut.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Duplication inflates coverage metrics and deflates causal effect per feature, because each duplicate carries only part of the direction. It is one of the reasons a dictionary with a million features can have fewer than a million distinct ones.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p15-3">
+  <div class="src">
+    <p class="pn">¶ 15.3 · Absorption</p>
+    <p class="quote">Feature absorption and splitting: a specific feature can be absorbed into a more general one, or a general feature can split into several specific ones.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Suppose the model represents "dog" and "dalmatian", with the latter implying the former. A sparse dictionary can reconstruct "dalmatian" activations using the "dog" atom alone, because dog is active whenever dalmatian is. The specific atom then never fires on its own, and the feature disappears from the dictionary even though the model represents it.</p>
+      <p>This is not a training failure; it is the sparsity prior preferring the general atom. It is the dictionary-learning version of the hierarchy problem, and it gets worse as sparsity increases.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Absorption is measured with a constructed hierarchy: plant a parent and a child feature, train dictionaries at several sparsities, and find the threshold at which the child stops firing alone. Lab 13 does this and reports the curve.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p15-4">
+  <div class="src">
+    <p class="pn">¶ 15.4 · Instability across seeds</p>
+    <p class="quote">Feature instability across seeds: different random initialisations produce different dictionaries with similar loss.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The objective has a large set of near-optimal solutions. Two seeds can reach different members of that set with the same reconstruction. The features that replicate are the ones constrained by the data; the ones that do not are the ones the objective does not determine.</p>
+      <p>Measurement: train <span class="term">k</span> seeds, match features by cosine, and report the fraction that replicate at &gt;0.9. That fraction is a validity score for the dictionary, and it is almost never reported.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Instability is not uniform. High-frequency, low-level features replicate; rare semantic features often do not. Since the rare ones are the interesting ones, the validity of the most interesting claims is the lowest.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p15-5">
+  <div class="src">
+    <p class="pn">¶ 15.5 · Identifiability</p>
+    <p class="quote">Identifiability and theoretical concerns: many dictionaries reconstruct equally well and mean different things.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Identifiability is the property that the data determines the dictionary. Without it, a dictionary is one sample from a posterior over dictionaries, and the features are not estimable quantities. The theoretical conditions for identifiability in sparse coding are strong and are not met by language-model activations.</p>
+      <p>The practical consequence: a feature claim is a claim about a particular trained dictionary, not about the model, unless stability and causal tests support the stronger reading.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the deepest of the failure modes, because it cannot be fixed by a better architecture. It can only be bounded by reporting stability and by validating features causally.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box warn">
+  <span class="blabel">The reporting standard this book uses</span>
+  <p>Any dictionary result cited in later chapters is accompanied by four numbers: dead fraction, duplicate rate, seed replication, and causal effect. Where a paper does not report them, the claim is marked as <b>unstable</b> rather than accepted. Chapter 22's stability dimension formalises this.</p>
+</div>
+
+<h2><span class="s">15.6</span> Exercises</h2>
+<ol>
+  <li><b>Dead fraction.</b> Train dictionaries at three widths and report the dead fraction. Does it grow with width?</li>
+  <li><b>Duplicates.</b> Compute the pairwise cosine distribution for a released dictionary. How many pairs exceed 0.9?</li>
+  <li><b>Absorption curve.</b> Construct parent/child features and find the sparsity at which the child stops firing.</li>
+  <li><b>Seed replication.</b> Train three seeds and match features. What fraction replicates, and are the replicating features the frequent ones?</li>
+</ol>
+
+</div>

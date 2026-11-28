@@ -1,0 +1,44 @@
+<div class="ch-body">
+
+<p class="epigraph">No residual stream, no attention, and yet the questions are the same.</p>
+
+<p>Most of this book's vocabulary is transformer-specific. This case study applies the underlying questions to a gradient-boosted tabular model and a small convolutional image classifier, to see which instruments survive the change of substrate.</p>
+
+<h2><span class="s">72.1</span> The tabular model</h2>
+
+<p>A boosted tree ensemble has no weights to read, no stream to patch, and no features in the dictionary sense. What it has is <b>structure</b>: split thresholds, tree depths, interaction terms. The interpretability questions become: which features matter (importance, SHAP), which interactions matter, and does the model's decision boundary match a domain rule.</p>
+
+<p>The instruments are older and better validated than their language-model counterparts, and they inherit the same limits: importance is correlational, SHAP is a local linear approximation, and neither is a causal claim.</p>
+
+<h2><span class="s">72.2</span> The image classifier</h2>
+
+<p>A CNN has channels, spatial positions, and a final linear layer. The analogues are direct: a channel is a feature detector, a spatial position is a token position, and the final layer is the unembedding. Saliency, occlusion and concept activation vectors are the classical instruments.</p>
+
+<p>The known failure — saliency maps that are insensitive to model parameters — is the same failure as an unstable dictionary feature, and the fix is the same: a control. Randomise the weights and check whether the map changes. If it does not, the map is measuring the input, not the model.</p>
+
+<div class="box measure">
+  <span class="blabel">The control</span>
+  <span class="metric">randomise the weights</span>
+  <p>A saliency method that produces a similar map on a randomly initialised network is a edge detector, not an explanation. That test is standard in the vision literature and almost absent from the language one.</p>
+</div>
+
+<h2><span class="s">72.3</span> What transfers</h2>
+
+<p>The <b>questions</b> transfer completely: what is the unit, is it causal, is it stable, does it generalise. The <b>vocabulary</b> transfers partially: channels and tokens are analogous, residual streams are not. The <b>methods</b> transfer least: patching assumes an additive stream, and dictionaries assume a shared feature space.</p>
+
+<p>This is the strongest argument for the survey's framing: interpretability is a set of questions about computation, and the transformer is one substrate on which they can be asked.</p>
+
+<h2><span class="s">72.4</span> The lesson for language work</h2>
+
+<p>The older literatures solved problems the language literature is rediscovering: controls for saliency, stability tests for feature importance, and a healthy scepticism about local explanations. Reading them would save time.</p>
+
+<p>It cuts both ways: the language literature has better causal instruments — patching, IIA, circuit discovery — that the tabular and vision literatures could adopt. The two fields are solving the same problem with disjoint toolkits.</p>
+
+<h2><span class="s">72.5</span> Exercises</h2>
+<ol>
+  <li><b>Saliency control.</b> Randomise the weights. Does the map change?</li>
+  <li><b>Importance.</b> Compare SHAP with a permutation test. Do the rankings agree?</li>
+  <li><b>Transfer.</b> Run a patching-style intervention on a CNN channel. Does it behave like a head?</li>
+</ol>
+
+</div>

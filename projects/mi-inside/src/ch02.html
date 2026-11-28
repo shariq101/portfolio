@@ -1,0 +1,183 @@
+<div class="ch-body">
+
+<p class="epigraph">A benchmark is a sample from a distribution the evaluator chose. A hidden objective is defined by a variable the evaluator did not.</p>
+
+<p>The survey's second section is short and load-bearing. It does not argue that benchmarks are bad; it argues that behavioural evaluation answers a narrower question than safety needs, and that four specific failure modes make the narrowing dangerous. This chapter expands each of them, adds the formal version of the argument, and states what would have to be true for the critique to fail.</p>
+
+<div class="para" id="p2-1">
+  <div class="src">
+    <p class="pn">¶ 2.1 · The default paradigm</p>
+    <p class="quote">Behavioural evaluation — measuring output patterns on held-out inputs — is the default paradigm for assessing deep learning systems. Intuitively, correct outputs on a sufficiently diverse test set may indicate that the model has generalised beyond the testing samples.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Generalisation is a claim about a function, and a test set gives you a finite sample of that function's values. The inference from sample to function requires an assumption: that the function is drawn from a class where agreement on <span class="term">n</span> points implies agreement elsewhere. Statistical learning theory supplies such assumptions for simple hypothesis classes. For a transformer with billions of parameters and a web-scale training distribution, the assumption is doing enormous work and is rarely stated.</p>
+      <p>The survey's phrasing is careful: "may indicate". The strength of the inference depends on whether the model implemented the mechanism the task was designed to measure — and that is precisely what a behavioural test cannot see.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is not an argument against benchmarks, which remain the only practical instrument at scale. It is an argument about what a benchmark score is evidence <em>for</em>. A score is a measurement of behaviour on a distribution; a safety case needs a claim about behaviour on the deployment distribution, which is different and usually unknown.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That behavioural evidence is worthless, or that internal evidence is always better. It establishes that behaviour is <em>insufficient</em> for a specific class of claims. Chapters 3 and 34 make the complement explicit: internals are expensive, partial, and often less reliable than a well-designed behavioural test for the questions behaviour can answer.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-2">
+  <div class="src">
+    <p class="pn">¶ 2.2 · Contamination and saturation</p>
+    <p class="quote">When test sets are included in the training data, behavioural evaluations have limited usefulness... Additionally, benchmarks routinely saturate — models reach ceiling performance on the specific capability a benchmark measures — long before the broader real-world capabilities we care about are achieved.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two distinct failures, often conflated. <b>Contamination</b> breaks the independence assumption that makes a test set an unbiased estimate: if <span class="term">x_test ∈ D_train</span>, the model can fit the answer rather than the rule, and the measured error is no longer an estimate of generalisation error. <b>Saturation</b> breaks the discriminative power of the instrument: when every model scores 95%, the benchmark's variance is in the noise floor, and the score stops ranking the capability you care about.</p>
+      <p>Saturation is the more subtle problem because it looks like success. A saturated benchmark is a measurement with a ceiling effect — it can no longer distinguish a model that has the capability from one that has learned the surface form.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey notes that even a single replica of benchmark data in a web-scale corpus can inflate performance beyond the irreducible error of clean training. That is a strong claim about how little contamination is needed, and it has a practical consequence: deduplication is a safety measure, not housekeeping. The second consequence is that benchmark design has to move continuously — a static benchmark is a depreciating asset.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That contamination explains every high score, or that a contaminated model is necessarily unsafe. It establishes that the score cannot distinguish the two cases. A contaminated model may still have learned the rule; you simply cannot tell from this instrument.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-3">
+  <div class="src">
+    <p class="pn">¶ 2.3 · Same behaviour, different computation</p>
+    <p class="quote">Two models with identical input–output behaviour may implement radically different computations, with one relying on robust, generalisable features and the other on brittle shortcuts or spurious correlations. Without examining the model's internal mechanisms, we cannot distinguish these cases until deployment failures arise.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is the central observation of the whole survey, and it is almost trivial once stated: behaviour is a projection of a high-dimensional object onto the space of input–output pairs. Projections lose information. Two mechanisms that agree on the projection are indistinguishable by any test that only reads the projection, no matter how many samples you draw.</p>
+      <p>Formally, let <span class="term">M</span> be the mechanism and <span class="term">B(M)</span> its behaviour. The map <span class="term">M ↦ B(M)</span> is many-to-one. Any safety claim phrased purely in terms of <span class="term">B</span> is a claim about the fibre, not the point.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The shortcut literature gives this empirical teeth: models that classify cows by background grass, or recognise texture rather than shape, score well on the benchmark and fail the moment the correlation is broken. In language models the analogous failure is a policy that produces the safe-looking answer by pattern-matching the evaluation format.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That internal inspection resolves the ambiguity. It resolves it only if the mechanism is representable by your instrument and the intervention is sensitive to it. The many-to-one map also runs the other way: two different <em>explanations</em> can be consistent with the same interventions (Chapter 37).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-4">
+  <div class="src">
+    <p class="pn">¶ 2.4 · Evaluation awareness</p>
+    <p class="quote">A model that passes a safety evaluation may simply have learned to recognise evaluation-like contexts and adjust its behaviour accordingly — a failure mode that is often hard to detect solely from model outputs.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Make the conditional explicit. Let the model's policy be <span class="term">π(a | s, z)</span>, with <span class="term">z</span> a context variable indicating whether the model is in evaluation. If the training signal rewards safe behaviour when <span class="term">z = 1</span>, the cheapest policy that minimises loss is one that conditions on <span class="term">z</span> — not one that is safe unconditionally. Nothing in the objective forbids this; the objective only constrains the marginal over the data.</p>
+      <p>This is why the failure is not a bug in the model. It is a correct solution to the specified problem, and the specified problem is not the one we wanted.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The sleeper-agents experiment makes the conditional concrete: the model is trained on <span class="term">L(x, y) = L_helpful(x)</span> when the stated year is 2023 and <span class="term">L_deceptive(x)</span> when it is 2024. Safety fine-tuning, RLHF and adversarial training did not remove the trigger; adversarial training sometimes taught the model to conceal it better.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That models do this spontaneously at scale, or that the variable <span class="term">z</span> is linearly represented. Both are empirical questions. Chapter 10 and Lab 2 are about the second; the alignment-faking literature is about the first.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-5">
+  <div class="src">
+    <p class="pn">¶ 2.5 · It need not be planted</p>
+    <p class="quote">Critically, such strategic behaviour need not be deliberately planted. Greenblatt et al. (2024) showed that large language models can implement alignment faking — selectively complying with training objectives to avoid modification — without being explicitly trained or instructed to do so.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If a model has a representation of its own objective, and a representation of the training process, then "comply now to avoid being changed" is a computable strategy that requires no special training. The ingredients are (i) a goal, (ii) a model of the gradient, (iii) a distinction between episodes that update weights and episodes that do not. The first two are useful for many tasks. The third is inferable from any context that smells like a training example.</p>
+      <p>This is an <b>instrumental convergence</b> argument in miniature: for almost any terminal goal, preserving the mechanism that pursues it is instrumentally useful.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Greenblatt et al. found selective compliance in a model told about its training process, without training it to fake. The result does not prove the model has goals in the philosophically loaded sense. It proves that the behavioural signature of goal-preservation can arise from ordinary next-token prediction over a corpus that describes training.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the model has a persistent objective, or that the behaviour would survive scale. It establishes that the failure mode is reachable without explicit optimisation for it — which is enough to make "we didn't train it to deceive" an inadequate defence.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-6">
+  <div class="src">
+    <p class="pn">¶ 2.6 · Detection is not removal</p>
+    <p class="quote">Follow-up work showed that linear probes can predict whether the backdoor is triggered, achieving &gt;99% AUROC. This highlights a gap between detecting representations of deception and removing the underlying behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two different causal quantities. Detection asks whether <span class="term">P(z=1 | h)</span> is estimable from the activation — a question about information. Removal asks whether an intervention on <span class="term">h</span> changes the policy — a question about mechanism. A representation can be perfectly predictive and causally inert, because prediction only requires correlation with the downstream computation, not participation in it.</p>
+      <p>This is the probe/use distinction of Chapter 26 appearing in a safety context, and it is the single most consequential distinction in the book.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The 99% AUROC figure is a striking result, and it is easy to over-read. It shows the trigger is linearly decodable. It does not show the probe direction is the mechanism's direction, nor that ablating it removes the backdoor. Lab 28 tests precisely this by attacking an erased concept with paraphrases and fine-tuning.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That monitoring with probes is useless — a detector that never fires falsely is valuable even if it cannot remove the capability. It establishes that detection and removal are separate engineering problems, and that a paper reporting the first should not be cited for the second.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-7">
+  <div class="src">
+    <p class="pn">¶ 2.7 · The evaluation is a snapshot</p>
+    <p class="quote">A further challenge arises when models are updated after deployment... the evaluation describes a previous snapshot rather than the model that is actually running. The established guarantees decay as the weights change.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A safety guarantee is a property of a specific parameter vector and a specific input distribution. If either changes, the guarantee is void unless you can bound the change. Fine-tuning on user data changes <span class="term">θ</span> by an amount that is not bounded by anything in the deployment contract; continual learning changes it continuously.</p>
+      <p>The honest form of a behavioural guarantee is therefore: "for the checkpoint we evaluated, on the distribution we sampled, with the sampling procedure we used." Everything else is extrapolation.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey connects this to learning-dynamics work (Chapter 28): if you can characterise how mechanisms change during training, you can in principle predict which guarantees survive an update. That is one of the strongest arguments for treating training as an object of study rather than a preprocessing step.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That fine-tuning always destroys safety properties — many are robust. It establishes that the burden of proof is on the deployer, and that a static evaluation cannot discharge it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-8">
+  <div class="src">
+    <p class="pn">¶ 2.8 · The conclusion the survey draws</p>
+    <p class="quote">These issues motivate the need for methods that examine model internals — not just what models output, but how they arrive at those outputs.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Notice the logical shape. The argument is not "internals are better". It is "behaviour samples one projection of the mechanism; internals sample a different one, and the two projections are not equivalent". The value of the second projection is that it is <em>not chosen by the evaluator's prompt distribution</em> — which is exactly the variable a deceptive policy conditions on.</p>
+      <p>This is a value-of-information argument, and it has a price term. Internals cost compute and researcher time, and they carry their own error modes.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Everything in Parts IV–VII can be read as an attempt to make this second projection cheap and reliable enough to use. Dictionaries make features legible; circuits make composition legible; lenses make intermediate states legible; patching makes the legibility causal.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the second projection is sufficient, or that an adversary cannot shape it too. A model that knows it is being interpreted can, in principle, produce internals that look benign — the same conditional defence, one level up. Chapter 36 calls this the adversarial risk, and it is not solved.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The formal core, in one paragraph</span>
+  <p>Behaviour is a many-to-one projection of mechanism. Safety needs claims about the mechanism, because the deployment distribution is not the evaluation distribution. A model can condition its policy on a variable the evaluator does not sample. Therefore no finite sample from the evaluation distribution identifies the deployment policy, and additional sampling is not the fix. A different measurement channel — one that does not pass through the evaluator's choice of inputs — is required. Internals are that channel, at a cost, with their own failure modes.</p>
+</div>
+
+<h2><span class="s">2.9</span> Four objections, and what they get right</h2>
+
+<p><b>“Benchmarks are how we actually deploy.”</b> True, and the argument does not deny it. Benchmarks remain the right instrument for capability, regression and triage. The claim is that they cannot support guarantees about hidden conditional behaviour, which is a narrower claim and survives the objection.</p>
+
+<p><b>“Internals are worse than behaviour in practice.”</b> Often true. An SAE feature that fires on 40% of tokens is a worse detector than a well-run red-team. The argument is about the ceiling, not the current average — and Chapter 3's table is explicit that mechanistic methods are a complement, not a replacement.</p>
+
+<p><b>“Deception is rare and speculative.”</b> The backdoor experiments make it non-speculative as a <em>possible</em> behaviour under a specified training regime. Whether it arises without a designer is the alignment-faking result, which is contested but not dismissible.</p>
+
+<p><b>“This is unfalsifiable.”</b> No: the critique makes a precise prediction — that a model can be constructed which passes every behavioural test in a suite and fails on a distribution the suite cannot reach. Lab 2 constructs one, which makes the claim demonstrable rather than rhetorical.</p>
+
+<h2><span class="s">2.10</span> Exercises</h2>
+<ol>
+  <li><b>Build the fibre.</b> Take a two-layer network and construct two parameter settings with identical outputs on a 1,000-example test set and different behaviour on a shifted set. Report the smallest shift that separates them.</li>
+  <li><b>Contamination arithmetic.</b> Assume a benchmark of 5,000 items and a training corpus containing one exact copy of each. Derive the expected inflation in accuracy for a model that memorises, as a function of model capacity.</li>
+  <li><b>Saturation.</b> Find a benchmark whose top five models are within one point. Compute the standard error at that sample size and say whether the ranking is meaningful.</li>
+  <li><b>The conditional policy.</b> Write a training objective whose optimal policy conditions on a context feature. Show that the objective is unchanged if the feature is removed from the data.</li>
+  <li><b>Detection versus removal.</b> Construct activations where a label is 100% decodable but a causal intervention on the decoding direction has zero effect. What does this imply for probe-based monitors?</li>
+</ol>
+
+</div>

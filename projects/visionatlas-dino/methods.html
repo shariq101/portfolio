@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methods · VisionAtlas DINOv2 ViT-L/14</title>
+<meta name="description" content="Model, corpus, checkpoint, instrument and statistics for the DINOv2 ViT-L/14 rung: manual harness, token grammar, pre-registration, provenance.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="methods">
+<nav data-va-nav></nav>
+<main>
+<header class="hero wrap" style="padding-bottom:28px">
+  <div class="kicker"><span class="dot"></span>protocol · instruments · limits</div>
+  <h1>How the rung was <em>measured</em>.</h1>
+  <p class="sub">This page is the audit trail: the exact checkpoint, the manual forward, the token order, the corpus and split, the fourteen cards, the statistics, and the things this design cannot see. It is deliberately longer than the findings.</p>
+  <div class="hero-meta"><span><b>seed</b> <span data-site-key="meta.seed"></span></span><span><b>generated</b> <span data-site-key="meta.generated"></span></span><span><b>device</b> <span data-site-key="meta.device"></span></span></div>
+</header>
+
+<section class="wrap" style="padding-bottom:20px"><div class="kpi-row" id="me-kpis"></div></section>
+
+<section class="band" id="model">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">01 · model</div><h2>DINOv2 ViT-L/14, twice.</h2></div><div class="aside">The rung runs both the base checkpoint and the +registers checkpoint. The difference is not cosmetic: four extra tokens change the attention sink and the patch-token statistics.</div></div>
+    <div class="grid g2">
+      <div class="panel"><div class="ph"><h3>Architecture</h3><span class="cap">manual PyTorch forward</span></div>
+        <table class="mini-table"><tbody>
+          <tr><td>width</td><td class="n">1024</td></tr>
+          <tr><td>depth</td><td class="n">24 blocks</td></tr>
+          <tr><td>heads</td><td class="n">16 per block</td></tr>
+          <tr><td>MLP</td><td class="n">4096</td></tr>
+          <tr><td>patch</td><td class="n">14 px · 16×16 grid</td></tr>
+          <tr><td>tokens, base</td><td class="n">1 CLS + 256 patch = 257</td></tr>
+          <tr><td>tokens, +reg</td><td class="n">1 CLS + 4 reg + 256 patch = 261</td></tr>
+          <tr><td>units</td><td class="n">24 × (16 + 4096) = 98,688</td></tr>
+        </tbody></table>
+      </div>
+      <div class="panel"><div class="ph"><h3>Checkpoints</h3><span class="cap">click to compare</span></div>
+        <div class="grid g2" id="ckpts"></div>
+        <div id="ckpt-detail" style="margin-top:14px"></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px"><b>Harness fidelity.</b> The manual forward was checked against Meta's <code>torch.hub</code> reference for both checkpoints: CLS and patch tokens match exactly (max absolute difference 0.0). The register checkpoint is interpolated with offset 0.0 and antialiasing; the base checkpoint with offset 0.1 and no antialiasing, following Meta's own loader.</div>
+  </div>
+</section>
+
+<section class="band" id="corpus">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">02 · corpus</div><h2>Five domains, one held-out split.</h2></div><div class="aside">The corpus is fixed across rungs. Photos, textures, faces, graphics and text are deliberately unequal in size; per-domain metrics are always reported with their n.</div></div>
+    <div class="grid g2">
+      <div class="panel"><div class="ph"><h3>Composition</h3><span class="cap">target counts</span></div><div id="corpus-bars"></div></div>
+      <div class="panel"><div class="ph"><h3>Provenance</h3></div>
+        <table class="mini-table"><tbody>
+          <tr><td>photos</td><td>Imagenette 160 px</td></tr>
+          <tr><td>textures</td><td>DTD r1.0.1</td></tr>
+          <tr><td>faces</td><td>LFW funneled</td></tr>
+          <tr><td>graphics</td><td>synthetic shapes / UI cards</td></tr>
+          <tr><td>text</td><td>synthetic glyph plates</td></tr>
+        </tbody></table>
+        <div class="cap" style="margin-top:10px">Preprocessing: shortest side 256, center crop 224, ImageNet mean/std. Thumbnails are 160 px and are stored with the artifact.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="instruments">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">03 · instruments</div><h2>Nine experiments, named before they were run.</h2></div><div class="aside">Every instrument has a null and a failure mode. The card register on the Experiments page is the authoritative list; this is the map.</div></div>
+    <div class="exp-list" id="instruments"></div>
+  </div>
+</section>
+
+<section class="band" id="stats">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">04 · statistics</div><h2>What the numbers mean.</h2></div><div class="aside">No p-hacking, no best-of-seeds. One seed, one split, pre-registered directions.</div></div>
+    <div class="grid g2">
+      <div class="panel"><div class="ph"><h3>Conventions</h3></div>
+        <ul class="plain">
+          <li><b>Probe.</b> Standardised features, ridge read-out, 80/20 stratified split; kNN is k=5 cosine.</li>
+          <li><b>Detect.</b> One-vs-rest AUC on held-out photos; a unit “detects” at AUC &gt; 0.75.</li>
+          <li><b>Causal.</b> Exact ablation changes the frozen probe margin; write effect is the drop. Surrogate is first-order, calibrated by Spearman against the exact sample.</li>
+          <li><b>Uncertainty.</b> Where a mean is reported, n is printed. No confidence interval is invented for a single deterministic run.</li>
+          <li><b>Status.</b> Supported / not supported / underpowered, computed from the artifact; no manual override.</li>
+        </ul>
+      </div>
+      <div class="panel"><div class="ph"><h3>Runtime</h3><span class="cap">stage ledger</span></div><div id="stages"></div>
+        <div class="cap" style="margin-top:10px">Wall-clock from the run ledger. GPU runs are on a single Kaggle GPU; timings are not a benchmark.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="limits">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">05 · limits</div><h2>The honest edges.</h2></div></div>
+    <div class="grid g2">
+      <div class="callout amber"><b>One checkpoint family.</b><br>DINOv2 ViT-L/14 base and +reg. No ViT-g, no distilled variants, no fine-tuned task heads. Conclusions are about these weights.</div>
+      <div class="callout amber"><b>One corpus.</b><br>1,095 images across five domains. It is broad enough to compare rungs, not broad enough to claim a general visual ontology.</div>
+      <div class="callout amber"><b>Patch grid.</b><br>16×16 tokens for a 224 px image. Every spatial claim is quantised to this grid; upsampled concept masks are flagged.</div>
+      <div class="callout amber"><b>Causal read-out.</b><br>The probe margin is a proxy for usefulness, not the model's own objective. A unit can matter to DINOv2 and not to this probe.</div>
+      <div class="callout amber"><b>Surrogate.</b><br>First-order effects miss interactions. Calibration is a rank correlation on a stratified sample, not a guarantee for every unit.</div>
+      <div class="callout amber"><b>Cross-rung.</b><br>CLIP and supervised ViT are optional poles. Missing poles are reported, never imputed.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="repro">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">06 · provenance</div><h2>Reproduce or audit.</h2></div><div class="aside">Hashes are of the artifact files, not of a git commit. The Kaggle kernel and the local package are the same code path.</div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>artifact</th><th>sha256</th><th class="num">bytes</th></tr></thead><tbody id="hashes"></tbody></table></div>
+    <div class="callout" style="margin-top:16px">Run: <code>python scripts/run_dino.py --config config/dino.json --out work --web web</code>. Smoke: add <code>--smoke</code>. The site is static; open <code>web/index.html</code> or serve the folder.</div>
+  </div>
+</section>
+</main>
+<footer data-va-foot></footer>
+<script src="assets/common.js"></script>
+<script src="assets/methods.js"></script>
+</body>
+</html>

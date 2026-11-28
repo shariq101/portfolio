@@ -1,0 +1,42 @@
+<div class="ch-body">
+
+<p class="epigraph">A lens is a claim about what a state is for, disguised as a claim about what it says.</p>
+
+<p>The logit lens applies the unembedding to an intermediate state. The tuned lens trains a small map per layer to predict the final distribution. Both answer the question "what does this state currently imply?", and the difference between them is one of the most instructive methodological disputes in the field.</p>
+
+<h2><span class="s">60.1</span> The logit lens</h2>
+
+<p>At layer <span class="mono">ℓ</span>, compute <span class="mono">softmax(W_U h_ℓ)</span> and read the top token. The method assumes the residual stream is in the unembedding's basis at every layer, which is true only if the model has learned to keep it there — and it has no reason to.</p>
+
+<p>Where it works, it works well: our induction reproduction reads the correct token 50.2% of the time at layer 1 and 100% at layer 2, which is exactly what the circuit predicts. Where it fails, it fails silently, producing confident nonsense from a state that is simply in a different basis.</p>
+
+<h2><span class="s">60.2</span> The tuned lens</h2>
+
+<p>The tuned lens fits an affine map <span class="mono">A_ℓ h_ℓ + b_ℓ</span> per layer to match the final distribution, trained by distillation. It removes the basis assumption by learning the translation, at the cost of introducing a new assumption: that the translation is learnable from data and does not itself change what the state means.</p>
+
+<p>The trade is honest in a way the logit lens is not. The tuned lens says: here is a probe for the final distribution; it is accurate, and accuracy is not faithfulness.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">0.502 → 1.0</span>
+  <p>The layer-1 to layer-2 jump in the copy model is the cleanest possible illustration: before composition, the state decodes to the answer half the time; after, always. A lens that reported 0.5 at layer 2 would be measuring the lens, not the model.</p>
+</div>
+
+<h2><span class="s">60.3</span> Disposition versus content</h2>
+
+<p>A lens reads what the state would cause if the rest of the network were removed. The Jacobian lens makes this explicit: it asks how a change in the state changes the output, which is a statement about disposition rather than content.</p>
+
+<p>The distinction matters for interpretability claims. "This state contains the answer" and "this state is disposed to produce the answer" are different claims, and only the second is what a causal account needs.</p>
+
+<h2><span class="s">60.4</span> What to report</h2>
+
+<p>Three things. The lens, stated. Its accuracy on held-out prompts. And a faithfulness check: does patching the lens's top token into the state change the output in the predicted direction? Without the third, a lens is a visualisation.</p>
+
+<h2><span class="s">60.5</span> Exercises</h2>
+<ol>
+  <li><b>Compare.</b> Logit and tuned lens on the same prompts. Where do they disagree?</li>
+  <li><b>Patch.</b> Patch the lens's prediction into the state. Does the output follow?</li>
+  <li><b>Basis.</b> Rotate the state by an orthogonal matrix. Does the logit lens survive?</li>
+</ol>
+
+</div>

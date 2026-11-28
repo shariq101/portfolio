@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Communities — neurons that are recruited together</title>
+<meta name="description" content="A co-recruitment graph over 8,243 topic-associated neurons, Leiden communities, domain enrichment, and the two nulls that show the groups are not density artefacts.">
+<link rel="stylesheet" href="assets/styles.css?v=3">
+<script src="assets/app.js?v=7"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="index.html">Neuron <span>Cartography</span></a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="map.html">The map</a>
+    <a href="topics.html">Topics</a>
+    <a href="graph.html">Communities</a>
+    <a href="causal.html">Causal tests</a>
+    <a href="polysemy.html">Polysemy</a>
+    <a href="scale.html">3B</a>
+    <a href="method.html">Method</a>
+  </nav>
+  <div class="progress" id="prog"></div>
+</header>
+
+<div class="hero" style="padding-bottom:0">
+  <div class="kicker">03 · co-recruitment</div>
+  <h1 style="max-width:min(24ch,100%)">Neurons that <em>keep showing up</em> together</h1>
+  <p class="dek">
+    An edge joins two neurons recruited by the same prompts more often than their own
+    popularity predicts. Each neuron keeps its ten strongest partners, Leiden partitions the
+    result, and two nulls decide whether a group is a group: random sets of the same size, and
+    shuffled edge weights.
+  </p>
+</div>
+
+<main>
+  <section class="bleed">
+    <div class="stats">
+      <div class="stat"><div class="k">Nodes</div><div class="v" id="gN">—</div><div class="u">topic-associated neurons</div></div>
+      <div class="stat"><div class="k">Edges</div><div class="v" id="gE">—</div><div class="u">10-NN co-recruitment</div></div>
+      <div class="stat"><div class="k">Communities</div><div class="v" id="gC">—</div><div class="u">after Jaccard dedup</div></div>
+      <div class="stat"><div class="k">Domain-enriched</div><div class="v teal" id="gD">—</div><div class="u">hypergeometric, 5% FDR</div></div>
+      <div class="stat"><div class="k">Coherence</div><div class="v" id="gCoh">—</div><div class="u">vs <span id="gCohNull">—</span> random sets</div></div>
+      <div class="stat"><div class="k">Modularity</div><div class="v" id="gMod">—</div><div class="u">vs <span id="gModNull">—</span> weight-shuffled</div></div>
+    </div>
+
+    <figure>
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">Fig. 1 · the co-recruitment graph</span>
+          <span class="figsub" id="graphSub">—</span></div>
+        <canvas id="net" aria-label="Force layout of 900 neurons, coloured by their associated domain"></canvas>
+        <div class="legend" id="domLegend"></div>
+      </div>
+      <figcaption><span class="meas">Fig. 1</span> Nodes are neurons (<span id="capShown">900</span> of the <span id="capTotal">8,243</span> shown,
+        the highest-degree ones), edges the strongest <span id="capEdges">4,000</span> co-recruitment links. Colour is the
+        domain of the neuron's strongest association. Geometry is a spring layout: proximity is
+        co-recruitment, not anatomical distance.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="secno">02 · what "community" is being claimed</div>
+    <h2>A group is a claim about co-recruitment, not about wiring</h2>
+    <p>
+      These neurons are not synaptically connected. Two MLP neurons in different layers never
+      talk to each other directly; they are both read by later layers. What the graph measures
+      is behavioural co-occurrence: prompts that recruit one tend to recruit the other. That is
+      a weaker object than a circuit, and it is the object the neuron-communities literature
+      actually discovers.
+    </p>
+    <p>
+      The test is whether the co-occurrence is more structured than the marginals allow. Under
+      independence, a pair with recruitment rates <span class="mono">p_i, p_j</span> should
+      co-occur <span class="mono">n p_i p_j</span> times. An edge needs a z-score of at least 10
+      against that expectation, at least 8 co-recruitments, and a Jaccard of 0.20 — the last
+      condition is what stops two globally popular neurons from being joined.
+    </p>
+  </section>
+
+  <section class="bleed">
+    <h2>Fig. 2 · the groups are tighter than chance</h2>
+    <div class="grid2">
+      <figure>
+        <div class="figcard">
+          <div class="fighead"><span class="figtitle">Coherence: observed vs random sets</span>
+            <span class="figsub">mean internal Jaccard</span></div>
+          <canvas id="coh" aria-label="Scatter of community coherence against the random-set null"></canvas>
+        </div>
+        <figcaption><span class="meas">Fig. 2a</span> Each point is a community. The vertical
+          distance above the diagonal is what the partition found that a same-sized random draw
+          did not.</figcaption>
+      </figure>
+      <figure>
+        <div class="figcard">
+          <div class="fighead"><span class="figtitle">Size distribution</span>
+            <span class="figsub" id="sizeSub">—</span></div>
+          <canvas id="sizes" aria-label="Histogram of community sizes"></canvas>
+        </div>
+        <figcaption><span class="meas">Fig. 2b</span> Communities are small: a median of <span id="capMedSize">a few dozen</span>
+          neurons out of <span data-fill="meta.d_mlp" data-fmt="int">4,864</span> per layer. Size is capped at 400 by the resolution sweep,
+          so the tail is a statement about the sweep, not about the model.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bleed">
+    <div class="secno">03 · the communities</div>
+    <h2>What each group answers to</h2>
+    <p style="max-width:var(--col)">
+      Domain enrichment is a hypergeometric test: does this community contain more of a domain's
+      top-50 associated neurons than a random set of its size? The <span class="mono">profile</span>
+      column is different and behavioural: the fraction of that domain's prompts on which at
+      least half the community is recruited at once. A group can be enriched without firing as a
+      unit; the profile says whether it does.
+    </p>
+    <div class="figcard">
+      <table class="data" id="commTable">
+        <thead><tr><th>community</th><th class="num">size</th><th class="num">layers</th>
+          <th>domain</th><th class="num">p</th><th class="num">coherence</th>
+          <th class="num">null</th><th class="num">fires as a unit</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="secno">04 · what this supports</div>
+    <h2>Groups exist; they are topic-shaped; they are not circuits</h2>
+    <p>
+      <b>Supported.</b> Co-recruitment is not explained by popularity (z ≥ 10), the partition is
+      more modular than all ten weight-shuffled draws — by <span id="cModGap">0.005</span>, which is small
+      (<span id="cMod">—</span> vs <span id="cModN">—</span>) — and community coherence is
+      <span id="cCoh">—</span> against <span id="cCohN">—</span> for random sets, with
+      <span id="cSig">—</span> of communities individually significant.
+    </p>
+    <p>
+      <b>Not supported.</b> That a community is a functional unit. Co-recruitment can arise from
+      two neurons reading the same input feature without either computing the same thing. That
+      question needs an intervention, and it is the next page.
+    </p>
+  </section>
+</main>
+
+<footer><p>Neuron Cartography · communities · all values from <span class="mono" data-bundle>data/bundle.json</span>.</p></footer>
+
+<script>
+(async () => {
+  const B = await boot('graph.html');
+  const G = B.graph, m = B.meta;
+  if (!G) { document.querySelector('main').innerHTML = '<p>Graph stage missing from bundle.</p>'; return; }
+  $('#gN').textContent = fmt(G.n_nodes_total, 0);
+  $('#gE').textContent = fmt(G.n_edges, 0);
+  $('#gC').textContent = fmt(G.n_communities ?? G.communities.length, 0);
+  $('#gD').textContent = fmt(G.n_enriched ?? G.communities.filter(c => c.domain_ok).length, 0);
+  $('#gCoh').textContent = fmt(G.coherence_summary.median, 2);
+  $('#gCohNull').textContent = fmt(G.coherence_summary.null_median, 2);
+  $('#gMod').textContent = G.modularity === null ? '—' : fmt(G.modularity, 3);
+  $('#gModNull').textContent = G.modularity_null ? fmt(G.modularity_null.mean, 3) : '—';
+  $('#cMod').textContent = G.modularity === null ? '—' : fmt(G.modularity, 3);
+  $('#cModN').textContent = G.modularity_null ? fmt(G.modularity_null.mean, 3) : '—';
+  $('#cCoh').textContent = fmt(G.coherence_summary.median, 2);
+  $('#cCohN').textContent = fmt(G.coherence_summary.null_median, 2);
+  $('#cSig').textContent = pct(G.coherence_summary.frac_significant, 0);
+
+  const nodes = G.nodes, links = G.edges;
+  $('#graphSub').textContent = `${nodes.length} shown of ${G.n_nodes_total.toLocaleString()} · ${links.length} edges`;
+  $('#capShown').textContent = fmt(nodes.length, 0);
+  $('#capTotal').textContent = fmt(G.n_nodes_total, 0);
+  $('#capEdges').textContent = fmt(links.length, 0);
+  $('#cModGap').textContent = (G.modularity != null && G.modularity_null)
+    ? fmt(G.modularity - G.modularity_null.mean, 3) : '—';
+
+  // legend: domains present among the shown nodes
+  const present = [...new Set(nodes.map(n => n.d).filter(Boolean))].sort();
+  $('#domLegend').innerHTML = present.slice(0, 12).map(d =>
+    `<span><i style="background:${domColor(d)}"></i>${domainShort(d)}</span>`).join('') +
+    (present.length > 12 ? `<span class="mono">+${present.length - 12} more</span>` : '');
+
+  // ---- spring layout
+  const idx = new Map(); nodes.forEach((n, i) => idx.set(n.m, i));
+  const L = links.map(([a, b, w]) => [idx.get(a), idx.get(b), w]).filter(l => l[0] !== undefined && l[1] !== undefined);
+  const N = nodes.length, X = new Float32Array(N), Y = new Float32Array(N);
+  const VX = new Float32Array(N), VY = new Float32Array(N);
+  const ga = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) { const r = 8 * Math.sqrt(i + 1); X[i] = r * Math.cos(i * ga); Y[i] = r * Math.sin(i * ga); }
+
+  const ITER = 150, REP = 900, CUT = 90 * 90;
+  for (let it = 0; it < ITER; it++) {
+    const cool = 1 - it / ITER;
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) {
+        let dx = X[i] - X[j], dy = Y[i] - Y[j];
+        let d2 = dx * dx + dy * dy;
+        if (d2 > CUT * 4) continue;
+        if (d2 < 0.01) { dx = 0.1; dy = 0.1; d2 = 0.02; }
+        const f = REP / d2 * cool, d = Math.sqrt(d2);
+        VX[i] += dx / d * f; VY[i] += dy / d * f;
+        VX[j] -= dx / d * f; VY[j] -= dy / d * f;
+      }
+    }
+    for (const [a, b, w] of L) {
+      const dx = X[b] - X[a], dy = Y[b] - Y[a], d = Math.hypot(dx, dy) || 1;
+      const f = (d - 16) * 0.012 * cool * (0.4 + w);
+      VX[a] += dx / d * f; VY[a] += dy / d * f;
+      VX[b] -= dx / d * f; VY[b] -= dy / d * f;
+    }
+    for (let i = 0; i < N; i++) {
+      VX[i] -= X[i] * 0.0022 * cool; VY[i] -= Y[i] * 0.0022 * cool;
+      X[i] += Math.max(-6, Math.min(6, VX[i])); Y[i] += Math.max(-6, Math.min(6, VY[i]));
+      VX[i] *= 0.82; VY[i] *= 0.82;
+    }
+  }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i < N; i++) { x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); y0 = Math.min(y0, Y[i]); y1 = Math.max(y1, Y[i]); }
+  const cv = $('#net'), s = setup(cv, 520);
+  const sc = Math.min((s.w - 24) / (x1 - x0), (s.h - 24) / (y1 - y0));
+  const px = i => 12 + (X[i] - x0) * sc, py = i => 12 + (Y[i] - y0) * sc;
+
+  s.ctx.strokeStyle = 'rgba(23,20,16,.10)'; s.ctx.lineWidth = 0.6;
+  for (const [a, b] of L) {
+    s.ctx.beginPath(); s.ctx.moveTo(px(a), py(a)); s.ctx.lineTo(px(b), py(b)); s.ctx.stroke();
+  }
+  const deg = nodes.map(n => n.deg);
+  const dmax = Math.max(...deg);
+  const pos = [];
+  nodes.forEach((n, i) => {
+    const r = 1.6 + 3.4 * Math.sqrt(n.deg / dmax);
+    s.ctx.beginPath(); s.ctx.arc(px(i), py(i), r, 0, Math.PI * 2);
+    s.ctx.fillStyle = n.d ? domColor(n.d) : '#9a8f80';
+    s.ctx.globalAlpha = 0.85; s.ctx.fill(); s.ctx.globalAlpha = 1;
+    pos.push([px(i), py(i), r]);
+  });
+
+  // hover: nearest node
+  const adj = new Map();
+  for (const [a, b] of L) {
+    if (!adj.has(a)) adj.set(a, new Set()); if (!adj.has(b)) adj.set(b, new Set());
+    adj.get(a).add(b); adj.get(b).add(a);
+  }
+  let hovered = -1;
+  cv.addEventListener('mousemove', ev => {
+    const b = cv.getBoundingClientRect();
+    const mx = ev.clientX - b.left, my = ev.clientY - b.top;
+    let best = -1, bd = 100;
+    pos.forEach(([x, y], i) => { const d2 = (x - mx) ** 2 + (y - my) ** 2; if (d2 < bd) { bd = d2; best = i; } });
+    if (best < 0) { hideTip(); hovered = -1; return; }
+    hovered = best;
+    const n = nodes[best];
+    showTip(ev, `<b>L${n.l} · n${n.n}</b><br>${n.d ? domainShort(n.d) : 'no domain'} · ratio ${n.r}×<br>degree ${n.deg}`);
+  });
+  cv.addEventListener('mouseleave', hideTip);
+
+  // ---- coherence scatter
+  const cs = $('#coh'), ss = setup(cs, 280);
+  const p = { l: 40, r: 12, t: 12, b: 30 };
+  const cs2 = G.communities;
+  const xm = Math.max(...cs2.map(c => Math.max(c.coherence, c.coherence_null))) * 1.1;
+  const SX = v => p.l + v / xm * (ss.w - p.l - p.r);
+  const SY = v => ss.h - p.b - v / xm * (ss.h - p.t - p.b);
+  axis(ss.ctx, p.l, ss.h - p.b, ss.w - p.r, p.t);
+  ss.ctx.save(); ss.ctx.setLineDash([4, 4]); ss.ctx.strokeStyle = RULE;
+  ss.ctx.beginPath(); ss.ctx.moveTo(SX(0), SY(0)); ss.ctx.lineTo(SX(xm), SY(xm)); ss.ctx.stroke(); ss.ctx.restore();
+  cs2.forEach(c => {
+    ss.ctx.beginPath(); ss.ctx.arc(SX(c.coherence_null), SY(c.coherence), 2.4 + Math.sqrt(c.size) / 5, 0, Math.PI * 2);
+    ss.ctx.fillStyle = c.domain_ok ? domColor(c.domain) : 'rgba(154,143,128,.5)';
+    ss.ctx.globalAlpha = .8; ss.ctx.fill(); ss.ctx.globalAlpha = 1;
+  });
+  label(ss.ctx, 'random set', 6, p.t + 6, { size: 9.5, mono: true });
+  label(ss.ctx, 'observed community', ss.w - p.r, ss.h - 6, { align: 'right', size: 9.5, mono: true });
+
+  // ---- size histogram
+  const zs = $('#sizes'), zz = setup(zs, 280);
+  const sizes = cs2.map(c => c.size);
+  $('#sizeSub').textContent = `median ${median(sizes)} · max ${Math.max(...sizes)}`;
+  $('#capMedSize').textContent = `${median(sizes)}`;
+  histogram(zz.ctx, sizes, 34, 14, zz.w - 46, zz.h - 44, { bins: 18, color: TEAL, lo: 0, hi: Math.max(...sizes) });
+  axis(zz.ctx, 34, zz.h - 30, zz.w - 12, 14);
+  label(zz.ctx, 'community size', zz.w - 12, zz.h - 12, { align: 'right', size: 9.5, mono: true });
+
+  // ---- table
+  const tb = $('#commTable tbody');
+  [...cs2].sort((a, b) => b.size - a.size).slice(0, 16).forEach(c => {
+    const unit = c.profile ? (c.profile[c.domain] || 0) : 0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono">${c.id}</td><td class="num">${c.size}</td>
+      <td class="num">${c.n_layers}</td>
+      <td><span class="chip" style="border-color:${domColor(c.domain)};color:${domColor(c.domain)}">${domainShort(c.domain)}</span></td>
+      <td class="num">${c.domain_p < 1e-6 ? c.domain_p.toExponential(1) : c.domain_p.toFixed(4)}</td>
+      <td class="num">${c.coherence.toFixed(2)}</td><td class="num">${c.coherence_null.toFixed(2)}</td>
+      <td class="num">${(100 * unit).toFixed(0)}%</td>`;
+    tb.appendChild(tr);
+  });
+})();
+function median(a) { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; }
+</script>
+</body>
+</html>

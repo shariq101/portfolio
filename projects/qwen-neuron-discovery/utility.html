@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utility — Neuron Function Atlas</title>
+<meta name="description" content="Session 5 of the Qwen2.5-3B neuron study: steering from verified neurons against a random-direction control, unlearning one fact with five ablated neurons, and pruning 30% of the network by attribution score.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="utility">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 25 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">3B · session 5</span>
+      <p>Three arms, each with a size-matched random control: steering from verified neurons, unlearning one fact, pruning 30% by score.</p>
+      <p>No arm is reported without its control. Where an arm could not run, the page says so.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">12 · utility (E8.1 – E8.3)</p>
+      <h1>Does the record change behaviour?</h1>
+      <p class="lede">The rest of the programme measures what neurons <em>are</em>. This stage asks whether the same records let you do something: push a verified neuron and see its claimed behaviour move, delete a fact with five neurons and keep the model intact, or drop 30% of the network and lose almost nothing. The gate is one line — a utility result without a matched random control is not reported.</p>
+
+      <div class="note-box blue">
+        <div class="h">How to read the controls</div>
+        <p><b>Random neuron</b> — same layer, same clamp magnitude, a neuron picked at random. This is the control the protocol's decision rule names.</p>
+        <p><b>Lens-matched neuron</b> — the neuron in that layer whose write direction already points along the answer token's unembedding direction. A clamp that only works because it pushes the right way in residual space fails this one.</p>
+        <p><b>Suppression</b> — the share of the fact's logit margin removed by ablating its five top-attributed neurons. <b>General loss Δ</b> is the same ablation's cost on held-out text.</p>
+      </div>
+
+      <div class="stats" id="util-head" aria-label="Headline numbers"></div>
+
+      <h2>1 · Steering from a verified neuron</h2>
+      <p>Each panel is one neuron the causal stage verified: the task metric as the neuron is clamped up and down at four doses (±0.5, 1, 2, 4 sd), with the same clamp applied to its two controls. The verified neuron's curve should leave the controls behind over the doses where it is claimed to act.</p>
+      <div id="util-steer" class="steer-grid"></div>
+
+      <h2>2 · Unlearning one fact</h2>
+      <p>Five neurons, chosen by the fact's own margin gradient, ablated together. The question is not whether the fact can be removed — it is whether it can be removed without collateral damage, which is what the loss and capability columns are for.</p>
+      <div id="util-unlearn"></div>
+
+      <h2>3 · Pruning 30%</h2>
+      <p>Three arms at the same rate: lowest attribution score, random, and lowest weight magnitude. A claim that "low attribution means low importance" holds only if the score arm beats random at the same rate.</p>
+      <div class="chart" id="util-prune"></div>
+
+      <h2>4 · Not run</h2>
+      <ul id="util-notrun" class="plain"></ul>
+      <p class="caption">Numbers behind this page: <a href="data/utility.json">data/utility.json</a>; the prose record is in <a href="data/RESULTS.md">RESULTS.md</a> and the run trail in <a href="ledger.html">Ledger</a>.</p>
+
+      <footer class="pfoot">
+        <p>Generated by <code>experiments/build.py</code> from <code>results/run5/utility/*.json</code>. No number on this page is typed by hand.</p>
+        <p><a href="diff.html">← Session 4 — what instruction tuning changed</a></p>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/utility.js"></script>
+</body>
+</html>

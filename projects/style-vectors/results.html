@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results — Style Vectors</title>
+<meta name="description" content="Measured stylometry, few-shot curves, geometry, generation, steering, interpolation, openings falsification and population scaling.">
+<link rel="stylesheet" href="assets/style.css?v=15">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="glyph"></span> Style Vectors</a>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="theory.html">Theory</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="results.html" aria-current="page">Results</a>
+      <a href="methods.html">Methods</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main>
+
+<section id="summary">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">Results · 01</div>
+      <h2>What came out.</h2>
+      <p>
+        One run, <span data-fill="meta.n_players">—</span> players,
+        <span data-fill="meta.n_positions">—</span> positions, one GPU session. Every figure
+        below is drawn from the exported bundle; a missing key would render as a dash rather
+        than a plausible number.
+      </p>
+    </div>
+    <div class="statrow">
+      <div><div class="k">routing entropy</div><div class="v"><span data-fill="routing.entropy_normalised_mean">—</span></div><div class="s">1.00 = no specialisation</div></div>
+      <div><div class="k">top-1 stylometry</div><div class="v"><span data-fill="sty.seen.acc_pct">—</span>%</div><div class="s">chance <span data-fill="sty.seen.chance_pct">—</span>%</div></div>
+      <div><div class="k">within-player cosine</div><div class="v"><span data-fill="geometry.within_mean">—</span></div><div class="s">across <span data-fill="geometry.across_mean">—</span></div></div>
+      <div><div class="k">exact move</div><div class="v"><span data-fill="gen.mhr_acc_pct">—</span>%</div><div class="s">base <span data-fill="gen.base_acc_pct">—</span>%</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="stylometry">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">04 · Experiment 1</div>
+      <h2>Who is moving?</h2>
+
+      <p>
+        Behavioural stylometry asks a deceptively simple question: given a set of games,
+        which person played them? The paper’s protocol is elegant because it reuses the
+        generative machinery. Fit a fresh style vector to a query set by routing-only
+        fine-tuning, then compare that vector to every row of the routing matrix by
+        cosine similarity. The nearest row is the predicted identity. No per-player model
+        is run over the query set, so the cost grows with the size of the bank, not with
+        the product of bank and query.
+      </p>
+
+      <p>
+        We ran this on all <span data-fill="meta.n_seen">—</span> seen players. For each,
+        a query vector was fit from held-out games only
+        (<span data-fill="sty.query_positions">—</span> positions on average) and matched
+        against the bank. Top-1 accuracy is
+        <b><span data-fill="sty.seen.acc_pct">—</span>%</b> against a chance rate of
+        <span data-fill="sty.seen.chance_pct">—</span>% — a
+        <span data-fill="sty.seen.lift">—</span>× lift.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Identification accuracy vs. population size</div>
+            <div class="fig-sub">Top-1, query-fitted vector vs. routing matrix · mean of 30 random sub-banks</div>
+          </div>
+          <div class="legend">
+            <span><i class="dot teal"></i> this replication</span>
+            <span><i class="dot gold"></i> paper (47,864 players)</span>
+            <span><i class="dot rule"></i> chance</span>
+          </div>
+        </div>
+        <div class="fig-body" id="sty-curve"></div>
+        <div class="fig-foot">
+          <span>chance = 1/U · error bars are 95% bootstrap over players</span>
+          <span id="sty-foot">—</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 4</span>
+        Accuracy falls as the bank grows, but slowly: from
+        <span data-fill="sty.curve_first">—</span>% at
+        <span data-fill="sty.curve_first_u">—</span> players to
+        <span data-fill="sty.seen.acc_pct">—</span>% at
+        <span data-fill="meta.n_seen">—</span>. The paper’s own scaling result
+        (94.4% over 47,864 players) is plotted as a single reference point, not a curve:
+        our population and model are smaller, so the comparison is directional.
+        Chance is invisible at this scale, which is the point.
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>
+        Two checks make this credible rather than lucky. First, a per-band breakdown:
+        accuracy in the weakest and strongest rating quartiles is
+        <span data-fill="sty.band_low">—</span>% and
+        <span data-fill="sty.band_high">—</span>%. The model is not simply recovering
+        strength. Second, the failures are informative. The pairs below are the
+        lowest-similarity misses: cases where the true vector and the chosen vector are
+        genuinely close, not random errors.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">The hardest confusions</div>
+            <div class="fig-sub">Misses ranked by cosine similarity between query and the wrongly chosen row</div>
+          </div>
+          <div class="fig-sub" id="conf-foot">—</div>
+        </div>
+        <div class="fig-body" id="confusions"></div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 5</span>
+        Each card is a real confusion: a query from one player matched to another. The
+        numbers are cosine similarities. High-similarity misses suggest the bank contains
+        genuinely neighbouring styles — the expected failure mode of a method that
+        compresses a person into
+        <span data-fill="config.style_dim">—</span> numbers, and the same one the paper
+        reports as accuracy degrading gently with population size.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<section id="fewshot">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">05 · Experiment 2</div>
+      <h2>How few games is a person?</h2>
+
+      <p>
+        If a style vector needs thousands of games, it is a research object. If it needs
+        tens, it is a product. The paper’s Figure 11 reports that a few dozen games
+        already produce a vector close to one trained on 10,000. We test the same
+        question with a harsher metric: not cosine to a reference vector, but whether the
+        vector can still pick the right person out of
+        <span data-fill="fewshot.ident_n">—</span>.
+      </p>
+
+      <p>
+        For each of <span data-fill="fewshot.n_players">—</span> players we fit a
+        reference vector from <span class="mono">k</span> training positions, then match
+        their held-out query vector against the other reference vectors. At
+        <span class="mono">k = <span data-fill="fewshot.k_first">—</span></span> the
+        accuracy is <span data-fill="fewshot.acc_first_pct">—</span>%; at
+        <span class="mono">k = <span data-fill="fewshot.k_last">—</span></span> it is
+        <span data-fill="fewshot.acc_last_pct">—</span>%. The cosine to the player’s
+        fine-tuned row rises from <span data-fill="fewshot.cos_first">—</span> to
+        <span data-fill="fewshot.cos_last">—</span>.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Few-shot identification and vector agreement</div>
+            <div class="fig-sub">x: reference positions used to fit a style vector (log scale)</div>
+          </div>
+          <div class="legend">
+            <span><i class="dot teal"></i> top-1 identification</span>
+            <span><i class="dot rust"></i> cosine to fine-tuned vector</span>
+            <span><i class="dot rule"></i> chance</span>
+          </div>
+        </div>
+        <div class="fig-body" id="fewshot-fig"></div>
+        <div class="fig-foot">
+          <span>two y-axes: accuracy (%), cosine (0–1)</span>
+          <span id="fewshot-foot">—</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 6</span>
+        Both curves flatten well before the largest budget, which is the practical claim:
+        the marginal value of a game falls sharply after a few dozen. The remaining gap
+        between query and fine-tuned vectors is the cost of never training on the person
+        — and it is where stylometry errors come from.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<section id="geometry">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">06 · Experiment 3</div>
+      <h2>Does the space mean anything?</h2>
+
+      <p>
+        A vector that identifies a person could still be an identity code rather than a
+        description of behaviour — a fingerprint, not a style. The paper’s consistency
+        test distinguishes the two: split one player’s games into disjoint subsets, fit a
+        vector on each, and compare. If style is a property of the person, vectors from
+        the same person should be more similar to each other than to vectors from
+        different people.
+      </p>
+
+      <p>
+        They are. Within-player pairs average <b><span data-fill="geometry.within_mean">—</span></b>
+        cosine; across-player pairs average
+        <span data-fill="geometry.across_mean">—</span>. The separation is
+        <span data-fill="geometry.auc">—</span> AUC with a Cohen’s d of
+        <span data-fill="geometry.cohens_d">—</span>. This is the same qualitative result
+        as the paper’s Figure 3, on a much smaller population and a different network.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Within-player vs. across-player similarity</div>
+            <div class="fig-sub">Cosine between independently fitted style vectors · 4 disjoint splits × <span data-fill="geometry.n_players">—</span> players</div>
+          </div>
+          <div class="legend">
+            <span><i class="dot teal"></i> same player</span>
+            <span><i class="dot rust"></i> different players</span>
+          </div>
+        </div>
+        <div class="fig-body" id="geom-fig"></div>
+        <div class="fig-foot">
+          <span id="geom-foot">—</span>
+          <span>AUC <span data-fill="geometry.auc">—</span></span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 7</span>
+        Overlap is the honest part of this figure: a substantial minority of
+        cross-player pairs are as similar as same-player pairs. Style vectors are
+        person-specific, not person-unique.
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <h3>The atlas</h3>
+      <p>
+        Projecting all <span data-fill="meta.n_seen">—</span> rows onto their first two
+        principal components explains
+        <span data-fill="atlas.explained_pct">—</span>% of variance. The map is a
+        projection of routing parameters, not a behavioural embedding, so proximity
+        should be read as “similar routing recipe”, nothing stronger. Colour by rating to
+        ask whether strength organises the space; colour by a behavioural attribute to
+        ask whether interpretable properties do.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Style-space atlas</div>
+            <div class="fig-sub">PCA of the routing matrix · hover to inspect, click to pin</div>
+          </div>
+          <div class="controls" role="group" aria-label="Colour mode">
+            <button class="btn on" data-atlas-color="rating" aria-pressed="true">Rating</button>
+            <button class="btn" data-atlas-color="material" aria-pressed="false">Material</button>
+            <button class="btn" data-atlas-color="king_pressure" aria-pressed="false">King pressure</button>
+            <button class="btn" data-atlas-color="mobility" aria-pressed="false">Mobility</button>
+          </div>
+        </div>
+        <div class="fig-body atlas-wrap">
+          <div id="atlas"></div>
+          <aside class="atlas-detail" id="atlas-detail">
+            <div class="id">—</div>
+            <div class="r">hover a point</div>
+            <p class="small" style="margin-top:12px">Each point is one player’s 64-dimensional routing row, reduced to two dimensions. Axis units are arbitrary; the projection is fit on all 180 rows at once.</p>
+          </aside>
+        </div>
+        <div class="fig-foot">
+          <span>PC1 <span data-fill="atlas.var1_pct">—</span>% · PC2 <span data-fill="atlas.var2_pct">—</span>%</span>
+          <span>colour legends are percentile ranks, not absolute units</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 8</span>
+        If rating dominated the geometry, colour would form smooth gradients across the
+        map. It does not: the space is organised by something else. The linear probes
+        below quantify that.
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>
+        We also ask the blunt version of the question: how much of a measured behavioural
+        profile can a linear map read out of
+        <span data-fill="config.style_dim">—</span> numbers? Cross-validated
+        <span class="mono">R²</span> is <span data-fill="probe.rating">—</span> for
+        rating and <span data-fill="probe.best_attr">—</span> for
+        <span data-fill="probe.best_attr_name">—</span>, the best-predicted attribute.
+        Style vectors carry behaviour, not only identity — but the read-out is partial,
+        and we report every attribute rather than the best one.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Linear read-out from style vector</div>
+            <div class="fig-sub">5-fold cross-validated R² · ridge, λ = 1</div>
+          </div>
+        </div>
+        <div class="fig-body" id="probe-fig"></div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 9</span>
+        A positive R² means the routing row contains linear information about how the
+        player’s chosen moves change six transparent board quantities. Values near zero
+        would mean the vector encodes identity without interpretable behaviour; the
+        pattern here is mixed, which is the interesting result.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<section id="generation">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">07 · Experiment 4</div>
+      <h2>Can it play the person?</h2>
+
+      <p>
+        Stylometry only needs a vector that is close to the right vector. Generation is
+        stricter: conditioned on a player’s row, the network must predict their next move
+        on positions it has never seen. Against the unconditioned base model, per-player
+        conditioning raises exact-move accuracy from
+        <span data-fill="gen.base_acc_pct">—</span>% to
+        <b><span data-fill="gen.mhr_acc_pct">—</span>%</b>, averaged over
+        <span data-fill="meta.n_players">—</span> players, with a per-player range of
+        <span data-fill="gen.min_pct">—</span>–<span data-fill="gen.max_pct">—</span>%.
+      </p>
+
+      <p>
+        That comparison is almost too easy, because the base model is deliberately
+        person-blind. The paper’s stronger baseline is a separate fully fine-tuned model
+        per person. We ran that for eight players at matched data: full fine-tuning
+        reaches <span data-fill="fullft.fullft_acc_pct">—</span>%, while the shared
+        adapter model with a
+        <span data-fill="config.style_dim">—</span>-parameter row reaches
+        <span data-fill="fullft.mhr_acc_pct">—</span>% on the same test positions. The
+        full model stores <span data-fill="fullft.params">—</span> parameters per person;
+        ours stores <span data-fill="config.style_dim">—</span>.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Exact-move accuracy, three conditions</div>
+            <div class="fig-sub">Same held-out positions · illegal moves masked · promotions exact</div>
+          </div>
+        </div>
+        <div class="fig-body" id="gen-fig"></div>
+        <div class="fig-foot">
+          <span id="gen-foot">—</span>
+          <span>chance ≈ 1 / mean legal moves ≈ 0.03%</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 10</span>
+        The shared model closes most of the gap to per-person fine-tuning while storing
+        three orders of magnitude fewer person-specific parameters. This is the paper’s
+        central efficiency claim, reproduced at small scale; the absolute accuracies are
+        not comparable to the paper’s because the network and action space differ.
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <h3>The compute ledger</h3>
+      <p>
+        The paper’s argument is economic as much as scientific: individual fine-tuning
+        costs roughly 20 A100-minutes per player, while the shared model costs about
+        12–13 A100-seconds. On one GPU we cannot reproduce A100-hours, but we can report
+        the same quantities: wall-clock for the shared model, wall-clock per
+        full-fine-tuned player, and parameter counts.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div class="fig-title">Measured cost</div>
+          <div class="fig-sub"><span data-fill="meta.hardware">one device</span> · single session · <span data-fill="meta.device">—</span> backend</div>
+        </div>
+        <div class="fig-body" id="compute-table"></div>
+      </div>
+      <figcaption>
+        <span class="measure">Table 2</span>
+        Wall-clock from the actual run. The per-player cost of the shared model is total
+        fine-tuning time divided by the number of routed players; it includes adapter
+        training, which is shared and would not be repeated for a new person. New-person
+        cost is routing-only fitting alone.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<section id="steering">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">08 · Experiment 5</div>
+      <h2>Editing a player.</h2>
+
+      <p>
+        The strongest claim in the paper is that style vectors are not just descriptive:
+        they can be combined and steered. Two operations are testable here. The first is
+        <b>interpolation</b>: take a weaker and a stronger player, mix their rows as
+        <span class="mono">(1−λ)u<sub>weak</sub> + λu<sub>strong</sub></span>, and ask
+        whether the resulting player’s strength moves monotonically. The second is
+        <b>steering</b>: identify players who score high on an interpretable attribute,
+        average their rows, subtract the population mean, and add that direction to
+        other players.
+      </p>
+
+      <p>
+        Our attributes are six transparent board evaluators, not Stockfish: material
+        swing, pressure on the enemy king, pawn advancement, central control, mobility
+        change, and piece activity. We measure each as the mean before–after change
+        caused by the moves a style vector chooses on a fixed probe set of
+        <span data-fill="probe.n">—</span> positions — the same probe set for every
+        player.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Interpolation: style between two players</div>
+            <div class="fig-sub">Move the slider to sample the path from the weaker to the stronger player</div>
+          </div>
+          <div class="legend">
+            <span><i class="dot teal"></i> measured profile of the interpolated vector</span>
+            <span><i class="dot rust"></i> endpoint profiles</span>
+          </div>
+        </div>
+        <div class="fig-body split">
+          <div id="interp-profile"></div>
+          <div>
+            <div id="interp-wr"></div>
+            <div class="controls" style="margin-top:10px">
+              <label class="small" for="lam" style="flex:0 0 auto">λ</label>
+              <input id="lam" type="range" min="0" max="100" value="50" aria-label="Interpolation weight">
+              <span class="pill mono" id="lam-val">0.50</span>
+            </div>
+            <div class="small" id="interp-caption" style="margin-top:8px"></div>
+          </div>
+        </div>
+        <div class="fig-foot">
+          <span id="interp-foot">—</span>
+          <span>6 games per point · greedy-ish sampling · 140-ply cap</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 11</span>
+        The left panel is the interpolated vector’s measured attribute profile on the
+        fixed probe set; the right panel is its measured win rate against the stronger
+        endpoint. A flat profile means the two players differ in ways these six
+        evaluators cannot see; a rising win rate means interpolation is moving skill, not
+        just noise. We plot every pair, not only the clean ones.
+      </figcaption>
+    </figure>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Steering along an interpretable attribute</div>
+            <div class="fig-sub">Algorithm 1 of the paper, applied to six board evaluators</div>
+          </div>
+          <div class="controls" role="group" aria-label="Attribute">
+            <button class="btn on" data-steer="king_pressure" aria-pressed="true">King pressure</button>
+            <button class="btn" data-steer="material" aria-pressed="false">Material</button>
+            <button class="btn" data-steer="pawn_advance" aria-pressed="false">Pawns</button>
+            <button class="btn" data-steer="centre" aria-pressed="false">Centre</button>
+            <button class="btn" data-steer="mobility" aria-pressed="false">Mobility</button>
+            <button class="btn" data-steer="activity" aria-pressed="false">Activity</button>
+          </div>
+        </div>
+        <div class="fig-body split">
+          <div>
+            <div class="bars" id="steer-bars"></div>
+            <div class="small" style="margin-top:10px" id="steer-note">—</div>
+          </div>
+          <div>
+            <div class="small" style="margin-bottom:8px">Mean shift (std units) across
+              <span data-fill="steering.n_eval">—</span> held-out players · rows: attribute steered, columns: attribute measured</div>
+            <div class="matrix" id="steer-matrix" role="img" aria-label="Steering spillover matrix"></div>
+          </div>
+        </div>
+        <div class="fig-foot">
+          <span>β = 1.0 shown · deltas computed from the top-k players on each attribute</span>
+          <span id="steer-foot">—</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 12</span>
+        Diagonal cells are the intended effect; off-diagonal cells are spillover. The
+        paper reports a large target shift with “modest impact on other attributes”; the
+        matrix is how that sentence should be checked.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<section id="falsify">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">09 · Falsification</div>
+      <h2>Could this just be openings?</h2>
+
+      <p>
+        The paper’s appendix raises the sharpest threat to chess stylometry: a player’s
+        opening repertoire may do most of the identifying, because the first fifteen
+        moves repeat across hundreds of games. If so, “style” is memory of a repertoire,
+        not a model of how someone plays. The appendix notes the concern but does not run
+        the experiment.
+      </p>
+
+      <p>
+        We ran it. Query vectors were refit twice — once using only positions up to ply
+        <span class="mono">24</span>, once using only positions after it — and evaluated
+        against the same bank. Opening-only accuracy is
+        <span data-fill="openings.opening_pct">—</span>%; middlegame-only is
+        <span data-fill="openings.mid_pct">—</span>%; all positions give
+        <span data-fill="openings.all_pct">—</span>%.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Where identity lives</div>
+            <div class="fig-sub">Same bank, same query games, different position subsets · n = <span data-fill="openings.n_players">—</span> players</div>
+          </div>
+        </div>
+        <div class="fig-body" id="open-fig"></div>
+        <div class="fig-foot">
+          <span id="open-foot">—</span>
+          <span>chance = 1 / <span data-fill="meta.n_seen">—</span></span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 13</span>
+        This is the figure that could have embarrassed the whole essay. If middlegame-only
+        accuracy had collapsed to chance, the style vectors would be repertoire detectors.
+        The measured gap says how much of the signal survives without the opening.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="scaling">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">Results · 08</div>
+      <h2>Does it survive a bigger population?</h2>
+      <p>
+        The paper reports 94.4% identification over 47,864 players. We cannot approach that
+        population, but we can measure the slope: re-score the same query and bank vectors against
+        random sub-banks of 20 to <span data-fill="meta.n_seen">—</span> players. This is a
+        closed-set re-scoring, so it isolates population size from everything else.
+      </p>
+    </div>
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Identification vs. bank size</div>
+            <div class="fig-sub">Same vectors, random sub-banks · 400 draws per point</div>
+          </div>
+        </div>
+        <div class="fig-body" id="scaling-fig"></div>
+        <div class="fig-foot"><span id="scaling-foot">—</span><span>chance = 1 / n</span></div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 14</span>
+        A curve that falls slowly means the space stays separable as the population grows; a
+        collapse toward chance means identification was riding on a handful of unusual players.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="game">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">Results · 09</div>
+      <h2>Watch it play.</h2>
+      <p>
+        One game, no script: white is conditioned on
+        <span data-fill="game.white.id">—</span> (rating
+        <span data-fill="game.white.rating">—</span>), black on
+        <span data-fill="game.black.id">—</span> (rating
+        <span data-fill="game.black.rating">—</span>), and every move is sampled from the
+        top three of that player's policy on the position in front of it. The frames are the
+        positions that actually occurred; the highlighted squares are the move just played.
+      </p>
+      <p class="small" style="color:var(--muted)">
+        What this shows is the model's own level, not the players' — a 4-million-parameter
+        network trained on <span data-fill="meta.n_positions">—</span> positions plays far
+        below a 2,600-rated human. Style conditioning changes <em>which</em> moves are chosen;
+        it cannot supply strength the base model does not have.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Style-conditioned self-play</div>
+            <div class="fig-sub"><span data-fill="game.plies">—</span> plies · sampled from the top-3 · <span data-fill="game.result">—</span></div>
+          </div>
+        </div>
+        <div class="fig-body gifwrap">
+          <img src="assets/game.gif" alt="An animated chess game played by two style vectors, one move per frame">
+        </div>
+        <div class="fig-foot">
+          <span>one frame per ply · 420 ms per frame · final position held</span>
+          <span>generated by experiments/make_gif.py</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 15</span>
+        A style vector is a routing row; this is what that row looks like when it is asked to
+        play. The game is unfinished at the ply cap and adjudicated on material elsewhere —
+        included because a reader should see the model move, not only its accuracy.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <div class="prose">
+      <p class="small" style="color:var(--muted)">Next: how all of it was produced, and what it cannot say.</p>
+    </div>
+    
+<nav class="pager" aria-label="Page">
+  <a href="experiments.html"><span>Previous</span>Experiments</a>
+  <a href="methods.html" style="text-align:right"><span>Next</span>Methods</a>
+</nav>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand" style="margin-bottom:8px"><span class="glyph"></span> Style Vectors</div>
+      <div>A scaled replication of arXiv:2502.14998 · built <span data-build-date>2026</span></div>
+    </div>
+    <div style="max-width:38ch">
+      Every figure is drawn from one JSON bundle written by the experiment pipeline.
+      No number on these pages is hand-entered.
+    </div>
+  </div>
+</footer>
+
+<div class="hovercard" id="hovercard" role="status" aria-live="polite"></div>
+
+<dialog class="lightbox" id="lightbox">
+  <button class="lb-close" aria-label="Close">×</button>
+  <div class="lb-body" id="lb-body"></div>
+</dialog>
+
+<script src="assets/app.js?v=15"></script>
+</body>
+</html>

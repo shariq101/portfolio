@@ -1,0 +1,42 @@
+<div class="ch-body">
+
+<p class="epigraph">A direction that works is not a representation that explains.</p>
+
+<p>Steering is the most reproducible applied result in interpretability: add a vector, change a behaviour. This case study takes it apart — what the vector is, why it works, and what its success does not tell you about the model.</p>
+
+<h2><span class="s">54.1</span> Three ways to get a direction</h2>
+
+<p><b>Difference of means.</b> Average activations on positive and negative examples, subtract. <b>Probe weights.</b> Fit a linear classifier and use its normal vector. <b>Optimisation.</b> Search for a vector that maximises a behavioural score.</p>
+
+<p>The three often agree, which is evidence that a real direction exists. They can also disagree, which is evidence that the behaviour is not one-dimensional. Reporting which method produced the vector is therefore part of the result.</p>
+
+<h2><span class="s">54.2</span> Why it works</h2>
+
+<p>If a behaviour is gated by a linear readout, then moving the state along the gate's normal changes the readout monotonically. That is the whole mechanism, and it explains the two main findings: the effect is smooth in the coefficient, and it saturates when the gate is fully open or closed.</p>
+
+<p>It also explains the failure: a gate is not a concept. Steering "refusal" moves the refusal gate, and any computation that shares the gate moves with it.</p>
+
+<h2><span class="s">54.3</span> Measuring specificity</h2>
+
+<p>The right experiment is a matrix: apply the vector at several strengths, and measure several behaviours. A good steering vector moves its target and leaves the rest flat. A bad one moves everything, which means it is a norm or a generic direction rather than a concept.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">0.705 → 0.709</span>
+  <p>In the probe experiment, removing the probe direction from the residual stream changed task accuracy by 0.004. That is the specificity result in its negative form: a direction can be highly decodable and have almost no causal effect on the task. Steering vectors face the same test in the positive direction.</p>
+</div>
+
+<h2><span class="s">54.4</span> What steering does not show</h2>
+
+<p>It does not show that the model represents the concept as a direction. A working intervention is evidence of <b>linear controllability</b>: there exists a direction whose addition changes the output in the intended way. The model might represent the concept nonlinearly and the vector might be exploiting a downstream linearisation.</p>
+
+<p>The distinction matters for safety claims. "We can steer honesty" is a claim about control; "the model represents honesty as a direction" is a claim about mechanism. Only the first follows from the experiment.</p>
+
+<h2><span class="s">54.5</span> Exercises</h2>
+<ol>
+  <li><b>Three methods.</b> Compute a direction three ways. How similar are they?</li>
+  <li><b>Specificity.</b> Build the strength × behaviour matrix. Where do off-target effects appear?</li>
+  <li><b>Saturation.</b> Sweep the coefficient. Is the response monotone, and where does it saturate?</li>
+</ol>
+
+</div>

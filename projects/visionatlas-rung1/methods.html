@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methods &amp; limits · VisionAtlas R1</title>
+<link rel="stylesheet" href="./assets/style.css?v=10">
+</head>
+<body>
+<aside class="rail">
+  <a class="brand" href="./">
+    <span class="mark">VisionAtlas · rung 1 of 6</span>
+    <span class="name">VisionAtlas</span>
+    <span class="sub">torchvision AlexNet · 10,344 units</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="./" data-page="index"><span class="n">00</span>Overview</a>
+    <a href="./census.html" data-page="census"><span class="n">01</span>Census</a>
+    <a href="./atlas.html" data-page="atlas"><span class="n">02</span>Atlas</a>
+    <a href="./visuals.html" data-page="visuals"><span class="n">03</span>Visuals</a>
+    <a href="./companion.html" data-page="companion"><span class="n">04</span>Companion A1–A5</a>
+    <a href="./frontier.html" data-page="frontier"><span class="n">05</span>Frontier pass</a>
+    <a href="./methods.html" data-page="methods"><span class="n">06</span>Methods &amp; limits</a>
+    <a href="./erf.html" data-page="erf"><span class="n">07</span>ERF lab</a>
+    <a href="./neurons.html" data-page="neurons"><span class="n">08</span>Neurons</a>
+  </nav>
+  <div class="rail-foot">
+    <span class="tag">AlexNet · IMAGENET1K_V1</span>
+    <p>61,100,840 parameters · 1,152 conv maps · 8,192 hidden FC units.</p>
+    <p>Every figure is read from an artifact in the repository.</p>
+  </div>
+</aside>
+
+<main class="wrap" style="padding-top:48px;max-width:980px">
+  <div class="eyebrow">Protocol</div>
+  <h1 style="font-size:clamp(30px,4vw,48px)">How every number was made.</h1>
+  <p class="lede" style="margin-top:18px">The full pass is reproducible from the pinned config and the corpus bundle. This page records the protocol, the provenance chain, every correction made after publication, and the things that did not work.</p>
+
+  <section style="padding:44px 0 0;border:0">
+    <h2>1 · Model and variant</h2>
+    <p class="muted">torchvision <code>alexnet(weights=IMAGENET1K_V1)</code>, 61,100,840 parameters, eight weight layers, eval mode everywhere, dropout inactive. The deployed graph is <b>not</b> the 2012 description: 64/192/384/256/256 channels, no local response normalisation, no two-GPU grouping. Architecture record hash <code>fdb4fbb93c569d34e05713e106bd6d6737de961b094628b8ac25c3ef6db1dd5c</code>. Every cross-reference to published AlexNet visualisations is classified in A1 as method-level only.</p>
+    <div class="note"><b>Cross-version check.</b> The original pass ran under torchvision 0.29.2+cpu. The frontier pass runs under torch 2.3.0 / torchvision 0.18.0 against the same cached checkpoint, because that is what the host provides. E4f reproduces A3's conv1 numbers exactly — 2.75 px spread and phase resultant 0.628 — so the two runtimes agree on the measured object.</p></div>
+  </section>
+
+  <section style="padding:44px 0 0;border:0">
+    <h2>2 · Corpus and splits</h2>
+    <p class="muted">5,220 re-encoded 256×256 images over seven domains: ImageNet-100 sample (2,400), DTD textures (800), LFW faces (500), Caltech-256 non-face objects (400), WikiArt (500), synthetic text renders (300) and synthetic graphics with exact masks (320). pHash dedup at Hamming ≤ 4, a hashed manifest, an 80/20 discovery/held-out split, and a floor of never scoring a held-out image during discovery. Corpus hash <code>2439291a89ef58e8b6b01a9822a853a45bfa8482300473b3274963bed3da2e8e</code>.</p>
+    <p class="muted">The ImageNet source pool yielded <b>ten</b> classes with 192 discovery images each, not the 100 classes the plan named. A2's geometry is therefore a ten-class geometry. Seven of those ten labels map into torchvision's 1,000-class head in the published pass; a normalised alias match recovers <i>oyster catcher</i>, making 8/10 the ceiling. <i>iguana</i> and <i>sand piper</i> are not head classes.</p>
+  </section>
+
+  <section style="padding:44px 0 0;border:0">
+    <h2>3 · Units, grammars and census</h2>
+    <p class="muted">A conv-map unit is one channel of one feature map; an FC unit is one hidden unit of fc6 or fc7. The primary tier is 1,152 conv maps + 8,192 hidden FC units = 9,344, measured exhaustively with no sampling fractions. The head tier is 1,000 fc8 logit rows, inventoried and tested as a write surface rather than paginated as graded units. Spatial statistics are stored at native grids (55, 27, 13); FC units carry class-response profiles and no spatial claims. Units are joined across grammars by id, never by feature type.</p>
+  </section>
+
+  <section style="padding:44px 0 0;border:0">
+    <h2>4 · Grades</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>grade</th><th>rule</th><th>meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill verified">verified</span></td><td class="mono small">detect AUC ≥ .85 · sim ρ ≥ .5 · ≥ 2 causal passes</td><td>detection, simulation and causal evidence agree</td></tr>
+        <tr><td><span class="pill supported">supported</span></td><td class="mono small">detect AUC ≥ .70 · ≥ 1 causal pass</td><td>selective and at least one causal test clears the noise floor</td></tr>
+        <tr><td><span class="pill weak">weak</span></td><td class="mono small">detect AUC ≥ .60 or ≥ 1 causal pass</td><td>descriptive evidence only, or a marginal causal result</td></tr>
+        <tr><td><span class="pill unexplained">unexplained</span></td><td class="mono small">otherwise</td><td>the program could not assign a concept claim</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted mt1">A grade records the highest rung a claim survived, never the lowest. No badge cites a single test family. The combined grade sharing in A5 is verified + supported.</p>
+  </section>
+
+  <section style="padding:44px 0 0;border:0">
+    <h2>5 · Causal battery</h2>
+    <p class="muted">Exhaustive single-unit ablation in two modes (whole-map zeroing for conv channels, unit zeroing for FC units) over 48 census images, scored as mean |Δ logit| on the predicted class. The null is a permuted-channel control, not zero: for conv layers the control effect is the same order as the measured effect, which is why redundancy dominates. Five-way group ablations test additivity. Dose–response, input counterfactual and weight-side tests contribute to the causal-pass count; each is reported separately on the card. There are no shortcut connections in AlexNet, so there is no bypass mode to measure — rung 1 is the ladder's clean causal baseline.</p>
+  </section>
+
+  <section style="padding:44px 0 0;border:0">
+    <h2>6 · What the frontier pass added</h2>
+    <div class="grid g2">
+      <div class="card"><div class="k">E4f</div><p class="small">All 1,152 conv maps, one gradient backpropagation per unit from its top-1 stimulus location. Stores centroid, 90%-energy box, x/y spread, lattice phase and a 32×32 normalised ERF thumbnail. The published pass sampled 16 units per layer; A3 measured all 256 stem units. <a href="./erf.html">Drag the measured fields yourself →</a></p></div>
+      <div class="card"><div class="k">E6</div><p class="small">Broden1-224: 63,305 images and 1,197 concepts across colour, object, part, material, scene and texture. Activations are upsampled to Broden's 112×112 mask grid and thresholded at the unit's top-0.5% activation quantile; IoU is the pooled intersection/union of Eq. 1, with activations counted over the concept's primary category; detector at IoU ≥ 0.04. The earlier 18-concept controlled bank is retained as a separate artifact.</p></div>
+      <div class="card"><div class="k">E7</div><p class="small">Linear (logistic), MLP-64 and kNN-15 probes on held-out activations for domain (7-way) and ImageNet (10-way); a closed-form linear (ridge) probe with 5-fold CV for the 47-way texture task. MI per population (conv, fc6, fc7) is a Gaussian-copula estimate from the correlation matrix, validated against exact 8-bin MI on a random pair sample. Topics: PCA on the MI profile, then k-means.</p></div>
+      <div class="card"><div class="k">E8</div><p class="small">Pixel-space AM, 60 Adam steps, lr 0.06, random reflect-pad jitter, 3×3 blur each step, TV + L2 + mean-colour priors. Conv units maximise the mean of their top 5% spatial activations; FC units maximise the unit. A second seed initialised from the top stimulus is rendered for a subset to expose init dependence.</p></div>
+      <div class="card"><div class="k">A2b</div><p class="small">For 20 concept + 20 mixture units per FC layer, the top-8 input channels by absolute weight mass are ablated and compared with 20 random 8-channel draws. Measures whether the profile names load-bearing inputs.</p></div>
+      <div class="card"><div class="k">E13</div><p class="small">Balanced 8-way ADE20K scene probe from Broden: 1,200 single-scene images (150 per category), 840/360 stratified split, image-max pooled features, standardised multinomial logistic probe per layer; per-unit scene selectivity is the held-out one-vs-rest AUC, max over the eight classes, calibrated against 50 label permutations. Raw 32×32 pixels and a shuffled-label fc6 probe are the controls. Availability only: no ablation, no new cards.</p></div>
+      <div class="card"><div class="k">A3b / A4b / BH</div><p class="small">A3b compares border mass under centre-crop and no-crop policies on 240 images and runs the sub-lattice probe on all 64 conv1 units. A4b widens the partner search to the top 150 co-activation pairs per layer + 60 cross pairs. BH corrects the selectivity families (9 probes × 10,344 units) with a normal-approximation Mann–Whitney p.</p></div>
+    </div>
+  </section>
+
+  <section style="padding:44px 0 0;border:0">
+    <h2>7 · Corrections ledger</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>when</th><th>what was wrong</th><th>fix</th></tr></thead>
+      <tbody>
+        <tr><td>week 0–2</td><td>Site said 100 ImageNet classes</td><td>The source pool yielded 10 classes; site and README corrected to 10.</td></tr>
+        <tr><td>week 0–2</td><td>Label mapping 7/10; <i>oyster catcher</i> missed on spacing</td><td>Normalised alias match in <code>vision_atlas/data.py</code>; ceiling is 8/10 because two labels are not head classes.</td></tr>
+        <tr><td>week 0–2</td><td>Explainer compared layer-mean probe AUCs, flattening labels</td><td>Per-unit AUCs; re-ran explanations.</td></tr>
+        <tr><td>week 0–2</td><td>Second explainer used global ranks for subset AUCs, inflating face AUC to 9.4</td><td>Ranks recomputed inside each subset; re-ran.</td></tr>
+        <tr><td>companion</td><td>FC6 census sampled 1,200 of 4,096</td><td>Analytic completion of all 4,096; the 1,200 overlap matched at max |Δ| 0.0. Supported 316 → 481.</td></tr>
+        <tr><td>this pass</td><td>E6 used an 18-concept controlled bank because Broden was unavailable</td><td>Downloaded Broden1-224 (63,305 images, 1,197 concepts) and re-ran all 1,152 maps in full; the controlled bank is retained as a separate artifact.</td></tr>
+        <tr><td>this pass</td><td>E4 full pass initially reported lattice R = 1.000 for every layer</td><td>Parenthesisation bug (abs before mean). Fixed; conv1 now 0.628, matching A3 exactly, conv5 0.047.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section style="padding:44px 0 0;border:0">
+    <h2>8 · Honest negatives</h2>
+    <ul class="muted" style="padding-left:20px">
+      <li><b>The harness gate is still open.</b> The InceptionV1 known-answer test failed: torchvision <code>googlenet</code> is not the Microscope/Distill checkpoint, so unit identities cannot match. No claim of validation against published unit ground truth is made.</li>
+      <li><b>E6 is Broden, with a resolution choice.</b> The bank, vocabulary and top-0.5% threshold follow Network Dissection, but IoU is computed at Broden's native 112×112 mask resolution rather than the 227×227 upsampled grid used in the original Caffe code. Detector counts are internally comparable across layers; they are not numerically identical to published tables.</li>
+      <li><b>MI is estimated, not exhaustive.</b> Gaussian-copula MI over the correlation matrix, validated on a random pair sample; the full binned 4,096² matrix is not stored.</li>
+      <li><b>E8 is a gallery, not a census.</b> 79 units were optimised, not all 9,344; unit selection is stratified by grade, effect and role and is stated in the artifact. One dead fc7 unit is labelled rather than visualised.</li>
+      <li><b>A4's search is bounded.</b> Top 150 pairs per layer plus 60 cross-layer pairs; the unsearched tail is not claimed to be empty.</li>
+      <li><b>Dose–response measures direction, not strength.</b> The published "2/48 monotone" was a criterion artifact (it required a positive slope, so suppressive units could never pass). With a sign-agnostic rule the single-location sweep is monotone for 86.7% of 120 re-tested units, but the median effect is 0.10 logits; whole-map scaling is larger (4.64 logits) and less monotone (59.2%). It can report a sign, not certify a concept.</li>
+      <li><b>The nine probe families are not independent.</b> They co-pass far above a marginal-preserving permutation null (Jaccard 0.41 vs 0.28); 36.0% of units clear six or more and 12.6% clear none. The 87.4% headline is a union over correlated tests.</li>
+      <li><b>The census has no scenes domain; E13 is a separate probe.</b> A balanced 8-way ADE20K sample (1,200 Broden images, chance 12.5%) puts scene identity at 44.4% conv1 → 84.7% fc6, but it is one 70/30 split, a linear probe and no causal test. E6 found no localised scene detector and the two scores are at most weakly correlated (|ρ| ≤ 0.23), so decodability is not localisation. There is still no ImageNet-C/Sketch/R, no COCO-Text, and “OOD description” scoring is impossible at this rung.</li>
+      <li><b>VLM explanations are inactive.</b> The adapter is wired, no credentials were used, nothing was faked.</li>
+      <li><b>The ONNX demo chain is verified numerically in Python</b>; the wasm path in the browser has not been exercised in a click-through in this environment.</li>
+    </ul>
+  </section>
+
+  <section id="reproduce" style="padding:44px 0 0;border:0">
+    <h2>9 · Reproduce</h2>
+    <p class="muted">CPU-only. The published stages are documented in the README; the frontier pass is one module per stage.</p>
+    <pre class="card mono" style="font-size:12.5px;overflow:auto;line-height:1.7">python3 -m venv .venv
+.venv/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/pip install -r requirements.txt
+
+# published pass (needs data/raw for the corpus build)
+.venv/bin/python scripts/build_corpus.py
+.venv/bin/python scripts/run_rung1.py --stage all
+
+# frontier pass
+.venv/bin/python -m vision_atlas.conceptbank bank
+.venv/bin/python -m vision_atlas.conceptbank dissect
+.venv/bin/python -m vision_atlas.broden          # requires data/broden (Broden1-224)
+.venv/bin/python scripts/run_scenes.py           # E13: 8-way ADE20K scene probe
+.venv/bin/python scripts/build_erf_lab.py        # ERF lab images + layer payload
+.venv/bin/python scripts/build_neuron_lab.py     # neuron lab: top channel + activation maps
+.venv/bin/python -m vision_atlas.frontier e4
+.venv/bin/python -m vision_atlas.frontier e7
+.venv/bin/python -m vision_atlas.frontier e8
+.venv/bin/python -m vision_atlas.frontier a2b
+.venv/bin/python -m vision_atlas.frontier a3b
+.venv/bin/python -m vision_atlas.frontier a4b
+.venv/bin/python -m vision_atlas.frontier bh
+.venv/bin/python -m vision_atlas.frontier export
+
+# the site is static; serve the Astro public dir
+cd web/public && python3 -m http.server 8010</pre>
+    <p class="small muted mt1">The site reads the same JSON payloads the pipeline writes. Nothing on it is hand-entered: <code>units_ext.json</code> and <code>frontier.json</code> are produced by <code>vision_atlas.frontier.export</code>.</p>
+  </section>
+
+  <section style="padding:44px 0 0;border:0">
+    <h2>10 · Provenance</h2>
+    <dl class="kv">
+      <dt>model</dt><dd>torchvision.alexnet / IMAGENET1K_V1 · 61,100,840 parameters</dd>
+      <dt>architecture hash</dt><dd class="mono">fdb4fbb93c569d34e05713e106bd6d6737de961b094628b8ac25c3ef6db1dd5c</dd>
+      <dt>corpus hash</dt><dd class="mono">2439291a89ef58e8b6b01a9822a853a45bfa8482300473b3274963bed3da2e8e</dd>
+      <dt>preprocess</dt><dd>256 short-side resize · 224 centre crop · ImageNet mean/std · eval mode</dd>
+      <dt>E6 bank</dt><dd>Broden1-224 · 63,305 images · 1,197 concepts · Kaggle <code>phmngcduy/broden1-224</code></dd>
+      <dt>seeds</dt><dd>corpus 20261123 · probes 0 · AM 0/1 · splits fixed in the manifest</dd>
+      <dt>published pass</dt><dd>torch 2.15.0+cpu · torchvision 0.29.2+cpu</dd>
+      <dt>frontier pass</dt><dd>torch 2.3.0 · torchvision 0.18.0 · scikit-learn 1.3.2 · scipy 1.11.4</dd>
+    </dl>
+  </section>
+</main>
+<footer><div class="in"><div class="mono tiny">VisionAtlas · rung 1 · the vision-line ladder. Reports: <code>reports/week0-2.md</code>, <code>reports/companion-a1-a5.md</code>, <code>reports/frontier-e4-e8.md</code>, <code>reports/frontier-e10-e12.md</code>, <code>reports/frontier-e13-scenes.md</code>.</div></div></footer>
+<script src="./assets/common.js?v=10"></script>
+<script>VA.activeNav();</script>
+</body>
+</html>

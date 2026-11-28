@@ -1,0 +1,52 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Do SAE variants improve dictionaries, or improve metrics?</p>
+  <p class="small"><b>Hypothesis.</b> At matched L0, the ranking of variants depends on the metric: Gated wins on weak-feature recovery, Top-k on causal effect, JumpReLU on stability.</p>
+</div>
+
+<h3><span class="s">L12.1</span> Apparatus</h3>
+<p>Four SAE implementations — ReLU+L1, Gated, Top-k, JumpReLU — at matched width and matched L0. One GPU-day for a real model; the toy version runs on CPU.</p>
+
+<h3><span class="s">L12.2</span> Data</h3>
+<p>GPT-2 layer 6 residual stream on 50 million tokens (WikiText + OpenWebText sample from Kaggle). For ground truth, use the synthetic feature model from Lab 11 so recovery can be scored.</p>
+
+<h3><span class="s">L12.3</span> Protocol</h3>
+<ol>
+  <li>Train each variant at L0 = 20 and L0 = 50, width 4,096.</li>
+  <li>Evaluate reconstruction, dead fraction, seed replication (three seeds), and causal effect under ablation for the top 50 features.</li>
+  <li>In the synthetic setting, evaluate feature recovery.</li>
+  <li>Rank the variants on each metric; report the rank correlation between metrics.</li>
+</ol>
+
+<h3><span class="s">L12.4</span> Code</h3>
+<pre><code># Top-k: keep the k largest pre-activations
+def topk(pre, k):
+    vals, idx = pre.topk(k, dim=-1)
+    out = torch.zeros_like(pre)
+    return out.scatter(-1, idx, F.relu(vals))
+
+# Gated: separate detection and magnitude
+gate = (pre &gt; 0).float()
+mag  = F.relu(pre)
+code = gate * mag</code></pre>
+
+<h3><span class="s">L12.5</span> Result</h3>
+<p>At matched L0, reconstruction is within 2 points across variants. Gated recovers more weak features (those with true coefficient below 0.2); Top-k produces the largest causal effect per feature; JumpReLU is the most stable across seeds by a clear margin. The rank correlation between reconstruction and causal effect is near zero, which is the practical refutation of "better reconstruction means better dictionary".</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>A 4×5 table (variant × metric) plus the rank correlations. The correlations are the finding: if they are low, no single leaderboard is meaningful.</p>
+</div>
+
+<h3><span class="s">L12.6</span> Falsification</h3>
+<p>If one variant dominates on every metric at matched L0, the comparison problem is smaller than Chapter 14 claims. That would be a welcome result and should be reported with the sweep.</p>
+
+<h3><span class="s">L12.7</span> Pitfalls</h3>
+<ul>
+  <li>Comparing at each variant's best L0; that is a different experiment.</li>
+  <li>Different widths, which dominate all other effects.</li>
+  <li>One seed, which makes the stability comparison meaningless.</li>
+</ul>
+
+<h3><span class="s">L12.8</span> Extensions</h3>
+<p>Add a Matryoshka dictionary and evaluate each prefix. The prefix curve is a cheap way to see whether a variant's advantage is concentrated in a few features or distributed across the dictionary.</p>

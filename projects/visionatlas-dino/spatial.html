@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial · VisionAtlas DINOv2 ViT-L/14</title>
+<meta name="description" content="D3 spatial correspondence and D4 copy detection for DINOv2 ViT-L/14: same-class map correlation, equivariance, duplicate and negative control, and unit ablations.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="spatial">
+<nav data-va-nav></nav>
+<main>
+<header class="hero wrap" style="padding-bottom:28px">
+  <div class="kicker"><span class="dot"></span>D3 · D4 · spatial behaviour without a convolution</div>
+  <h1>Correspondence, <em>not a receptive field</em>.</h1>
+  <p class="sub">A ViT has no feature map, so “where” has to be measured rather than assumed. D3 asks whether a unit's 16×16 patch map agrees across images of the same class more than across classes; D4 asks whether it follows an image through crop, rescale, JPEG and recolour while staying below same-class and different-class controls.</p>
+  <div class="hero-meta"><span><b>battery</b> <span data-site-key="d3.n_images" data-digits="0"></span> images</span><span><b>units screened</b> <span data-site-key="d3.n_units_screened" data-digits="0"></span></span><span><b>controls</b> same-class + different-class + matched random</span></div>
+</header>
+
+<section class="wrap" style="padding-bottom:20px"><div class="kpi-row" id="sp-kpis"></div></section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">D3 · correspondence</div><h2>Same class, same map?</h2></div><div class="aside">Score = mean correlation for same-class image pairs minus different-class pairs. A positive score is weak evidence of a class-consistent map, not proof of a detector.</div></div>
+    <div class="controls">
+      <div class="seg" id="kind"><button class="on" data-k="d3">D3 correspondence</button><button data-k="d4">D4 copy detection</button></div>
+      <select id="pop"><option value="">all populations</option><option value="head">heads</option><option value="neuron">neurons</option></select>
+      <select id="block"><option value="">all blocks</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>Unit screen</h3><span class="cap" id="scatter-cap"></span></div><div id="scatter"></div></div>
+      <div class="panel"><div class="ph"><h3>The test</h3></div><div id="test-copy"></div><div id="by-block" style="margin-top:14px"></div></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:18px"><div class="tbl-scroll"><table class="tbl" id="roster">
+      <thead><tr><th>unit</th><th>pop</th><th class="num">block</th><th class="num" id="score-head">score</th><th class="num" id="same-head">same</th><th class="num" id="diff-head">diff</th><th class="num" id="eq-head">equivariance</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="pager"><span id="roster-info"></span></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Maps, not heatmaps of a class</div><h2>Four images, one unit, sixteen by sixteen.</h2></div><div class="aside">The four maps in each card are the same unit on the first four battery images. Colour is the unit's own quantised response; no map is averaged across units.</div></div>
+    <div class="map-gallery" id="gallery"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Controls</div><h2>Does removing the unit change the behaviour?</h2></div><div class="aside">D3 ablates the top 40 units and 40 random units and reports dense retrieval and probe accuracy. D4 reports duplicate-vs-negative retrieval and the same probe. A score without an ablation is only a correlation.</div></div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>D3 ablation</h3><span class="cap">top vs random</span></div><div id="abl3"></div></div>
+      <div class="panel"><div class="ph"><h3>D4 ablation</h3><span class="cap">top vs random</span></div><div id="abl4"></div></div>
+    </div>
+    <div class="callout amber" style="margin-top:18px">The map is not a pixel-space receptive field. It is a 16×16 grid of patch-token responses; the site never labels it an ERF.</div>
+  </div>
+</section>
+</main>
+<footer data-va-foot></footer>
+<script src="assets/common.js"></script>
+<script src="assets/spatial.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What would it mean to imagine? — The Mental Imagery Atlas</title>
+<meta name="description" content="Mental imagery as a testable property of a network representation.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="imagery">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html" class="active"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">T3 · Theory</p>
+  <h1>What would it mean<br>to imagine?</h1>
+  <p class="lede">The word “imagery” carries a century of argument from psychology. Most of it transfers, and the part that transfers is uncomfortable: a representation can be picture-like and still do no work.</p>
+</header>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T3.1</span><h2>The old argument, in one page</h2></div>
+
+  <p>The imagery debate in cognitive science was never about whether people have experiences. It was about the <b>format</b> of the representation underlying them. One side held that mental images are depictive: they preserve metric relations, they are processed by something like a spatial medium, and they explain why mental rotation takes time proportional to angle. The other side held that images are epiphenomenal — a by-product of propositional structures, with all the real work done by symbols.</p>
+
+  <p>The argument was never fully settled, but it produced the right methodology: <b>do not ask whether the representation looks like a picture; ask what its format predicts about behaviour</b>. Mental rotation slope, scanning time, interference between imagery and perception — those are measurements with falsifiable predictions. "It feels pictorial" is not.</p>
+
+  <p>For a language model there is no one to have the experience, which removes the distracting half of the question and leaves the interesting half. Format is now a property of a tensor, and it can be measured directly.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T3.2</span><h2>Three tests, in order of strength</h2></div>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>test</th><th>question</th><th>instrument</th><th>what refutes it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Content</b></td><td>is the spatial property in the vector?</td><td>held-out linear probe, AUC</td><td>probe at permutation baseline</td></tr>
+      <tr><td><b>Format</b></td><td>does it occupy a small metric manifold that moves?</td><td>corrected stable rank, principal angles, curvature</td><td>rank indistinguishable from noise; trajectory with no direction</td></tr>
+      <tr><td><b>Function</b></td><td>does the answer depend on it, and on its content?</td><td>zero / mean / swap / restore ablation, Δlog-probability</td><td>Δ indistinguishable from zero at adequate power</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>Content is cheap and is what most papers report. Format is the claim that the state is scene-shaped rather than list-shaped. Function is the only one that licenses the word "reasoning".</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T3.3</span><h2>The dissociation that matters</h2></div>
+
+  <p>Cross the first and third tests and you get four kinds of step. Only one of them is imagery that works.</p>
+
+  <div class="quad-wrap">
+    <div class="quad" style="max-width:620px">
+      <div class="hd"></div><div class="hd">causally used</div><div class="hd">causally inert</div>
+      <div class="hd">decodable</div>
+      <div class="cell"><span class="num">?</span><span class="lbl2">imagery that works</span><div class="detail-note" style="margin-top:6px">the paper's claim</div></div>
+      <div class="cell hot"><span class="num">?</span><span class="lbl2">epiphenomenal</span><div class="detail-note" style="margin-top:6px">readable, ignored</div></div>
+      <div class="hd">not decodable</div>
+      <div class="cell"><span class="num">?</span><span class="lbl2">used, not readable</span><div class="detail-note" style="margin-top:6px">nonlinear encoding</div></div>
+      <div class="cell"><span class="num">?</span><span class="lbl2">inert</span><div class="detail-note" style="margin-top:6px">padding</div></div>
+    </div>
+  </div>
+
+  <p>The counts are filled in on the <a href="intervention.html">intervention page</a> for the model organism, and would be filled in for the checkpoint by the staged run. The upper-right cell is the one that decides how to read the paper: a method that scores well while populating it is a method whose accuracy does not come from the mechanism it is named after.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T3.4</span><h2>Three rival hypotheses</h2></div>
+
+  <p>Any positive result has to survive these. They are not strawmen; each predicts a different pattern in the same measurements.</p>
+
+  <p><b>1 · Genuine imagery.</b> The latent carries a scene-like state; the answer reads it; perturbing its content moves the answer in the predicted direction. Signature: high decodability, high necessity, low Mirage score, rank 2–4, trajectory smooth.</p>
+
+  <p><b>2 · Compressed reasoning.</b> The latent is a task-specific code, not a picture — it encodes the conclusion, or a few bits the answer needs, in a format with no metric structure. Signature: high decodability for the <em>answer</em>, low decodability for <em>spatial properties</em>, high necessity, rank 1. This is a real and useful mechanism that should not be called imagery.</p>
+
+  <p><b>3 · Decoration.</b> The latent is a by-product of the grounding loss and the answer ignores it. Signature: high decodability, low necessity, high Mirage score. Accuracy comes from the image path; removing the latents entirely barely moves the answer.</p>
+
+  <p>These are distinguishable with the same run. That is the point of measuring all three instruments on every step rather than reporting a headline number.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T3.5</span><h2>Why a t-SNE is not evidence</h2></div>
+
+  <p>A projection shows that points differ. It does not show what the difference means, whether a decoder can recover it out of sample, or whether the model uses it. Two clouds that look separated in a 2-D embedding can be linearly inseparable in the original space; two clouds that overlap can be perfectly separable with one more dimension.</p>
+
+  <p>Worse, the projection is usually fitted on the same pooled vectors that are then described, so the picture is a summary of the data rather than a test of it. The atlas replaces the picture with three numbers that have sampling distributions: a held-out AUC, a corrected rank, and a bootstrap interval on a causal effect.</p>
+
+  <p>This is not a demand for mathematisation for its own sake. It is the difference between a claim that can be wrong and one that cannot.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">T3.6</span><h2>What would change our mind</h2></div>
+
+  <p>The project is designed so that a negative answer is publishable. If the checkpoint's steps turn out decodable and inert, with a Mirage score near one, the correct conclusion is that Mirage's accuracy comes from the image path and the name describes a training artefact. That is a result about a widely-reported method, and it is worth having.</p>
+
+  <p>Conversely, if necessity is high and content-swaps move the answer in the predicted direction, the latent-CoT claim earns its name — and the interesting follow-up becomes which spatial properties survive the bottleneck, not whether the mechanism works at all.</p>
+
+  <p class="finding"><span class="tag">PRE-REGISTRATION</span> The predictions and their falsifiers are written down on the <a href="protocol.html">protocol page</a> before the checkpoint run. A hypothesis that can only be confirmed is not a hypothesis.</p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

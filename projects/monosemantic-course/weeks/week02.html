@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Directions, Not Neurons — The Dictionary Inside</title>
+<meta name="description" content="The paper&#x27;s central wager is that meaning lives in directions, not in neurons. We derive what that claim requires, build the toy model that made it credible, and watch five features crowd into two dimensions without ever becoming unreadable.">
+<link rel="stylesheet" href="../assets/style.css?v=1795375333">
+<script>
+(function(){try{var t=localStorage.getItem('mfc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+</head>
+<body data-page="week02" data-base="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="read-progress" aria-hidden="true"><span id="readbar"></span></div>
+<header class="site-head">
+  <div class="head-inner">
+    <a class="brand" href="../index.html" aria-label="Course home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-text">The Dictionary <em>Inside</em></span>
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+<a href="../paper-map.html">Paper map</a>
+<a href="../atlas.html">Atlas</a>
+<a href="../labs.html">Labs</a>
+<a href="../math.html">Math</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../reading.html">Reading</a>
+<a href="../challenges.html">Challenges</a>
+    </nav>
+    <div class="head-tools">
+      <button class="icon-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle colour theme" title="Toggle theme">
+        <svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menu-open" aria-label="Open contents" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-drawer" id="mobile-drawer" hidden>
+  <div class="drawer-head">
+    <p class="mono">Contents</p>
+    <button class="icon-btn" id="menu-close" aria-label="Close contents">✕</button>
+  </div>
+  <nav class="drawer-nav" aria-label="Mobile contents">
+    <a href="../syllabus.html">Syllabus</a>
+    <a href="../paper-map.html">Paper map</a>
+    <a href="../atlas.html">Feature atlas</a>
+    <a href="../labs.html">Laboratory</a>
+    <a href="../math.html">Mathematical toolkit</a>
+    <a href="../glossary.html">Glossary</a>
+    <a href="../reading.html">Annotated reading</a>
+    <a href="../challenges.html">Challenges</a>
+    <div class="drawer-part">
+      <p class="mono">Weeks</p>
+      <a href="../weeks/week01.html"><span>01</span>The Object of Study</a><a href="../weeks/week02.html"><span>02</span>Directions, Not Neurons</a><a href="../weeks/week03.html"><span>03</span>The Sparse Coding Problem</a><a href="../weeks/week04.html"><span>04</span>Building a Sparse Autoencoder</a><a href="../weeks/week05.html"><span>05</span>Measuring Without Ground Truth</a><a href="../weeks/week06.html"><span>06</span>The Paper&#x27;s Wager</a><a href="../weeks/week07.html"><span>07</span>Three Features, Three Arguments</a><a href="../weeks/week08.html"><span>08</span>The Phenomenology of Features</a><a href="../weeks/week09.html"><span>09</span>What the Paper Did Not Show</a><a href="../weeks/week10.html"><span>10</span>Scaling the Dictionary</a><a href="../weeks/week11.html"><span>11</span>Beyond One Layer, One Site</a><a href="../weeks/week12.html"><span>12</span>From Features to Circuits</a><a href="../weeks/week13.html"><span>13</span>The Critique</a><a href="../weeks/week14.html"><span>14</span>Science, Safety, and the Next Question</a>
+    </div>
+  </nav>
+</div>
+<div class="layout-shell">
+  <aside class="sidebar" aria-label="Course contents">
+<div class="side-block">
+<a class="side-home" href="../index.html">The Dictionary Inside</a>
+<p class="side-note">14 weeks · 3 parts</p>
+</div>
+<div class="side-block">
+<p class="side-part"><span>I</span> Instruments</p>
+<ul class="side-weeks">
+<li class="side-week"><a href="week01.html"><span class="sw-num">01</span><span class="sw-title">The Object of Study</span></a></li>
+<li class="side-week is-current"><a href="week02.html"><span class="sw-num">02</span><span class="sw-title">Directions, Not Neurons</span></a></li>
+<li class="side-week"><a href="week03.html"><span class="sw-num">03</span><span class="sw-title">The Sparse Coding Problem</span></a></li>
+<li class="side-week"><a href="week04.html"><span class="sw-num">04</span><span class="sw-title">Building a Sparse Autoencoder</span></a></li>
+<li class="side-week"><a href="week05.html"><span class="sw-num">05</span><span class="sw-title">Measuring Without Ground Truth</span></a></li>
+</ul></div>
+<div class="side-block">
+<p class="side-part"><span>II</span> The Paper</p>
+<ul class="side-weeks">
+<li class="side-week"><a href="week06.html"><span class="sw-num">06</span><span class="sw-title">The Paper&#x27;s Wager</span></a></li>
+<li class="side-week"><a href="week07.html"><span class="sw-num">07</span><span class="sw-title">Three Features, Three Arguments</span></a></li>
+<li class="side-week"><a href="week08.html"><span class="sw-num">08</span><span class="sw-title">The Phenomenology of Features</span></a></li>
+<li class="side-week"><a href="week09.html"><span class="sw-num">09</span><span class="sw-title">What the Paper Did Not Show</span></a></li>
+</ul></div>
+<div class="side-block">
+<p class="side-part"><span>III</span> The Frontier</p>
+<ul class="side-weeks">
+<li class="side-week"><a href="week10.html"><span class="sw-num">10</span><span class="sw-title">Scaling the Dictionary</span></a></li>
+<li class="side-week"><a href="week11.html"><span class="sw-num">11</span><span class="sw-title">Beyond One Layer, One Site</span></a></li>
+<li class="side-week"><a href="week12.html"><span class="sw-num">12</span><span class="sw-title">From Features to Circuits</span></a></li>
+<li class="side-week"><a href="week13.html"><span class="sw-num">13</span><span class="sw-title">The Critique</span></a></li>
+<li class="side-week"><a href="week14.html"><span class="sw-num">14</span><span class="sw-title">Science, Safety, and the Next Question</span></a></li>
+</ul></div>
+<div class="side-block side-ref">
+<a href="../paper-map.html">Paper map</a>
+<a href="../atlas.html">Atlas</a>
+<a href="../labs.html">Labs</a>
+<a href="../math.html">Math</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../reading.html">Reading</a>
+<a href="../challenges.html">Challenges</a>
+</div>
+</aside>
+  <div class="layout with-side">
+    <main id="main">
+      
+<header class="week-hero">
+  <div class="hero-top">
+    <p class="kicker">Week 02 <span class="dot">·</span> Part I — Instruments</p>
+    <button class="complete-btn" data-complete="week02" aria-pressed="false">
+      <span class="check" aria-hidden="true"></span> Mark complete
+    </button>
+  </div>
+  <h1>Directions, Not Neurons</h1>
+  <p class="week-sub">The linear representation hypothesis and superposition</p>
+  <p class="lede">The paper's central wager is that meaning lives in directions, not in neurons. We derive what that claim requires, build the toy model that made it credible, and watch five features crowd into two dimensions without ever becoming unreadable.</p>
+  <blockquote class="week-question"><span>This week's question</span>How can a 512-dimensional space hold tens of thousands of features?</blockquote>
+  <dl class="meta-row">
+    <div><dt>Reading</dt><dd>Toy Models of Superposition (Elhage et al., 2022), §§1–4</dd></div>
+    <div><dt>Lab</dt><dd>Train a superposition toy model and map its phase diagram</dd></div>
+    <div><dt>Time</dt><dd>12 min · lecture + lab</dd></div>
+  </dl>
+</header>
+<div class="lecture">
+
+<p class="lead-in">A 512-neuron layer cannot have 10,000 neurons. Yet the paper will claim it represents tens of thousands of features. Either the word “feature” has gone soft, or the geometry is doing something clever. This week is about the clever thing: superposition.</p>
+
+<div class="callout note">
+  <span class="c-label">This week's reading</span>
+  <p><em>Toy Models of Superposition</em> (Elhage et al., 2022), §§1–4 and the phase-diagram discussion; <em>Towards Monosemanticity</em>, §“Features as a Decomposition” and §“Why not use architectural approaches?”. The second is short and unusually candid about negative results — read it twice.</p>
+</div>
+
+<h2 id="objectives">Learning objectives</h2>
+<ul class="objectives">
+  <li>State the linear representation hypothesis precisely, including what it does <em>not</em> claim.</li>
+  <li>Explain the difference between a privileged and a non-privileged basis, and why the residual stream is the latter.</li>
+  <li>Derive the interference between two features at an arbitrary angle and compute the reconstruction error for a sparse input.</li>
+  <li>Predict how the geometry changes as sparsity and feature importance change, and verify it in the toy model.</li>
+  <li>Distinguish superposition from other causes of polysemanticity.</li>
+</ul>
+
+<h2 id="lrh">The linear representation hypothesis</h2>
+
+<p>The hypothesis, in its usable form, is this: <strong>a model represents a feature as a direction in activation space, and downstream computation reads that feature by taking a linear projection onto that direction.</strong> The strength of the claim is not that every concept is a single straight line — later weeks will complicate that — but that a large and useful class of concepts is.</p>
+
+<p>Why believe it? Three kinds of evidence. First, the weights are linear maps: every readout is a dot product, so any feature the model can use at all must be linearly accessible from some activation. Second, interventions on directions produce predictable changes in behaviour: adding a “sentiment” vector shifts sentiment, ablating a “capital” direction breaks factual recall. Third, the same directions recur across models trained on different data, which is hard to explain if they were arbitrary coordinates.</p>
+
+<p>The hypothesis does not say that all features are one-dimensional. A concept can occupy a subspace (a manifold of faces, a circle of hues, a grid of spatial positions). It does not say that the model's computation is linear — only that the <em>representation</em> is. And it does not say that the direction is the same at every layer: a feature can be written at one layer, read at another, and transformed in between.</p>
+
+<div class="callout claim">
+  <span class="c-label">Formal statement</span>
+  <p>For an activation <em>x</em> ∈ ℝ<sup>d</sup>, a feature <em>i</em> has a unit direction <em>d</em><sub><em>i</em></sub> ∈ ℝ<sup>d</sup> and an activation <em>f</em><sub><em>i</em></sub>(<em>x</em>) ≥ 0, such that <em>x</em> ≈ <b>b</b> + Σ<sub><em>i</em></sub> <em>f</em><sub><em>i</em></sub>(<em>x</em>) <em>d</em><sub><em>i</em></sub>, with the sum sparse. The decomposition is a hypothesis about the model, not an identity: it can be wrong, incomplete, or non-unique.</p>
+</div>
+
+<h2 id="basis">Bases, privilege, and rotation</h2>
+
+<p>A basis is a choice of coordinates. In a raw vector space, no basis is special: rotate the space and every vector rotates with it. But neural networks are not raw vector spaces. They contain operations that treat coordinates differently.</p>
+
+<p>ReLU is the clearest example. ReLU(<em>x</em>) acts on each coordinate independently: it zeroes negatives and leaves positives alone. That operation is <em>not</em> rotation-invariant. If you rotate the hidden layer of an MLP, ReLU no longer computes the same function. The neuron basis is therefore <em>privileged</em>: the architecture has chosen it. LayerNorm is subtler — it rescales by the norm of the whole vector, which is rotation-invariant, but the learned scale and bias are per-coordinate, which reintroduces a preferred basis.</p>
+
+<p>The residual stream is different. Attention and MLP outputs are added to it; the reads are linear maps; LayerNorm is (mostly) isotropic. If you rotate the residual stream and rotate every matrix that reads from or writes to it in the opposite way, the network computes the same function. That is why interpretability practitioners say the residual stream has no privileged basis: its coordinates are an arbitrary convenience of the implementation, not a commitment of the computation.</p>
+
+<figure class="fig">
+  <div class="fig-bar"><span class="fig-no">FIG 2.1</span><span class="fig-kind">interactive</span></div>
+  <div class="fig-body"><div data-widget="superposition"></div></div>
+  <figcaption><strong>A real toy model, trained in your browser.</strong> Five features, two dimensions, sparse inputs. Run the trainer with low sparsity: the features go orthogonal and the third feature is squeezed out. Raise sparsity and retrain: the directions spread into a pentagon. The model is not choosing a basis; it is choosing an interference-minimising packing.</figcaption>
+</figure>
+
+<h2 id="superposition">Superposition, precisely</h2>
+
+<p>Superposition is what happens when a model represents <em>more features than it has dimensions</em>, accepting some interference in exchange for coverage. The trade-off is governed by three quantities:</p>
+
+<ul>
+  <li><strong>Sparsity.</strong> How often is a feature active? If features rarely co-occur, their directions can be close without corrupting each other often.</li>
+  <li><strong>Importance.</strong> How much does the model care about a feature? Rare but behaviourally crucial features get larger, more orthogonal directions; frequent but low-value features get squeezed.</li>
+  <li><strong>Capacity.</strong> How many dimensions are available? More width means less pressure to share.</li>
+</ul>
+
+<p>Here is the toy model. Let <em>x</em> ∈ {0,1}<sup>n</sup> be a sparse vector of feature activations, with each coordinate independently active with probability <em>p</em>. Let <em>W</em> ∈ ℝ<sup>d×n</sup> have unit-norm columns. The model reconstructs</p>
+
+<div class="formula">
+  <span class="eq-no">2.1</span>
+  <em>x̂</em> = ReLU(<em>W</em><sup>⊤</sup><em>Wx</em>), &nbsp;&nbsp; ℒ = Σ<sub><em>i</em></sub> <em>I</em><sub><em>i</em></sub> (<em>x</em><sub><em>i</em></sub> − <em>x̂</em><sub><em>i</em></sub>)<sup>2</sup>
+</div>
+
+<p>with importance weights <em>I</em><sub><em>i</em></sub>. The matrix <em>W</em><sup>⊤</sup><em>W</em> is the Gram matrix of feature directions; its off-diagonal entries are the cosines that create interference. Training minimises the expected loss over sparse inputs. The only thing the model can control is the angle between columns.</p>
+
+<p>If <em>n</em> ≤ <em>d</em> and features are dense, the optimal solution is orthogonal columns: no interference, perfect reconstruction. If <em>n</em> &gt; <em>d</em>, perfect orthogonality is impossible. The model must either drop features (set some columns to zero) or pack them at angles where the expected interference is small. The phase transition between these regimes is the toy model's central result.</p>
+
+<div class="split-2">
+  <div class="card">
+    <p class="mono">Dense regime</p>
+    <h4>Fewer features, orthogonal</h4>
+    <p class="small">When <em>p</em> is high, features co-occur constantly. Interference is expensive, so the model uses at most <em>d</em> directions. Polysemanticity is low, but coverage is poor.</p>
+  </div>
+  <div class="card">
+    <p class="mono">Sparse regime</p>
+    <h4>More features, packed</h4>
+    <p class="small">When <em>p</em> is low, co-occurrence is rare. The model packs many directions, accepts small cosine overlaps, and recovers features on most inputs. This is superposition.</p>
+  </div>
+</div>
+
+<h2 id="worked">Worked example: two features at angle θ</h2>
+
+<p>Take <em>d</em> = 2, <em>n</em> = 2, with columns <em>w</em><sub>1</sub> = (1, 0) and <em>w</em><sub>2</sub> = (cos θ, sin θ). Feed the sparse input <em>x</em> = (1, 0). Then</p>
+
+<div class="formula">
+  <span class="eq-no">2.2</span>
+  <em>Wx</em> = (1, cos θ), &nbsp;&nbsp; <em>x̂</em> = ReLU(<em>W</em><sup>⊤</sup><em>Wx</em>) = (1, cos<sup>2</sup> θ)
+</div>
+
+<p>Feature 1 is reconstructed perfectly. Feature 2 spuriously fires with activation cos<sup>2</sup> θ, even though it was absent. At θ = 90° the spurious activation is zero; at θ = 72° it is 0.095; at θ = 60° it is 0.25. This is the interference cost, and it is asymmetric: feed <em>x</em> = (0, 1) instead and feature 1 fires spuriously with cos θ = 0.309 at 72°, which is much worse than 0.095.</p>
+
+<p>Why would a model ever choose 72°? Because with five features in two dimensions, the alternative is to drop three of them. If each feature is rare and important, a 9.5% corruption on co-occurrence is cheaper than losing 60% of the feature set. The pentagon is not a failure of optimisation; it is the optimum of a trade-off.</p>
+
+<div class="callout pitfall">
+  <span class="c-label">Do not over-read the pentagon</span>
+  <p>The toy model's geometry depends on its assumptions: binary features, equal importance, independent activation, tied weights, no bias. Real models have correlated features, heavy-tailed importance, and dense features like syntax. Superposition explains a lot, but it is not a universal solvent.</p>
+</div>
+
+<h2 id="beyond-toy">What the evidence actually supports</h2>
+
+<p>The toy model is a proof of possibility: superposition <em>can</em> be optimal under sparse data. It is not, by itself, evidence that a particular trained model uses it. For that, the paper needs the dictionary-learning results: if neurons are polysemantic but sparse directions are interpretable and causally effective, superposition is the best available explanation.</p>
+
+<p>Three observations make the case cumulative rather than decisive:</p>
+
+<ol class="steps">
+  <li><strong>Neurons are polysemantic.</strong> Individual MLP neurons fire for mixtures of unrelated contexts, and their top examples often look like a list of nouns rather than a shared property.</li>
+  <li><strong>Sparse directions are more monosemantic.</strong> Even when a feature is spread across many neurons, the learned direction is more specific than any single neuron (Weeks 6–8).</li>
+  <li><strong>The same directions recur.</strong> Features learned from one model predict features in another, which would be surprising if they were arbitrary post-hoc coordinates.</li>
+</ol>
+
+<p>None of these is decisive alone. Together they make superposition the most parsimonious explanation — and, crucially, they make it <em>falsifiable</em>: a model with no superposition should have no gap between neuron and dictionary interpretability. Later work found exactly such cases, which is why the story is more complicated than “neurons bad, features good.”</p>
+
+<h2 id="verdict">Where the story works, and where it breaks</h2>
+
+<div class="verdict">
+  <div class="verdict-head"><span>Claim</span><span>Works when</span><span>Fails when</span><span>Repair</span></div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Claim">Features are directions</div>
+    <div data-l="Works">The concept is categorical or a scalar magnitude with a consistent linear readout.</div>
+    <div data-l="Fails">The concept is a manifold (hue, face identity, spatial position) or a compositional structure.</div>
+    <div class="v-fix" data-l="Repair">Use subspace or block-sparse methods; test whether a single direction predicts held-out behaviour.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Claim">Superposition explains polysemanticity</div>
+    <div data-l="Works">Features are sparse and the layer is narrow relative to the feature count.</div>
+    <div data-l="Fails">Features are dense (syntax, common words), or polysemanticity comes from training dynamics or capacity limits.</div>
+    <div class="v-fix" data-l="Repair">Measure feature density; compare against a dense-feature baseline; do not assume every mixture is superposition.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Claim">The toy model predicts real geometry</div>
+    <div data-l="Works">Qualitative predictions: more sparsity → more features, more interference.</div>
+    <div data-l="Fails">Quantitative angles, exact capacity, or feature counts.</div>
+    <div class="v-fix" data-l="Repair">Treat the toy as a phase-diagram intuition, not a calibrated model. Fit the phenomena, not the numbers.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Claim">Universality implies a canonical feature</div>
+    <div data-l="Works">The same direction recurs and has similar causal effects across seeds.</div>
+    <div data-l="Fails">Directions recur but downstream weights differ; the feature is a role, not an essence.</div>
+    <div class="v-fix" data-l="Repair">Compare activations <em>and</em> attributions; report both correlations (Week 8).</div>
+  </div>
+</div>
+
+<h2 id="lab">Lab 02 — Train the toy model, map the phase diagram</h2>
+
+<p>The lab asks you to reproduce the qualitative phase diagram and then break it. Train the model at sparsity values from 0.02 to 0.5, with 2, 3, 5 and 8 features in two dimensions. For each run, record the number of features with cosine similarity above 0.9 to a true direction, the maximum pairwise |cos|, and the reconstruction loss.</p>
+
+<ul class="checklist">
+  <li>Implement the toy model in NumPy with manual gradients (no autograd).</li>
+  <li>Verify your gradient against finite differences on a small case.</li>
+  <li>Sweep sparsity and plot recovered features vs. <em>p</em>. Find the transition.</li>
+  <li>Add unequal importance weights; which features get orthogonal directions?</li>
+  <li>Correlate features (make them fire together); does superposition still help?</li>
+</ul>
+
+<p><a class="pill accent" href="../labs/lab02_superposition.py">lab02_superposition.py →</a> &nbsp; <span class="small">NumPy only; produces the phase diagram as text and an SVG.</span></p>
+
+<h2 id="solution01">Last week's challenge, solved</h2>
+
+<div class="solution">
+  <span class="c-label">Solution 01 · the cache, and the trap inside it</span>
+  <p>The challenge as stated contains a deliberate trap. A post-ReLU MLP activation is <em>not</em> a residual-stream vector. You can map it to the vocabulary, but you must add it to the residual at that position first; otherwise your “logit lens” is missing the attention output and the token embedding. The correct pipeline is:</p>
+<pre><code><span class="k">import</span> torch
+
+<span class="k">def</span> cache_mlp_activations(model, tokens, layer=<span class="n">0</span>):
+    store = {}
+    <span class="k">def</span> hook(mod, inp, out):
+        store[<span class="s">"h"</span>] = out.detach()          <span class="c"># post-ReLU, (B,T,d_mlp)</span>
+    handle = model.transformer.h[layer].mlp.act.register_forward_hook(hook)
+    <span class="k">with</span> torch.no_grad():
+        out = model(tokens, output_hidden_states=<span class="k">True</span>)
+    handle.remove()
+    <span class="k">return</span> store[<span class="s">"h"</span>], out.logits, out.hidden_states
+
+<span class="k">def</span> logit_lens(resid, ln_f, W_U):
+    <span class="c"># resid: (B,T,d_model) at some layer; ln_f and W_U from the model</span>
+    <span class="k">return</span> ln_f(resid) @ W_U.T
+
+<span class="c"># Verification: at the final layer, the residual is the model's logits.</span>
+resid = out.hidden_states[-<span class="n">1</span>]
+lens = logit_lens(resid, model.transformer.ln_f, model.lm_head.weight)
+<span class="k">assert</span> torch.allclose(lens, out.logits, atol=<span class="n">1e-4</span>)
+
+<span class="c"># To attribute the MLP at position t, add its output to the residual</span>
+<span class="c"># at that position, then apply the lens. Do not feed h directly.</span>
+</code></pre>
+  <p>Three checks make this trustworthy: (1) compare logits with and without the hook — they must be identical; (2) verify the shape and nonnegativity of <code>h</code>; (3) unit-test on a memorised sequence where the next token is unambiguous. If your hook changes the output, you have captured the wrong tensor or mutated it in place.</p>
+  <p>The conceptual lesson: <strong>every activation lives at a site with a type.</strong> Before you interpret it, say whether it is a residual vector, a pre-activation, a post-activation, or an attention output. Most “feature” confusions are site confusions.</p>
+</div>
+
+<h2 id="challenge">Coding challenge 02 — the phase diagram, with a twist</h2>
+
+<div class="challenge">
+  <span class="c-label">Challenge · solved in Week 03</span>
+  <p>Extend the toy model to <em>correlated</em> features. Instead of independent Bernoulli activations, sample a latent topic <em>z</em> ∈ {1…K} and activate a small set of features conditional on <em>z</em>, so that some features co-occur far more often than chance.</p>
+  <p>Measure: (a) the number of recovered feature directions, (b) the maximum pairwise cosine, and (c) the loss, as a function of sparsity and correlation strength. Then answer in one paragraph: <em>does correlation make superposition more or less attractive, and why?</em></p>
+  <p>Your answer should distinguish “features that co-occur because the world is structured” from “features that are redundant representations of the same thing.” The first is common; the second is a modelling choice. The phase diagram may not distinguish them.</p>
+</div>
+
+<h2 id="ponder">Questions to ponder</h2>
+<ol class="ponder">
+  <li>If the residual stream has no privileged basis, what does it mean to say a feature is “at neuron 227”? Is that a statement about the model or about your coordinate system?</li>
+  <li>Superposition is optimal under sparsity. But natural language is not sparse in the way the toy model assumes: syntax is always on. What happens to the theory when some features are dense?</li>
+  <li>The paper says architectural attempts to eliminate superposition produced polysemantic neurons anyway. What does that imply about the relationship between superposition and interpretability?</li>
+  <li>Could a model represent a feature nonlinearly and still be well described by a linear probe? Design an experiment that distinguishes “linear representation” from “linearly readable representation.”</li>
+</ol>
+
+<p class="small" style="margin-top:2rem">Further reading: Elhage et al., <em>Toy Models of Superposition</em> (2022); Park, Choe &amp; Veitch, “The Linear Representation Hypothesis and the Geometry of Large Language Models” (2023); Engels et al., “Not All Language Model Features Are Linear” (2024) — save the last for Week 13.</p>
+
+</div>
+
+    </main>
+    <div class="toc-rail"><nav class="toc" aria-label="On this page">
+<p class="toc-label">On this page</p>
+<a href="#objectives">Learning objectives</a>
+<a href="#lrh">The linear representation hypothesis</a>
+<a href="#basis">Bases, privilege, and rotation</a>
+<a href="#superposition">Superposition, precisely</a>
+<a href="#worked">Worked example: two features at angle θ</a>
+<a href="#beyond-toy">What the evidence actually supports</a>
+<a href="#verdict">Where the story works, and where it breaks</a>
+<a href="#lab">Lab 02 — Train the toy model, map the phase diagram</a>
+<a href="#solution01">Last week&#x27;s challenge, solved</a>
+<a href="#challenge">Coding challenge 02 — the phase diagram, with a twist</a>
+<a href="#ponder">Questions to ponder</a>
+</nav></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <p class="mono">The Dictionary Inside</p>
+      <p>A laboratory course on sparse dictionary learning and the science of language-model features.</p>
+    </div>
+    <div class="foot-links">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../paper-map.html">Paper map</a>
+      <a href="../reading.html">Reading</a>
+      <a href="../glossary.html">Glossary</a>
+    </div>
+    <p class="foot-note">
+      Built as a teaching reconstruction. Illustrative figures are labelled; the paper's
+      numbers are sourced from the published text. Course text CC BY 4.0.
+    </p>
+  </div>
+  <div class="pn-row"><a class="pn prev" href="week01.html"><span>← Week 01</span><strong>The Object of Study</strong></a><a class="pn next" href="week03.html"><span>Week 03 →</span><strong>The Sparse Coding Problem</strong></a></div>
+</footer>
+
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-top">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      <input id="search-input" type="search" placeholder="Search features, methods, weeks…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span class="mono" id="search-count"></span></div>
+  </div>
+</div>
+<script src="../assets/course.js?v=1795375333" defer></script>
+</body>
+</html>

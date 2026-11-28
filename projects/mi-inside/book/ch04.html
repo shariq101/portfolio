@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behavioural versus mechanistic understanding · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html" class="on"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch04">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p2.html">Part II · Foundations</a></p>
+    <p class="ch-num" aria-hidden="true">04</p>
+    <h1>Behavioural versus mechanistic understanding</h1>
+    <p class="lede">&#x27;The model learned the rule&#x27; and &#x27;the model implements the rule with this circuit&#x27; are different claims with different evidence. Keeping them apart is the discipline that makes the rest of the book usable.</p>
+    <p class="ch-meta">
+      <span>2,106 words</span><span>≈7 pages</span><span>6 annotated paragraphs</span>
+      <span><a href="../labs/lab03.html">Lab 3</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch04"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Two kinds of claim</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Behavioural versus mechanistic claims" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch04" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch04" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch04" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch04" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridsp04)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">TWO KINDS OF CLAIM</text><text x="856" y="26" class="d-mono" text-anchor="end">CONTRAST</text><text x="24" y="54" class="d-mono" text-anchor="start">01</text><rect x="24" y="62" width="400" height="196" rx="6" class="d-node"/><text x="44" y="92" class="d-caption" text-anchor="start">Behavioural</text><text x="44" y="122" class="d-caption-2" text-anchor="start">accuracy on a distribution</text><text x="44" y="148" class="d-caption-2" text-anchor="start">sensitivity to a prompt</text><text x="44" y="174" class="d-caption-2" text-anchor="start">what the model does</text><text x="44" y="200" class="d-caption-2" text-anchor="start">cheap, abundant, brittle</text><text x="456" y="54" class="d-mono" text-anchor="start">02</text><rect x="456" y="62" width="400" height="196" rx="6" class="d-node-acc"/><text x="476" y="92" class="d-caption" text-anchor="start">Mechanistic</text><text x="476" y="122" class="d-caption-2" text-anchor="start">a component and its role</text><text x="476" y="148" class="d-caption-2" text-anchor="start">an intervention and its effect</text><text x="476" y="174" class="d-caption-2" text-anchor="start">why it does it</text><text x="476" y="200" class="d-caption-2" text-anchor="start">expensive, local, causal</text><text x="440" y="158" class="d-mono" text-anchor="middle">vs</text></svg></div><figcaption>Neither claim entails the other. A model can pass every behavioural test and fail every mechanistic one.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">“The model learned the rule” and “the model implements the rule with this circuit” are different sentences. One can be true while the other is false.</p>
+
+<p>This chapter establishes the vocabulary the rest of the book uses, and then does something the survey does not have space for: it separates the levels at which a mechanistic claim can be made, and defines the evidence ladder used to grade every result that follows. The ladder is the reason later chapters can say "this is a rung-3 result" and mean something precise.</p>
+
+<div class="para" id="p4-1">
+  <div class="src">
+    <p class="pn">¶ 4.1 · Two definitions, side by side</p>
+    <p class="quote"><b>Behavioural interpretability</b> studies a model f<sub>θ</sub>: X → Y through input–output pairs (x, f<sub>θ</sub>(x)) for x ∈ D ⊆ X, where D is a finite test set. It treats the model as a black box. <b>Mechanistic interpretability</b> studies the same model by examining its internal computations, including activations and parameters θ, at different levels of granularity in relation to its behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The definitions differ in their <b>sample space</b>. Behavioural interpretability samples from <span class="term">X × Y</span>; mechanistic interpretability samples from <span class="term">(X, internal state) × Y</span>. Everything else follows from that: a larger sample space supports stronger claims, and costs more to obtain.</p>
+      <p>It also explains why the two are not rivals. They are measurements of the same object through different observables, and the right combination is usually both: behaviour to establish the phenomenon, internals to establish the mechanism.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The finite test set in the definition is doing quiet work. <span class="term">D</span> is chosen by the evaluator; the accompanying distribution is therefore also chosen by the evaluator. The mechanistic definition has no such freedom — the internal state is whatever the model produces on the input — which is exactly why it can see what behaviour cannot.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That internal observation is unbiased by the choice of input. It is not: you still choose prompts, positions and layers. The difference is that the evaluator no longer controls the <em>channel</em>, only the sampling of it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-2">
+  <div class="src">
+    <p class="pn">¶ 4.2 · Three levels, and why they are confused</p>
+    <p class="quote">Mechanistic interpretability characterises how a model's behaviour or output is computed.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Marr's three levels remain the cleanest hygiene. <b>Computational</b>: what problem is solved, and why that solution. <b>Algorithmic</b>: which representations and operations solve it. <b>Implementational</b>: how those operations are realised in matrices and floating point.</p>
+      <p>A claim at one level is not automatically a claim at another. "The head copies the previous token" is algorithmic. "The QK bilinear form has a particular rank structure" is implementational. "The task requires copying to solve it" is computational. All can be true, and none implies the others.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Most disputes in the field are level confusions wearing technical clothes. "Attention is not explanation" is a claim that an algorithmic-level artefact (weights) does not determine an implementational-level effect (contribution). "SAEs don't find features" is often a claim that an implementational decomposition does not recover computational units.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the levels are independent. They are linked by realisation: the algorithmic description must be implemented by something. The link is what a causal intervention tests, which is why the ladder below is about interventions rather than descriptions.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-3">
+  <div class="src">
+    <p class="pn">¶ 4.3 · What counts as a concept</p>
+    <p class="quote">A concept is a distinct, reusable unit of information or knowledge that can be identified across different instances or contexts. Concepts may correspond to familiar human categories, such as “a dog”, “the colour red”, or “words of praise”, but they need not admit a natural human description.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two conditions are packed into the definition: <b>reusability</b> (the same unit appears in more than one instance) and <b>cross-context identifiability</b> (you can recognise it as the same thing across contexts). The second is what makes the notion non-trivial. A pattern that appears once is not a concept; a pattern that appears everywhere is a bias, not a concept.</p>
+      <p>The <em>bank</em> example shows why identification may require context. The word is an information unit; the concept is disambiguated by the sentence. A concept is therefore a function of context, not a property of a token.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey's allowance for machine-specific concepts is important and usually skipped. A network may represent a unit that is coherent, reusable and causally efficacious but has no short English description — a "feature" in the dictionary sense that resists naming. Requiring human interpretability as a condition on concepthood would rule those out by definition, which is a bad reason to rule anything out.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the model's concepts are the ones we can name. Most of the interesting ones probably are not. This is the ontology problem in embryo (Chapter 37): our vocabulary is a prior over the model's, and the prior may be wrong.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-4">
+  <div class="src">
+    <p class="pn">¶ 4.4 · Features as the unit of analysis</p>
+    <p class="quote">We treat a feature technically as a geometric structure φ in the activation space R<sup>d</sup> of a model component... whose activation is predictive of, and causally relevant to, the presence or expression of c.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The definition has two clauses and both are necessary. <b>Predictive</b>: the activation of <span class="term">φ</span> carries information about <span class="term">c</span>. <b>Causally relevant</b>: intervening on <span class="term">φ</span> changes behaviour associated with <span class="term">c</span>. A direction that satisfies only the first is a probe; only the second is a lever; both is a feature in this sense.</p>
+      <p>Note the deliberate vagueness of "geometric structure". It covers a direction, a subspace, a manifold, or a set of coordinates. The survey stays agnostic because the evidence does not yet settle the form — and committing early would make the definition a hypothesis rather than a definition.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is where the linear representation hypothesis enters as a <em>choice of operationalisation</em> rather than an assumption about the world. Most methods approximate features as linear directions because linear objects are easy to find and easy to intervene on. Whether the approximation is good is Chapter 8's question.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Uniqueness. A concept may have many candidate structures — a direction, a manifold, a distributed code — and finding one does not mean it is the one the model uses. The refusal-direction caveat in the survey is the canonical example: a working steering direction does not exhaust the representation of refusal.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-5">
+  <div class="src">
+    <p class="pn">¶ 4.5 · The caveat that keeps the definition honest</p>
+    <p class="quote">An identified manipulable geometric structure may be only one of many possible internal representations associated with that concept... Other causally relevant structures (e.g., low-dimensional manifolds) may also exist but remain unidentified.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is a statement about <b>non-identifiability</b>, and it is the most important caveat in the book. Finding a direction <span class="term">φ</span> with <span class="term">φ<sup>⊤</sup>h ≈ c</span> and a causal effect establishes that <span class="term">φ</span> is <em>a</em> representation. It does not establish that <span class="term">φ</span> is <em>the</em> representation, because many structures can produce the same intervention effect on the behaviours you measured.</p>
+      <p>The analogy is a regression with collinear features: you can find a coefficient vector that predicts, but the individual coefficients are not identified. Interpretability's version is worse, because the "features" are not given.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is why the survey insists on causal abstraction (Chapter 21) as the standard for a feature claim: the test is not "does this direction work?" but "does the abstraction that names this variable commute with interventions?". A direction that works by accident of the probe dataset will fail commutation on a new intervention.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That features are therefore hopeless. It establishes that "we found a feature" is a weaker claim than it sounds, and that a feature paper needs a stability report and an out-of-distribution intervention to be convincing.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p4-6">
+  <div class="src">
+    <p class="pn">¶ 4.6 · Why the vocabulary has to be operational</p>
+    <p class="quote">At this stage, we remain agnostic about the precise mathematical form features take and how the model encodes them. Instead, we treat existing methods for identifying and manipulating features as operational approximations shaped by their methodological assumptions and constraints.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An operational definition ties a term to a procedure: "a feature is what this dictionary returns that survives this intervention". The advantage is testability; the cost is that the term now means different things under different procedures. The survey manages the cost by keeping the <em>definition</em> procedural and the <em>hypotheses</em> separate (Chapter 5).</p>
+      <p>This is the right structure for a young science. Definitions that presuppose the answer — "a feature is a linear direction" — make the central empirical question unaskable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>It also explains why the literature seems to talk past itself: an SAE paper, a probe paper and a circuit paper can all say "feature" and mean three different operational objects. Reading a claim requires knowing which procedure produced the term.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the procedures converge. If SAE features, probe directions and circuit nodes do not line up, the word is doing no work — and Chapter 22's completeness dimension is designed to detect exactly that.</p>
+    </div>
+  </div>
+</div>
+
+</div><figure class="fig" data-fig="attention"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Attention as a soft lookup</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 360" role="img" aria-label="Attention pattern as a heatmap with query and key labels" preserveAspectRatio="xMidYMid meet"><defs><marker id="arattention" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aaattention" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abattention" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridattention" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="360" fill="url(#gridatt)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">ATTENTION AS A SOFT LOOKUP</text><text x="212.0" y="50" class="d-mono" text-anchor="middle" font-size="9">The</text><text x="256.0" y="50" class="d-mono" text-anchor="middle" font-size="9">Eiffel</text><text x="300.0" y="50" class="d-mono" text-anchor="middle" font-size="9">Tower</text><text x="344.0" y="50" class="d-mono" text-anchor="middle" font-size="9">is</text><text x="388.0" y="50" class="d-mono" text-anchor="middle" font-size="9">in</text><text x="432.0" y="50" class="d-mono" text-anchor="middle" font-size="9">Paris</text><text x="180" y="87" class="d-mono" text-anchor="end" font-size="9">The</text><text x="180" y="131" class="d-mono" text-anchor="end" font-size="9">Eiffel</text><text x="180" y="175" class="d-mono" text-anchor="end" font-size="9">Tower</text><text x="180" y="219" class="d-mono" text-anchor="end" font-size="9">is</text><text x="180" y="263" class="d-mono" text-anchor="end" font-size="9">in</text><text x="180" y="307" class="d-mono" text-anchor="end" font-size="9">Paris</text><rect x="190" y="60" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="60" width="42" height="42" class="d-cell-off"/><rect x="278" y="60" width="42" height="42" class="d-cell-off"/><rect x="322" y="60" width="42" height="42" class="d-cell-off"/><rect x="366" y="60" width="42" height="42" class="d-cell-off"/><rect x="410" y="60" width="42" height="42" class="d-cell-off"/><rect x="190" y="104" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="104" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="278" y="104" width="42" height="42" class="d-cell-off"/><rect x="322" y="104" width="42" height="42" class="d-cell-off"/><rect x="366" y="104" width="42" height="42" class="d-cell-off"/><rect x="410" y="104" width="42" height="42" class="d-cell-off"/><rect x="190" y="148" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="148" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.23"/><rect x="278" y="148" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.23"/><rect x="322" y="148" width="42" height="42" class="d-cell-off"/><rect x="366" y="148" width="42" height="42" class="d-cell-off"/><rect x="410" y="148" width="42" height="42" class="d-cell-off"/><rect x="190" y="192" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="192" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.22"/><rect x="278" y="192" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.22"/><rect x="322" y="192" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.22"/><rect x="366" y="192" width="42" height="42" class="d-cell-off"/><rect x="410" y="192" width="42" height="42" class="d-cell-off"/><rect x="190" y="236" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="234" y="236" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.16"/><rect x="278" y="236" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.95"/><rect x="322" y="236" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.16"/><rect x="366" y="236" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.16"/><rect x="410" y="236" width="42" height="42" class="d-cell-off"/><rect x="190" y="280" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.83"/><rect x="234" y="280" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.39"/><rect x="278" y="280" width="42" height="42" class="d-cell" style="fill:var(--blue);fill-opacity:0.15"/><rect x="322" y="280" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.15"/><rect x="366" y="280" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.95"/><rect x="410" y="280" width="42" height="42" class="d-cell" style="fill:var(--accent);fill-opacity:0.15"/><text x="190" y="350" class="d-caption-2" text-anchor="start">columns: keys (what is read) · rows: queries (where from)</text><path d="M388.0 292 L388.0 314" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aaattention)"/><text x="398.0" y="326" class="d-label-acc" text-anchor="start">induction: attend to the token after the last “The”</text><text x="560" y="90" class="d-mono" text-anchor="start" font-size="11">A[t,s] ∝ exp(qₜ·kₛ / √d)</text><text x="560" y="122" class="d-caption" text-anchor="start">W_QK decides where.</text><text x="560" y="148" class="d-caption" text-anchor="start">W_OV decides what.</text><text x="560" y="188" class="d-caption-2" text-anchor="start">A head is a pair of matrices</text><text x="560" y="208" class="d-caption-2" text-anchor="start">and a softmax — nothing else.</text><rect x="560" y="236" width="260" height="64" rx="5" class="d-block"/><text x="690.0" y="272.0" class="d-node-label" text-anchor="middle">pattern × payload</text><text x="690.0" y="285.0" class="d-sub" text-anchor="middle" font-size="9">the whole head</text></svg></div><figcaption>A pattern over keys and a payload through W_OV. The two matrices are the whole head.</figcaption></figure><div class="ch-body"><h2><span class="s">4.7</span> The evidence ladder</h2>
+
+<p>A mechanistic claim can be supported at very different strengths, and papers rarely say which. The ladder below is this edition's operationalisation of the survey's evaluation framework (Chapter 22); every result discussed in the book is labelled with the rung it reaches.</p>
+
+<table>
+  <thead><tr><th>Rung</th><th>Claim</th><th>Minimum evidence</th><th>Typical overclaim</th></tr></thead>
+  <tbody>
+    <tr><td class="num">R1</td><td>Correlation</td><td>A unit or direction co-varies with a property on held-out data</td><td>“The model represents X here”</td></tr>
+    <tr><td class="num">R2</td><td>Localisation</td><td>Ablation of the component moves the output more than matched controls</td><td>“X is computed by this component”</td></tr>
+    <tr><td class="num">R3</td><td>Necessity and sufficiency</td><td>Removal breaks; restoration recovers; both against controls</td><td>“This is the circuit for X”</td></tr>
+    <tr><td class="num">R4</td><td>Interchange intervention</td><td>Swapping the high-level variable produces the predicted effect</td><td>“The abstraction is correct”</td></tr>
+    <tr><td class="num">R5</td><td>OOD prediction</td><td>The mechanism predicts behaviour on inputs not used in discovery</td><td>“The mechanism generalises”</td></tr>
+    <tr><td class="num">R6</td><td>Safety guarantee</td><td>The mechanism supports a claim about what the model cannot do under a threat model</td><td>“The model is safe”</td></tr>
+  </tbody>
+</table>
+
+<div class="box definition">
+  <span class="blabel">Why the rungs are ordered this way</span>
+  <p>Each rung adds a counterfactual that the previous one does not require. R1 needs only observation. R2 adds "remove it and the output changes". R3 adds "put it back and the output returns". R4 adds "the change is the one your description predicted" — which tests the description, not just the subgraph. R5 adds a new distribution. R6 adds an adversary. You cannot skip a rung by arguing harder.</p>
+</div>
+
+<h2><span class="s">4.8</span> What a mechanism is, exactly</h2>
+
+<p>The survey defines a mechanism as "the organisation of model activations, their representational units, or the transformations applied to them that together produce a particular model behaviour." Four parts: units, transformations, organisation, behaviour. A circuit is one representation of that organisation — a subgraph of the computational DAG whose nodes are components or features and whose edges are information flow.</p>
+
+<p>Two consequences follow, and both matter later. First, a circuit is a <em>description</em>, so it can be more or less faithful, and faithfulness is testable (Chapter 22). Second, a circuit is a <em>choice of granularity</em>: at the level of heads, an induction circuit has two nodes; at the level of features it has dozens; at the level of weights it has thousands. The "right" granularity is the one at which the behaviour is predictable and the description is short — an MDL criterion, not a metaphysical one.</p>
+
+<div class="box principle">
+  <span class="blabel">The operational test for “mechanism”</span>
+  <p>Ask three questions. <b>Intervene</b>: what happens to the behaviour when you remove the proposed units? <b>Reinstate</b>: does putting them back restore it? <b>Predict</b>: does the proposal tell you what happens on a case you have not tried? A description that survives all three is a mechanism claim at R3 or above. One that survives only the first is a localisation result wearing a mechanism's clothes.</p>
+</div>
+
+<h2><span class="s">4.9</span> Exercises</h2>
+<ol>
+  <li><b>Level sorting.</b> Classify ten claims from a recent interpretability paper into computational, algorithmic and implementational. How many mix levels in a single sentence?</li>
+  <li><b>Concept or pattern?</b> Give an example of a network representation that is reusable but not cross-context identifiable, and one that is identifiable but not reusable. Does either qualify as a concept under the survey's definition?</li>
+  <li><b>Non-identifiability.</b> Construct a 2-D activation space where two different directions both perfectly predict a binary label and both have identical intervention effects on a linear readout. What would distinguish them?</li>
+  <li><b>Rung audit.</b> Take a circuit paper and assign a rung to each of its claims. Does the abstract claim a higher rung than the experiments support?</li>
+  <li><b>Granularity.</b> Describe the induction circuit at the head level, the feature level and the weight level. Which description is shortest per unit of predictive power?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch03.html"><span>Previous</span><b>03 · The interpretability landscape</b></a><a class="next" href="ch05.html"><span>Next</span><b>05 · Neurons are not concepts</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superposition · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html" class="on"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch09">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p3.html">Part III · Four hypotheses</a></p>
+    <p class="ch-num" aria-hidden="true">09</p>
+    <h1>Superposition</h1>
+    <p class="lede">A layer has d dimensions and the world has more than d properties. Compressed sensing says you can still recover them — if they are sparse. Superposition is the reason neurons are polysemantic and the reason dictionaries are necessary.</p>
+    <p class="ch-meta">
+      <span>1,862 words</span><span>≈6 pages</span><span>6 annotated paragraphs</span>
+      <span><a href="../labs/lab08.html">Lab 8</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="superposition"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Five features, two dimensions</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 400" role="img" aria-label="Five feature directions in two dimensions, with measured interference" preserveAspectRatio="xMidYMid meet"><defs><marker id="arsuperposition" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aasuperposition" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="absuperposition" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridsuperposition" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="400" fill="url(#gridsup)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">FIVE FEATURES, TWO DIMENSIONS</text><line x1="100" y1="216" x2="400" y2="216" class="d-axis"/><line x1="250" y1="66" x2="250" y2="366" class="d-axis"/><text x="406" y="220" class="d-mono" text-anchor="start" font-size="9">dim 1</text><text x="250" y="58" class="d-mono" text-anchor="middle" font-size="9">dim 2</text><line x1="250" y1="216" x2="364.1" y2="178.9" class="d-feat-acc"/><circle cx="364.1" cy="178.9" r="4.5" class="d-fill-acc"/><text x="379.3436862161409" y="177.97368876500715" class="d-label" text-anchor="middle" font-size="10">f₁</text><line x1="250" y1="216" x2="254.2" y2="96.1" class="d-feat-blue"/><circle cx="254.2" cy="96.1" r="4.5" class="d-fill-blue"/><text x="254.74633155154015" y="84.08284752540297" class="d-label" text-anchor="middle" font-size="10">f₂</text><line x1="250" y1="216" x2="138.7" y2="171.0" class="d-feat-moss"/><circle cx="138.7" cy="171.0" r="4.5" class="d-fill-moss"/><text x="123.90299577891693" y="169.05350329543595" class="d-label" text-anchor="middle" font-size="10">f₃</text><line x1="250" y1="216" x2="166.6" y2="302.3" class="d-feat-gold"/><circle cx="166.6" cy="302.3" r="4.5" class="d-fill-gold"/><text x="155.5264616175764" y="317.83021284605655" class="d-label" text-anchor="middle" font-size="10">f₄</text><line x1="250" y1="216" x2="310.0" y2="319.9" class="d-feat-violet"/><circle cx="310.0" cy="319.9" r="4.5" class="d-fill-violet"/><text x="318.0" y="337.77945491468364" class="d-label" text-anchor="middle" font-size="10">f₅</text><path d="M364.12678195541844 178.91796067500633 Q412.0 192.0 254.18793960430014 96.0731007577085" class="d-edge-warn" stroke-width="1.2" fill="none" stroke-dasharray="4 4" marker-end="url(#arsuperposition)"/><text x="404" y="154" class="d-label-warn" text-anchor="start" font-size="10">interference 0.83</text><text x="520" y="70" class="d-mono" text-anchor="start">MEASURED</text><text x="520" y="104" class="d-label" text-anchor="start">features</text><text x="850" y="104" class="d-mono" text-anchor="end" font-size="11">5</text><line x1="520" y1="116" x2="850" y2="116" class="d-rule-faint"/><text x="520" y="142" class="d-label" text-anchor="start">dimensions</text><text x="850" y="142" class="d-mono" text-anchor="end" font-size="11">2</text><line x1="520" y1="154" x2="850" y2="154" class="d-rule-faint"/><text x="520" y="180" class="d-label" text-anchor="start">loss, sparse</text><text x="850" y="180" class="d-mono" text-anchor="end" font-size="11">0.004</text><line x1="520" y1="192" x2="850" y2="192" class="d-rule-faint"/><text x="520" y="218" class="d-label" text-anchor="start">loss, dense</text><text x="850" y="218" class="d-mono" text-anchor="end" font-size="11">0.099</text><line x1="520" y1="230" x2="850" y2="230" class="d-rule-faint"/><text x="520" y="256" class="d-label" text-anchor="start">max interference</text><text x="850" y="256" class="d-mono" text-anchor="end" font-size="11">0.83</text><line x1="520" y1="268" x2="850" y2="268" class="d-rule-faint"/><text x="520" y="294" class="d-label" text-anchor="start">sharp transition</text><text x="850" y="294" class="d-mono" text-anchor="end" font-size="11">none at this ratio</text><line x1="520" y1="306" x2="850" y2="306" class="d-rule-faint"/><text x="520" y="358" class="d-caption-2" text-anchor="start">The negative result is the finding: a 2-D toy cannot</text><text x="520" y="376" class="d-caption-2" text-anchor="start">show a phase transition that needs a large ratio.</text></svg></div><figcaption>Measured geometry at d=2, n=5: no sharp transition, maximum interference 0.83, and the honest negative result.</figcaption></figure><section class="iplate" id="demo-superposition" data-demo="superposition" aria-label="Five features, two dimensions"><header class="demo-head"><p class="eyebrow">Interactive · MEASURED</p><h3>Five features, two dimensions</h3><p class="small">Drag the sparsity penalty. The five directions spread apart, interference falls, and the measured loss follows the sweep from 0.099 to 0.004.</p></header><div class="demo-stage"></div><p class="demo-foot">No sharp transition at d=2, n=5: superposition degrades smoothly, which is why the geometry is a measurement rather than a metaphor.</p></section><div class="ch-body">
+
+<p class="epigraph">A layer has d dimensions and the world has more than d properties. Compressed sensing says you can still recover them — if they are sparse.</p>
+
+<p>Superposition is the second hypothesis, and the one that makes the first one plausible. If features were axis-aligned, neurons would be concepts and there would be no need for dictionaries. Because they are not, the network must be packing more directions than it has axes, and the packing is what we are trying to invert. This chapter gives the geometry, the evidence, the strongest counterexample, and the design response.</p>
+
+<div class="para" id="p9-1">
+  <div class="src">
+    <p class="pn">¶ 9.1 · The hypothesis</p>
+    <p class="quote">Model hidden states encode more features than they have dimensions. If there are m features and d dimensions, then the superposition hypothesis claims that m ≫ d.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>In <span class="term">d</span> dimensions you can have at most <span class="term">d</span> mutually orthogonal directions. Superposition says the model uses <span class="term">m ≫ d</span> directions that are <em>nearly</em> orthogonal: pairwise cosines are small but not zero. The residual interference is the price of the packing, and it is tolerable only if features are sparse — if at most <span class="term">k</span> are active at once, the interference a feature experiences is a sum over the other active ones, and small <span class="term">k</span> keeps it small.</p>
+      <p>This is compressed sensing with a learned dictionary instead of a fixed basis: sparse signals can be recovered from fewer measurements than the ambient dimension, at the cost of a recovery procedure and a coherence condition.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The hypothesis predicts two things that are independently observable: polysemantic neurons (because axes cut across directions) and dictionary-recoverable features (because the directions exist even if the axes do not). Both are observed, which is why the hypothesis is taken seriously even though no one has counted <span class="term">m</span> in a frontier model.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That <span class="term">m ≫ d</span> at scale. The evidence is indirect: polysemanticity is consistent with superposition but does not prove it, and dictionaries find features even in models where the packing story would not predict them (9.4).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-2">
+  <div class="src">
+    <p class="pn">¶ 9.2 · The geometric consequence</p>
+    <p class="quote">This implies that features cannot be represented as orthogonal directions — though they can be represented as nearly orthogonal directions. It also implies neuron polysemanticity: the same neuron participates in the encoding of multiple unrelated concepts.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>How many nearly-orthogonal directions fit in <span class="term">d</span> dimensions? The Johnson–Lindenstrauss lemma says that <span class="term">n</span> points can be embedded in <span class="term">O(log n / ε²)</span> dimensions with distortion <span class="term">ε</span>; equivalently, the number of vectors with pairwise cosine below <span class="term">ε</span> grows exponentially in <span class="term">ε²d</span>. So the capacity is not <span class="term">d</span>; it is exponential in <span class="term">d</span> for a fixed interference tolerance.</p>
+      <p>That is the whole trick. A model does not need <span class="term">m ≤ d</span>; it needs <span class="term">m ≤ exp(c ε² d)</span>, and <span class="term">c</span> depends on how much interference the downstream computation can tolerate.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The toy model of superposition makes this visible: at low sparsity, features are packed into a small number of dimensions with substantial interference; as sparsity increases, the model rotates features toward the axes and interference falls. The phase transition is the empirical content of the hypothesis, and Lab 8 reproduces it in 2-D and 5-D.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the model uses the full capacity. It could use far fewer directions than the bound allows. The bound is an upper limit on packing, not a measurement of what was packed.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-3">
+  <div class="src">
+    <p class="pn">¶ 9.3 · Privileged and non-privileged bases</p>
+    <p class="quote">In the hidden states of MLP blocks, the neuron axes are computationally distinguished because element-wise nonlinear activation functions act separately on each axis... In other spaces, such as the residual stream, no operation singles out the neuron axes, so linear features may lie along arbitrary directions.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A basis is <b>privileged</b> if the architecture treats its axes differently from any rotation of them. ReLU is applied coordinate-wise, so rotating the hidden layer changes the function — the axes matter. A linear map has no such preference: <span class="term">W(Rh) = (WR)h</span>, so a rotation can be absorbed into the next weight matrix. In a non-privileged space, "neuron <span class="term">i</span>" has no intrinsic meaning; only directions do.</p>
+      <p>This is why the same architecture can be monosemantic in one place and polysemantic in another. The MLP hidden layer has a reason to align features to axes; the residual stream has no reason at all.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>It also explains a practical finding: SAEs trained on MLP hidden layers tend to recover cleaner, more axis-aligned features than SAEs trained on the residual stream. The privileged basis is doing some of the dictionary's work for free. Recent work finding interpretable neurons natively in wide MLP layers is the same observation from the other direction.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That residual-stream features are fully arbitrary. Layer norm and the unembedding both pick out directions, and attention's QK/OV structure can privilege certain subspaces. "Non-privileged" means no complete basis is privileged, not that every direction is equivalent.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-4">
+  <div class="src">
+    <p class="pn">¶ 9.4 · The counterexample that keeps it honest</p>
+    <p class="quote">Lecomte et al. (2024) showed that polysemanticity can arise even when the number of underlying features does not exceed the number of available neurons, suggesting alternative — and potentially complementary — mechanisms for the emergence of polysemantic representations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Superposition is a sufficient explanation of polysemanticity, not a necessary one. If two concepts are correlated in the data, a network can save parameters by sharing a direction for them, even with spare dimensions. Correlated features are the norm: "doctor" and "hospital" co-occur, so a shared code is efficient regardless of capacity.</p>
+      <p>The distinction matters for what a dictionary can recover. Superposed features are recoverable in principle because they are distinct directions; conflated features that share a direction are not separable by any linear dictionary.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the strongest theoretical challenge to the simple story, and it is usually omitted from summaries. It implies that some polysemanticity is <em>irreducible</em> for a linear method — no width, no sparsity and no seed will separate what the model has deliberately merged.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That superposition is rare. Both mechanisms can operate at once, and the evidence for packing (sparsity-dependent geometry, dictionary recovery) is independent of the evidence for conflation. The honest statement is that polysemanticity is over-determined.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-5">
+  <div class="src">
+    <p class="pn">¶ 9.5 · The evidence from dictionaries</p>
+    <p class="quote">Dictionary-learning methods such as sparse autoencoders exploit this structure to recover millions of distinct features from shared activation spaces... Many discovered features are substantially more monosemantic than individual neurons, and some have been shown to causally influence model behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An SAE is a bet that the activation is a sparse non-negative combination of a small number of dictionary directions. If the bet is right, the encoder recovers the coefficients and the decoder columns approximate the directions. The bet is testable in three ways: reconstruction (does the code explain the activation?), sparsity (is the code actually sparse?), and causality (do the features steer?).</p>
+      <p>The first two are easy and the third is rare. A dictionary can reconstruct well and be causally inert — which is Chapter 15's central problem.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The scale claim is real: millions of features from a frontier model, with automated labelling making the catalogue navigable. The interpretability claim is weaker: "substantially more monosemantic than neurons" is a relative statement, and the baseline (a neuron) is already known to be a poor unit.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the dictionary's features are the model's features rather than a useful re-description. The identifiability results in Chapter 15 are the reason to hedge.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p9-6">
+  <div class="src">
+    <p class="pn">¶ 9.6 · Design responses</p>
+    <p class="quote">Superposition is not an intrinsically inevitable property of deep neural networks but a consequence of architectural permissiveness... Two intervention points have been explored: sparsity constraints, and computational primitives.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If superposition is a response to permissiveness, constrain the permission. <b>Sparsity constraints</b> limit how many units can participate in representing one feature, which directly caps the packing and pushes features toward axes. <b>Computational primitives</b> change the unit of analysis from static features to learnable transformations, so the thing you interpret is a weight matrix rather than an activation.</p>
+      <p>Both are attempts to move interpretability from post-hoc recovery to design. The trade is explicit: you pay capability for legibility, and the exchange rate is measurable (Chapter 30).</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This reframes superposition from a phenomenon to reverse-engineer into a design choice to constrain upstream. The reframing is powerful and incomplete: a constrained model is easier to interpret, but the constraints change what the model can learn, so the mechanism you find is a mechanism of a different system.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the constrained model is safer. Legibility is not safety; a fully interpretable model can be fully interpretably dangerous. Chapter 30's Pareto frontier is about the capability cost, and Chapter 36 about the safety non-sequitur.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 8</span>
+  <span class="metric">the phase transition is real, and early</span>
+  <p>In a 5-dimensional toy model with 20 features, the sweep from sparsity 1 to 50 moves the number of axis-aligned features from near zero to most of the dictionary, and the mean maximum cosine falls with it. The transition happens well before the features are truly sparse — which is the quantitative version of "the model tolerates interference until it cannot".</p>
+</div>
+
+</div><figure class="fig" data-fig="sae"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>A sparse autoencoder</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 360" role="img" aria-label="Sparse autoencoder pipeline with a sparse code strip and measured metrics" preserveAspectRatio="xMidYMid meet"><defs><marker id="arsae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aasae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="absae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridsae" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="360" fill="url(#gridsae)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">A SPARSE AUTOENCODER, ONE ACTIVATION AT A TIME</text><rect x="50" y="78" width="150" height="54" rx="4" class="d-node"/><text x="125.0" y="109.0" class="d-node-label" text-anchor="middle">h ∈ R^d</text><text x="125.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">768 dims</text><rect x="250" y="68" width="150" height="74" rx="4" class="d-block"/><text x="325.0" y="109.0" class="d-node-label" text-anchor="middle">encoder</text><text x="325.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">W_e h + b_e</text><path d="M200 105 L250 105" class="d-edge" stroke-width="1.3" marker-end="url(#arsae)"/><rect x="446" y="68" width="150" height="74" rx="4" class="d-block"/><text x="521.0" y="109.0" class="d-node-label" text-anchor="middle">ReLU</text><text x="521.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">sparse code</text><path d="M400 105 L446 105" class="d-edge" stroke-width="1.3" marker-end="url(#arsae)"/><rect x="642" y="68" width="150" height="74" rx="4" class="d-block"/><text x="717.0" y="109.0" class="d-node-label" text-anchor="middle">decoder</text><text x="717.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">W_d f + b_d</text><path d="M596 105 L642 105" class="d-edge" stroke-width="1.3" marker-end="url(#arsae)"/><path d="M792 105 L846 105" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aasae)"/><text x="846" y="96" class="d-mono" text-anchor="middle" font-size="12">ĥ</text><text x="50" y="196" class="d-mono" text-anchor="start">the code: 60 atoms, 6.7 active</text><rect x="50" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="76" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="102" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="128" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="154" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="180" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="206" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="232" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="258" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="284" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="310" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="336" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="362" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="388" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="414" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="440" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="466" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="492" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="518" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="544" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="570" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="596" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="622" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="648" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="674" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="700" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="726" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="752" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="778" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="804" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="50" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="76" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="102" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="128" y="244" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="154" y="244" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="180" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="206" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="232" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="258" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="284" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="310" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="336" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="362" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="388" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="414" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="440" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="466" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="492" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="518" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="544" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="570" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="596" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="622" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="648" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="674" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="700" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="726" y="244" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="752" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="778" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="804" y="257" width="16" height="5" rx="2" class="d-track"/><text x="50" y="300" class="d-mono" text-anchor="start" font-size="10">R² 1.00 · L0 16.4 → 6.7 · dead 16 → 37 of 60 · recovered 7–12 of 20</text><text x="50" y="330" class="d-caption-2" text-anchor="start">The dictionary reconstructs the activations and recovers a majority — not all — of the planted features.</text></svg></div><figcaption>Encoder, sparsity, decoder. The code strip is the model&#x27;s claim about what is active.</figcaption></figure><div class="ch-body"><h2><span class="s">9.7</span> Interference arithmetic</h2>
+
+<p>Suppose a feature direction <span class="term">φ<sub>i</sub></span> has cosine <span class="term">ε</span> with every other direction. If <span class="term">k</span> features are active, the projection of the sum onto <span class="term">φ<sub>i</sub></span> is <span class="term">α<sub>i</sub> + Σ<sub>j≠i</sub> ε α<sub>j</sub></span>. The second term is noise with standard deviation roughly <span class="term">ε√k · σ<sub>α</sub></span>. For the signal to survive, you need <span class="term">α<sub>i</sub> ≳ 3 ε √k σ<sub>α</sub></span>.</p>
+
+<p>Two consequences follow immediately. First, capacity grows with <span class="term">1/ε²</span>, so tolerating twice the interference quadruples the number of features you can pack. Second, capacity depends on <span class="term">k</span>, not just <span class="term">m</span>: a model that keeps activations very sparse can afford much more superposition. This is why the sparsity sweep in the toy model produces such a sharp transition.</p>
+
+<div class="box caveat">
+  <span class="blabel">What the toy model does not show</span>
+  <p>The toy model has a known feature set, no downstream computation, and an L1-ish sparsity prior. Real models have correlated features, hierarchical features, and downstream readers that can tolerate or amplify interference in ways the toy does not represent. The toy establishes a mechanism, not a magnitude.</p>
+</div>
+
+<h2><span class="s">9.8</span> Exercises</h2>
+<ol>
+  <li><b>Packing bound.</b> Derive the exponential capacity bound for pairwise cosine <span class="term">ε</span> from a volume argument. How many directions fit in <span class="term">d = 64</span> at <span class="term">ε = 0.1</span>?</li>
+  <li><b>Sparsity.</b> In the interference arithmetic above, solve for the maximum <span class="term">k</span> that keeps the signal-to-noise ratio above 3 at <span class="term">ε = 0.05</span>.</li>
+  <li><b>Privileged basis.</b> Construct two MLP hidden layers related by a rotation, with the same weights otherwise. Show that the functions differ. Now do it for the residual stream. Why does the second rotation preserve the function?</li>
+  <li><b>Conflation.</b> Design a data distribution where two features are perfectly correlated and spare dimensions are available. Train a toy model and check whether it shares a direction. Is that superposition?</li>
+  <li><b>Design trade.</b> Train two toy models, one with an L1 penalty on activations. Compare feature alignment and reconstruction. What did you pay?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch08.html"><span>Previous</span><b>08 · The linear representation hypothesis</b></a><a class="next" href="ch10.html"><span>Next</span><b>10 · Privileged access</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

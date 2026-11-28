@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Transformer block · Pixels & Gradients</title>
+<meta name="description" content="The residual stream, token and positional embeddings, the 4× FFN, LayerNorm and pre-norm, and exact parameter and MAC ledgers for encoder and decoder blocks.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="transformer-block" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link active" href="../transformers/transformer-block.html" aria-current="page"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Transformers · chapter twenty-one</div><h1>The Transformer block</h1><p class="standfirst">The residual stream, token and positional embeddings, the 4× FFN, LayerNorm and pre-norm, and exact parameter and MAC ledgers for encoder and decoder blocks.</p><div class="chips"><span class="chip part">Part V · Transformers</span><span class="chip">20 min read</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>Attention is the mixer. A Transformer block is the thing that makes the mixer trainable: a residual stream that carries information forward, a normalization layer that keeps its scale under control, a position encoding that tells the set where it is, and a feed-forward network that computes new features at every token. Remove any one of these and the architecture stops working, not merely performs worse.</p>
+<p>This chapter builds the block from its parts. We derive the parameter and MAC counts for each component, assemble an encoder layer and a decoder layer, and reconcile the totals with ViT-B/16 and the original Transformer. The arithmetic is exact; the design reasons are stated alongside it.</p>
+<h2 id="21-1-the-residual-stream">21.1 The residual stream</h2>
+<p>A Transformer is a stack of blocks that all read from and write to the same width-$d$ tensor. Call this tensor the <strong>residual stream</strong>. At layer $l$:</p>
+<div class="eq">$$
+x^{(l+1)}=x^{(l)}+\operatorname{Attn}\left(\operatorname{LN}(x^{(l)})\right),
+$$</div>
+<div class="eq">$$
+x^{(l+2)}=x^{(l+1)}+\operatorname{FFN}\left(\operatorname{LN}(x^{(l+1)})\right).
+$$</div>
+<p>Each sublayer adds its output to the stream rather than replacing it. The stream is never renumbered, reshaped or reduced; it stays $N\times d$ from the first block to the last. This is the single most important structural decision in the architecture.</p>
+<p>Why it matters:</p>
+<p><strong>The identity path is free.</strong> The gradient of the loss with respect to $x^{(l)}$ has a direct term from every later residual addition. Even if the attention and FFN gradients vanish, the identity path carries gradient back to the embedding. A 100-layer Transformer is trainable for the same reason a 100-layer ResNet is: the residual connection is a gradient highway.</p>
+<p><strong>Features accumulate rather than overwrite.</strong> Each block can add a small correction to the stream. The stream's norm grows slowly, and no single block needs to preserve all previous information. This is why interpretability work can read features directly from the stream and why "residual stream" is a useful mental model: it is a shared workspace, not a sequence of hidden states.</p>
+<p><strong>The width is constant.</strong> Every block costs the same $O(Nd^2)$ in projections and FFN, regardless of depth. Depth is a linear multiplier on compute; width is quadratic. This is the trade the design recipe exploits.</p>
+<p>The residual stream also explains why pre-norm (Section 21.5) is the default in deep models. In post-norm, the normalization sits <em>after</em> the addition, so the identity path passes through a LayerNorm at every block. In pre-norm, the identity path is a clean addition. The difference is small at depth 6 and decisive at depth 100.</p>
+<h2 id="21-2-token-embeddings">21.2 Token embeddings</h2>
+<p>The first layer turns discrete tokens into vectors. For a vocabulary of size $V$ and width $d$, the embedding matrix is</p>
+<div class="eq">$$
+E\in\mathbb{R}^{V\times d},\qquad x_i=E[\text{token}_i].
+$$</div>
+<p>Its parameter count is $Vd$. For a 32,000-token vocabulary at $d=512$, that is 16,384,000 parameters — often a quarter of the model. The embedding is not a minor lookup table; it is a large, dense, learned matrix, and its size shapes the memory budget.</p>
+<p>In language models, the same matrix is often reused as the output projection:</p>
+<div class="eq">$$
+\text{logits}=x_{\text{final}}E^\top.
+$$</div>
+<p>This is <strong>weight tying</strong>. It saves $Vd$ parameters and acts as a regularizer: the vector used to represent a token and the vector used to score it are the same. The original Transformer ties the encoder and decoder embeddings and the output projection; many modern models do too. ViT has no vocabulary, so the analogue is the patch projection, which is not tied to the classifier.</p>
+<h3 id="tokenization-is-part-of-the-architecture">Tokenization is part of the architecture</h3>
+<p>The sequence length $N$ is determined by the tokenizer, and $N$ determines the quadratic cost. A byte-level tokenizer gives a vocabulary of 256 but long sequences; a subword tokenizer gives a vocabulary of 32k–128k but shorter sequences. The trade is not neutral: doubling the vocabulary can halve $N$, which quarters the attention term. The embedding matrix grows linearly with $V$, but the attention saving can dominate at long context.</p>
+<p>For images, the "tokenizer" is the patch projection. A 16×16 patch of an RGB image is 768 numbers; a linear map to $d=768$ costs $768d$ parameters and produces one token. A 32×32 patch gives 4× fewer tokens but a 4× larger patch projection. Chapter 23 derives the trade.</p>
+<h2 id="21-3-positional-encodings">21.3 Positional encodings</h2>
+<p>Attention is permutation-equivariant. If you reorder the tokens, every score and every weighted average is reordered the same way, and the model has no way to tell the difference. A sequence model needs order. The fix is to add a position-dependent vector to each token embedding:</p>
+<div class="eq">$$
+\tilde{x}_i=x_i+p_i.
+$$</div>
+<p>The position vector can be learned, fixed, or generated by a function. The choice affects parameter count, extrapolation and the kind of relative structure the model can represent.</p>
+<h3 id="sinusoidal-encodings">Sinusoidal encodings</h3>
+<p>The original Transformer uses fixed sinusoids of different frequencies:</p>
+<div class="eq">$$
+p_{i,2r}=\sin\left(\frac{i}{10000^{2r/d}}\right),\qquad
+p_{i,2r+1}=\cos\left(\frac{i}{10000^{2r/d}}\right),
+$$</div>
+<p>for $r=0,\dots,d/2-1$. Each pair of dimensions is a sinusoid with wavelength</p>
+<div class="eq">$$
+\lambda_r=2\pi\cdot 10000^{2r/d}.
+$$</div>
+<p>The wavelengths form a geometric progression from $2\pi$ (the fastest) to $2\pi\cdot 10000$ (the slowest). The fast dimensions distinguish adjacent positions; the slow dimensions distinguish distant ones. The representation is analogous to a binary counter written in continuous phases.</p>
+<p>For $d=4$ and positions 0 and 1:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">Position</th><th style="text-align:right">dim 0</th><th style="text-align:right">dim 1</th><th style="text-align:right">dim 2</th><th style="text-align:right">dim 3</th></tr></thead><tbody><tr><td style="text-align:right">0</td><td style="text-align:right">0.000</td><td style="text-align:right">1.000</td><td style="text-align:right">0.000</td><td style="text-align:right">1.000</td></tr><tr><td style="text-align:right">1</td><td style="text-align:right">0.841</td><td style="text-align:right">0.540</td><td style="text-align:right">0.010</td><td style="text-align:right">1.000</td></tr><tr><td style="text-align:right">2</td><td style="text-align:right">0.909</td><td style="text-align:right">−0.416</td><td style="text-align:right">0.020</td><td style="text-align:right">0.999</td></tr></tbody></table></div>
+<p>The first pair has period $2\pi$; the second has period $2\pi\cdot 100$. At position 1, the fast dimension has already moved 0.84 radians while the slow dimension has moved 0.01.</p>
+<p>Why sinusoids rather than a learned table? Two reasons.</p>
+<p><strong>Relative structure.</strong> For a fixed offset $k$, $p_{i+k}$ is a linear rotation of $p_i$ in each pair of dimensions. The dot product $p_{i+k}^\top p_i$ depends on $k$ but not on $i$:</p>
+<div class="eq">$$
+p_{i+k}^\top p_i=\sum_r\cos(k\omega_r),
+$$</div>
+<p>with $\omega_r=10000^{-2r/d}$. This gives the model a way to represent relative distance without learning a separate parameter for every offset. It does <strong>not</strong> make attention exactly relative after the learned $W_Q,W_K$: the content terms still mix. It makes relative information linearly accessible, which is enough for the model to use.</p>
+<p><strong>Extrapolation.</strong> A fixed formula can be evaluated at positions beyond the training length. A learned table cannot, because there is no row for an unseen position. In practice, sinusoidal Transformers still extrapolate poorly, because the model has never learned to use the high-position phases; the theoretical ability is not the same as trained behaviour.</p>
+<h3 id="learned-positional-embeddings">Learned positional embeddings</h3>
+<p>ViT and BERT use a learned table:</p>
+<div class="eq">$$
+P\in\mathbb{R}^{L_{\max}\times d},
+$$</div>
+<p>with $L_{\max}$ the maximum sequence length. Parameters: $L_{\max}d$. For ViT-B/16, $L_{\max}=197$ and $d=768$, so 151,296 parameters. The table is added to the patch embeddings, and the CLS token gets its own learned vector.</p>
+<p>Learned positions are simple and work well when the sequence length is fixed. They do not extrapolate: a 224×224 model evaluated at 384×384 has more patches than table rows. The usual fix is to interpolate the table, which is a heuristic and changes the meaning of the position vectors. This is one reason resolution changes are not free for ViTs.</p>
+<h3 id="relative-and-rotary-positions">Relative and rotary positions</h3>
+<p>Relative position methods add a learned bias to the attention scores based on the offset $i-j$, rather than adding a vector to the input. This directly encodes the translation-invariant prior that only the distance matters. It costs a table of size $(2L-1)\times h$ or a small set of basis functions, and it often improves length generalization.</p>
+<p><strong>Rotary position embeddings (RoPE)</strong> rotate the query and key vectors by an angle proportional to position:</p>
+<div class="eq">$$
+q_i&#x27;=R(\theta_i)q_i,\qquad k_j&#x27;=R(\theta_j)k_j,
+$$</div>
+<p>where $R(\theta)$ is a block-diagonal rotation. The dot product $q_i'^\top k_j'$ depends on $i-j$, because the rotations compose. RoPE is the default in most modern language models; it has no additive parameter and interacts well with relative attention. For vision, learned or 2-D sinusoidal encodings are more common; Swin uses relative position biases.</p>
+<p><strong>The design rule.</strong> If the sequence length is fixed and data is plentiful, a learned table is fine. If length varies or must extrapolate, use a relative method. If you use absolute sinusoids, state explicitly that relative structure is only <em>accessible</em>, not guaranteed.</p>
+<h2 id="21-4-the-feed-forward-network">21.4 The feed-forward network</h2>
+<p>The FFN is a two-layer MLP applied independently to every token:</p>
+<div class="eq">$$
+\operatorname{FFN}(x)=W_2\,\phi(W_1x+b_1)+b_2,
+$$</div>
+<p>with $W_1\in\mathbb{R}^{d_{ff}\times d}$, $W_2\in\mathbb{R}^{d\times d_{ff}}$, and $\phi$ a nonlinearity. The usual expansion is $d_{ff}=4d$.</p>
+<p>Parameters:</p>
+<div class="eq">$$
+P_{\text{FFN}}=d\,d_{ff}+d_{ff}+d_{ff}\,d+d=2dd_{ff}+d_{ff}+d.
+$$</div>
+<p>At $d_{ff}=4d$:</p>
+<div class="eq">$$
+P_{\text{FFN}}=8d^2+5d.
+$$</div>
+<p>MACs for $N$ tokens:</p>
+<div class="eq">$$
+\text{MACs}_{\text{FFN}}=N(d\,d_{ff}+d_{ff}\,d)=2Ndd_{ff}=8Nd^2.
+$$</div>
+<p>At $d=768$, $d_{ff}=3072$:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Shape</th><th style="text-align:left">Parameters</th></tr></thead><tbody><tr><td style="text-align:left">$W_1$</td><td style="text-align:left">3072×768</td><td style="text-align:left">2,359,296</td></tr><tr><td style="text-align:left">$b_1$</td><td style="text-align:left">3072</td><td style="text-align:left">3,072</td></tr><tr><td style="text-align:left">$W_2$</td><td style="text-align:left">768×3072</td><td style="text-align:left">2,359,296</td></tr><tr><td style="text-align:left">$b_2$</td><td style="text-align:left">768</td><td style="text-align:left">768</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:left"></td><td style="text-align:left"><strong>4,722,432</strong></td></tr></tbody></table></div>
+<p>The FFN is <strong>twice</strong> the parameter count of the attention layer (4.72M vs 2.36M), and at $N=197$ its MAC count is 929.6M versus attention's 524.4M. In a standard Transformer block, the FFN is the larger half. This surprises people who think of Transformers as attention architectures: attention decides <em>where to read</em>, but the FFN does most of the per-token computation.</p>
+<h3 id="why-4">Why 4×?</h3>
+<p>The 4× expansion is an empirical convention from the original paper, not a theorem. It gives the block enough capacity to compute nonlinear features after the attention mix, while keeping the residual stream width fixed. A smaller ratio (2×) is cheaper but less expressive; a larger ratio (8×) is more expressive but dominates the parameter budget. Some modern models use $d_{ff}\approx 2.67d$ with gated activations (SwiGLU), chosen so the three matrices have roughly the same parameter count as a 4× two-matrix FFN.</p>
+<h3 id="activations">Activations</h3>
+<p>The original Transformer used ReLU. BERT and ViT use GELU:</p>
+<div class="eq">$$
+\operatorname{GELU}(x)=x\,\Phi(x)\approx 0.5x\left(1+\tanh\left(\sqrt{2/\pi}(x+0.044715x^3)\right)\right),
+$$</div>
+<p>where $\Phi$ is the standard normal CDF. GELU is smooth and allows small negative values, which helps optimization. SwiGLU uses a gated linear unit:</p>
+<div class="eq">$$
+\operatorname{SwiGLU}(x)=W_2\left(\operatorname{Swish}(W_1x)\odot W_3x\right),
+$$</div>
+<p>with three matrices instead of two. At $d_{ff}=\frac{8}{3}d$, the parameter count matches $8d^2$, so the comparison with a 4× ReLU FFN is fair. SwiGLU is standard in modern language models; ViTs often stay with GELU.</p>
+<h3 id="the-ffn-is-token-wise">The FFN is token-wise</h3>
+<p>The FFN does not mix tokens. It applies the same MLP to each row independently. All token mixing happens in attention. This division of labour is why the block needs both: attention routes information between positions, the FFN transforms it at each position. A stack of FFNs alone would be a per-token MLP; a stack of attentions alone would be a linear mixer (plus softmax weights) with no per-token nonlinearity.</p>
+<h2 id="21-5-normalization">21.5 Normalization</h2>
+<p>Normalization keeps the residual stream's scale stable across depth. The two candidates are BatchNorm and LayerNorm.</p>
+<h3 id="batchnorm-briefly">BatchNorm, briefly</h3>
+<p>BatchNorm normalizes each channel over the batch and spatial dimensions:</p>
+<div class="eq">$$
+y_{b,c}=\gamma_c\frac{x_{b,c}-\mu_c}{\sqrt{\sigma_c^2+\epsilon}}+\beta_c,
+$$</div>
+<p>where $\mu_c,\sigma_c^2$ are computed over the batch (and, for images, over $H,W$). It has $2C$ learned parameters and $2C$ running buffers. At training time it uses batch statistics; at test time it uses the running averages. This train/test distinction is the source of many bugs, and it is why BatchNorm behaves poorly with small batches, variable sequence lengths and distributed training without synchronization.</p>
+<p>For a Transformer, the sequence dimension is not a spatial grid, and padding makes batch statistics unreliable. BatchNorm also breaks the per-token independence that makes sequence models easy to batch. LayerNorm is the natural choice.</p>
+<h3 id="layernorm">LayerNorm</h3>
+<p>LayerNorm normalizes each token across its feature dimension:</p>
+<div class="eq">$$
+\mu_i=\frac{1}{d}\sum_{r=1}^{d}x_{i,r},\qquad
+\sigma_i^2=\frac{1}{d}\sum_{r=1}^{d}(x_{i,r}-\mu_i)^2,
+$$</div>
+<div class="eq">$$
+y_i=\gamma\odot\frac{x_i-\mu_i}{\sqrt{\sigma_i^2+\epsilon}}+\beta.
+$$</div>
+<p>It has $2d$ learned parameters ($\gamma,\beta$) and no running buffers. The statistics are computed per token, so the operation is independent of batch size and sequence length. Train and test behave identically.</p>
+<p>Two details matter:</p>
+<p><strong>Epsilon.</strong> $\epsilon$ is usually $10^{-5}$ or $10^{-6}$. It prevents division by zero when a token's features are constant. In fp16, a too-small epsilon can underflow; use fp32 for the normalization statistics or a larger epsilon.</p>
+<p><strong>Affine parameters.</strong> $\gamma$ and $\beta$ let the layer undo the normalization if that is useful. Without them, LayerNorm would force every token to zero mean and unit variance, which may be too restrictive. The gain is initialized to one and the bias to zero.</p>
+<h3 id="pre-norm-versus-post-norm">Pre-norm versus post-norm</h3>
+<p>The original Transformer places normalization <strong>after</strong> the residual addition:</p>
+<div class="eq">$$
+x\leftarrow\operatorname{LN}(x+\operatorname{Attn}(x)),
+$$</div>
+<div class="eq">$$
+x\leftarrow\operatorname{LN}(x+\operatorname{FFN}(x)).
+$$</div>
+<p>This is <strong>post-norm</strong>. It keeps the stream normalized at every block, but the identity path passes through a LayerNorm, and the gradient must backpropagate through it. Deep post-norm Transformers need learning-rate warmup and careful initialization; without them, they diverge.</p>
+<p>Most modern models use <strong>pre-norm</strong>:</p>
+<div class="eq">$$
+x\leftarrow x+\operatorname{Attn}(\operatorname{LN}(x)),
+$$</div>
+<div class="eq">$$
+x\leftarrow x+\operatorname{FFN}(\operatorname{LN}(x)),
+$$</div>
+<p>with a final LayerNorm before the output head. The identity path is a clean addition, so gradients flow directly to the embedding. The stream's norm can grow with depth, but the final normalization handles the scale. Pre-norm is more stable and is the default for deep models; post-norm can be slightly better at shallow depth when tuned.</p>
+<p>A compact way to remember the difference:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left"></th><th style="text-align:left">Post-norm</th><th style="text-align:left">Pre-norm</th></tr></thead><tbody><tr><td style="text-align:left">Equation</td><td style="text-align:left">$\operatorname{LN}(x+F(x))$</td><td style="text-align:left">$x+F(\operatorname{LN}(x))$</td></tr><tr><td style="text-align:left">Identity path</td><td style="text-align:left">through LN</td><td style="text-align:left">clean</td></tr><tr><td style="text-align:left">Deep stability</td><td style="text-align:left">needs warmup</td><td style="text-align:left">robust</td></tr><tr><td style="text-align:left">Final LN</td><td style="text-align:left">not required</td><td style="text-align:left">required</td></tr><tr><td style="text-align:left">Original Transformer</td><td style="text-align:left">yes</td><td style="text-align:left">no</td></tr><tr><td style="text-align:left">ViT, GPT, most modern</td><td style="text-align:left">no</td><td style="text-align:left">yes</td></tr></tbody></table></div>
+<h3 id="rmsnorm">RMSNorm</h3>
+<p>RMSNorm drops the mean subtraction and the bias:</p>
+<div class="eq">$$
+y=\gamma\odot\frac{x}{\sqrt{\frac{1}{d}\sum_r x_r^2+\epsilon}}.
+$$</div>
+<p>It has $d$ parameters instead of $2d$, and it is cheaper. It works because the mean of a normalized residual stream is often near zero anyway, and the gain is what matters. LLaMA, T5 and many recent models use RMSNorm. For a first implementation, LayerNorm is the safer default; for a large model, RMSNorm saves memory and compute.</p>
+<h3 id="normalization-zoo">Normalization zoo</h3>
+<p>The lecture's "normalization zoo" places BatchNorm, LayerNorm, InstanceNorm and GroupNorm on two axes: which dimensions are normalized, and whether statistics are shared across the batch. The practical summary for Transformers:</p>
+<ul><li><strong>BatchNorm</strong>: normalize over batch and space, per channel; running stats; bad for variable-length sequences.</li><li><strong>LayerNorm</strong>: normalize over features, per token; no running stats; the Transformer default.</li><li><strong>InstanceNorm</strong>: normalize over space, per sample and channel; used in style transfer.</li><li><strong>GroupNorm</strong>: normalize over channel groups and space, per sample; a batch-independent BatchNorm for CNNs.</li></ul>
+<p>The choice is not cosmetic. It determines whether train and test agree, whether batch size can vary, and whether the model can be sharded across devices without synchronizing statistics.</p>
+<h2 id="21-6-the-encoder-layer-counted">21.6 The encoder layer, counted</h2>
+<p>We now have all the parts. Take $d=768$, $h=12$, $d_{ff}=3072$, $N=197$, biases included, pre-norm.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:right">Parameters</th><th style="text-align:right">MACs</th></tr></thead><tbody><tr><td style="text-align:left">MHSA</td><td style="text-align:right">2,362,368</td><td style="text-align:right">524,391,936</td></tr><tr><td style="text-align:left">FFN</td><td style="text-align:right">4,722,432</td><td style="text-align:right">929,562,624</td></tr><tr><td style="text-align:left">LayerNorm ×2</td><td style="text-align:right">3,072</td><td style="text-align:right">~2.8M</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:right"><strong>7,087,872</strong></td><td style="text-align:right"><strong>1,453,954,560</strong></td></tr></tbody></table></div>
+<p>The LayerNorm MAC count is approximate because implementations differ in how they count mean, variance and the affine transform. It is less than 0.2% of the block, so it does not affect the budget. The exact parameter total is</p>
+<div class="eq">$$
+2{,}362{,}368+4{,}722{,}432+2\times1{,}536=7{,}087{,}872.
+$$</div>
+<p>The FFN is 66.6% of the parameters and 63.9% of the MACs. Attention is the remaining third. A block is not "an attention layer with a small MLP"; it is a balanced pair, with the MLP slightly larger.</p>
+<h3 id="the-residual-adds">The residual adds</h3>
+<p>The residual additions cost $Nd$ adds each, negligible in MAC counts but not in memory bandwidth. Every block reads the stream, writes the sublayer output, reads both again for the addition, and writes the new stream. On modern accelerators, the elementwise operations and normalization are often memory-bound, which is why fused kernels and residual-stream precision matter.</p>
+<h2 id="21-7-the-encoder-stack">21.7 The encoder stack</h2>
+<p>An encoder is a stack of $L$ identical layers with different weights. ViT-B/16 has $L=12$, so the transformer body is</p>
+<div class="eq">$$
+12\times7{,}087{,}872=85{,}054{,}464\text{ parameters},
+$$</div>
+<div class="eq">$$
+12\times1{,}453{,}954{,}560=17{,}447{,}454{,}720\text{ MACs}.
+$$</div>
+<p>Add the patch embedding, the CLS token, the positional table, the final LayerNorm and the classifier:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:right">Parameters</th><th style="text-align:right">MACs</th></tr></thead><tbody><tr><td style="text-align:left">patch embedding</td><td style="text-align:right">590,592</td><td style="text-align:right">115,605,504</td></tr><tr><td style="text-align:left">CLS token</td><td style="text-align:right">768</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">positional table</td><td style="text-align:right">151,296</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">12 blocks</td><td style="text-align:right">85,054,464</td><td style="text-align:right">17,447,454,720</td></tr><tr><td style="text-align:left">final LayerNorm</td><td style="text-align:right">1,536</td><td style="text-align:right">negligible</td></tr><tr><td style="text-align:left">classifier</td><td style="text-align:right">769,000</td><td style="text-align:right">768,000</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:right"><strong>86,567,656</strong></td><td style="text-align:right"><strong>17,563,828,224</strong></td></tr></tbody></table></div>
+<p>This is the ViT-B/16 ledger: 86.57M parameters, 17.56G MACs. The published model is about 86M parameters and 17.6G FLOPs under the one-MAC-one-FLOP convention. The reconciliation is exact to rounding.</p>
+<p>Two observations:</p>
+<p><strong>The blocks are 98.2% of the parameters.</strong> The patch embedding and classifier are small. Architecture choices inside the block dominate the budget.</p>
+<p><strong>The blocks are 99.3% of the MACs.</strong> The patch embedding is only 0.65% at $N=197$. At higher resolution, $N$ grows and the patch embedding grows linearly, while attention grows quadratically; the block share increases further.</p>
+<h3 id="depth-versus-width">Depth versus width</h3>
+<p>At fixed parameter budget, depth and width trade off:</p>
+<ul><li>Parameters per block scale as $12d^2$; a stack of $L$ blocks scales as $12Ld^2$.</li><li>MACs per block scale as $12Nd^2+2N^2d$; the first term dominates at $N&lt;2d$.</li><li>Doubling width quadruples per-block parameters and MACs; doubling depth doubles them.</li></ul>
+<p>A wider model has more capacity per layer and a larger residual stream; a deeper model has more sequential computation and a longer gradient path. The ViT family uses both: ViT-B (12×768), ViT-L (24×1024), ViT-H (32×1280). The scaling is roughly balanced, not arbitrary.</p>
+<h2 id="21-8-the-decoder-layer">21.8 The decoder layer</h2>
+<p>A decoder layer has three sublayers instead of two:</p>
+<ol><li><strong>Masked self-attention.</strong> Queries, keys and values all come from the decoder. The causal mask prevents each position from reading future positions.</li><li><strong>Cross-attention.</strong> Queries come from the decoder; keys and values come from the encoder output. This is how the decoder reads the source.</li><li><strong>FFN.</strong> The same 4× MLP as the encoder.</li></ol>
+<p>With pre-norm, the layer is</p>
+<div class="eq">$$
+x\leftarrow x+\operatorname{MaskedAttn}(\operatorname{LN}(x)),
+$$</div>
+<div class="eq">$$
+x\leftarrow x+\operatorname{CrossAttn}(\operatorname{LN}(x),\,h_{\text{enc}}),
+$$</div>
+<div class="eq">$$
+x\leftarrow x+\operatorname{FFN}(\operatorname{LN}(x)).
+$$</div>
+<p>Parameters:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:right">Parameters</th></tr></thead><tbody><tr><td style="text-align:left">masked self-attention</td><td style="text-align:right">2,362,368</td></tr><tr><td style="text-align:left">cross-attention</td><td style="text-align:right">2,362,368</td></tr><tr><td style="text-align:left">FFN</td><td style="text-align:right">4,722,432</td></tr><tr><td style="text-align:left">LayerNorm ×3</td><td style="text-align:right">4,608</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:right"><strong>9,454,080</strong></td></tr></tbody></table></div>
+<p>At $N=M=197$ and $d=768$, MACs:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:right">MACs</th></tr></thead><tbody><tr><td style="text-align:left">masked self-attention</td><td style="text-align:right">524,391,936</td></tr><tr><td style="text-align:left">cross-attention</td><td style="text-align:right">524,391,936</td></tr><tr><td style="text-align:left">FFN</td><td style="text-align:right">929,562,624</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:right"><strong>1,978,346,496</strong></td></tr></tbody></table></div>
+<p>A decoder layer is 1.33× the parameters and 1.36× the MACs of an encoder layer. The extra cost is the cross-attention. For a 12-layer decoder, the body is 113.4M parameters and 23.74G MACs, before embeddings. A full encoder–decoder is therefore substantially more expensive than an encoder-only model of the same depth.</p>
+<h3 id="cross-attention-shapes">Cross-attention shapes</h3>
+<p>The decoder self-attention has square $N\times N$ score matrices. Cross-attention has rectangular $N\times M$ matrices, where $N$ is the decoder length and $M$ the encoder length. If the source is long and the target is short, cross-attention is cheaper than self-attention; if both are long, it is comparable. The parameter count is independent of $N$ and $M$, because the projections are $d\times d$ regardless of sequence length.</p>
+<h3 id="the-original-transformer-counted">The original Transformer, counted</h3>
+<p>The original base model uses $d=512$, $h=8$, $d_k=d_v=64$, $d_{ff}=2048$, $L_{\text{enc}}=L_{\text{dec}}=6$, and a vocabulary of about 37,000. Using a round 32,000-token vocabulary and tied embeddings:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:right">Parameters</th></tr></thead><tbody><tr><td style="text-align:left">encoder layer</td><td style="text-align:right">3,152,384</td></tr><tr><td style="text-align:left">×6</td><td style="text-align:right">18,914,304</td></tr><tr><td style="text-align:left">decoder layer</td><td style="text-align:right">4,204,032</td></tr><tr><td style="text-align:left">×6</td><td style="text-align:right">25,224,192</td></tr><tr><td style="text-align:left">embeddings (shared)</td><td style="text-align:right">16,384,000</td></tr><tr><td style="text-align:left">positional (sinusoidal, fixed)</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">final LayerNorm</td><td style="text-align:right">1,024</td></tr><tr><td style="text-align:left"><strong>total (tied, sinusoidal)</strong></td><td style="text-align:right"><strong>60,523,520</strong></td></tr></tbody></table></div>
+<p>The original uses fixed sinusoids, so positional encoding adds no parameters. If you replace them with learned tables in both stacks, add $2L_{\max}d=2\times512\times512=524{,}288$. The published base model is about 65M parameters with a 37,000-token vocabulary and implementation details; the difference is mostly the embedding table: $5{,}000\times512=2.56M$. The arithmetic is consistent. This is a useful sanity check: the original Transformer is not a huge model by modern standards. Its importance is architectural, not parametric.</p>
+<h2 id="21-9-shape-invariants">21.9 Shape invariants</h2>
+<p>Every Transformer block preserves a small set of invariants. Check them before debugging a loss curve.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Tensor</th><th style="text-align:left">Shape</th><th style="text-align:left">Invariant</th></tr></thead><tbody><tr><td style="text-align:left">residual stream</td><td style="text-align:left">$B\times N\times d$</td><td style="text-align:left">unchanged through the stack</td></tr><tr><td style="text-align:left">Q, K, V (self)</td><td style="text-align:left">$B\times h\times N\times d_k$</td><td style="text-align:left">same $N$</td></tr><tr><td style="text-align:left">scores (self)</td><td style="text-align:left">$B\times h\times N\times N$</td><td style="text-align:left">square</td></tr><tr><td style="text-align:left">scores (cross)</td><td style="text-align:left">$B\times h\times N\times M$</td><td style="text-align:left">rectangular</td></tr><tr><td style="text-align:left">FFN hidden</td><td style="text-align:left">$B\times N\times d_{ff}$</td><td style="text-align:left">token-wise</td></tr><tr><td style="text-align:left">logits</td><td style="text-align:left">$B\times N\times V$</td><td style="text-align:left">one distribution per token</td></tr></tbody></table></div>
+<p>The batch and head dimensions are independent. The sequence dimension is shared by Q, K and V in self-attention; in cross-attention, Q has the decoder length and K, V have the encoder length. A shape error almost always means one of these invariants was violated.</p>
+<h3 id="a-minimal-block">A minimal block</h3>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>def encoder_block(x, attn, ffn, ln1, ln2):
+    # pre-norm: the residual path is a clean addition
+    x = x + attn(ln1(x))
+    x = x + ffn(ln2(x))
+    return x
+
+def decoder_block(x, self_attn, cross_attn, ffn, ln1, ln2, ln3, memory):
+    x = x + self_attn(ln1(x), causal=True)
+    x = x + cross_attn(ln2(x), memory)
+    x = x + ffn(ln3(x))
+    return x</code></pre></div>
+<p>The only difference between the encoder and decoder is the middle sublayer and the mask. Everything else — the residual stream, the FFN, the normalization — is identical. This is why the architecture scales so cleanly across modalities.</p>
+<h2 id="21-10-what-goes-wrong">21.10 What goes wrong</h2>
+<p>The block is simple, but its failure modes are specific.</p>
+<p><strong>Residual stream explosion.</strong> In pre-norm, the stream's norm grows with depth because every block adds its output. If the growth is too fast, the final LayerNorm saturates and the logits become ill-conditioned. Fixes: initialize the sublayer output projections small, use a final LayerNorm, or scale residual branches (as in some deep Transformer variants).</p>
+<p><strong>Attention logits explosion.</strong> If $Q$ and $K$ grow during training, the scaled scores can still become large, saturating the softmax. Fixes: QK-norm (normalize $Q$ and $K$ before the dot product), lower learning rate, warmup, or explicit logit clipping. QK-norm is common in large vision and language models.</p>
+<p><strong>Dead normalization.</strong> A LayerNorm with a tiny epsilon in fp16 can produce `NaN` when the variance underflows. Fix: compute statistics in fp32, use a larger epsilon, or use RMSNorm.</p>
+<p><strong>Mask bugs.</strong> A mask applied after the softmax instead of before changes the normalization; a mask with `-1e9` in fp16 overflows; a causal mask that is off by one leaks the current token. These bugs often produce suspiciously good training loss and terrible generation. Test the mask directly.</p>
+<p><strong>Position leakage.</strong> If positional embeddings are added after the first block instead of before, the first attention layer is permutation-invariant and cannot distinguish order. If the position table is interpolated incorrectly, the model sees positions it was not trained on.</p>
+<p><strong>Weight tying mistakes.</strong> Tying the embedding and the output projection requires the same width and the same vocabulary. If the output projection has a bias, the tie is not exact. Check the parameter count after tying; it should drop by $Vd$.</p>
+<h2 id="21-11-exercises">21.11 Exercises</h2>
+<p><strong>★ 1.</strong> For $d=512$, $d_{ff}=2048$, compute the FFN parameter count and MACs per token. What fraction of an encoder layer is the FFN?</p>
+<p><strong>★ 2.</strong> Show that the sinusoidal encoding satisfies $p_{i+k}=R(k)p_i$ for a block-diagonal rotation $R(k)$. Write the $2\times2$ rotation for one frequency pair.</p>
+<p><strong>★★ 3.</strong> Compare pre-norm and post-norm at depth 24. Write the gradient path for each and explain why post-norm needs warmup. Then implement both and measure the largest stable learning rate on a small task.</p>
+<p><strong>★★ 4.</strong> A ViT-B/16 block has $d=768$, $d_{ff}=3072$, $N=197$. Recompute the block ledger with biases omitted. How much do the biases cost in parameters and MACs?</p>
+<p><strong>★★ 5.</strong> Derive the parameter count of a SwiGLU FFN with $d_{ff}=\frac{8}{3}d$. Show that it matches $8d^2$ to first order. What is the exact count with biases?</p>
+<p><strong>★★ 6.</strong> The original Transformer has $d=512$, $L=6$, $V=32{,}000$, tied embeddings. Recompute the total parameter count with untied embeddings. How much larger is it?</p>
+<p><strong>★★ 7.</strong> A decoder has $N=50$ target tokens and $M=512$ source tokens, $d=512$. Compute the cross-attention MACs and compare with self-attention at $N=50$.</p>
+<p><strong>★★★ 8.</strong> Implement a pre-norm encoder block and a post-norm encoder block. Train both on a toy sequence task with depth 12. Compare loss curves, gradient norms and the largest stable learning rate. Explain the difference.</p>
+<p><strong>★★★ 9.</strong> Design a 6-layer encoder with $d=384$, $h=6$, $d_{ff}=1536$ for $N=256$. Compute the full ledger. Then double the depth and halve the width; which is cheaper, and which has more parameters?</p>
+<p><strong>★★★ 10.</strong> A 24-layer pre-norm model's residual stream norm grows from 1 at the embedding to 40 at the final layer. Is that a problem? What would you monitor, and what would you change? Consider the final LayerNorm, the initialization of $W_O$ and $W_2$, and the learning rate.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#21-1-the-residual-stream">21.1 The residual stream</a><a class="toc-h2" href="#21-2-token-embeddings">21.2 Token embeddings</a><a class="toc-h3" href="#tokenization-is-part-of-the-architecture">Tokenization is part of the architecture</a><a class="toc-h2" href="#21-3-positional-encodings">21.3 Positional encodings</a><a class="toc-h3" href="#sinusoidal-encodings">Sinusoidal encodings</a><a class="toc-h3" href="#learned-positional-embeddings">Learned positional embeddings</a><a class="toc-h3" href="#relative-and-rotary-positions">Relative and rotary positions</a><a class="toc-h2" href="#21-4-the-feed-forward-network">21.4 The feed-forward network</a><a class="toc-h3" href="#why-4">Why 4×?</a><a class="toc-h3" href="#activations">Activations</a><a class="toc-h3" href="#the-ffn-is-token-wise">The FFN is token-wise</a><a class="toc-h2" href="#21-5-normalization">21.5 Normalization</a><a class="toc-h3" href="#batchnorm-briefly">BatchNorm, briefly</a><a class="toc-h3" href="#layernorm">LayerNorm</a><a class="toc-h3" href="#pre-norm-versus-post-norm">Pre-norm versus post-norm</a><a class="toc-h3" href="#rmsnorm">RMSNorm</a><a class="toc-h3" href="#normalization-zoo">Normalization zoo</a><a class="toc-h2" href="#21-6-the-encoder-layer-counted">21.6 The encoder layer, counted</a><a class="toc-h3" href="#the-residual-adds">The residual adds</a><a class="toc-h2" href="#21-7-the-encoder-stack">21.7 The encoder stack</a><a class="toc-h3" href="#depth-versus-width">Depth versus width</a><a class="toc-h2" href="#21-8-the-decoder-layer">21.8 The decoder layer</a><a class="toc-h3" href="#cross-attention-shapes">Cross-attention shapes</a><a class="toc-h3" href="#the-original-transformer-counted">The original Transformer, counted</a><a class="toc-h2" href="#21-9-shape-invariants">21.9 Shape invariants</a><a class="toc-h3" href="#a-minimal-block">A minimal block</a><a class="toc-h2" href="#21-10-what-goes-wrong">21.10 What goes wrong</a><a class="toc-h2" href="#21-11-exercises">21.11 Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../transformers/attention.html"><span class="pager-dir">← Previous</span><span class="pager-title">Attention, exactly</span></a>
+        <a class="pager next" href="../transformers/training.html"><span class="pager-dir">Next →</span><span class="pager-title">Training and generation</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

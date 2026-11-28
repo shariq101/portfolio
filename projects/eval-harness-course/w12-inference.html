@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 12 · Measurement after error bars — The Measurement Engine</title>
+<meta name="description" content="Variance components, item response theory, item selection, metric-induced emergence, and rank stability.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w12">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 12 <em>·</em> Part III · After the Paper</p>
+    <h1>Measurement after error bars
+      <span class="sub">Once everyone reports a standard error, the interesting questions move: which variance, which items, which metric, which rank.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Miller (2024); Polo et al. (2024); Schaeffer et al. (2023)</dd></div>
+      <div><dt>Lab</dt><dd>Fit a 2PL model to real items</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 13</dd></div>
+      <div><dt>Tools</dt><dd>Instruments 08 and 10</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 11</span>
+      <p class="small"><strong>1.</strong> A regulator should prefer prescription (HELM-style), because comparability across vendors is the whole point and heterogeneity is a liability; a researcher studying a new capability should prefer orchestration, because the protocol must be designed for the capability and no fixed grid will contain it. <strong>2.</strong> The default propagates: the leaderboard ranks on it, papers cite the leaderboard, training teams optimise against it, and the metric becomes the target. Intervention point: at contribution review, require the contributor to justify the metric against at least one alternative and report both. <strong>3.</strong> The trajectory, because the final answer is underdetermined by the program (the same program can produce different answers under different environments) while the trajectory records what actually happened. The objection — trajectories are huge and sensitive to logging format — is real, which is why the format should be part of the task spec.</p>
+    </div>
+
+    <p class="lead">
+      The paper's recommendation to report uncertainty was, in 2024, a floor. The literature that
+      followed raised it in four directions: report <em>all</em> the variance components, not just
+      item sampling; model the items, not just average them; choose items deliberately rather than
+      conveniently; and be suspicious of ranks. This week is that literature, and it is where the
+      course stops being about a paper and starts being about a field.
+    </p>
+
+    <h2>1 · Beyond the standard error of the mean</h2>
+    <p>
+      Miller's <em>Adding Error Bars to Evals</em> (2024) made the argument that the reported
+      quantity should be a <strong>confidence interval on the quantity you actually care about</strong>,
+      and that this is usually not the mean over items under one prompt. Three corrections matter.
+    </p>
+    <p>
+      <strong>Clustered errors.</strong> Items within a subject, passage, or template share
+      variance. The design effect from Week 6 applies, and the correction is to resample or model
+      at the cluster level. For MMLU, this alone can widen intervals by 50–100%.
+    </p>
+    <p>
+      <strong>Prompt-level variance.</strong> If you treat the prompt as fixed, your interval
+      describes “this prompt on this item population”. If you want to describe the
+      <em>capability</em>, the prompt is a random effect, and its variance belongs in the interval.
+      Failing to include it produces intervals that are far too narrow for the claim being made.
+    </p>
+    <p>
+      <strong>Seed-level variance.</strong> For sampled or trained systems, the run is a draw. Two
+      fine-tunes with different seeds can differ by more than two models differ from each other.
+      Reporting one run is reporting one draw.
+    </p>
+
+    <div class="eq">
+      Var(ŝ) = Var<sub>item</sub>/n + Var<sub>prompt</sub>/T + Var<sub>seed</sub>/S + Var<sub>judge</sub>/J + …
+      <span class="tag">(12.1)</span>
+    </div>
+    <p>
+      Equation 12.1 is the practical form of Week 1's error decomposition. The reported interval
+      should include every term that varies in the population your claim quantifies over. A paper
+      claiming “model capability” with a prompt fixed at one template is reporting
+      Var<sub>item</sub>/n and calling it the uncertainty of a capability. It is the uncertainty of
+      a measurement, which is a different and much smaller thing.
+    </p>
+
+    <h2>2 · Model the items: IRT for benchmarks</h2>
+    <p>
+      Item response theory treats the probability of a correct response as a function of a latent
+      ability θ and item parameters. The two-parameter logistic model is
+    </p>
+    <div class="eq">
+      P(correct | θ, a, b) = 1 / (1 + exp(−a(θ − b)))
+      <span class="tag">(12.2)</span>
+    </div>
+    <p>
+      where <em>b</em> is difficulty (the ability at which the item is answered correctly with
+      probability 0.5) and <em>a</em> is discrimination (how sharply the item separates abilities
+      around <em>b</em>). A benchmark score is the average of these curves over its items. That
+      average is what Instrument 08 draws, and the figure explains almost everything that goes
+      wrong with benchmark comparisons.
+    </p>
+
+    <div class="w" data-w="irt"></div>
+
+    <p>
+      Set the band to “easy” and look at the two marked points: the model at θ = 1 and the model at
+      θ = 2, a doubling of ability. The benchmark score barely moves. Now set the band to
+      “matched” and the same ability difference produces a large score gap. The benchmark did not
+      change its mind about which model is better; it changed its <em>resolution</em> at that
+      location. This is the formal statement of saturation, and it is a property of the
+      item-difficulty distribution, not of the models.
+    </p>
+    <p>
+      Three consequences follow immediately:
+    </p>
+    <ul>
+      <li><strong>Ceiling and floor are not fixed points.</strong> They are regions where the
+      benchmark's information about θ goes to zero. A benchmark at 95% is not “nearly solved”; it
+      is an instrument operating outside its range.</li>
+      <li><strong>Two benchmarks with the same mean can have different information.</strong>
+      Information is Σ a<sub>i</sub>²P(1−P), so a set of high-discrimination items near the
+      operating point is worth far more than a larger set of easy ones.</li>
+      <li><strong>Item difficulty is estimable.</strong> With enough models evaluated, you can fit
+      <em>b</em> for every item and then select items that are informative for the models you care
+      about.</li>
+    </ul>
+
+    <h2>3 · Choosing items instead of taking them</h2>
+    <p>
+      Once you can estimate item parameters, benchmark size becomes a design variable. Two
+      literatures followed.
+    </p>
+    <p>
+      <strong>Benchmark compaction.</strong> Polo et al. (2024) showed that a carefully selected
+      subset of items — chosen by IRT-based difficulty and discrimination — can reproduce a full
+      benchmark's ranking with a small fraction of the items. The saving is large; the risk is
+      that the subset is selected using evaluations of existing models, which biases it toward
+      the region those models occupy. A new model outside that region is measured badly, and you
+      will not know.
+    </p>
+    <p>
+      <strong>Adaptive testing.</strong> Select the next item based on the current ability
+      estimate, so that every item is near the operating point. This maximises information per
+      item by construction. The costs are that scores are no longer comparable across models
+      unless the selection rule is fixed, and that the ability estimate depends on the item bank
+      being calibrated — which requires a large prior evaluation campaign.
+    </p>
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        Item selection is a place where a legitimate efficiency gain quietly becomes a
+        contamination channel. If the subset was chosen because today's models find those items
+        informative, then tomorrow's models — which may fail on the items you dropped — will be
+        measured on a sample selected for someone else's operating point. Always report the
+        selection rule and the calibration population, and keep a small random holdout that is
+        never used for selection.
+      </p>
+    </div>
+
+    <h2>4 · The metric decides the finding</h2>
+    <p>
+      Schaeffer et al. (2023) showed that “emergent abilities” — sharp jumps in capability at
+      scale — can be an artefact of the metric. Under exact-match scoring a model goes from 0% to
+      20% abruptly; under a token-level or log-likelihood metric the same model improves smoothly.
+      The discontinuity is in the measurement, not necessarily in the model.
+    </p>
+    <p>
+      This is the most important lesson of the post-paper literature, and it generalises far beyond
+      emergence. Consider three common metric choices and what each makes visible:
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Metric</th><th>What it reveals</th><th>What it hides</th><th>Pathology</th></tr></thead>
+        <tbody>
+          <tr><td>Exact match</td><td>Reliability of the final answer</td><td>Partial competence; near-misses</td><td>Apparent discontinuities; parser sensitivity</td></tr>
+          <tr><td>Token-level accuracy / log-likelihood</td><td>Smooth competence gradients</td><td>Whether the answer is usable</td><td>High scores with wrong final answers</td></tr>
+          <tr><td>pass@k</td><td>Diversity of successful samples</td><td>Reliability at k=1; cost</td><td>Improves with sampling budget, not capability</td></tr>
+          <tr><td>LLM-judge score</td><td>Fluency, helpfulness, style</td><td>Factual correctness unless explicitly rubricised</td><td>Verbosity and position bias</td></tr>
+          <tr><td>Human preference (Elo)</td><td>What people actually prefer</td><td>Correctness on tasks people cannot check</td><td>Style over substance; population dependence</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>5 · Ranks are estimates too</h2>
+    <p>
+      A leaderboard reports an ordering. An ordering is a statistic, and near the top of a
+      saturated benchmark the statistic is extremely unstable: the true gaps are fractions of a
+      point while the sampling error is a point or more.
+    </p>
+
+    <div class="w" data-w="rank"></div>
+
+    <p>
+      The instrument keeps the true ordering fixed and asks how often the observed ordering
+      recovers it. At 2,000 items with a 1-point true gap, the leader is correctly identified most
+      of the time; shrink the gap to 0.3 points and the “winner” is essentially a coin toss among
+      the top three. This is not a flaw in the leaderboard's implementation. It is what it means to
+      estimate a rank from noisy scores.
+    </p>
+    <p>
+      Arena-style Elo ratings have an additional set of assumptions: that comparisons are
+      exchangeable, that the population of voters is stable, that the prompt distribution is
+      representative, and that ties and sampling are handled consistently. Boubdir et al. (2023)
+      showed that Elo rankings are sensitive to the pool of models included, the number of battles,
+      and the treatment of ties. None of this makes Arena useless — it makes it an instrument with
+      a documented range and a known bias toward style.
+    </p>
+
+    <h2>The 2PL, derived</h2>
+    <p>
+      Instrument 08 draws curves; this section says where they come from and what they let you compute.
+      Under the two-parameter logistic model the probability of a correct response is
+      P<sub>i</sub>(θ) = 1/(1 + e<sup>−a<sub>i</sub>(θ−b<sub>i</sub>)</sup>). Differentiating twice and
+      simplifying gives the Fisher information an item provides about θ:
+    </p>
+    <div class="eq">
+      I<sub>i</sub>(θ) = a<sub>i</sub>² P<sub>i</sub>(θ)(1 − P<sub>i</sub>(θ)), &nbsp;&nbsp;
+      SE(θ̂) ≈ 1/√(Σ<sub>i</sub> I<sub>i</sub>(θ))
+      <span class="tag">(12.3)</span>
+    </div>
+    <p>
+      Three facts fall out. Information is maximised when P = 0.5 — that is, when the item's difficulty
+      equals the examinee's ability. Information scales with the <em>square</em> of discrimination, so one
+      sharply discriminating item is worth several bland ones. And information is additive across items,
+      so a benchmark's precision at a given ability is just the sum — which is why a 200-item
+      difficulty-matched benchmark can outperform a 2,000-item benchmark aimed at the wrong range.
+    </p>
+    <p>
+      Worked numbers. Ten items with a = 1.2, all at b = 0.0, evaluated at θ = 0: each has
+      P = 0.5 and I = 1.44 × 0.25 = 0.36, so the total is 3.6 and SE(θ̂) = 0.53 logits. Move the items to
+      b = 2.0 while keeping θ = 0: P = 1/(1+e<sup>2.4</sup>) = 0.083, I = 1.44 × 0.083 × 0.917 = 0.110,
+      total 1.10, SE = 0.95. The same ten items lost two-thirds of their information by being placed in
+      the wrong difficulty band. That is saturation in one line.
+    </p>
+    <p>
+      A caveat that matters for benchmarks built from exam questions: the 2PL assumes
+      <em>unidimensionality</em> — one latent trait. MMLU's 57 subjects plainly violate this, so a
+      single-θ fit is a summary, not a truth. Fit it anyway, because the item parameters are useful
+      diagnostics (negative discrimination flags broken items), but do not claim the benchmark measures
+      one thing because a one-factor model fits adequately by some index.
+    </p>
+
+    <h2>Estimating variance components</h2>
+    <p>
+      Week 12's Equation 12.1 says the reported interval should include every variance component that
+      varies in the population your claim quantifies over. Here is how to estimate them from a
+      crossed design — <em>n</em> items × <em>T</em> templates, one observation per cell.
+    </p>
+    <div class="eq">
+      MS<sub>item</sub> = T·Σ<sub>i</sub>(x̄<sub>i·</sub> − x̄)²/(n−1) &nbsp;·&nbsp;
+      MS<sub>template</sub> = n·Σ<sub>t</sub>(x̄<sub>·t</sub> − x̄)²/(T−1) &nbsp;·&nbsp;
+      MS<sub>res</sub> = Σ(x<sub>it</sub> − x̄<sub>i·</sub> − x̄<sub>·t</sub> + x̄)²/((n−1)(T−1))
+      <span class="tag">(12.4)</span>
+    </div>
+    <div class="eq">
+      σ̂²<sub>item</sub> = (MS<sub>item</sub> − MS<sub>res</sub>)/T, &nbsp;&nbsp;
+      σ̂²<sub>template</sub> = (MS<sub>template</sub> − MS<sub>res</sub>)/n
+      <span class="tag">(12.5)</span>
+    </div>
+    <p>
+      Worked: n = 500 items, T = 5 templates, MS<sub>item</sub> = 0.042, MS<sub>template</sub> = 0.061,
+      MS<sub>res</sub> = 0.031. Then σ̂²<sub>item</sub> = (0.042 − 0.031)/5 = 0.0022 (SD 4.7 points) and
+      σ̂²<sub>template</sub> = (0.061 − 0.031)/500 = 0.00006 (SD 0.8 points). Here the item component
+      dominates, which tells you to spend compute on more items rather than more templates. Reverse the
+      magnitudes and the advice reverses. This is the calculation that turns “sweep prompts” from a
+      slogan into a budget decision.
+    </p>
+    <p>
+      Note the division by T and n respectively, and note that both estimates can go negative when the
+      corresponding mean square is smaller than the residual — in which case the honest report is zero
+      plus an acknowledgement that the design cannot separate the components. Software that silently
+      reports the negative number is telling you your design is underpowered, not that variance is
+      negative.
+    </p>
+
+    <h2>Rank probabilities</h2>
+    <p>
+      Instrument 10 simulates; here is the closed form for two models. If the paired difference has mean
+      δ and standard error s, then under a normal approximation
+    </p>
+    <div class="eq">
+      P(A better than B) = Φ(δ / s)
+      <span class="tag">(12.6)</span>
+    </div>
+    <p>
+      With δ = 1.0 point and s = 1.8, P = Φ(0.56) = 0.71 — a 29% chance that the ranking is wrong, which
+      is exactly what Instrument 10's 75% is showing under resampling. For a field of five models the
+      probability of being ranked first is not a pairwise comparison but an integral over the joint
+      distribution; simulation is the practical route, and the output should be reported as a vector of
+      probabilities rather than a rank.
+    </p>
+    <p>
+      The design implication is uncomfortable: <strong>a leaderboard should report P(rank = k) for each
+      model, and almost none do.</strong> The information exists — it is computable from the same bootstrap
+      that produces the intervals — and its absence is the main reason leaderboard position is treated as
+      more meaningful than it is.
+    </p>
+
+    <h2>Equating: comparing across benchmark versions</h2>
+    <p>
+      The moment a benchmark is refreshed, old and new scores are on different scales. The psychometric
+      fix is <em>equating</em> via anchor items present in both versions. The simplest form, mean-and-sigma,
+      maps a score from the old form to the new scale:
+    </p>
+    <div class="eq">
+      X<sub>new</sub> = μ<sub>new</sub> + (σ<sub>new</sub>/σ<sub>old</sub>)(X<sub>old</sub> − μ<sub>old</sub>)
+      <span class="tag">(12.7)</span>
+    </div>
+    <p>
+      With μ<sub>old</sub> = 62, σ<sub>old</sub> = 9, μ<sub>new</sub> = 58, σ<sub>new</sub> = 8, a score of 70
+      on the old form equates to 58 + (8/9)(8) = 65.1 on the new. Without this, a benchmark refresh looks
+      like a 4-point capability drop that is purely an artefact of item difficulty. Dynamic benchmarks
+      (Week 13) face this every month and mostly do not do it, which is why their trend lines are not
+      comparable across releases.
+    </p>
+
+    <h2>6 · A design recipe</h2>
+    <p>
+      Combining everything from weeks 6 and 12, here is the protocol this course expects you to
+      follow when you report a comparison.
+    </p>
+    <ol>
+      <li><strong>Declare the estimand.</strong> Capability under a prompt distribution, or
+      performance under a fixed protocol? These need different intervals.</li>
+      <li><strong>Pair the comparison.</strong> Same items, same order, same parser. Report the
+      difference with a paired interval.</li>
+      <li><strong>Cluster where clustering exists.</strong> Report DEFF or n<sub>eff</sub>.</li>
+      <li><strong>Sweep the prompt.</strong> Three to five templates, report the distribution or the
+      interaction.</li>
+      <li><strong>Report the metric's sensitivity.</strong> At least two metrics; if the ranking
+      flips, that is the finding.</li>
+      <li><strong>Report the rank interval</strong>, not the rank. Bootstrap the ordering and give
+      the probability of each position.</li>
+      <li><strong>State the resolution.</strong> “This benchmark resolves 1.4 points at 95%
+      confidence” is more useful than any single number in the table.</li>
+    </ol>
+
+    <div class="box lab">
+      <span class="label">Lab 12 · Fit the items</span>
+      <ol class="small">
+        <li>Take per-item results for 10+ models on one benchmark (public leaderboard data or your own sweep). Fit a 2PL model by maximum likelihood or with a simple EM/MCMC scheme.</li>
+        <li>Plot item difficulty against item discrimination. Identify items with negative discrimination — these are usually broken or ambiguous, and they are your best bug report.</li>
+        <li>Compute the benchmark information curve and the score-vs-θ curve. Where is the benchmark informative? Where is it saturated?</li>
+        <li>Select the 200 most informative items and re-rank the models on that subset. Compare to the full-benchmark ranking. Report the rank correlation and the disagreements.</li>
+        <li><strong>Deliverable:</strong> the information curve, the re-ranking, and a paragraph on whether you would trust the 200-item subset for a <em>new</em> model.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>Your benchmark has 5,000 items at 90% mean accuracy. You add 500 hard items and the mean drops to 85%. Is the benchmark better? For what purpose, and at what cost to comparability with the past?</li>
+        <li>Derive the condition under which a benchmark score is a sufficient statistic for θ. When is averaging items legitimate, and when does the average destroy information that the item-level data contains?</li>
+        <li>An adaptive test and a fixed test give the same mean for two models but disagree on their ordering. Which do you believe, and what would you need to know about the item bank to decide?</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w13-contamination.html">Week 13</a>.</p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Miller, E. (2024). Adding Error Bars to Evals. arXiv:2411.00640.</span></li>
+      <li><span class="r">CORE</span><span class="t">Polo et al. (2024). tinyBenchmarks. arXiv:2402.14992.</span></li>
+      <li><span class="r">CORE</span><span class="t">Schaeffer et al. (2023). Are Emergent Abilities of LLMs a Mirage? arXiv:2304.15004.</span></li>
+      <li><span class="r">CTX</span><span class="t">Boubdir et al. (2023). Elo Uncovered. arXiv:2311.17295.</span></li>
+      <li><span class="r">CTX</span><span class="t">Lord &amp; Novick (1968). <em>Statistical Theories of Mental Test Scores</em>, ch. 16–17.</span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 12 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/widgets.js"></script>
+</body>
+</html>

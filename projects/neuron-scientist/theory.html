@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theory — Neuron Scientist</title>
+  <meta name="description" content="The theory behind the Neuron Scientist protocol: exactness per layer, why routed and shared experts are not pooled, the six tests and their nulls, the joint conjunction, inference and its limits, what would falsify the campaign, and what it cannot claim.">
+  <meta name="theme-color" content="#f4f0e7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317150f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f4f0e7' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23b33a22'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <div class="shell head-inner">
+      <a class="wordmark" href="index.html" aria-label="Neuron Scientist home">
+        <svg class="wordmark-mark" viewBox="0 0 28 28" aria-hidden="true">
+          <circle cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="1"></circle>
+          <circle cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width=".7" opacity=".55"></circle>
+          <circle cx="14" cy="14" r="2.4" fill="var(--red)"></circle>
+        </svg>
+        <span>Neuron<em>Scientist</em></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html#/">Atlas</a>
+        <a href="index.html#/hypotheses">Hypotheses</a>
+        <a href="index.html#/constellations">Constellations</a>
+        <a href="index.html#/method">Method</a>
+        <a href="theory.html" class="active" aria-current="page">Theory</a>
+        <a href="index.html#/pythia">Pythia</a>
+        <a href="index.html#/deepseek">DeepSeek</a>
+        <a href="visuals.html">Visuals</a>
+      </nav>
+
+      <div class="head-meta mono">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Theory notes</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="campaign-hero">
+      <div class="shell">
+        <div class="kicker">Theory · commitments before measurement</div>
+        <h1>What the battery<br><em>can decide.</em></h1>
+        <p class="campaign-lede">A neuron audit is only as good as the claims it refuses to make. This page states the theory behind the protocol: what a per-layer result is exact for, why routed experts are audited separately, what each test rules out, and which observations would falsify the campaign rather than decorate it.</p>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div>
+          <div class="kicker">1. Scope</div>
+          <h2>A layer is exact. The model is not.</h2>
+        </div>
+        <p class="section-note">The truncation is a scope argument, not an approximation: keeping the embedding, every layer up to the target, the final norm and <code>lm_head</code> reproduces the target layer's activations exactly, so nothing upstream is approximated.</p>
+      </div>
+      <div class="prose">
+        <p>For a target layer L, the residual stream entering L is a deterministic function of the embedding and layers 0…L−1. Replacing layers L+1…26 with nothing cannot change what L receives or emits, so a truncated forward pass is <em>identical</em> to the full model at that depth. This is why one layer at a time is a legitimate unit of measurement rather than a cost-saving compromise.</p>
+        <p>The same argument is what the campaign refuses to extend. An exact statement about layer L licenses no claim about layer L+1, no claim about the network's behaviour, and no claim about another checkpoint. Depth is a variable here, and the site treats every layer as its own experiment with its own export, its own verifier run, and its own row.</p>
+        <p>Within a layer the denominator is the declared architecture, not a sample: 64 routed experts × 1,408 intermediate units plus 2 shared experts × 1,408 gives <strong>92,928</strong> neurons per layer, and all of them are audited. The 8 measured layers are 743,424 neurons, which is the whole population of those 8 layers.</p>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div>
+          <div class="kicker">2. Routing</div>
+          <h2>Why routed and shared units are not pooled.</h2>
+        </div>
+        <p class="section-note">A routed neuron is only observed when the router sends a token to its expert. That makes the population conditional on gating, so routed and shared experts answer different questions even though both are MLP units.</p>
+      </div>
+      <div class="prose">
+        <p>Each MoE layer holds a gate, 64 routed experts and 2 shared experts. Per token the gate scores the experts and activates a top-k subset; the shared experts always run. A neuron's recorded response is therefore an average over the tokens that reached it, and a rarely selected expert contributes fewer effective observations on the same 24-prompt battery than a shared expert does. Pooling the two would mix a dense population with a gated one and quietly turn a coverage claim into an availability claim.</p>
+        <p>This is why the export carries <code>expert</code> and <code>shared</code> per neuron and why the summary keeps per-layer counts intact. It also predicts what a depth trend should look like if it is real: as routing sharpens with depth, expert-level populations become more specialised, and a fixed battery should show it in accepted share, not in the number of neurons audited.</p>
+        <p>Because the battery is fixed, a routed neuron that is never selected is not a missing measurement — it is a measured null. The distinction matters: “no preferred kind” and “no opportunity to prefer one” are different results, and only the first is a claim about selectivity.</p>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div>
+          <div class="kicker">3. Six tests, six nulls</div>
+          <h2>Every claim has a stated way to fail.</h2>
+        </div>
+        <p class="section-note">The thresholds below are fixed in the extractor and applied uniformly to every neuron in every layer. Nothing is tuned per layer or per neuron.</p>
+      </div>
+      <table class="test-table">
+        <thead><tr><th>Test</th><th>Claim under test</th><th>Accept</th><th>Reject</th></tr></thead>
+        <tbody>
+          <tr><td>H1 · tuning</td><td>The preferred prompt kind's three exemplars rank above the other 21 prompts</td><td>p ≤ 0.01 and AUC ≥ 0.75</td><td>p &gt; 0.2 or AUC &lt; 0.375</td></tr>
+          <tr><td>H2 · causality</td><td>Zeroing the neuron moves the answer-token log-probability more than same-layer neurons typically do</td><td>p ≤ 0.05 and |Δ| ≥ 0.002 nats</td><td>p &gt; 0.5 or |Δ| &lt; 0.001 nats</td></tr>
+          <tr><td>H3 · not length</td><td>Kind selectivity survives regressing out prompt length</td><td>residual AUC ≥ 0.70</td><td>residual AUC &lt; 0.55</td></tr>
+          <tr><td>H4 · participation</td><td>The neuron answers at least half the battery at 5% of its own peak</td><td>≥ 50% of the battery</td><td>≤ 10%</td></tr>
+          <tr><td>H5 · consistency</td><td>The three preferred-kind exemplars agree</td><td>spread / mean ≤ 0.5</td><td>≥ 1.0</td></tr>
+          <tr><td>H6 · specificity</td><td>The causal effect is concentrated on six diagnostic probes</td><td>top probe ≥ 50% of total effect</td><td>≤ 33%</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <p>The tests are deliberately not interchangeable. H1 is a preference claim on a battery; H2 is a causal claim on one scalar readout; H3 removes a confound that would otherwise explain H1; H4 asks whether the unit is alive across the battery rather than on one prompt; H5 asks whether the preference is stable within its own kind; H6 asks whether the causal effect is localised or diffuse.</p>
+        <p>H2 is the only test whose null is empirical rather than analytic: the effect is compared against the distribution of zero-ablation effects across all units in the same layer. A neuron is unusual <em>relative to its neighbours</em>, which is exactly the claim a per-layer audit can support — and no stronger one.</p>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div>
+          <div class="kicker">4. The joint verdict</div>
+          <h2>A conjunction, which is why “supported” is rare.</h2>
+        </div>
+        <p class="section-note">The joint class is a pre-registered combination of the six verdicts. It is computed from them; it is not a judgement written after looking at the numbers.</p>
+      </div>
+      <div class="formula">supported    = H1 accepted ∧ H2 accepted ∧ H4 accepted ∧ H5 accepted ∧ H3 not rejected<br>shape only   = H1 accepted ∧ H2 rejected<br>causal only  = H2 accepted ∧ H1 not accepted<br>refuted      = a rejected test the rule treats as refutation<br>partial      = everything else</div>
+      <div class="prose">
+        <p>Each class answers a different question, and that is the point of reporting them separately. <strong>shape only</strong> says the response looks like a detector on this battery but the ablation did not move the readout: evidence against that causal claim, not evidence that the unit is inert. <strong>causal only</strong> says the ablation moves the readout while the preference test does not isolate a kind — an effect without a stated target. <strong>refuted</strong> is the interesting failure: the claim was specific enough to be wrong.</p>
+        <p>Because support requires five separate acceptances, the strict class is small: <strong>1,424</strong> of 743,424 neurons in the first eight MoE layers. That number is not a disappointment to be tuned away; it is what a conjunction of independent-ish tests produces when each test has a null it can actually fail. Loosening the rule to raise the count would convert a measurement into a marketing choice.</p>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div>
+          <div class="kicker">5. Inference</div>
+          <h2>Where the uncertainty is, and where it is only a threshold.</h2>
+        </div>
+        <p class="section-note">Two tests carry sampling p-values. Four are fixed-threshold rules. The site labels them that way instead of implying six identical inferential objects.</p>
+      </div>
+      <div class="prose">
+        <p>H1 is an exact permutation test: the preferred kind's three exemplars are compared against all C(24,3) = 2,024 three-subsets of the battery, so the null distribution is enumerated rather than approximated. The p is multiplied by eight for scanning the eight kinds, and Benjamini–Hochberg is applied across the tranche so the reported q accounts for the number of neurons tested together. The verdict uses the pre-registered p boundary; q is reported next to it, not substituted for it after the fact.</p>
+        <p>H2 uses a within-layer rank null over every unit in the same layer, with the same BH correction. H3–H6 have no sampling distribution to correct: they are threshold tests on measured statistics, and inventing a p for them would be worse than admitting there isn't one. “Inconclusive” is therefore a real third state — a test that could not separate the claim from its null at this sample size — not a soft rejection.</p>
+        <p>Decision support, shown per test, is a position on that fixed scale between the reject and accept boundaries. It is not a posterior probability, not a confidence, and not comparable across tests with different boundaries. A unit at 0.8 support is still inconclusive when acceptance requires 1.0.</p>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div>
+          <div class="kicker">6. Falsifiability</div>
+          <h2>What the campaign would have to report against itself.</h2>
+        </div>
+        <p class="section-note">These are the observations that would count against the story the campaign is telling. They were chosen before the layers that could produce them existed.</p>
+      </div>
+      <div class="prose">
+        <p><strong>A depth trend that does not appear.</strong> H1's accepted share rises from layer 1 to layer 8 on this battery. If layers 9–26 flatten or reverse, the “deeper routed experts are more specialised on this battery” reading is wrong, and the site must show the flat line rather than a fitted narrative.</p>
+        <p><strong>H6's layer-2 break.</strong> H6 acceptance is 90.5% on layer 1, 15.4% on layer 2, then 91.6% down to 82.8% across layers 3–8. The dip is local, not a regime boundary: H6 recovers immediately and then declines slowly with depth. That is the reading the campaign reports, and it is the opposite of the one a smoother trend line would have suggested.</p>
+        <p><strong>A failed verifier.</strong> The queue halts on a failed <code>scripts/verify_deepseek.py</code> run and the layer never appears as measured. A partial or malformed export cannot be smoothed over by the next run, because the artifact is checked before the summary is rebuilt.</p>
+        <p><strong>A null that stays null.</strong> If a layer produces mostly refuted verdicts, that is reported with the same prominence as a layer that produces supported ones. The ledger keeps rejected and inconclusive claims; nothing is filtered to survivors.</p>
+      </div>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div>
+          <div class="kicker">7. Ceilings</div>
+          <h2>The claims this protocol cannot reach.</h2>
+        </div>
+        <p class="section-note">Every method has a boundary. Stating it is part of the result, because a reader who does not know the ceiling will read more into the numbers than they carry.</p>
+      </div>
+      <ul class="threat-list">
+        <li><strong>One readout.</strong> Causality is measured on the answer-token log-probability after zeroing a unit. A neuron can matter for behaviour this scalar does not see.</li>
+        <li><strong>24 prompts, eight kinds.</strong> A fixed battery buys comparability across 92,928 neurons per layer and gives up coverage of natural text. A preference here is a preference on these stimuli.</li>
+        <li><strong>No semantic labels.</strong> “Preferred kind” is a ranking result, not a concept. The atlas does not claim any unit means anything.</li>
+        <li><strong>No circuits.</strong> Units are audited one at a time. Co-activation, redundancy and compensation between neurons are outside the design.</li>
+        <li><strong>No transfer.</strong> Results are fp16 on a T4 for one checkpoint. Another checkpoint, precision or device needs its own run.</li>
+        <li><strong>Multiplicity is within tranche.</strong> BH is applied across the layers measured together, not across every layer that will ever be run.</li>
+      </ul>
+    </section>
+
+    <section class="section shell">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Where to read next</div>
+          <h2>The protocol, the ledger, the campaign.</h2>
+        </div>
+        <p class="section-note">This page is the argument. The other pages are the receipts: the fixed battery, every verdict, and the runs that produced them.</p>
+      </div>
+      <div class="pipeline-grid">
+        <a class="pipeline-step" href="index.html#/method"><div class="stage">Method</div><h3>The six tests, threats, glossary</h3><p>How a statistic becomes a verdict, and what the support score is not.</p></a>
+        <a class="pipeline-step" href="index.html#/hypotheses"><div class="stage">Ledger</div><h3>Every claim, including the failures</h3><p>Accepted, rejected and inconclusive rows side by side, filterable by layer and test.</p></a>
+        <a class="pipeline-step" href="index.html#/deepseek"><div class="stage">Campaign</div><h3>Measured MoE layers and the live queue</h3><p>Layer 0, MoE layers 1–15, the queue state for what comes next.</p></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="shell foot-grid">
+      <div class="foot-brand">
+        <a class="wordmark" href="index.html">
+          <svg class="wordmark-mark" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="1"></circle>
+            <circle cx="14" cy="14" r="2.4" fill="var(--red)"></circle>
+          </svg>
+          <span>Neuron<em>Scientist</em></span>
+        </a>
+        <p>Measured, not illustrated. Every number on this site is read from an audit artifact and re-derived by a verifier.</p>
+      </div>
+      <div class="foot-col">
+        <span class="mono">Atlas</span>
+        <a href="index.html#/">Overview</a>
+        <a href="index.html#/hypotheses">Full hypothesis ledger</a>
+        <a href="index.html#/constellations">Populations</a>
+      </div>
+      <div class="foot-col">
+        <span class="mono">Protocol</span>
+        <a href="index.html#/method">Six tests</a>
+        <a href="theory.html">Theory notes</a>
+        <a href="index.html#/method">Glossary</a>
+      </div>
+      <div class="foot-col">
+        <span class="mono">Campaign</span>
+        <a href="index.html#/pythia">Pythia-14M pilot</a>
+        <a href="index.html#/deepseek">DeepSeek-V2-Lite</a>
+        <a href="index.html#/deepseek">MoE layers 1–15</a>
+      </div>
+      <div class="foot-col foot-fine">
+        <span class="mono">Artifact</span>
+        <span>AlexNet · conv1–conv5</span>
+        <span>1,152 units · 6,912 tests</span>
+        <span>Verifier: 0 mismatches</span>
+      </div>
+    </div>
+    <div class="shell foot-base mono">
+      <span>Neuron Scientist / Atlas 01 / 2026-11-14</span>
+      <span>Static site. No framework. Theory page: no data fetch.</span>
+    </div>
+  </footer>
+</body>
+</html>

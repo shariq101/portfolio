@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mental Imagery Atlas — The Mental Imagery Atlas</title>
+<meta name="description" content="A measurement programme for the latent visual tokens of vision-language models.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="index">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html" class="active"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="hero">
+  <p class="kicker">An instrument for latent visual thought</p>
+  <h1>The Mental<br>Imagery Atlas</h1>
+  <p class="deck">A vision–language model can think in pictures it never draws. Mirage taught a 7B model to emit four latent vectors wherever it would otherwise verbalise a visual step. This atlas asks what those vectors contain — and whether the answer depends on them.</p>
+  <div class="meta-row">
+    <span><b>MODEL</b> Qwen2.5-VL-7B</span>
+    <span><b>k</b> 4 latent tokens</span>
+    <span><b>d</b> 3,584</span>
+    <span><b>ORGANISM</b> 103k params, trained here</span>
+    <span><b>STATUS</b> instrument calibrated · organism measured · checkpoint staged</span>
+  </div>
+  <p class="hero-links"><span class="k">START WITH THE ARGUMENT</span><a href="paper.html">T0 · The paper, idea by idea</a><a href="theory.html">T1 · What is a visual chain of thought?</a><a href="latent.html">T2 · The latent loop</a><a href="imagery.html">T3 · What would it mean to imagine?</a><a href="concepts.html">C1 · Concepts &amp; instruments</a></p>
+</header>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">00</span><h2>The question</h2></div>
+  <p class="lede">A clustering result is not a content result. The paper's evidence that latent tokens carry imagery is a t-SNE plot, and a cloud near the visual manifold tells you where a vector sits — not what it says.</p>
+
+  <p>Machine Mental Imagery interleaves compact visual representations with text during decoding. When the model chooses to think visually it emits a special token; instead of decoding that token to a word, it reuses the current hidden state as the next input embedding, skipping the language projector. Stage one grounds those vectors against compressed helper-image embeddings with a cosine loss. Stage two drops the loss and keeps only next-token cross-entropy, letting the latents drift toward whatever helps the answer. A short GRPO stage follows.</p>
+
+  <p>The reported gains hold across four spatial benchmarks, and the ablation is informative: removing stage one costs six accuracy points, removing stage two costs thirty-seven. Grounding matters. But grounding is a property of <em>training</em>. What the vectors contain at inference, and whether the model uses what they contain, is a separate question — and the paper answers it with one figure.</p>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURE 0.1</span><span class="tag muted">THREE INSTRUMENTS, ONE OBJECT</span></div>
+    <div class="triad" id="triad"></div>
+    <p class="caption"><b>Decodability</b> asks whether a property is linearly present. <b>Necessity</b> asks whether removing the step changes the answer. <b>Geometry</b> asks how many dimensions the step occupies and whether it moves. They disagree often, and the disagreement is the finding.</p>
+  </div>
+
+  <p class="finding"><span class="tag">THE GAP</span> Three questions follow directly. What does each latent vector encode? Does the answer causally depend on it? When those two answers disagree, what kind of model produces that pattern?</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">01</span><h2>What has actually been measured</h2></div>
+  <p class="lede">Two kinds of evidence, kept apart on purpose. The organism is a real model trained here. The checkpoint run is designed, powered, and not yet executed.</p>
+
+  <div class="stat-strip" id="headline"></div>
+
+  <p>The atlas is built so that a reader can tell, without reading footnotes, whether a number came from a model that exists. Every figure carries a badge. The organism figures come from a 103k-parameter network trained on this laptop; the checkpoint figures do not exist yet, and are labelled pending wherever they would appear.</p>
+
+  <div class="link-cards">
+    <a class="link-card" href="experiment.html"><span class="tag">01 · MEASURED</span><h3>The experiment</h3><p>Two conditions, one prediction: if the task is solvable from the image, do the latents become decoration?</p><span class="go">Read →</span></a>
+    <a class="link-card" href="specimens.html"><span class="tag">02 · MEASURED</span><h3>Specimens</h3><p>Twenty-four latent vectors from the organism, each with its probe, its counterfactual and its Mirage score.</p><span class="go">Browse →</span></a>
+    <a class="link-card" href="calibration.html"><span class="tag">05 · MEASURED</span><h3>Calibration</h3><p>What the estimators do when the ground truth is known, including the dimensionality estimator that is off by 56×.</p><span class="go">Inspect →</span></a>
+  </div>
+
+  <p class="finding"><span class="tag">HEADLINE</span> <span id="headline-finding">—</span></p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

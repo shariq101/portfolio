@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary — Harness-Zero course</title>
+<meta name="description" content="Thirty-six terms used precisely in this course, with the week where each is developed.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="glossary">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Toolkit</span><span class="dot"></span><span>36 terms</span><span class="dot"></span><span>use these exactly</span></div>
+    <h1>Glossary</h1>
+    <p class="dek">Half of the confusion in agent research is terminological. These are the
+    definitions this course uses, and where each one earns its keep.</p>
+
+    <div class="grid2">
+      <div class="card"><span class="tag">A</span><h3>Action space <span class="mono">A_h</span></h3>
+        <p>The set of strings a harness will accept as actions, with their schema and error
+        behaviour. Not "the tools" — the <em>legal surface</em>. Week 2.</p></div>
+      <div class="card"><span class="tag">A</span><h3>Action recipe</h3>
+        <p>A <span class="mono">𝒦</span> component that says how to construct a student-native
+        action achieving what a source-harness tool did. Week 3, 8.</p></div>
+      <div class="card"><span class="tag">A</span><h3>Agent-as-harness</h3>
+        <p>Wrapping the student at its response boundary with a reviewing agent that passes or
+        replaces each proposal before execution. Week 8.</p></div>
+      <div class="card"><span class="tag">A</span><h3>Agent harness distillation</h3>
+        <p>Using an optimised harness as training-time guidance so its induced behaviour survives in
+        weights under a fixed target harness. The paper's problem statement.</p></div>
+      <div class="card"><span class="tag">B</span><h3>Behavioural detector</h3>
+        <p>A deterministic predicate over a trajectory that fires when a named behaviour occurs. The
+        unit of the recovery audit. Week 10.</p></div>
+      <div class="card"><span class="tag">C</span><h3>Capability probe</h3>
+        <p>A held-out question set testing the underlying knowledge a behaviour presupposes, asked
+        without the harness. Separates ritual from competence. Week 13.</p></div>
+      <div class="card"><span class="tag">C</span><h3>Code-as-harness</h3>
+        <p>The view that the harness is code wrapping the model, with the student running directly
+        under the evolved harness. Eq. 2.</p></div>
+      <div class="card"><span class="tag">C</span><h3>Collection success</h3>
+        <p>How often the trajectory generator solved the task during data collection. Not a measure
+        of data quality — see Table 3.</p></div>
+      <div class="card"><span class="tag">C</span><h3>Context policy <span class="mono">C_h</span></h3>
+        <p>What stays in the window, what is compacted, what is re-injected, and when. Week 1, 3.</p></div>
+      <div class="card"><span class="tag">C</span><h3>Control flow <span class="mono">Π_h</span></h3>
+        <p>Retries, gates, nudges, turn budgets, escalation. Deterministic code that shapes the loop
+        without touching the model.</p></div>
+      <div class="card"><span class="tag">D</span><h3>Direct distillation</h3>
+        <p>Fine-tuning on trajectories from a stronger model or a scaffolded one, without adapting
+        them to the target action space. The baseline that fails.</p></div>
+      <div class="card"><span class="tag">E</span><h3>Edit distance (reviewer)</h3>
+        <p>Normalised token distance between a proposal and its replacement. Bimodal: local repair
+        versus substitution. Week 6.</p></div>
+      <div class="card"><span class="tag">H</span><h3>Harness <span class="mono">h</span></h3>
+        <p>Everything that turns a model into an agent except the weights: action space, observation
+        function, context policy, control flow. Week 1.</p></div>
+      <div class="card"><span class="tag">H</span><h3>Harness evolution</h3>
+        <p>Automated improvement of a harness by failure analysis and component proposal, evaluated
+        under the harness itself. Produces <span class="mono">h*</span>. Week 4.</p></div>
+      <div class="card"><span class="tag">H</span><h3>Harness-exclusive behaviour</h3>
+        <p>A pattern the base model exhibits under <span class="mono">h*</span> but never under
+        <span class="mono">h</span>. The support-set criterion.</p></div>
+      <div class="card"><span class="tag">K</span><h3><span class="mono">𝒦</span> — private reference harness</h3>
+        <p>The adapted, read-only knowledge base the reviewer consults. Never acts on the
+        environment, never enters the student's context. 8/6/13 components.</p></div>
+      <div class="card"><span class="tag">L</span><h3>Loss masking</h3>
+        <p>Zeroing the loss contribution of tokens the student did not emit — observations, system
+        prompts, and any reviewer-perspective reasoning. Week 5.</p></div>
+      <div class="card"><span class="tag">M</span><h3>Macro-average</h3>
+        <p>Unweighted mean across benchmarks. Mixes pass@1 and scenario goal completion, and gives a
+        100-task benchmark the same weight as a 168-task one.</p></div>
+      <div class="card"><span class="tag">M</span><h3>Mean of rates vs pooled</h3>
+        <p>82.3% vs 80.4% for the same 28 patterns. The first treats each behaviour as one
+        observation; the second weights by support size.</p></div>
+      <div class="card"><span class="tag">M</span><h3>Memory</h3>
+        <p>A scar list of rules mined from observed failures, re-injected into context. Not a
+        knowledge base. Week 3.</p></div>
+      <div class="card"><span class="tag">M</span><h3>Middleware</h3>
+        <p>Code that inspects the proposal or state and blocks, rewrites or nudges. In
+        <span class="mono">𝒦</span>, becomes a review condition.</p></div>
+      <div class="card"><span class="tag">M</span><h3>Minimal intervention</h3>
+        <p>The reviewer's constraint to pass sound proposals and otherwise make the smallest coherent
+        correction. Undefined in the paper; operationalise as edit distance.</p></div>
+      <div class="card"><span class="tag">O</span><h3>Observation function <span class="mono">O_h</span></h3>
+        <p>What comes back, in what format, truncated how. The most under-examined part of any
+        harness.</p></div>
+      <div class="card"><span class="tag">O</span><h3>On-policy / off-policy</h3>
+        <p>Whether training data comes from the current policy or another. Reviewed trajectories are
+        off-policy at collection but on-policy under <span class="mono">h</span>.</p></div>
+      <div class="card"><span class="tag">P</span><h3>Privileged information</h3>
+        <p>Anything available at training but not deployment. Procedure transfers; content does not.
+        Week 6.</p></div>
+      <div class="card"><span class="tag">R</span><h3>Recovery rate</h3>
+        <p>Fraction of a pattern's support tasks on which the distilled model shows the behaviour.
+        Baseline 0% and teacher 100% by construction.</p></div>
+      <div class="card"><span class="tag">R</span><h3>Replace budget</h3>
+        <p>Maximum replacements per trial, stated in the reviewer's prompt: 5 / 3 / 5. A crude
+        safeguard against rewriting.</p></div>
+      <div class="card"><span class="tag">R</span><h3>Response boundary</h3>
+        <p>The point between the student emitting a response and the harness executing it. Where
+        agent-as-harness intervenes.</p></div>
+      <div class="card"><span class="tag">S</span><h3>Scenario goal completion (SGC)</h3>
+        <p>AppWorld's metric: whether all tasks in a three-task scenario complete. The unit of
+        independence is the scenario (56), not the task (168).</p></div>
+      <div class="card"><span class="tag">S</span><h3>Skill</h3>
+        <p>A procedure document — inspect, edit, verify — loaded progressively. Becomes review
+        guidance in <span class="mono">𝒦</span>.</p></div>
+      <div class="card"><span class="tag">S</span><h3>Support set</h3>
+        <p>Tasks on which a pattern appears under <span class="mono">h*</span> and not under
+        <span class="mono">h</span>, for the base model. Minimum 10.</p></div>
+      <div class="card"><span class="tag">T</span><h3>Target harness</h3>
+        <p>The fixed, minimal harness present at deployment: one Bash tool, fixed prompt. Owned by
+        you — a precondition for the method.</p></div>
+      <div class="card"><span class="tag">T</span><h3>Trajectory</h3>
+        <p>The student-visible sequence of accepted responses and observations. Rejected proposals
+        and reviews are not in it.</p></div>
+      <div class="card"><span class="tag">U</span><h3>Unavailable-call rate</h3>
+        <p>Fraction of steps whose action does not exist under the target harness. The diagnostic for
+        action-space mismatch. Week 2.</p></div>
+      <div class="card"><span class="tag">W</span><h3>Warm start</h3>
+        <p>Initialising a policy from distilled behaviour before RL. The obvious extension the paper
+        does not test.</p></div>
+      <div class="card"><span class="tag">H</span><h3><span class="mono">h*</span> — evolved harness</h3>
+        <p>The student-side harness produced by evolution, used as the source of guidance and removed
+        at deployment.</p></div>
+      <div class="card"><span class="tag">P</span><h3>Pass@1</h3>
+        <p>Single-attempt task success. Used for SpreadsheetBench and USPTO; single run, no
+        interval.</p></div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+</body>
+</html>

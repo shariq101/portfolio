@@ -1,0 +1,43 @@
+<div class="ch-body">
+
+<p class="epigraph">An agent that labels features scales the throughput and imports every failure of the labeller.</p>
+
+<p>Automated interpretability puts a language model in the loop: it reads a feature's top activating contexts and proposes a description, or it proposes experiments and reads the results. The approach is now standard for large dictionaries, because no human team can label millions of features. This case study asks what it buys and what it costs.</p>
+
+<h2><span class="s">71.1</span> The pipeline</h2>
+
+<p>Three stages. <b>Mining</b>: find the contexts where a feature fires most. <b>Description</b>: ask a model to name the common property. <b>Scoring</b>: test the description against held-out contexts, either by a second model or by a human rater.</p>
+
+<p>The first stage is mechanical and reliable. The second is where the errors enter. The third is where they are supposed to be caught.</p>
+
+<h2><span class="s">71.2</span> The failure modes</h2>
+
+<p><b>Selection effect.</b> The top activations are the most legible ones, so the description is fitted to the easy cases. <b>Confabulation.</b> The labeller produces a fluent category whether or not one exists. <b>Agreement without validity.</b> Two models can agree on a wrong description, because they share training data and biases.</p>
+
+<p>The third is the dangerous one: a scoring pipeline that uses a model to check a model measures consistency, not truth.</p>
+
+<div class="box warn">
+  <span class="blabel">The test that matters</span>
+  <p>Does the description predict the ablation effect? A description that predicts activation but not causal role is a caption. Only the causal test distinguishes a label from an explanation.</p>
+</div>
+
+<h2><span class="s">71.3</span> What it is good for</h2>
+
+<p>Triaging. An automated pass can rank a million features by how promising they are, and a human can then spend time on the top thousand. That is a real gain: the bottleneck in dictionary work is attention, not compute.</p>
+
+<p>It is also good for coverage: a human team labels what it recognises, and an automated pass can surface the features that no one thought to look for — including the unnameable ones, which is where the ontology problem lives.</p>
+
+<h2><span class="s">71.4</span> The epistemic risk</h2>
+
+<p>A field that labels with models and validates with models has replaced measurement with consensus. The defence is external: human spot checks on a random sample, causal validation on a labelled subset, and publication of the scoring rubric so that others can disagree with the labels rather than with the conclusions.</p>
+
+<p>The risk is not hypothetical. Automated labelling is now the default at the scale where the interesting features live, and the validation is usually the weakest part of the pipeline.</p>
+
+<h2><span class="s">71.5</span> Exercises</h2>
+<ol>
+  <li><b>Label.</b> Have a model describe 50 features. Spot-check 10 by hand.</li>
+  <li><b>Agree.</b> Have a second model score the descriptions. How often do they agree, and on what?</li>
+  <li><b>Cause.</b> Ablate the top feature per description. Does the effect match the label?</li>
+</ol>
+
+</div>

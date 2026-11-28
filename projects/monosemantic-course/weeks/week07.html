@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Three Features, Three Arguments — The Dictionary Inside</title>
+<meta name="description" content="The paper&#x27;s case is built from close reading of individual features. We follow the same three: a script detector invisible to neurons, a DNA detector with a clean proxy, and a base64 detector that steers generation — and we learn the five-step argument that turns a correlation into a causal claim.">
+<link rel="stylesheet" href="../assets/style.css?v=1795375333">
+<script>
+(function(){try{var t=localStorage.getItem('mfc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+</head>
+<body data-page="week07" data-base="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="read-progress" aria-hidden="true"><span id="readbar"></span></div>
+<header class="site-head">
+  <div class="head-inner">
+    <a class="brand" href="../index.html" aria-label="Course home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-text">The Dictionary <em>Inside</em></span>
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+<a href="../paper-map.html">Paper map</a>
+<a href="../atlas.html">Atlas</a>
+<a href="../labs.html">Labs</a>
+<a href="../math.html">Math</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../reading.html">Reading</a>
+<a href="../challenges.html">Challenges</a>
+    </nav>
+    <div class="head-tools">
+      <button class="icon-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle colour theme" title="Toggle theme">
+        <svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menu-open" aria-label="Open contents" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-drawer" id="mobile-drawer" hidden>
+  <div class="drawer-head">
+    <p class="mono">Contents</p>
+    <button class="icon-btn" id="menu-close" aria-label="Close contents">✕</button>
+  </div>
+  <nav class="drawer-nav" aria-label="Mobile contents">
+    <a href="../syllabus.html">Syllabus</a>
+    <a href="../paper-map.html">Paper map</a>
+    <a href="../atlas.html">Feature atlas</a>
+    <a href="../labs.html">Laboratory</a>
+    <a href="../math.html">Mathematical toolkit</a>
+    <a href="../glossary.html">Glossary</a>
+    <a href="../reading.html">Annotated reading</a>
+    <a href="../challenges.html">Challenges</a>
+    <div class="drawer-part">
+      <p class="mono">Weeks</p>
+      <a href="../weeks/week01.html"><span>01</span>The Object of Study</a><a href="../weeks/week02.html"><span>02</span>Directions, Not Neurons</a><a href="../weeks/week03.html"><span>03</span>The Sparse Coding Problem</a><a href="../weeks/week04.html"><span>04</span>Building a Sparse Autoencoder</a><a href="../weeks/week05.html"><span>05</span>Measuring Without Ground Truth</a><a href="../weeks/week06.html"><span>06</span>The Paper&#x27;s Wager</a><a href="../weeks/week07.html"><span>07</span>Three Features, Three Arguments</a><a href="../weeks/week08.html"><span>08</span>The Phenomenology of Features</a><a href="../weeks/week09.html"><span>09</span>What the Paper Did Not Show</a><a href="../weeks/week10.html"><span>10</span>Scaling the Dictionary</a><a href="../weeks/week11.html"><span>11</span>Beyond One Layer, One Site</a><a href="../weeks/week12.html"><span>12</span>From Features to Circuits</a><a href="../weeks/week13.html"><span>13</span>The Critique</a><a href="../weeks/week14.html"><span>14</span>Science, Safety, and the Next Question</a>
+    </div>
+  </nav>
+</div>
+<div class="layout-shell">
+  <aside class="sidebar" aria-label="Course contents">
+<div class="side-block">
+<a class="side-home" href="../index.html">The Dictionary Inside</a>
+<p class="side-note">14 weeks · 3 parts</p>
+</div>
+<div class="side-block">
+<p class="side-part"><span>I</span> Instruments</p>
+<ul class="side-weeks">
+<li class="side-week"><a href="week01.html"><span class="sw-num">01</span><span class="sw-title">The Object of Study</span></a></li>
+<li class="side-week"><a href="week02.html"><span class="sw-num">02</span><span class="sw-title">Directions, Not Neurons</span></a></li>
+<li class="side-week"><a href="week03.html"><span class="sw-num">03</span><span class="sw-title">The Sparse Coding Problem</span></a></li>
+<li class="side-week"><a href="week04.html"><span class="sw-num">04</span><span class="sw-title">Building a Sparse Autoencoder</span></a></li>
+<li class="side-week"><a href="week05.html"><span class="sw-num">05</span><span class="sw-title">Measuring Without Ground Truth</span></a></li>
+</ul></div>
+<div class="side-block">
+<p class="side-part"><span>II</span> The Paper</p>
+<ul class="side-weeks">
+<li class="side-week"><a href="week06.html"><span class="sw-num">06</span><span class="sw-title">The Paper&#x27;s Wager</span></a></li>
+<li class="side-week is-current"><a href="week07.html"><span class="sw-num">07</span><span class="sw-title">Three Features, Three Arguments</span></a></li>
+<li class="side-week"><a href="week08.html"><span class="sw-num">08</span><span class="sw-title">The Phenomenology of Features</span></a></li>
+<li class="side-week"><a href="week09.html"><span class="sw-num">09</span><span class="sw-title">What the Paper Did Not Show</span></a></li>
+</ul></div>
+<div class="side-block">
+<p class="side-part"><span>III</span> The Frontier</p>
+<ul class="side-weeks">
+<li class="side-week"><a href="week10.html"><span class="sw-num">10</span><span class="sw-title">Scaling the Dictionary</span></a></li>
+<li class="side-week"><a href="week11.html"><span class="sw-num">11</span><span class="sw-title">Beyond One Layer, One Site</span></a></li>
+<li class="side-week"><a href="week12.html"><span class="sw-num">12</span><span class="sw-title">From Features to Circuits</span></a></li>
+<li class="side-week"><a href="week13.html"><span class="sw-num">13</span><span class="sw-title">The Critique</span></a></li>
+<li class="side-week"><a href="week14.html"><span class="sw-num">14</span><span class="sw-title">Science, Safety, and the Next Question</span></a></li>
+</ul></div>
+<div class="side-block side-ref">
+<a href="../paper-map.html">Paper map</a>
+<a href="../atlas.html">Atlas</a>
+<a href="../labs.html">Labs</a>
+<a href="../math.html">Math</a>
+<a href="../glossary.html">Glossary</a>
+<a href="../reading.html">Reading</a>
+<a href="../challenges.html">Challenges</a>
+</div>
+</aside>
+  <div class="layout with-side">
+    <main id="main">
+      
+<header class="week-hero">
+  <div class="hero-top">
+    <p class="kicker">Week 07 <span class="dot">·</span> Part II — The Paper</p>
+    <button class="complete-btn" data-complete="week07" aria-pressed="false">
+      <span class="check" aria-hidden="true"></span> Mark complete
+    </button>
+  </div>
+  <h1>Three Features, Three Arguments</h1>
+  <p class="week-sub">Arabic script, DNA, and base64</p>
+  <p class="lede">The paper's case is built from close reading of individual features. We follow the same three: a script detector invisible to neurons, a DNA detector with a clean proxy, and a base64 detector that steers generation — and we learn the five-step argument that turns a correlation into a causal claim.</p>
+  <blockquote class="week-question"><span>This week's question</span>When is a feature the thing it is named after?</blockquote>
+  <dl class="meta-row">
+    <div><dt>Reading</dt><dd>Paper §Detailed Investigations of Individual Features</dd></div>
+    <div><dt>Lab</dt><dd>Build a proxy and test specificity, sensitivity and causal effect</dd></div>
+    <div><dt>Time</dt><dd>14 min · lecture + lab</dd></div>
+  </dl>
+</header>
+<div class="lecture">
+
+<p class="lead-in">The paper's central claim is not “SAEs find features.” It is “here are three features, and here is why you should believe each one is a functionally specific causal unit that is not a neuron.” This week we reconstruct that argument in full — the proxies, the ablations, the negative controls, and the places where the evidence is thinner than the prose.</p>
+
+<div class="callout note">
+  <span class="c-label">This week's reading</span>
+  <p><em>Towards Monosemanticity</em>, §“Detailed Investigations of Individual Features,” all three case studies, plus the appendix on proxies and the appendix on feature ablations. Open the A/1 browser to A/1/3450 (Arabic), A/1/1273 (DNA) and A/1/2357 (base64) and look at the activation spectra, not just the top examples.</p>
+</div>
+
+<h2 id="objectives">Learning objectives</h2>
+<ul class="objectives">
+  <li>State the five-step argument that turns a feature correlation into a causal claim.</li>
+  <li>Construct a computational proxy for a feature hypothesis and interpret its correlation correctly.</li>
+  <li>Explain why ablating a feature can hurt one token and help another, and what that implies about the feature's role.</li>
+  <li>Compare a feature to its nearest neuron and explain why correlation is not identity.</li>
+  <li>Distinguish activation universality from attribution universality.</li>
+</ul>
+
+<h2 id="argument">The anatomy of a feature claim</h2>
+
+<p>A feature claim is an inference to the best explanation, and it has a standard shape. The paper applies it three times, with variations. Learn the shape and you can audit any feature paper — including the ones in Weeks 10–14.</p>
+
+<ol class="steps">
+  <li><strong>Specificity.</strong> The feature fires in the contexts the hypothesis predicts, and not in nearby contexts it does not. Check the full activation spectrum, not just the maximum.</li>
+  <li><strong>Sensitivity.</strong> Within those contexts, activation tracks a graded property. A proxy — a computable score for the hypothesised property — should correlate with activation across examples.</li>
+  <li><strong>Downstream effect.</strong> The feature's decoder direction, projected through the model's output weights, promotes tokens consistent with the hypothesis. This is a linear prediction, not yet a causal claim.</li>
+  <li><strong>Intervention.</strong> Ablating or clamping the feature changes behaviour in the predicted direction, specifically and dose-dependently.</li>
+  <li><strong>Non-reducibility.</strong> No single neuron accounts for the feature. The nearest neuron is either less specific or differently tuned.</li>
+</ol>
+
+<p>Universality is an optional sixth step: the same feature reappears in an independently trained model. It strengthens the claim that the feature is a property of the task, not an artefact of one optimisation run.</p>
+
+<div class="callout claim">
+  <span class="c-label">What the argument establishes</span>
+  <p>At the end of the five steps you have: a direction that is specific, graded, linearly connected to output, causally effective, and not a neuron. You do <em>not</em> have: proof that it is the model's unique representation, that the label is complete, or that the feature is used in every context where it fires. Those are stronger claims, and the paper mostly avoids them.</p>
+</div>
+
+<h2 id="arabic">Case 1 — Arabic script</h2>
+
+<p>The feature is A/1/3450, a direction in the 4,096-feature dictionary. It fires on Arabic script across contexts: a sentence in Arabic, an Arabic word quoted inside English, a transliteration table. In the paper's figure, it is active on every token of a short Arabic passage; the activation is not confined to the first token or to a particular word.</p>
+
+<h3 id="arabic-proxy">The proxy</h3>
+
+<p>The hypothesis is “this feature represents Arabic script.” To test sensitivity, the authors need a scalar score for “how Arabic is this context?” Their proxy is a log-probability ratio:</p>
+
+<div class="formula">
+  <span class="eq-no">7.1</span>
+  proxy(<em>s</em>) = log <em>P</em>(<em>s</em> | Arabic context) − log <em>P</em>(<em>s</em>)
+</div>
+
+<p>where <em>s</em> is a token or short sequence, and the first term is the model's probability under a prompt that establishes Arabic context. A high score means the context makes the sequence much more likely. The details are in the appendix; the important part is that the proxy is <em>external to the SAE</em>. It is computed from the model's own next-token distribution, not from the feature's activation. That is what makes the correlation non-trivial.</p>
+
+<p>The correlation is strong in the main mode: contexts that are clearly Arabic have high proxy scores and high feature activations. There are gaps, especially at low activation, where the feature is silent despite an Arabic context. The paper explains some of these by another feature firing instead — a reminder that a single feature is rarely the whole story.</p>
+
+<figure class="fig">
+  <div class="fig-bar"><span class="fig-no">FIG 7.1</span><span class="fig-kind">interactive</span></div>
+  <div class="fig-body"><div data-widget="atlas"></div></div>
+  <figcaption><strong>The atlas, reconstructed.</strong> Filter by family, open a feature, compare its contexts with the neuron foil. The examples and densities are illustrative of the published analyses, not raw measurements; the point is the shape of the evidence, not the exact numbers.</figcaption>
+</figure>
+
+<h3 id="arabic-logits">Downstream weights</h3>
+
+<p>Project the feature's decoder direction through the model's output path and look at the top vocabulary entries. For the Arabic feature, the positive weights are Arabic tokens and the period; the negative weights include English continuations. This is consistent with a script detector that expects Arabic to continue and, at the end of a script run, a period.</p>
+
+<p>The paper is careful: the logit-weight analysis is a linear path expansion, not a causal effect. It ignores LayerNorm, the softmax denominator, attention, and other features. It is a <em>prediction</em> that the intervention then tests.</p>
+
+<h3 id="arabic-ablate">Ablation, and the period effect</h3>
+
+<p>Ablating the feature means subtracting its direction times its activation from the MLP output at every token, then completing the forward pass. The result: loss increases on Arabic tokens (the model is worse at predicting them) and <em>decreases</em> on the period token (the model becomes more likely to end the Arabic run).</p>
+
+<figure class="fig">
+  <div class="fig-bar"><span class="fig-no">FIG 7.2</span><span class="fig-kind">interactive</span></div>
+  <div class="fig-body"><div data-widget="ablation"></div></div>
+  <figcaption><strong>Token-level consequences.</strong> Toggle the ablation and switch contexts. Red means the feature was helping that token; green means removing it helped. A feature is not a “concept detector” with a uniform effect — it is a participant in a prediction, and its removal can help as well as hurt.</figcaption>
+</figure>
+
+<p>This is one of the most instructive results in the paper. A naive reading — “the feature means Arabic, so removing it should hurt Arabic” — is half right. The feature also suppresses the end of the script run, because in its training distribution Arabic passages usually continue. Removing it releases the period. A feature's causal role includes what it <em>prevents</em>, not just what it promotes.</p>
+
+<h3 id="arabic-neuron">The nearest neuron</h3>
+
+<p>The neuron with the largest coefficient in the feature's decoder vector does not look like the feature. Its top examples mix Russian, Korean and Arabic fragments; its logit weights are a mixture of scripts. A correlation-based search can occasionally find a neuron that looks similar, which is why the paper reports both methods and notes the failure mode: neurons have different activation scales, and correlation can be dominated by a few high-activation examples.</p>
+
+<div class="callout pitfall">
+  <span class="c-label">The neuron foil is not a straw man</span>
+  <p>Some neurons are genuinely interpretable, and some features are close to neurons. The claim is distributional: the feature is <em>more</em> specific, not that every neuron is a mess. If you pick the best neuron and the worst feature, you can reverse the result. Sample honestly.</p>
+</div>
+
+<h3 id="arabic-universal">Universality</h3>
+
+<p>Train an SAE on model B, a different random seed. Search for the feature most similar to the Arabic direction. It exists, and it is, if anything, cleaner. The activation correlation between the two features is 0.91; the logit-weight correlation is only 0.23.</p>
+
+<p>The gap is the lesson. The two models agree on <em>when</em> the feature fires, but not on the exact downstream weights, because most tokens are already implausible and the model does not care how it perturbs them. Activation similarity is the right notion of universality for a feature; attribution similarity is a different and much stricter claim. Week 8 returns to this.</p>
+
+<h2 id="dna">Case 2 — DNA</h2>
+
+<p>The DNA feature (A/1/1273) fires on runs of nucleotides: <code>ATGGCCTTACGG</code>, primer sequences, codon tables. The hypothesis is unusually clean because “is this a DNA sequence?” has a computable proxy.</p>
+
+<h3 id="dna-proxy">A proxy you can write down</h3>
+
+<p>The authors compute a log-probability ratio for a short sequence under a DNA context versus a neutral context. Because tokens like <code>CAT</code> can be either an animal or a codon, they always evaluate groups of at least two tokens. The resulting proxy is strongly bimodal: contexts are either clearly DNA or clearly not, with little in between. They binarise it by sign.</p>
+
+<p>The binarised proxy correlates with feature activation at Pearson <em>r</em> = 0.8. That is high enough to be impressive and low enough to be honest: 36% of the variance is unexplained, some of it by other features, some by the proxy's crudeness, some by the feature's own noise.</p>
+
+<figure class="fig">
+  <div class="fig-bar"><span class="fig-no">FIG 7.3</span><span class="fig-kind">schematic</span></div>
+  <div class="fig-body">
+    <svg viewBox="0 0 640 190" role="img" aria-label="Bimodal proxy distribution for DNA contexts" style="width:100%;height:auto">
+      <rect x="0" y="0" width="640" height="190" fill="var(--panel)"/>
+      <line x1="60" y1="150" x2="600" y2="150" stroke="var(--rule-strong)"/>
+      <line x1="60" y1="20" x2="60" y2="150" stroke="var(--rule-strong)"/>
+      <g fill="var(--teal)" opacity=".75">
+        <rect x="80" y="120" width="14" height="30"/><rect x="96" y="108" width="14" height="42"/>
+        <rect x="112" y="96" width="14" height="54"/><rect x="128" y="86" width="14" height="64"/>
+        <rect x="144" y="92" width="14" height="58"/><rect x="160" y="112" width="14" height="38"/>
+      </g>
+      <g fill="var(--accent)" opacity=".8">
+        <rect x="440" y="118" width="14" height="32"/><rect x="456" y="92" width="14" height="58"/>
+        <rect x="472" y="64" width="14" height="86"/><rect x="488" y="52" width="14" height="98"/>
+        <rect x="504" y="78" width="14" height="72"/><rect x="520" y="106" width="14" height="44"/>
+      </g>
+      <text x="120" y="168" font-family="ui-monospace, monospace" font-size="9" fill="var(--muted)">non-DNA</text>
+      <text x="485" y="168" font-family="ui-monospace, monospace" font-size="9" fill="var(--muted)">DNA</text>
+      <text x="330" y="32" font-family="ui-monospace, monospace" font-size="10" fill="var(--accent)">binarise at the sign → r = 0.8</text>
+    </svg>
+  </div>
+  <figcaption><strong>Bimodality is a gift.</strong> When the proxy separates cleanly, a binarised correlation is a fair summary. It is also a warning: the feature may be learning the proxy's threshold, not the underlying biology. The logit weights are the check.</figcaption>
+</figure>
+
+<p>The feature's top logit weights are nucleotide combinations: <code>AGT</code>, <code>GCC</code>, <code>TTA</code>. The nearest neuron (A/neurons/227) has no DNA sequences in its top examples. The causal test is an ablation: remove the feature and the model's nucleotide predictions degrade.</p>
+
+<h2 id="base64">Case 3 — base64</h2>
+
+<p>The base64 feature (A/1/2357) is the paper's causal showcase, and its most interesting story. It was first observed as a neuron in the SoLU models, which suggested base64 might be a universal feature of language models trained on code-heavy data. The SAE recovers it as a direction that fires on base64 blobs, and — crucially — clamping it up makes the model generate base64.</p>
+
+<h3 id="base64-bpe">The tokenizer wrinkle</h3>
+
+<p>Base64 uses the characters A–Z, a–z, 0–9, +, / and =. BPE tokenizers merge common sequences, so a base64 blob is not a sequence of single characters. The main feature fires on multi-character chunks. A second feature handles single digits inside base64 contexts, exploiting the tokenizer to make a better prediction. A third fires on the structural padding. At 4× expansion, the single coarse feature splits into these three.</p>
+
+<p>This is a beautiful example of why token-level interpretation is hard: the “same” string is different tokens in different contexts, and the feature hierarchy follows the tokenizer as well as the concept. The paper's figures show the 2, 4, 7 and 9 digits on which the main feature does not fire, precisely because another feature has taken them.</p>
+
+<h3 id="base64-steer">Steering</h3>
+
+<p>Clamp the feature to a high value during generation. The model produces base64 text, even when the prompt has nothing to do with encoding. This is a stronger causal claim than ablation: it shows the feature is sufficient to induce the behaviour, not merely necessary for it. The paper uses this as the cleanest demonstration that a feature can be used to intervene on generation.</p>
+
+<div class="callout pitfall">
+  <span class="c-label">Steering is not understanding</span>
+  <p>Clamping a feature can produce the behaviour without reproducing the mechanism. A feature can be a sufficient handle and still not be the computation the model uses. Steering establishes causal relevance; it does not establish that the feature is the model's only route to the behaviour.</p>
+</div>
+
+<h2 id="synthesis">What the three cases establish</h2>
+
+<p>Together, the cases cover a useful range: a script feature with a clean external proxy, a biological sequence feature with a bimodal proxy, and an encoding feature with a strong steering effect. They show that the five-step argument can be completed for real features, not just toy ones.</p>
+
+<p>They also share limitations. All three are features with easy contexts: a script, a nucleotide alphabet, a character encoding. A sceptic can ask whether the method works for abstractions — deception, irony, mathematical reasoning — where the proxy is contested. The paper's random-sample analyses are the beginning of an answer, and Weeks 10–12 are the rest.</p>
+
+<h2 id="worked">Worked example: building a proxy without fooling yourself</h2>
+
+<p>Suppose you hypothesise a feature for “Python function definitions.” A bad proxy is the presence of the string <code>def</code>: it will correlate with any feature that fires on code, and it leaks the answer. A better proxy uses the model's own distribution:</p>
+
+<ol class="steps">
+  <li>Construct paired contexts that differ only in the hypothesised property: a function definition versus a nearby non-definition with the same tokens.</li>
+  <li>Compute the log-probability of a fixed continuation under each context, and take the difference.</li>
+  <li>Check that the proxy is not simply a token-frequency detector: shuffle the continuation, or use a continuation that is plausible in both contexts.</li>
+  <li>Correlate with feature activation across the full spectrum, not only where the feature is strong.</li>
+  <li>Report the correlation and the residual: which examples does the proxy get right and the feature get wrong?</li>
+</ol>
+
+<p>The residual is the interesting part. A feature that fires on every <code>def</code> but also on <code>class</code> and <code>async def</code> is broader than the proxy; a feature that misses <code>def</code> inside a string is narrower. Neither is a failure — it is a more precise description.</p>
+
+<h2 id="verdict">Where the argument works, and where it weakens</h2>
+
+<div class="verdict">
+  <div class="verdict-head"><span>Step</span><span>Strong when</span><span>Weak when</span><span>Repair</span></div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Step">Specificity</div>
+    <div data-l="Strong">Contexts are discrete and the feature is silent elsewhere.</div>
+    <div data-l="Weak">The concept is gradient or the feature fires weakly everywhere.</div>
+    <div class="v-fix" data-l="Repair">Sample the full activation range; report false positives at matched recall.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Step">Proxy correlation</div>
+    <div data-l="Strong">Proxy is external, graded, and not a token-frequency artefact.</div>
+    <div data-l="Weak">Proxy leaks the label or is bimodal by construction.</div>
+    <div class="v-fix" data-l="Repair">Use paired contexts, shuffle controls, and report the residual.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Step">Ablation</div>
+    <div data-l="Strong">Effect is specific, dose-dependent, and reversible.</div>
+    <div data-l="Weak">Intervention is off-distribution; other features compensate.</div>
+    <div class="v-fix" data-l="Repair">Conditional ablation; random-direction controls; test at several strengths.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Step">Not-a-neuron</div>
+    <div data-l="Strong">Nearest neuron is clearly less specific across the spectrum.</div>
+    <div data-l="Weak">A correlated neuron looks similar on top examples.</div>
+    <div class="v-fix" data-l="Repair">Compare at matched activation quantiles; use both coefficient and correlation searches.</div>
+  </div>
+  <div class="verdict-row">
+    <div class="v-topic" data-l="Step">Universality</div>
+    <div data-l="Strong">Activation correlation is high across seeds.</div>
+    <div data-l="Weak">Logit weights diverge; the feature is a role, not an essence.</div>
+    <div class="v-fix" data-l="Repair">Report activation and attribution similarity separately.</div>
+  </div>
+</div>
+
+<h2 id="lab">Lab 07 — Replicate a proxy claim</h2>
+
+<ul class="checklist">
+  <li>Choose a feature with a computable context (script, code, markup, a domain).</li>
+  <li>Build a paired-context proxy using the model's log-probabilities; verify it is not a token-frequency detector.</li>
+  <li>Correlate proxy with activation across five quantiles; report Pearson and Spearman.</li>
+  <li>Ablate the feature at three strengths; measure token-level Δloss on predicted and control contexts.</li>
+  <li>Find the nearest neuron by decoder coefficient and by activation correlation; compare on the same examples.</li>
+</ul>
+
+<p><a class="pill" href="../atlas.html">Atlas →</a> &nbsp; <a class="pill" href="../labs/lab05_evaluation.py">evaluation harness →</a></p>
+
+<h2 id="solution06">Last week's challenge, solved</h2>
+
+<div class="solution">
+  <span class="c-label">Solution 06 · two numbers, and the honesty of a mismatch</span>
+  <p><strong>Loss recovered.</strong> The clean way is a forward hook that replaces the MLP output with the SAE reconstruction, then measures NLL on a held-out token batch. A zero-ablation baseline sets the same output to zero. Compute <em>r</em> = 1 − (<em>L</em><sub>SAE</sub> − <em>L</em><sub>clean</sub>)/(<em>L</em><sub>zero</sub> − <em>L</em><sub>clean</sub>).</p>
+<pre><code><span class="k">def</span> patched_nll(model, batch, patch):
+    <span class="k">def</span> hook(mod, inp, out):
+        <span class="k">return</span> patch(out)          <span class="c"># same shape as the MLP output</span>
+    h = model.transformer.h[layer].mlp.register_forward_hook(hook)
+    <span class="k">with</span> torch.no_grad(): loss = model(**batch).loss
+    h.remove(); <span class="k">return</span> loss.item()
+
+L_clean = patched_nll(model, batch, <span class="k">lambda</span> x: x)
+L_zero  = patched_nll(model, batch, <span class="k">lambda</span> x: torch.zeros_like(x))
+L_sae   = patched_nll(model, batch, <span class="k">lambda</span> x: sae.decode(sae.encode(x)))
+</code></pre>
+  <p>On a small model and a short training run, expect loss recovered to be well below 79% — often 40–70% at a 4× dictionary. The gap is not a failure; it is the scaling story in miniature. Diagnose it in this order: L0 (too high or too low), dictionary width, training tokens, layer choice, data distribution. Report the sparsity–recovery curve, not one point.</p>
+  <p><strong>Density histogram.</strong> Compute density on held-out activations, not training batches. Plot log10 density with the dead spike separated. On a small run you will likely see a much larger ultralow cluster than the paper's 292/4,096; that is a sign of an under-trained or over-sparse dictionary, and it is exactly what the diagnostic is for.</p>
+</div>
+
+<h2 id="challenge">Coding challenge 07 — a base64 proxy</h2>
+
+<div class="challenge">
+  <span class="c-label">Challenge · solved in Week 08</span>
+  <p>Build a proxy for the base64 feature and test the five-step argument on a small model.</p>
+  <ol>
+    <li>Construct paired contexts: a base64-looking string versus a random alphanumeric string of the same length and token count.</li>
+    <li>Define a proxy from the model's log-probability of the next character class, not from the presence of the string.</li>
+    <li>Correlate with the feature across its activation spectrum. Report Pearson and Spearman, and the residual examples.</li>
+    <li>Ablate at three strengths; does the effect concentrate on base64 tokens?</li>
+    <li>Find the nearest neuron; is it base64-specific, or a generic “random characters” detector?</li>
+  </ol>
+  <p>Then answer: does your feature pass all five steps, or does it fail at a specific one? A precise failure is a better result than a vague pass.</p>
+</div>
+
+<h2 id="ponder">Questions to ponder</h2>
+<ol class="ponder">
+  <li>Ablating the Arabic feature hurts Arabic tokens and helps the period. Is the feature “for Arabic,” or “for continuing Arabic script until a boundary”? How would you distinguish these?</li>
+  <li>The DNA proxy is bimodal, so the correlation is computed on a binarised variable. Does that make the result stronger or weaker than a graded correlation?</li>
+  <li>Base64 can be steered, but so can almost any direction if you clamp it hard enough. What makes a steering result evidence of a feature rather than evidence of an intervention?</li>
+  <li>Universality is tested on a second seed of the same architecture and data. What would it take to test universality across architectures, tokenizers, and languages — and would the claim survive?</li>
+</ol>
+
+<p class="small" style="margin-top:2rem">Further reading: the paper's feature appendix and proxy appendix; Bills et al. (2023) for the auto-interp protocol; Wang et al., “Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small” (2022), for the standard of a causal circuit argument.</p>
+
+</div>
+
+    </main>
+    <div class="toc-rail"><nav class="toc" aria-label="On this page">
+<p class="toc-label">On this page</p>
+<a href="#objectives">Learning objectives</a>
+<a href="#argument">The anatomy of a feature claim</a>
+<a href="#arabic">Case 1 — Arabic script</a>
+<a href="#dna">Case 2 — DNA</a>
+<a href="#base64">Case 3 — base64</a>
+<a href="#synthesis">What the three cases establish</a>
+<a href="#worked">Worked example: building a proxy without fooling yourself</a>
+<a href="#verdict">Where the argument works, and where it weakens</a>
+<a href="#lab">Lab 07 — Replicate a proxy claim</a>
+<a href="#solution06">Last week&#x27;s challenge, solved</a>
+<a href="#challenge">Coding challenge 07 — a base64 proxy</a>
+<a href="#ponder">Questions to ponder</a>
+</nav></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <p class="mono">The Dictionary Inside</p>
+      <p>A laboratory course on sparse dictionary learning and the science of language-model features.</p>
+    </div>
+    <div class="foot-links">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../paper-map.html">Paper map</a>
+      <a href="../reading.html">Reading</a>
+      <a href="../glossary.html">Glossary</a>
+    </div>
+    <p class="foot-note">
+      Built as a teaching reconstruction. Illustrative figures are labelled; the paper's
+      numbers are sourced from the published text. Course text CC BY 4.0.
+    </p>
+  </div>
+  <div class="pn-row"><a class="pn prev" href="week06.html"><span>← Week 06</span><strong>The Paper&#x27;s Wager</strong></a><a class="pn next" href="week08.html"><span>Week 08 →</span><strong>The Phenomenology of Features</strong></a></div>
+</footer>
+
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-top">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      <input id="search-input" type="search" placeholder="Search features, methods, weeks…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span class="mono" id="search-count"></span></div>
+  </div>
+</div>
+<script src="../assets/course.js?v=1795375333" defer></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 · Neural sequence models — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="07-unsupervised-decipherment.html">Next chapter →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 6 · Neural models</p>
+      <h1>Neural sequence models</h1>
+      <div class="meta">Seq2seq · the bottleneck · attention · transformers · multi-head alignment · hallucination</div>
+    </header>
+
+    <p class="first">The first neural translation models replaced the phrase table with a single network that read the source and wrote the target. They were elegant and, at first, worse. The reason was a bottleneck: the encoder compressed the whole source into one fixed vector, and long sentences lost information. Attention removed the bottleneck by letting the decoder look back at every source position.</p>
+
+    <p>That is the technical story. The conceptual story is more interesting: attention made correspondence a computation rather than a table, and it made the computation inspectable. This chapter derives it, explains what it solved, and explains why an attention map is not a proof.</p>
+
+    <h2>The encoder–decoder</h2>
+    <p>A sequence-to-sequence model has two parts. The encoder reads the source <span class="math">x₁ … xₘ</span> and produces hidden states <span class="math">h₁ … hₘ</span>. The decoder generates the target one token at a time, conditioned on the encoder output and the target prefix:</p>
+    <div class="eq">P(y | x) = Πₜ P(yₜ | y&lt;ₜ, x)<span class="where">the exact factorization used for teacher-forced training and left-to-right decoding.</span></div>
+    <p>In the original formulation, the decoder received only the final encoder state. That state had to carry the entire source, including its word order, its morphology, and its ambiguities. For short sentences this worked; for long ones it collapsed. The failure was not a bug in the recurrent network. It was an information bottleneck by design.</p>
+
+    <h2>Attention as soft lookup</h2>
+    <p>Attention removes the bottleneck by letting each decoder step read the whole encoder sequence. At step <span class="math">t</span>, the decoder forms a query <span class="math">qₜ</span>; each source position offers a key <span class="math">kⱼ</span> and a value <span class="math">vⱼ</span>. The attention weights are a softmax over query–key similarities, and the context is a weighted sum of values:</p>
+    <div class="eq">αₜⱼ = softmaxⱼ( qₜᵀ kⱼ / √d ),   cₜ = Σⱼ αₜⱼ vⱼ<span class="where">scaled dot-product attention. The 1/√d keeps logits from saturating as dimension grows.</span></div>
+    <p>This is a differentiable lookup table. If the query matches one key strongly, the attention is nearly one-hot and the model reads one position. If several keys are similar, it averages them. The temperature — the scale of the logits — controls how soft the lookup is. Lab 6 lets you turn that dial and watch alignment sharpen or blur.</p>
+    <p>Read as alignment, row <span class="math">t</span> of the attention matrix is a distribution over source positions for target token <span class="math">t</span>. High weight suggests a correspondence. Entropy measures how committed the model is. This is exactly the object a decipherer wants: a graded hypothesis about which sign goes with which sign, with an uncertainty attached.</p>
+
+    <div class="callout fix">
+      <span class="tag">What attention solved</span>
+      <p>The fixed-length bottleneck, and with it the collapse on long sequences. Alignment became an emergent by-product of training rather than a separate pipeline. The model could represent many-to-many correspondence, reordering, and context-dependent links in one differentiable object.</p>
+    </div>
+
+    <h2>Self-attention and the transformer</h2>
+    <p>The transformer generalizes attention from a decoder-over-encoder operation to the basic building block of the whole network. Self-attention lets every position attend to every other position in the same sequence. Multi-head attention runs several attention maps in parallel, each with its own projections, and concatenates the results. A position-wise feed-forward network follows, with residual connections and layer normalization.</p>
+    <p>Two properties matter for decipherment. First, self-attention is permutation-equivariant without positional information: it sees a set of positions, not a sequence. Positional encodings — sinusoidal or rotary — reintroduce order. This is a useful separation. A model can learn content correspondences independently of order, then combine them with positional evidence, which is exactly the distinction a decipherer wants to make when testing a word-order hypothesis.</p>
+    <p>Second, the cost is quadratic in sequence length. For a long inscription, or a whole archive, attention is expensive. This is not a detail: it determines how texts are segmented, and segmentation is itself a hypothesis about where units begin. The architecture imposes an experimental variable.</p>
+
+    <h2>What a transformer learns, and what it does not</h2>
+    <p>A transformer trained on a parallel corpus learns a conditional distribution over translations. It does not learn a dictionary, a grammar, or a semantics. The attention maps are activations, not parameters; they change with the input and can reflect positional habits, repeated tokens, or artifacts of the softmax rather than a linguistic relation.</p>
+    <p>This matters because attention maps are visually persuasive. A bright diagonal looks like a correct alignment. But a head can attend to the previous token for purely positional reasons, and a peaked row can be confidently wrong. The correct use of attention in decipherment is as a hypothesis generator: it proposes correspondences, which must then be tested against held-out data, independent alignment methods, or a historian's judgement.</p>
+    <p>The other failure is fluency. A neural decoder optimized for likelihood will produce a plausible continuation even when the source is damaged, ambiguous, or unlike its training data. In translation this is called hallucination. In restoration it is the model filling a gap with a formula that fits the local context and is historically false. The better the language model, the more convincing the error.</p>
+
+    <div class="callout wall">
+      <span class="tag">What attention assumed</span>
+      <p>A parallel corpus large enough to learn the projections, and a tokenizer that represents the script. Neither holds for an unknown language. Attention did not remove the data requirement; it made better use of data that already existed.</p>
+    </div>
+
+    <h2>Why this mattered for epigraphy</h2>
+    <p>Ithaca's architecture is a transformer encoder over characters, with task-specific heads for restoration, dating, and provenance. The attention mechanism is what lets a character at one position condition on the whole inscription, including the surviving letters on both sides of a gap. That is a genuine improvement over n-gram restoration: the model can use right context, long-range agreement, and formulaic structure at once.</p>
+    <p>But Ithaca also illustrates the limit. It restores text; it does not retrieve the parallels that explain the text. Its attention is internal. Aeneas adds an external retrieval mechanism, because the evidence a historian needs is not only in the model's weights. This distinction — internal attention versus external evidence — is the subject of Chapter 9.</p>
+
+    <h2>The bridge to Chapter 7</h2>
+    <p>Attention made alignment learnable and inspectable, but it still needs parallel data. The next chapter asks whether that requirement can be removed. The answer is a qualified yes: with two monolingual corpora, a shared latent space, and a lot of iteration, a model can learn to translate without sentence pairs. The qualification is identifiability, and it is severe.</p>
+
+    <div class="callout resid">
+      <span class="tag">What this leaves broken</span>
+      <p>Parallel data, and any guarantee that a fluent output is faithful. Unsupervised methods attack the first; evaluation science attacks the second. Neither is solved.</p>
+    </div>
+
+    <nav class="chapter-nav">
+      <a href="05-alignment-and-parallel-text.html">← 5 · Alignment and parallel text</a>
+      <a href="07-unsupervised-decipherment.html">7 · Unsupervised decipherment →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 6</div>
+    <div><a href="../labs/lab-06-attention.html">Lab 6 — attention as a soft aligner</a> · <a href="07-unsupervised-decipherment.html">Next chapter →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

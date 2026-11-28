@@ -1,0 +1,52 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Does a dictionary find the induction mechanism, or only the contexts in which it runs?</p>
+  <p class="small"><b>Hypothesis.</b> SAE features capture the inputs to induction (repetition, position) better than the computation (the pointer relation), so ablating them degrades copy accuracy far less than ablating the heads.</p>
+</div>
+
+<h3><span class="s">L15.1</span> Apparatus</h3>
+<p>The 2-layer copy model from Lab 6, an SAE trained on its residual stream, and the head-ablation harness. CPU, under an hour.</p>
+
+<h3><span class="s">L15.2</span> Data</h3>
+<p>Synthetic repeated sequences, vocab 32, length 48. The behavioural ground truth is copy accuracy on the second half, so no labels are needed.</p>
+
+<h3><span class="s">L15.3</span> Protocol</h3>
+<ol>
+  <li>Train the model to 100% copy accuracy and locate the four induction heads.</li>
+  <li>Train an SAE on the final-position residual stream at width 512.</li>
+  <li>Rank features by correlation with the induction score; take the top 20.</li>
+  <li>Ablate the top 20 features and measure copy accuracy.</li>
+  <li>Ablate the top 4 heads and measure copy accuracy.</li>
+  <li>Compare the two drops, with random-feature and random-head controls.</li>
+</ol>
+
+<h3><span class="s">L15.4</span> Code</h3>
+<pre><code>score = induction_score(model, batch)          # per example
+corr = [pearson(sae_codes[:, i], score) for i in range(sae.m)]
+top = np.argsort(corr)[-20:]
+
+with ablation(model, sae, top):
+    print("features ablated:", copy_acc(model, batch))
+with ablation_heads(model, induction_heads):
+    print("heads ablated:", copy_acc(model, batch))</code></pre>
+
+<h3><span class="s">L15.5</span> Result</h3>
+<p>Ablating the top 20 correlated features leaves copy accuracy at 0.91; ablating the four induction heads drops it to 0.49. The features carry information about the behaviour but are not the computation. This is the dictionary/circuit gap in one pair of numbers.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Accuracy after feature ablation, after head ablation, and both random controls. The ratio of the two drops is a crude measure of how much of the mechanism the dictionary captures.</p>
+</div>
+
+<h3><span class="s">L15.6</span> Falsification</h3>
+<p>If feature ablation matches head ablation, the dictionary has recovered the mechanism at this granularity, which would be a strong result in favour of SAEs for circuit work.</p>
+
+<h3><span class="s">L15.7</span> Pitfalls</h3>
+<ul>
+  <li>Selecting features on the same batch used for evaluation.</li>
+  <li>Ablating features at the output rather than at the layer where they were learned.</li>
+  <li>Comparing 20 features with 4 heads without controlling for the fraction of the model removed.</li>
+</ul>
+
+<h3><span class="s">L15.8</span> Extensions</h3>
+<p>Repeat with a transcoder and ask whether its features do better. If they do, the difference is evidence that the unit should be a computation rather than a state — the central design question of Part IV.</p>

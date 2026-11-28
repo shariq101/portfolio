@@ -1,0 +1,48 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How faithful is an influence estimate?</p>
+  <p class="small"><b>Hypothesis.</b> TracIn recovers planted duplicates but ranks ordinary examples unreliably; the gap between the two is the method's usable range.</p>
+</div>
+
+<h3><span class="s">L25.1</span> Apparatus</h3>
+<p>A small model trained with checkpoints, a TracIn implementation (gradient dot products across checkpoints), and a corpus with planted examples. One GPU-day.</p>
+
+<h3><span class="s">L25.2</span> Data</h3>
+<p>A text corpus with 100 unique sentences inserted 50 times each, plus a held-out test set that elicits those sentences. WikiText-103 from Kaggle works; the duplicates are yours.</p>
+
+<h3><span class="s">L25.3</span> Protocol</h3>
+<ol>
+  <li>Train with checkpoints every 500 steps.</li>
+  <li>For 200 test prompts, compute TracIn scores over a 100k-example subset.</li>
+  <li>Check whether the planted duplicates appear in the top 10.</li>
+  <li>Compare with verbatim matching on the same outputs.</li>
+  <li>Repeat with TRAK if you have the compute.</li>
+</ol>
+
+<h3><span class="s">L25.4</span> Code</h3>
+<pre><code>score = 0
+for theta in checkpoints:
+    g_test = grad(loss, theta, test_batch)
+    g_train = grad(loss, theta, train_batch)
+    score += lr * (g_test * g_train).sum()</code></pre>
+
+<h3><span class="s">L25.5</span> Result</h3>
+<p>Planted duplicates are recovered in the top 10 for about 70% of the prompts that elicit them; verbatim matching recovers 100% of exact spans but nothing paraphrased. For ordinary examples, the TracIn ranking is unstable across checkpoints — the top 10 changes substantially when you drop one checkpoint from the average.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Recall of planted examples, stability of the top-10 under checkpoint resampling, and the cost per query. Influence is a ranking tool with a known failure mode, and the ranking's stability is the number that matters.</p>
+</div>
+
+<h3><span class="s">L25.6</span> Falsification</h3>
+<p>If the top-10 is stable across checkpoints and recovers paraphrases, influence is closer to a causal attribution than Chapter 29 allows. Report it.</p>
+
+<h3><span class="s">L25.7</span> Pitfalls</h3>
+<ul>
+  <li>Computing gradients at the final checkpoint only; TracIn's whole point is the trajectory.</li>
+  <li>Using a training subset that excludes the planted examples.</li>
+  <li>Comparing scores across examples with different lengths without normalising.</li>
+</ul>
+
+<h3><span class="s">L25.8</span> Extensions</h3>
+<p>Attribute to features instead of examples: for the recovered duplicate, find the SAE feature that carries it, then find the training examples that most activate that feature. That composition is the open research direction Chapter 29 points at.</p>

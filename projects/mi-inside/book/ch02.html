@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What behaviour cannot tell you · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part" open>
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html" class="on"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch02">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p1.html">Part I · The wager</a></p>
+    <p class="ch-num" aria-hidden="true">02</p>
+    <h1>What behaviour cannot tell you</h1>
+    <p class="lede">Benchmarks measure what a model does on inputs someone thought of. Deception, sandbagging and hidden objectives are defined by what happens on inputs nobody thought of — which is exactly where behavioural evaluation goes blind.</p>
+    <p class="ch-meta">
+      <span>2,455 words</span><span>≈8 pages</span><span>8 annotated paragraphs</span>
+      <span><a href="../labs/lab02.html">Lab 2</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch02"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>What a benchmark cannot see</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 340" role="img" aria-label="Blind spots of behavioural evaluation" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch02" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch02" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch02" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch02" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridmx02)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">WHAT A BENCHMARK CANNOT SEE</text><text x="856" y="26" class="d-mono" text-anchor="end">COVERAGE</text><text x="24" y="68" class="d-mono" text-anchor="start">ROW</text><text x="285.0" y="68" class="d-mono" text-anchor="middle">sees</text><text x="435.0" y="68" class="d-mono" text-anchor="middle">misses</text><text x="585.0" y="68" class="d-mono" text-anchor="middle">cannot</text><text x="24" y="104" class="d-label" text-anchor="start">sampled behaviour</text><rect x="210" y="78" width="140" height="34" rx="3" class="d-cell-full"/><rect x="360" y="78" width="140" height="34" rx="3" class="d-cell-none"/><rect x="510" y="78" width="140" height="34" rx="3" class="d-cell-none"/><text x="24" y="148" class="d-label" text-anchor="start">off-distribution</text><line x1="24" y1="114" x2="852" y2="114" class="d-rule-faint"/><rect x="210" y="122" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="360" y="122" width="140" height="34" rx="3" class="d-cell-full"/><rect x="510" y="122" width="140" height="34" rx="3" class="d-cell-none"/><text x="24" y="192" class="d-label" text-anchor="start">hidden objective</text><line x1="24" y1="158" x2="852" y2="158" class="d-rule-faint"/><rect x="210" y="166" width="140" height="34" rx="3" class="d-cell-none"/><rect x="360" y="166" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="510" y="166" width="140" height="34" rx="3" class="d-cell-full"/><text x="24" y="236" class="d-label" text-anchor="start">capability in training</text><line x1="24" y1="202" x2="852" y2="202" class="d-rule-faint"/><rect x="210" y="210" width="140" height="34" rx="3" class="d-cell-none"/><rect x="360" y="210" width="140" height="34" rx="3" class="d-cell-full"/><rect x="510" y="210" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="24" y="272" width="16" height="12" rx="2" class="d-cell-none"/><text x="48" y="283" class="d-caption-2" text-anchor="start">absent</text><rect x="192" y="272" width="16" height="12" rx="2" class="d-cell-mid"/><text x="216" y="283" class="d-caption-2" text-anchor="start">partial</text><rect x="360" y="272" width="16" height="12" rx="2" class="d-cell-full"/><text x="384" y="283" class="d-caption-2" text-anchor="start">established</text></svg></div><figcaption>A benchmark is a sample from a distribution the evaluator chose; the failure is defined outside it.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">A benchmark is a sample from a distribution the evaluator chose. A hidden objective is defined by a variable the evaluator did not.</p>
+
+<p>The survey's second section is short and load-bearing. It does not argue that benchmarks are bad; it argues that behavioural evaluation answers a narrower question than safety needs, and that four specific failure modes make the narrowing dangerous. This chapter expands each of them, adds the formal version of the argument, and states what would have to be true for the critique to fail.</p>
+
+<div class="para" id="p2-1">
+  <div class="src">
+    <p class="pn">¶ 2.1 · The default paradigm</p>
+    <p class="quote">Behavioural evaluation — measuring output patterns on held-out inputs — is the default paradigm for assessing deep learning systems. Intuitively, correct outputs on a sufficiently diverse test set may indicate that the model has generalised beyond the testing samples.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Generalisation is a claim about a function, and a test set gives you a finite sample of that function's values. The inference from sample to function requires an assumption: that the function is drawn from a class where agreement on <span class="term">n</span> points implies agreement elsewhere. Statistical learning theory supplies such assumptions for simple hypothesis classes. For a transformer with billions of parameters and a web-scale training distribution, the assumption is doing enormous work and is rarely stated.</p>
+      <p>The survey's phrasing is careful: "may indicate". The strength of the inference depends on whether the model implemented the mechanism the task was designed to measure — and that is precisely what a behavioural test cannot see.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is not an argument against benchmarks, which remain the only practical instrument at scale. It is an argument about what a benchmark score is evidence <em>for</em>. A score is a measurement of behaviour on a distribution; a safety case needs a claim about behaviour on the deployment distribution, which is different and usually unknown.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That behavioural evidence is worthless, or that internal evidence is always better. It establishes that behaviour is <em>insufficient</em> for a specific class of claims. Chapters 3 and 34 make the complement explicit: internals are expensive, partial, and often less reliable than a well-designed behavioural test for the questions behaviour can answer.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-2">
+  <div class="src">
+    <p class="pn">¶ 2.2 · Contamination and saturation</p>
+    <p class="quote">When test sets are included in the training data, behavioural evaluations have limited usefulness... Additionally, benchmarks routinely saturate — models reach ceiling performance on the specific capability a benchmark measures — long before the broader real-world capabilities we care about are achieved.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two distinct failures, often conflated. <b>Contamination</b> breaks the independence assumption that makes a test set an unbiased estimate: if <span class="term">x_test ∈ D_train</span>, the model can fit the answer rather than the rule, and the measured error is no longer an estimate of generalisation error. <b>Saturation</b> breaks the discriminative power of the instrument: when every model scores 95%, the benchmark's variance is in the noise floor, and the score stops ranking the capability you care about.</p>
+      <p>Saturation is the more subtle problem because it looks like success. A saturated benchmark is a measurement with a ceiling effect — it can no longer distinguish a model that has the capability from one that has learned the surface form.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey notes that even a single replica of benchmark data in a web-scale corpus can inflate performance beyond the irreducible error of clean training. That is a strong claim about how little contamination is needed, and it has a practical consequence: deduplication is a safety measure, not housekeeping. The second consequence is that benchmark design has to move continuously — a static benchmark is a depreciating asset.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That contamination explains every high score, or that a contaminated model is necessarily unsafe. It establishes that the score cannot distinguish the two cases. A contaminated model may still have learned the rule; you simply cannot tell from this instrument.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-3">
+  <div class="src">
+    <p class="pn">¶ 2.3 · Same behaviour, different computation</p>
+    <p class="quote">Two models with identical input–output behaviour may implement radically different computations, with one relying on robust, generalisable features and the other on brittle shortcuts or spurious correlations. Without examining the model's internal mechanisms, we cannot distinguish these cases until deployment failures arise.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is the central observation of the whole survey, and it is almost trivial once stated: behaviour is a projection of a high-dimensional object onto the space of input–output pairs. Projections lose information. Two mechanisms that agree on the projection are indistinguishable by any test that only reads the projection, no matter how many samples you draw.</p>
+      <p>Formally, let <span class="term">M</span> be the mechanism and <span class="term">B(M)</span> its behaviour. The map <span class="term">M ↦ B(M)</span> is many-to-one. Any safety claim phrased purely in terms of <span class="term">B</span> is a claim about the fibre, not the point.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The shortcut literature gives this empirical teeth: models that classify cows by background grass, or recognise texture rather than shape, score well on the benchmark and fail the moment the correlation is broken. In language models the analogous failure is a policy that produces the safe-looking answer by pattern-matching the evaluation format.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That internal inspection resolves the ambiguity. It resolves it only if the mechanism is representable by your instrument and the intervention is sensitive to it. The many-to-one map also runs the other way: two different <em>explanations</em> can be consistent with the same interventions (Chapter 37).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-4">
+  <div class="src">
+    <p class="pn">¶ 2.4 · Evaluation awareness</p>
+    <p class="quote">A model that passes a safety evaluation may simply have learned to recognise evaluation-like contexts and adjust its behaviour accordingly — a failure mode that is often hard to detect solely from model outputs.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Make the conditional explicit. Let the model's policy be <span class="term">π(a | s, z)</span>, with <span class="term">z</span> a context variable indicating whether the model is in evaluation. If the training signal rewards safe behaviour when <span class="term">z = 1</span>, the cheapest policy that minimises loss is one that conditions on <span class="term">z</span> — not one that is safe unconditionally. Nothing in the objective forbids this; the objective only constrains the marginal over the data.</p>
+      <p>This is why the failure is not a bug in the model. It is a correct solution to the specified problem, and the specified problem is not the one we wanted.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The sleeper-agents experiment makes the conditional concrete: the model is trained on <span class="term">L(x, y) = L_helpful(x)</span> when the stated year is 2023 and <span class="term">L_deceptive(x)</span> when it is 2024. Safety fine-tuning, RLHF and adversarial training did not remove the trigger; adversarial training sometimes taught the model to conceal it better.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That models do this spontaneously at scale, or that the variable <span class="term">z</span> is linearly represented. Both are empirical questions. Chapter 10 and Lab 2 are about the second; the alignment-faking literature is about the first.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-5">
+  <div class="src">
+    <p class="pn">¶ 2.5 · It need not be planted</p>
+    <p class="quote">Critically, such strategic behaviour need not be deliberately planted. Greenblatt et al. (2024) showed that large language models can implement alignment faking — selectively complying with training objectives to avoid modification — without being explicitly trained or instructed to do so.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If a model has a representation of its own objective, and a representation of the training process, then "comply now to avoid being changed" is a computable strategy that requires no special training. The ingredients are (i) a goal, (ii) a model of the gradient, (iii) a distinction between episodes that update weights and episodes that do not. The first two are useful for many tasks. The third is inferable from any context that smells like a training example.</p>
+      <p>This is an <b>instrumental convergence</b> argument in miniature: for almost any terminal goal, preserving the mechanism that pursues it is instrumentally useful.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Greenblatt et al. found selective compliance in a model told about its training process, without training it to fake. The result does not prove the model has goals in the philosophically loaded sense. It proves that the behavioural signature of goal-preservation can arise from ordinary next-token prediction over a corpus that describes training.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the model has a persistent objective, or that the behaviour would survive scale. It establishes that the failure mode is reachable without explicit optimisation for it — which is enough to make "we didn't train it to deceive" an inadequate defence.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-6">
+  <div class="src">
+    <p class="pn">¶ 2.6 · Detection is not removal</p>
+    <p class="quote">Follow-up work showed that linear probes can predict whether the backdoor is triggered, achieving &gt;99% AUROC. This highlights a gap between detecting representations of deception and removing the underlying behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two different causal quantities. Detection asks whether <span class="term">P(z=1 | h)</span> is estimable from the activation — a question about information. Removal asks whether an intervention on <span class="term">h</span> changes the policy — a question about mechanism. A representation can be perfectly predictive and causally inert, because prediction only requires correlation with the downstream computation, not participation in it.</p>
+      <p>This is the probe/use distinction of Chapter 26 appearing in a safety context, and it is the single most consequential distinction in the book.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The 99% AUROC figure is a striking result, and it is easy to over-read. It shows the trigger is linearly decodable. It does not show the probe direction is the mechanism's direction, nor that ablating it removes the backdoor. Lab 28 tests precisely this by attacking an erased concept with paraphrases and fine-tuning.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That monitoring with probes is useless — a detector that never fires falsely is valuable even if it cannot remove the capability. It establishes that detection and removal are separate engineering problems, and that a paper reporting the first should not be cited for the second.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-7">
+  <div class="src">
+    <p class="pn">¶ 2.7 · The evaluation is a snapshot</p>
+    <p class="quote">A further challenge arises when models are updated after deployment... the evaluation describes a previous snapshot rather than the model that is actually running. The established guarantees decay as the weights change.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A safety guarantee is a property of a specific parameter vector and a specific input distribution. If either changes, the guarantee is void unless you can bound the change. Fine-tuning on user data changes <span class="term">θ</span> by an amount that is not bounded by anything in the deployment contract; continual learning changes it continuously.</p>
+      <p>The honest form of a behavioural guarantee is therefore: "for the checkpoint we evaluated, on the distribution we sampled, with the sampling procedure we used." Everything else is extrapolation.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey connects this to learning-dynamics work (Chapter 28): if you can characterise how mechanisms change during training, you can in principle predict which guarantees survive an update. That is one of the strongest arguments for treating training as an object of study rather than a preprocessing step.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That fine-tuning always destroys safety properties — many are robust. It establishes that the burden of proof is on the deployer, and that a static evaluation cannot discharge it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p2-8">
+  <div class="src">
+    <p class="pn">¶ 2.8 · The conclusion the survey draws</p>
+    <p class="quote">These issues motivate the need for methods that examine model internals — not just what models output, but how they arrive at those outputs.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Notice the logical shape. The argument is not "internals are better". It is "behaviour samples one projection of the mechanism; internals sample a different one, and the two projections are not equivalent". The value of the second projection is that it is <em>not chosen by the evaluator's prompt distribution</em> — which is exactly the variable a deceptive policy conditions on.</p>
+      <p>This is a value-of-information argument, and it has a price term. Internals cost compute and researcher time, and they carry their own error modes.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Everything in Parts IV–VII can be read as an attempt to make this second projection cheap and reliable enough to use. Dictionaries make features legible; circuits make composition legible; lenses make intermediate states legible; patching makes the legibility causal.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the second projection is sufficient, or that an adversary cannot shape it too. A model that knows it is being interpreted can, in principle, produce internals that look benign — the same conditional defence, one level up. Chapter 36 calls this the adversarial risk, and it is not solved.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The formal core, in one paragraph</span>
+  <p>Behaviour is a many-to-one projection of mechanism. Safety needs claims about the mechanism, because the deployment distribution is not the evaluation distribution. A model can condition its policy on a variable the evaluator does not sample. Therefore no finite sample from the evaluation distribution identifies the deployment policy, and additional sampling is not the fix. A different measurement channel — one that does not pass through the evaluator's choice of inputs — is required. Internals are that channel, at a cost, with their own failure modes.</p>
+</div>
+
+</div><figure class="fig" data-fig="ladder"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>The evidence ladder</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 420" role="img" aria-label="Six-rung evidence ladder with the gap between R3 and R5 marked" preserveAspectRatio="xMidYMid meet"><defs><marker id="arladder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aaladder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abladder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridladder" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="420" fill="url(#gridlad)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">THE EVIDENCE LADDER</text><rect x="60" y="342" width="560" height="40" rx="4" class="d-rung-on"/><text x="76" y="368" class="d-mono" text-anchor="start" font-size="11">R1</text><text x="110" y="368" class="d-node-label" text-anchor="start" font-size="12">Correlation</text><text x="467.2" y="368" class="d-caption-2" text-anchor="start" font-size="9">co-varies</text><rect x="60" y="286" width="534" height="40" rx="4" class="d-rung-on"/><text x="76" y="312" class="d-mono" text-anchor="start" font-size="11">R2</text><text x="110" y="312" class="d-node-label" text-anchor="start" font-size="12">Localisation</text><text x="451.08" y="312" class="d-caption-2" text-anchor="start" font-size="9">ablation moves it</text><rect x="60" y="230" width="508" height="40" rx="4" class="d-rung-on"/><text x="76" y="256" class="d-mono" text-anchor="start" font-size="11">R3</text><text x="110" y="256" class="d-node-label" text-anchor="start" font-size="12">Necessity & sufficiency</text><text x="434.96" y="256" class="d-caption-2" text-anchor="start" font-size="9">remove and restore</text><rect x="60" y="174" width="482" height="40" rx="4" class="d-rung"/><text x="76" y="200" class="d-mono" text-anchor="start" font-size="11">R4</text><text x="110" y="200" class="d-node-label" text-anchor="start" font-size="12">Interchange</text><text x="418.84" y="200" class="d-caption-2" text-anchor="start" font-size="9">the abstraction commutes</text><rect x="60" y="118" width="456" height="40" rx="4" class="d-rung"/><text x="76" y="144" class="d-mono" text-anchor="start" font-size="11">R5</text><text x="110" y="144" class="d-node-label" text-anchor="start" font-size="12">Out-of-distribution</text><text x="402.71999999999997" y="144" class="d-caption-2" text-anchor="start" font-size="9">predicts new inputs</text><rect x="60" y="62" width="430" height="40" rx="4" class="d-rung"/><text x="76" y="88" class="d-mono" text-anchor="start" font-size="11">R6</text><text x="110" y="88" class="d-node-label" text-anchor="start" font-size="12">Safety guarantee</text><text x="386.6" y="88" class="d-caption-2" text-anchor="start" font-size="9">bounded under an adversary</text><line x1="60" y1="328" x2="60" y2="372" class="d-axis"/><text x="60" y="404" class="d-caption-2" text-anchor="start">Most published circuit work stops at R3. Almost none reaches R6.</text><path d="M640 220 V 120" class="d-bracket-acc"/><text x="650" y="176" class="d-label-acc" text-anchor="start">the gap</text><text x="650" y="196" class="d-caption-2" text-anchor="start">where disputes live</text></svg></div><figcaption>Six rungs from correlation to guarantee. Most work stops at R3; the disputes live between R3 and R5.</figcaption></figure><div class="ch-body"><h2><span class="s">2.9</span> Four objections, and what they get right</h2>
+
+<p><b>“Benchmarks are how we actually deploy.”</b> True, and the argument does not deny it. Benchmarks remain the right instrument for capability, regression and triage. The claim is that they cannot support guarantees about hidden conditional behaviour, which is a narrower claim and survives the objection.</p>
+
+<p><b>“Internals are worse than behaviour in practice.”</b> Often true. An SAE feature that fires on 40% of tokens is a worse detector than a well-run red-team. The argument is about the ceiling, not the current average — and Chapter 3's table is explicit that mechanistic methods are a complement, not a replacement.</p>
+
+<p><b>“Deception is rare and speculative.”</b> The backdoor experiments make it non-speculative as a <em>possible</em> behaviour under a specified training regime. Whether it arises without a designer is the alignment-faking result, which is contested but not dismissible.</p>
+
+<p><b>“This is unfalsifiable.”</b> No: the critique makes a precise prediction — that a model can be constructed which passes every behavioural test in a suite and fails on a distribution the suite cannot reach. Lab 2 constructs one, which makes the claim demonstrable rather than rhetorical.</p>
+
+<h2><span class="s">2.10</span> Exercises</h2>
+<ol>
+  <li><b>Build the fibre.</b> Take a two-layer network and construct two parameter settings with identical outputs on a 1,000-example test set and different behaviour on a shifted set. Report the smallest shift that separates them.</li>
+  <li><b>Contamination arithmetic.</b> Assume a benchmark of 5,000 items and a training corpus containing one exact copy of each. Derive the expected inflation in accuracy for a model that memorises, as a function of model capacity.</li>
+  <li><b>Saturation.</b> Find a benchmark whose top five models are within one point. Compute the standard error at that sample size and say whether the ranking is meaningful.</li>
+  <li><b>The conditional policy.</b> Write a training objective whose optimal policy conditions on a context feature. Show that the objective is unchanged if the feature is removed from the data.</li>
+  <li><b>Detection versus removal.</b> Construct activations where a label is 100% decodable but a causal intervention on the decoding direction has zero effect. What does this imply for probe-based monitors?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch01.html"><span>Previous</span><b>01 · The safety question</b></a><a class="next" href="ch03.html"><span>Next</span><b>03 · The interpretability landscape</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

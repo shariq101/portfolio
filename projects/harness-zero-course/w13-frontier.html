@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 13 — Applying it to a frontier model</title>
+<meta name="description" content="A decision procedure and a seven-step recipe for running harness distillation on a new domain and a new frontier model, with a cost model and a pre-flight checklist.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="w13">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 13</span><span class="dot"></span><span>Part III · After</span><span class="dot"></span><span>≈ 10 h</span></div>
+    <h1>Applying it to a frontier model</h1>
+    <p class="dek">The paper gives you a method for 2026's models on three benchmarks. This week
+    turns it into a procedure you can run in 2027 on a model that did not exist when it was
+    written — including the parts that will break.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 12 — reviewer accuracy from logs, answered</summary>
+      <div class="ans">
+        Use a matched design: for each replaced turn, find control turns with similar student
+        proposal length, turn index, and prior error count where the reviewer passed. Compare
+        eventual success. The estimate is the difference in success rates, and its validity rests on
+        <b>conditional ignorability given turn context</b> — which is exactly the assumption that
+        fails, because reviewers intervene when things are going badly.
+        <br><br>
+        The repair is to condition on the <em>observable severity</em> of the state (was the last
+        command an error? is the answer file missing?) and compare only within strata. What you get
+        is a lower bound on reviewer precision, because the treated group is negatively selected.
+        <br><br>
+        And yes, this is consistent with "66% replacement, net harmful": a reviewer that is right
+        half the time, intervening on the worst 66% of steps, will lower expected outcome if the
+        student's own proposals in those states were better than a coin flip. The replacement rate
+        is not evidence of diligence; it is evidence of a low intervention threshold, which is why
+        the paper's fixed budget of 5 is a crude but real safeguard.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this page</p><ol>
+      <li><a href="#pre">Preconditions: when not to run this</a></li>
+      <li><a href="#recipe">The seven-step recipe</a></li>
+      <li><a href="#cost">The cost model</a></li>
+      <li><a href="#calc">Instrument: budget calculator</a></li>
+      <li><a href="#new">What changes with a newer model</a></li>
+      <li><a href="#check">Pre-flight checklist · Problems</a></li>
+    </ol></div>
+
+    <h2 id="pre">1 · Preconditions: when <em>not</em> to run this</h2>
+    <p>
+      The most useful thing you can learn from this paper is when it does not apply. Four
+      preconditions, each drawn from a specific result:
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:44px">#</th><th>Precondition</th><th>Evidence</th><th>How to check before spending money</th></tr></thead>
+        <tbody>
+          <tr><td class="n">P1</td><td><strong>Capability margin.</strong> The reviewer must be meaningfully stronger than the student.</td>
+            <td>Appendix F: +4.0 at DeepSeek-V4-Pro, −1.0 at Flash, −12.0 at Qwen3.6-35B-A3B.</td>
+            <td>Run 30 tasks with reviewer-only, student-only, and both. If reviewer-only is not clearly better, stop.</td></tr>
+          <tr><td class="n">P2</td><td><strong>Representability.</strong> Every behaviour worth distilling must be expressible as an action the student can emit.</td>
+            <td>§3.2's action-space closure; Table 3's 62 → 3.</td>
+            <td>Write the action recipe for your three most important harness components. If any recipe requires a capability the student lacks, that component will not distil.</td></tr>
+          <tr><td class="n">P3</td><td><strong>Procedural target.</strong> The gains you are distilling should be disciplines, not knowledge.</td>
+            <td>Observation ❸; USPTO 30.0 vs 38.0.</td>
+            <td>Classify each component: "changes what the model does" vs "does work the model cannot". Predict transfer per component before running.</td></tr>
+          <tr><td class="n">P4</td><td><strong>Budget.</strong> Collection costs ~2.4× a bare rollout, plus reviewer tokens.</td>
+            <td>§5: 237.2 s vs 100.1 s per USPTO trial.</td>
+            <td>Multiply. If the collection phase exceeds your compute budget, use the subset policy from Week 12's E3.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <span class="lbl">The precondition students forget</span>
+      <p>P2 is about <em>your target harness</em>, not the source. If you are deploying on a
+      provider's fixed agent runtime — a hosted tool-calling API with a closed action schema — you
+      have no control over <span class="mono">h</span>. The method then gives you no way to execute
+      corrections, and the whole pipeline collapses. Harness distillation presupposes that
+      <em>you own the target harness</em>. Check that first.</p>
+    </div>
+
+    <h2 id="recipe">2 · The seven-step recipe</h2>
+    <p>
+      Written for a new domain and a new student. Each step has a concrete artefact and a failure
+      signal.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:40px">Step</th><th>Do</th><th>Artefact</th><th>Failure signal</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td><strong>Pin the target harness.</strong> Write down <span class="mono">A_h</span>, <span class="mono">O_h</span>, <span class="mono">C_h</span>, <span class="mono">Π_h</span> exactly, including turn limits, truncation, and the finish condition.</td>
+            <td>A one-page harness spec</td><td>You cannot state the turn limit or the truncation rule.</td></tr>
+          <tr><td class="n">2</td><td><strong>Build a verifier before anything else.</strong> Programmatic, deterministic, cheap. Every task must have a pass/fail you trust.</td>
+            <td><code>verify.py</code> + 20 hand-labelled examples</td><td>You find yourself arguing about whether a run "counts".</td></tr>
+          <tr><td class="n">3</td><td><strong>Split by family.</strong> Hold out task <em>types</em>, not just tasks, and hold out ≥100 for test.</td>
+            <td>A split file with a hashed manifest</td><td>Your holdout shares templates with training.</td></tr>
+          <tr><td class="n">4</td><td><strong>Evolve <span class="mono">h*</span>.</strong> Three rounds, shared bank, evaluate on a fixed held-out set (not only the failed set).</td>
+            <td>Component inventory + per-component ablation</td><td>Components outnumber rules you can state in one line each.</td></tr>
+          <tr><td class="n">5</td><td><strong>Adapt to <span class="mono">𝒦</span>.</strong> Preserve conditions, change actors. Write an action recipe for every tool; a review condition for every guard.</td>
+            <td><code>index.json</code> + ≤13 components</td><td>A recipe that says "call the validator" instead of how to build the call.</td></tr>
+          <tr><td class="n">6</td><td><strong>Collect reviewed rollouts.</strong> Replace budget stated up front; minimal edits; log every replacement with an edit distance; keep an empty-𝒦 control on 10% of tasks.</td>
+            <td>Trajectories + review log + control set</td><td>Median edit distance is high; the reviewer is rewriting.</td></tr>
+          <tr><td class="n">7</td><td><strong>Train, then audit.</strong> LoRA, 2 epochs, masked loss. Then run behavioural detectors <em>and</em> a capability probe.</td>
+            <td>Checkpoint + recovery table + capability table</td><td>Task score up, recovery flat — you trained style, not procedure.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Configuration to start from</h3>
+    <p>
+      The paper's settings are a reasonable prior, not a law. Start here and change one thing at a
+      time:
+    </p>
+    <pre><code>student     LoRA r=32, α=32, batch 8, seq 65,536, 2 epochs
+            lr 2e-4 linear → 1e-6, 5% warmup, per-domain checkpoint
+data        collect until 400–600 retained trajectories; keep failures where
+            recovery behaviour matters, filter where silent corruption dominates
+review      replace budget 3–5; minimal edits; complete replacements only;
+            empty-𝒦 control on 10% of tasks; log edit distance
+audit       ≥10 support tasks per behaviour; deterministic detectors;
+            report mean-of-rates AND pooled; add a capability probe</code></pre>
+
+    <h2 id="cost">3 · The cost model</h2>
+    <p>
+      Do this arithmetic before you start. It is the step most likely to save you a week.
+    </p>
+    <p>
+      Collection cost scales with <em>trials × turns × reviewer calls per turn</em>, and each
+      reviewer call processes the trajectory prefix plus <span class="mono">𝒦</span> — so cost per
+      call grows with turn index. A trajectory of <span class="mono">T</span> turns reviewed at
+      every step costs roughly
+    </p>
+    <pre><code>tokens ≈ Σ_{t=1..T} ( |c_t| + |𝒦| + |y_t| )      ~  T·|𝒦| + T²·avg_step/2</code></pre>
+    <p>
+      The quadratic term is why long trials are disproportionately expensive, and why reviewing a
+      subset is not a marginal optimisation but a structural one. With the paper's numbers: 500
+      USPTO trials at 237.2 s versus 100.1 s is +68,550 seconds ≈ 19 GPU-hours of wall-clock, fully
+      parallelisable.
+    </p>
+
+    <h2 id="calc">4 · Instrument: budget calculator</h2>
+    <p>
+      Plug in your own numbers. Defaults are the paper's USPTO setup. Prices are inputs, not
+      endorsements; leave them at zero to work in tokens.
+    </p>
+
+    <div class="widget" id="calc-widget">
+      <div class="widget-head"><h4>COLLECTION BUDGET</h4><span class="whisper">illustrative arithmetic</span></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px" id="calc-inputs"></div>
+      <div id="calc-out" style="margin-top:18px"></div>
+    </div>
+
+    <h2 id="new">5 · What changes with a newer model</h2>
+    <p>
+      The paper argues that agent-as-harness is <em>more</em> robust to model updates than a code
+      harness, because "the harnessing agent interprets 𝒦 against the current trajectory" instead
+      of encoding assumptions in code. That argument has three consequences for your 2027 run.
+    </p>
+    <ol>
+      <li><strong>The reviewer gets better for free; the harness does not.</strong> A stronger
+      reviewer applies the same <span class="mono">𝒦</span> more competently. A code harness must be
+      re-tuned. This is a genuine advantage, and it is measurable: hold 𝒦 fixed, upgrade the
+      reviewer, and see whether recovery rises. Nobody has run this.</li>
+      <li><strong>The student may already have the procedure.</strong> Frontier models increasingly
+      arrive with verification habits. If your base model already reloads and checks, your support
+      sets vanish and the recovery metric has nothing to measure. Check base rates before designing
+      the audit.</li>
+      <li><strong>The distillation target shifts toward judgement.</strong> As procedural behaviours
+      are absorbed by pretraining, the remaining harness value is in domain knowledge and taste —
+      precisely the kind that Observation ❸ says does not transfer. The method may become less
+      useful per unit of harness gain, not more.</li>
+    </ol>
+
+    <div class="callout gold">
+      <span class="lbl">A prediction worth testing</span>
+      <p>If model families keep converging on similar agentic post-training, harness gains will
+      shrink and distillation will have less to distil. The interesting regime is not "better
+      models" but "models with different harness-shaped priors" — where the source harness encodes
+      something the model's own post-training did not. Design your experiments around that
+      difference, not around raw capability.</p>
+    </div>
+
+    <h2 id="check">6 · Pre-flight checklist</h2>
+    <div class="grid2">
+      <div class="card"><span class="tag">Before collection</span><h3>Seven questions</h3>
+        <p>1. Can I state <span class="mono">h</span>'s four parts exactly?<br>
+        2. Does my verifier agree with me on 20 hand labels?<br>
+        3. Is my holdout family-disjoint?<br>
+        4. Is reviewer-only clearly better than student-only on 30 tasks?<br>
+        5. Do I have an action recipe for every tool?<br>
+        6. Is my replace budget stated in the prompt?<br>
+        7. Do I have an empty-𝒦 control?</p></div>
+      <div class="card"><span class="tag">Before training</span><h3>Six more</h3>
+        <p>1. Have I printed the loss-bearing tokens?<br>
+        2. Is reviewer reasoning masked?<br>
+        3. Do I keep failures, and do I know why?<br>
+        4. Is my edit-distance distribution bimodal, and have I handled the high mode?<br>
+        5. Do I have three seeds budgeted for the headline cell?<br>
+        6. Do I have a capability probe as well as behavioural detectors?</p></div>
+    </div>
+
+    <div class="problem" id="lab">
+      <div class="ph"><span>LAB 08</span><span>·</span><span>planning · 2 h</span></div>
+      <h3>Dry-run the recipe on a domain you know</h3>
+      <p>Pick a domain you understand better than the authors understand retrosynthesis — a
+      course's grading workflow, a codebase's release checklist, a lab's data-reduction pipeline.
+      Write the one-page harness spec, the verifier contract, three candidate components with their
+      <span class="mono">𝒦</span> adaptations, and the cost estimate at 400 trajectories.</p>
+      <p><strong>Produce:</strong> the spec plus a paragraph on which precondition (P1–P4) is most
+      at risk, and what you would measure first to find out.</p>
+      <div class="meta">The best submissions pick a domain where the verifier is genuinely
+      deterministic. If you cannot write a verifier, you cannot run this method.</div>
+    </div>
+
+    <h3>Ponder</h3>
+    <details class="qa"><summary><span class="qn">Q13.1</span> You have a fixed API-based agent runtime you cannot modify. Can you still use any of this?</summary>
+      <div class="ans">You can use the <em>diagnostic</em> half and not the training half. Steps 1–2 (specify the harness, build a verifier) and the behavioural audit are all available: you can detect which harness-induced behaviours your model lacks and how often they matter. What you cannot do is execute corrections, because <span class="mono">T_h</span> is not yours. The honest use is to treat the audit as a measurement of <em>what your runtime is supplying</em>, which is useful for vendor evaluation and for deciding whether to self-host.</div></details>
+    <details class="qa"><summary><span class="qn">Q13.2</span> Why is a capability probe necessary alongside the behavioural detectors, and what would it look like for USPTO?</summary>
+      <div class="ans">Because detectors measure <em>whether</em> a behaviour occurs, not whether the model can do the underlying thing. For USPTO, a capability probe is a set of held-out questions with unambiguous answers — "how many heavy atoms in this product?", "is this SMILES valid?", "which of these two reactant sets preserves atom count?" — asked <em>without</em> the harness. If the distilled model fails those but passes the detectors, it learned the ritual of validation without the chemistry, which is the failure mode that matters most and the one the paper's audit cannot see.</div></details>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 13</span><span>·</span><span>answered in Week 14</span></div>
+      <h3>The recipe as code</h3>
+      <p>Implement steps 1–3 as a small library: a harness spec dataclass, a verifier protocol with
+      a conformance test, and a family-disjoint splitter that takes a list of tasks with family tags
+      and returns train/test with a hashed manifest.</p>
+      <p>Then write the <em>refusal</em>: a function that, given a harness spec and a proposed
+      <span class="mono">𝒦</span> component, returns whether that component is distillable and why
+      not. Your function should refuse at least three of the paper's own components — and explain
+      which and why.</p>
+      <div class="meta">The refusals are the interesting output. A library that only says yes is a
+      script.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var inputs = [
+    {k:"tasks", label:"Collection tasks", v:500, min:50, max:2000, step:50},
+    {k:"turns", label:"Turns per trial", v:18, min:4, max:60, step:1},
+    {k:"ktok", label:"𝒦 size (tokens)", v:6000, min:0, max:30000, step:1000},
+    {k:"step", label:"Tokens per step (ctx)", v:900, min:100, max:5000, step:100},
+    {k:"price", label:"Reviewer $ / M input tok", v:0, min:0, max:20, step:0.5},
+    {k:"passes", label:"Review passes per turn", v:1, min:1, max:2, step:1}
+  ];
+  var host = document.getElementById("calc-inputs");
+  var out = document.getElementById("calc-out");
+  var vals = {};
+  inputs.forEach(function(inp){
+    vals[inp.k] = inp.v;
+    var wrap = document.createElement("label");
+    wrap.style.cssText = "display:block;font-family:var(--sans);font-size:12px;color:var(--dim)";
+    wrap.innerHTML = '<span style="display:flex;justify-content:space-between;margin-bottom:4px">'
+      + '<span>'+inp.label+'</span><b id="v-'+inp.k+'" style="color:var(--paper);font-family:var(--mono);font-size:11px">'+inp.v+'</b></span>';
+    var r = document.createElement("input");
+    r.type = "range"; r.min = inp.min; r.max = inp.max; r.step = inp.step; r.value = inp.v;
+    r.style.cssText = "width:100%;accent-color:#f2a65a";
+    r.addEventListener("input", function(){
+      vals[inp.k] = parseFloat(r.value);
+      document.getElementById("v-"+inp.k).textContent = r.value;
+      render();
+    });
+    wrap.appendChild(r);
+    host.appendChild(wrap);
+  });
+
+  function fmt(n){
+    if (n >= 1e9) return (n/1e9).toFixed(2)+"B";
+    if (n >= 1e6) return (n/1e6).toFixed(1)+"M";
+    if (n >= 1e3) return (n/1e3).toFixed(1)+"k";
+    return n.toFixed(0);
+  }
+
+  function render(){
+    var T = vals.turns, N = vals.tasks, p = vals.passes;
+    // per-turn context grows linearly: review at turn t sees ~t*step tokens + K
+    var perTrial = 0;
+    for (var t = 1; t <= T; t++) perTrial += p * (vals.ktok + t * vals.step);
+    var total = perTrial * N;
+    var cost = total / 1e6 * vals.price;
+    var bare = N * T * vals.step;
+
+    out.innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden">'
+      + '<div class="stat"><b style="font-size:22px;color:var(--amber)">'+fmt(total)+'</b><span>reviewer tokens</span></div>'
+      + '<div class="stat"><b style="font-size:22px">'+(total/bare).toFixed(1)+'×</b><span>vs bare rollout tokens</span></div>'
+      + '<div class="stat"><b style="font-size:22px">'+(vals.price>0?'$'+cost.toFixed(0):'—')+'</b><span>reviewer spend</span></div>'
+      + '</div>'
+      + '<p class="small" style="margin:12px 0 0;color:var(--dim);line-height:1.55">'
+      + 'Per trial: '+fmt(perTrial)+' tokens across '+T+' turns with 𝒦 re-read at every step. '
+      + 'The 𝒦 term alone is '+fmt(vals.ktok*T*N*p)+' tokens — '
+      + ((vals.ktok*T*p)/perTrial*100).toFixed(0)+'% of the total. '
+      + (vals.ktok > 10000 ? '<span style="color:var(--rose)">At this 𝒦 size the reviewer spends most of its context re-reading guidance; compress the index or review a subset of turns.</span>'
+                          : 'Reduce the review rate before reducing 𝒦: the prefix term grows quadratically with turns.')
+      + '</p>'
+      + '<p class="small" style="margin:10px 0 0;color:var(--dimmer);line-height:1.55;border-top:1px solid var(--line);padding-top:10px">'
+      + '<b style="color:var(--dim)">Do not confuse these ratios with the paper\u2019s 2.4\u00d7.</b> That figure is '
+      + '<em>wall-clock latency</em> on USPTO (237.2 s reviewed vs 100.1 s bare). Token ratios run higher, because '
+      + 'every review re-reads 𝒦 and the whole trajectory prefix while a bare rollout spends most of its time '
+      + 'executing commands rather than generating. Calibrate with your own measured token counts, and treat a '
+      + 'ratio above roughly 10\u00d7 as a signal to review fewer turns \u2014 which is exactly the subset policy '
+      + 'Week 12\u2019s E3 proposes.</p>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>

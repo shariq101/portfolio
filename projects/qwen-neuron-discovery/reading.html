@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading — Neuron Function Atlas</title>
+<meta name="description" content="The sources each experiment depends on, and the gaps in the literature this programme is built around.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="reading">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 23 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">pilot · 0.5B</span>
+      <p>Target <code>Qwen/Qwen2.5-3B</code>. Instruct weights only for refusal rows and model diffing.</p>
+      <p>One T4. One seed. Degrees of freedom frozen before stage 1.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page narrow">
+
+      <p class="eyebrow">06 · reading</p>
+      <h1>The literature this pipeline would be wrong without.</h1>
+      <p class="lede">Nineteen sources, each attached to the stage that depends on it. The list is not a survey; it is the minimum set of claims being borrowed, plus the two results that make the programme worth doing.</p>
+
+      <h2>Neurons and features</h2>
+      <div class="reading">
+        <div class="ref"><span class="i">01</span><div><p class="cite">Geva, Schuster, Berant, Levy (2021). Transformer Feed-Forward Layers Are Key-Value Memories.</p><p class="why"><b>why</b>The framing this protocol tests rather than assumes: gate/up rows are the key, the down column is the value. It motivates the key→value consistency check at E3.7, which no card-based study usually runs.</p></div></div>
+        <div class="ref"><span class="i">02</span><div><p class="cite">Dai, Dong, Hao, Sui, Chang, Wei (2022). Knowledge Neurons in Pretrained Transformers.</p><p class="why"><b>why</b>Prior art for factual units in MLP layers, and the baseline a factual-recall row has to beat. If the 3B factual row rediscovers the same neurons, that is a replication, not a discovery.</p></div></div>
+        <div class="ref"><span class="i">03</span><div><p class="cite">Olah, Cammarata, Schubert, Goh, Petrov, Carter (2020). Zoom In: An Introduction to Circuits.</p><p class="why"><b>why</b>The stance behind Programme A: features and circuits, hypotheses falsified by intervention. The gate language in S0 and S3 comes from here.</p></div></div>
+        <div class="ref"><span class="i">04</span><div><p class="cite">Goh et al. (2021). Multimodal Neurons in Artificial Neural Networks.</p><p class="why"><b>why</b>What a strong single-unit description looks like, and how easily it becomes an over-claim. The detection-with-matched-negatives design in E5.3 is a response to exactly this failure.</p></div></div>
+        <div class="ref"><span class="i">05</span><div><p class="cite">Elhage et al. (2022). Toy Models of Superposition.</p><p class="why"><b>why</b>Why one label per neuron is the wrong target. Superposition predicts both polysemy and feature absorption, which are measured at E4.3 and E5.5 instead of being treated as surprises.</p></div></div>
+      </div>
+
+      <h2>Circuits and causal methods</h2>
+      <div class="reading">
+        <div class="ref"><span class="i">06</span><div><p class="cite">Wang, Variengien, Conmy, Shlegeris, Steinhardt (2022). Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small.</p><p class="why"><b>why</b>The known circuit used in the E0.5 harness test, and the reason the IOI row exists in the battery. A pipeline that cannot reproduce this should not be trusted on Qwen.</p></div></div>
+        <div class="ref"><span class="i">07</span><div><p class="cite">Zhang and Nanda (2024). Towards Best Practices of Activation Patching in Language Models.</p><p class="why"><b>why</b>Position, corruption and metric design: the three places this protocol pins a DOF because patching results move with them. E3.3 exists because of this paper.</p></div></div>
+        <div class="ref"><span class="i">08</span><div><p class="cite">Kramar, Lieberum, Shah, Nanda (2024). AtP*: An Efficient and Scalable Method for Localizing LLM Behaviour to Components.</p><p class="why"><b>why</b>Where first-order attribution patching fails and why it needs a confirmatory pass. The pilot's negative patch ratio is an empirical instance of the problem this paper describes.</p></div></div>
+        <div class="ref"><span class="i">09</span><div><p class="cite">Marks, Rager, Michaud, Belinkov, Bau, Mueller (2024). Sparse Feature Circuits.</p><p class="why"><b>why</b>The bridge the pipeline needs: dictionary features as hypotheses, causal editing as the test. It is the template for S4 feeding S6 rather than replacing it.</p></div></div>
+      </div>
+
+      <h2>Dictionaries</h2>
+      <div class="reading">
+        <div class="ref"><span class="i">10</span><div><p class="cite">Bricken et al. (2023). Towards Monosemanticity: Decomposing Language Models With Dictionary Learning.</p><p class="why"><b>why</b>The reconstruction-first objective and its evaluation style. E4.2 is deliberately stricter: a dictionary that reconstructs but changes the model's distribution when spliced has failed.</p></div></div>
+        <div class="ref"><span class="i">11</span><div><p class="cite">Templeton et al. (2024). Scaling Monosemanticity.</p><p class="why"><b>why</b>What a large feature suite buys, and what it costs. Also the source of the absorption and interpretability-illusion worries that E4.3 quantifies instead of mentioning.</p></div></div>
+        <div class="ref"><span class="i">12</span><div><p class="cite">Lieberum et al. (2024). Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2.</p><p class="why"><b>why</b>The reference suite. No public equivalent exists for Qwen2.5, which is why the dictionary stage is additive rather than a replication.</p></div></div>
+        <div class="ref"><span class="i">13</span><div><p class="cite">Leask, Bussmann, Pearce, Bloom, Tigges, Al Moubayed, Sharkey, Nanda (2025). Sparse Autoencoders Do Not Find Canonical Units of Analysis. ICLR.</p><p class="why"><b>why</b>The sharpest published version of the Programme-B worry: the same feature appears at several widths, so a dictionary is a basis, not the basis. It is why a feature claim is never evidence on its own here.</p></div></div>
+        <div class="ref"><span class="i">14</span><div><p class="cite">Makelov, Lange, Nanda (2024). Towards Principled Evaluations of Sparse Autoencoders for Interpretability and Control.</p><p class="why"><b>why</b>Supervised dictionaries as ground truth on IOI, and a demonstration that SAEs are weaker at control. It also names feature occlusion, which is what E4.3's absorption test looks for.</p></div></div>
+        <div class="ref"><span class="i">15</span><div><p class="cite">Chanin, Garriga-Alonso, et al. (2024). A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders.</p><p class="why"><b>why</b>The Kansas-trick pattern behind E4.3. A general feature that stops firing when a specific one is present will make a neuron look cleaner than it is.</p></div></div>
+      </div>
+
+      <h2>Feature geometry</h2>
+      <div class="reading">
+        <div class="ref"><span class="i">16</span><div><p class="cite">Engels, Michaud, Liao, Gurnee, Tegmark (2024/2025). Not All Language Model Features Are One-Dimensionally Linear. ICLR 2025.</p><p class="why"><b>why</b>Days, months and modular arithmetic as circular features. E2.6 asks whether a neuron-level view beats a linear dictionary exactly where the dictionary's assumption is weakest.</p></div></div>
+        <div class="ref"><span class="i">17</span><div><p class="cite">Dravid et al. (2024). Universal Neurons in GPT-2.</p><p class="why"><b>why</b>Whether Qwen has universal neurons is a cheap, high-value check on the cards, and a cross-model comparison point for the atlas.</p></div></div>
+      </div>
+
+      <h2>Evaluation</h2>
+      <div class="reading">
+        <div class="ref"><span class="i">18</span><div><p class="cite">Chan et al. (2022). Causal Scrubbing: A Method for Rigorously Testing Interpretability Hypotheses.</p><p class="why"><b>why</b>The standard for turning a description into a testable claim. E5.1 refuses descriptions without a direction for this reason.</p></div></div>
+        <div class="ref"><span class="i">19</span><div><p class="cite">Mueller, Geiger, Wiegreffe, et al. (2025). MIB: A Mechanistic Interpretability Benchmark. ICML.</p><p class="why"><b>why</b>A standard battery so this pipeline's numbers can be compared with community metrics instead of grading itself. The circuit-localisation and causal-variable tracks map onto S3 and S6.</p></div></div>
+      </div>
+
+      <div class="note-box blue">
+        <div class="h">Two citations corrected</div>
+        <p>The review attributed “SAEs do not find canonical units” to Makelov et al. (2024). That result is Leask et al. (2025); Makelov et al. (2024) is the supervised-dictionary evaluation of control. Both are kept, because they support different gates: Leask caps the evidential weight of a feature, Makelov supplies the spliced-loss comparison.</p>
+        <p>The circular-features paper appeared as “Not All Language Model Features Are Linear” in 2024 and as “One-Dimensionally Linear” in the ICLR 2025 version; the list uses the latter.</p>
+      </div>
+
+      <h2>What is missing from the literature</h2>
+      <p>No public sparse-autoencoder suite for Qwen2.5 was found at the time of writing — unlike Gemma Scope for Gemma 2 or Llama Scope for Llama. That is why stage 4 is worth publishing even if its reconstruction numbers are unremarkable: the atlas and the dictionary are both new artefacts, not a re-run on a fifth model.</p>
+      <p>The second gap is neuron-level evaluation. MIB benchmarks circuits and causal variables; it does not grade a per-neuron description. The numeric grade in S6 is an attempt to make that comparable, and it is the part of the protocol most likely to need revision after the 3B run.</p>
+
+      <footer class="pfoot">
+        <span>19 sources · grouped by the stage that depends on them</span>
+        <span><a href="experiments.html">See where each one enters the register →</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

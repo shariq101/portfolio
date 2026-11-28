@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development and capacity · A Neuron Is a Distinction</title>
+<meta name="description" content="Five checkpoints and three unit-layer widths: how the distinction grows and changes under capacity pressure.">
+<meta name="theme-color" content="#faf8f1">
+<meta property="og:title" content="Development and capacity · A Neuron Is a Distinction">
+<meta property="og:description" content="Five checkpoints and three unit-layer widths: how the distinction grows and changes under capacity pressure.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=real20261111">
+<link rel="stylesheet" href="chapter.css?v=real20261111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6468'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23faf8f1' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23faf8f1'/%3E%3C/svg%3E">
+</head>
+<body data-page="development">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="index.html" aria-label="A Neuron Is a Distinction, overview">
+      <span class="wordmark-mark" aria-hidden="true"></span>
+      <span class="wordmark-name">A Neuron Is a Distinction</span>
+      <span class="wordmark-sub">Field notes · chapters</span>
+    </a>
+    <nav class="mast-nav" aria-label="Chapters">
+      <a href="experiment.html">Experiment</a>
+      <a href="neuron.html">Neuron</a>
+      <a href="circuit.html">Circuit</a>
+      <a href="development.html" class="hide-sm" aria-current="page">Development</a>
+      <a href="atlas.html">Atlas</a>
+      <a href="methods.html" class="hide-sm">Methods</a>
+      <a href="https://already-clean.goodfire.com/" target="_blank" rel="noopener" class="ext">Prior essay</a>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+</header>
+
+<main id="main">
+<section class="wrap essay" id="essay">
+  <article class="prose">
+<h1 class="chapter-title" id="growth"><span class="sec-no">05 · Development</span>The distinction is grown, not installed</h1>
+
+      <p>One snapshot cannot distinguish a detector from a coincidence. So I saved the model at five points during training and followed the unit backwards. At each checkpoint I took the unit whose activation pattern on a fixed probe set correlated most strongly with the final unit's pattern. This is not a claim that the unit is the “same” unit across training; it is the best available way to track a developing feature through a changing network.</p>
+
+      <p>The result is less tidy than a story about a label switching on. Early in training the tracked unit is broad and noisy: its top images are a mix of high-contrast profiles across all eight classes. Later it sharpens onto one facing direction. The final unit is not born understanding that direction; it is pulled there by the gradient, and the intermediate versions show the pull.</p>
+
+      <figure class="bleed timeline-fig" id="timeline-figure">
+        <div class="fig-card">
+          <div class="fig-top">
+            <div>
+              <h3 class="fig-title">The same feature, five checkpoints apart</h3>
+              <p class="fig-sub">Select a checkpoint to see its strongest inputs; the chart tracks held-out accuracy and correlation with the final unit.</p>
+            </div>
+            <div class="fig-tools"><span class="chip">seed 7</span><span class="chip accent">medium model</span></div>
+          </div>
+          <div class="tl-tabs" id="timeline-tabs" role="group" aria-label="Training checkpoints"></div>
+          <div class="tl-stage">
+            <div class="tl-main">
+              <div class="tiles six" id="timeline-tiles"></div>
+              <div class="tl-acc"><span>checkpoint epoch</span><b id="tl-epoch">—</b><span>· held-out accuracy</span><b id="tl-acc">—</b><span>· correlation to final</span><b id="tl-corr">—</b></div>
+            </div>
+            <svg class="tl-chart" id="tl-chart" viewBox="0 0 220 150" role="img" aria-label="Held-out accuracy and correlation across training checkpoints."></svg>
+          </div>
+        </div>
+        <figcaption><span class="tag">Development</span> The tracked unit is the checkpoint unit most correlated with the final featured unit on a fixed probe set. The early rows are broad; the late rows concentrate on one facing direction. This is one seed, and feature tracking by correlation is a heuristic, not an identity claim.</figcaption>
+      </figure>
+
+      <p>This is the “recursive generalization” story in miniature, and also its limit. The unit's meaning grows by adding nearby cases — a left-facing horse is like a left-facing bison — and the growth is constrained by the families it already covers. That is why the final grouping has a cause you can state. It is not a knot that could have been tied any other way; it is a branch that grew toward the light.</p>
+
+<h2 id="pressure"><span class="sec-no">06 · Capacity</span>Under pressure, neurons get coarser — not arbitrary</h2>
+
+      <p>The most common objection to a clean neuron is that it is an artefact of having enough room. Give the network fewer units and it will be forced into superposition; give it more and the clean unit should fragment into many narrow ones. This experiment can test a small version of that claim: I trained the same architecture at 6, 32 and 96 unit-layer widths on identical data, with an identical objective, for an identical number of epochs.</p>
+
+      <p>The scatter plots show every unit in each model, positioned by side AUC and family AUC. The counts under each panel are the rubric's buckets. Read the shape, not the exact counts: as the unit layer widens, the population shifts from units that carry several jobs at once toward units with narrower, more separable jobs. Capacity changes the grain of the vocabulary. The narrow model does not become arbitrary; it becomes coarse.</p>
+
+      <figure class="bleed scale-fig" id="scale-figure">
+        <div class="fig-card">
+          <div class="fig-top">
+            <div>
+              <h3 class="fig-title">Three widths, one dataset, one rubric</h3>
+              <p class="fig-sub">Each dot is a real unit. Hover for its strongest inputs; filter to compare jobs.</p>
+            </div>
+            <div class="fig-tools"><span class="chip">side AUC →</span><span class="chip">↑ family AUC</span></div>
+          </div>
+          <div class="filter-row" id="scale-filters" role="group" aria-label="Filter unit jobs">
+            <span class="fl-label">Highlight</span>
+            <button class="filter-chip" data-job="all" aria-pressed="true">All units</button>
+            <button class="filter-chip" data-job="pose" aria-pressed="false">Side</button>
+            <button class="filter-chip" data-job="category" aria-pressed="false">Family</button>
+            <button class="filter-chip" data-job="mixed" aria-pressed="false">Mixed</button>
+            <button class="filter-chip" data-job="unclear" aria-pressed="false">Unclear</button>
+          </div>
+          <div class="scale-grid" id="scale-grid"></div>
+          <p class="scale-note" id="scale-note">—</p>
+        </div>
+        <figcaption><span class="tag">Capacity</span> AUCs are computed on the same 513 held-out images for all three models. The job rubric is descriptive and thresholded; the point is the shape of the distribution, not the exact bucket counts. Accuracy for each model is printed under its name.</figcaption>
+      </figure>
+
+      <p>The narrow model is the useful caution. With six units, the same distinction may not get a unit of its own; a single unit has to carry several jobs, and its description becomes genuinely mixed. That is <em>coarser</em>, not <em>arbitrary</em>. The unit still groups by similarity; it simply groups at a grain where direction and family overlap. This is the distinction the superposition framing tends to lose: a unit can have several jobs and still have a legible reason for each one.</p>
+  </article>
+</section>
+
+<nav class="chapter-pager" aria-label="Chapter navigation"><a class="pager-link prev" href="circuit.html"><span>← Previous</span><b>The circuit</b></a><a class="pager-link next" href="atlas.html"><span>Next →</span><b>The atlas</b></a></nav>
+</main>
+
+<footer class="page-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">A Neuron Is a Distinction<span>A small, reproducible model organism for mechanistic interpretability.</span></div>
+    <div class="footer-links">
+      <a href="index.html">Overview</a>
+      <a href="experiment.html">The experiment</a>
+      <a href="neuron.html">One neuron</a>
+      <a href="circuit.html">The circuit</a>
+      <a href="development.html">Development</a>
+      <a href="atlas.html">The atlas</a>
+      <a href="methods.html">Methods</a>
+      <a href="https://already-clean.goodfire.com/" target="_blank" rel="noopener">Prior essay ↗</a>
+    </div>
+  </div>
+</footer>
+
+<div class="hovercard" id="hovercard" aria-hidden="true">
+  <div class="hc-top"><span class="hc-title"></span><span class="hc-sub"></span></div>
+  <div class="hc-imgs"></div>
+  <div class="hc-foot"><span></span><span></span></div>
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="Instance inspector">
+  <div class="lb-inner">
+    <div class="lb-media">
+      <button class="lb-close" id="lb-close" type="button" aria-label="Close">×</button>
+      <img id="lb-img" alt="" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%221%22%20height=%221%22/%3E">
+      <div id="lb-heat" class="lb-heat" aria-hidden="true"></div>
+    </div>
+    <div class="lb-body">
+      <span class="lb-kicker">Held-out instance</span>
+      <h2 class="lb-title" id="lb-title">—</h2>
+      <p class="lb-sub" id="lb-sub">—</p>
+      <dl class="lb-stats">
+        <div><dt>Unit activation</dt><dd id="lb-act">—</dd></div>
+        <div><dt>Class</dt><dd id="lb-class">—</dd></div>
+        <div><dt>Facing</dt><dd id="lb-pose">—</dd></div>
+        <div><dt>Family</dt><dd id="lb-cat">—</dd></div>
+      </dl>
+      <p class="lb-note">This is a real AP-10K photograph passed through the trained network. The activation is a measured post-ReLU value, not an estimate.</p>
+      <div class="lb-actions">
+        <button class="filter-chip" id="lb-heat-toggle" type="button" aria-pressed="false">Show attribution</button>
+        <a class="text-link" href="methods.html#methods">How this is measured</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js?v=real20261111f" defer></script>
+</body>
+</html>

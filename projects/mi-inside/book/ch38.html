@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The future of the work · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html" class="on"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch38">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p10.html">Part X · The edge of the map</a></p>
+    <p class="ch-num" aria-hidden="true">38</p>
+    <h1>The future of the work</h1>
+    <p class="lede">Standardised benchmarks with hidden ground truth, causal abstraction as a default, dictionaries that are stable by construction, monitors that run at inference time, and a theory of when a mechanism is enough. The survey&#x27;s open problems, ordered by how much they block.</p>
+    <p class="ch-meta">
+      <span>779 words</span><span>≈3 pages</span><span>5 annotated paragraphs</span>
+      
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="safety"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>What a safety case needs</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 300" role="img" aria-label="Five requirements of a safety case, with current status" preserveAspectRatio="xMidYMid meet"><defs><marker id="arsafety" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aasafety" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="absafety" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridsafety" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="300" fill="url(#gridsf)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">WHAT A SAFETY CASE WOULD NEED</text><rect x="40" y="92" width="148" height="66" rx="4" class="d-block"/><text x="114.0" y="129.0" class="d-node-label" text-anchor="middle">threat model</text><text x="114.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">who optimises</text><path d="M188 125 L206 125" class="d-edge" stroke-width="1.3" marker-end="url(#arsafety)"/><rect x="206" y="92" width="148" height="66" rx="4" class="d-block"/><text x="280.0" y="129.0" class="d-node-label" text-anchor="middle">scoped claim</text><text x="280.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">distribution + interventions</text><path d="M354 125 L372 125" class="d-edge" stroke-width="1.3" marker-end="url(#arsafety)"/><rect x="372" y="92" width="148" height="66" rx="4" class="d-block"/><text x="446.0" y="129.0" class="d-node-label" text-anchor="middle">monitor</text><text x="446.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">survival curve</text><path d="M520 125 L538 125" class="d-edge" stroke-width="1.3" marker-end="url(#arsafety)"/><rect x="538" y="92" width="148" height="66" rx="4" class="d-node-dim"/><text x="612.0" y="129.0" class="d-node-label" text-anchor="middle">invariance</text><text x="612.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">unpredicted interventions</text><path d="M686 125 L704 125" class="d-edge" stroke-width="1.3" marker-end="url(#arsafety)"/><rect x="704" y="92" width="148" height="66" rx="4" class="d-node-dim"/><text x="778.0" y="129.0" class="d-node-label" text-anchor="middle">independent evidence</text><text x="778.0" y="142.0" class="d-sub" text-anchor="middle" font-size="9">would fail if wrong</text><line x1="40" y1="204" x2="820" y2="204" class="d-rule"/><text x="114" y="228" class="d-label" text-anchor="middle" font-size="10">partial</text><text x="280" y="228" class="d-label" text-anchor="middle" font-size="10">rare</text><text x="446" y="228" class="d-label-moss" text-anchor="middle" font-size="10">yes</text><text x="612" y="228" class="d-label-warn" text-anchor="middle" font-size="10">no</text><text x="778" y="228" class="d-label-warn" text-anchor="middle" font-size="10">no</text><text x="40" y="270" class="d-caption-2" text-anchor="start">Interpretability can supply the third. The fourth is open. The fifth is a norm, not a technique.</text></svg></div><figcaption>Five requirements, and which of them interpretability can currently supply.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">Standardised benchmarks with hidden ground truth, causal abstraction as a default, stable dictionaries, inference-time monitors, and a theory of when a mechanism is enough.</p>
+
+<p>The limits of Chapter 37 are not all equal. Some are methodological and could be fixed within a research cycle; some are structural and should change what the field promises. This chapter orders the open problems by how much they block, and states what progress would look like for each.</p>
+
+<div class="para" id="p38-1">
+  <div class="src">
+    <p class="pn">¶ 38.1 · Evaluation with hidden ground truth</p>
+    <p class="quote">Challenges in evaluation and benchmarking: there is no standard task on which mechanistic methods can be scored against a known mechanism.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The field needs a benchmark where the mechanism is known but not published: synthetic tasks with planted circuits, models with injected features, and held-out architectures. Then methods can be scored on precision, recall and calibration rather than on plausibility.</p>
+      <p>The design constraint is that the benchmark must not become a target. A rotating private test set, like a held-out exam, is the obvious structure.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the highest-leverage fix available. It changes the incentive for every method paper, and it is cheap relative to training frontier models.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p38-2">
+  <div class="src">
+    <p class="pn">¶ 38.2 · Causal abstraction by default</p>
+    <p class="quote">Interchange intervention testing and training offer a route to validating proxy models and feature claims.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If every circuit and dictionary paper reported an IIA score on a counterfactual set, the field would have a common currency for causal validity. The infrastructure cost is a dataset per task — significant, and reusable.</p>
+      <p>The obstacle is cultural rather than technical: IIA is harder than reporting sufficiency, and the field rewards the easier number.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p38-3">
+  <div class="src">
+    <p class="pn">¶ 38.3 · Stable dictionaries</p>
+    <p class="quote">Identifiability and stability remain the main theoretical concerns for sparse dictionary learning.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three routes. <b>Constraints</b>: architectural sparsity that makes the dictionary identifiable by construction. <b>Anchoring</b>: train dictionaries with a small supervised signal for a subset of known features, then propagate. <b>Ensembling</b>: report features that replicate across seeds as the dictionary, and treat the rest as noise.</p>
+      <p>The third is available now and rarely done. It would not make dictionaries identifiable, but it would make their claims honest.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p38-4">
+  <div class="src">
+    <p class="pn">¶ 38.4 · Inference-time monitors</p>
+    <p class="quote">Mechanistic monitoring must run during generation to be useful for deployment.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A monitor that requires a backward pass or a full-dictionary encode per token is not deployable at scale. The engineering target is a cheap linear probe or a small set of feature thresholds, calibrated on the deployment distribution, with a measured false-positive cost.</p>
+      <p>The research target is a monitor that is robust to fine-tuning and to representation drift — which is Chapter 37's adversarial limit, and the hardest open problem in the list.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p38-5">
+  <div class="src">
+    <p class="pn">¶ 38.5 · A theory of sufficiency</p>
+    <p class="quote">When is mechanistic understanding necessary, and when is it sufficient for a safety decision?</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The field has no criterion for "this mechanism is understood well enough". A candidate: a mechanism is sufficient for a decision when the decision is invariant to every intervention the mechanism fails to predict — a robustness statement, not a completeness statement.</p>
+      <p>That reframing is useful because it replaces an unattainable completeness goal with a testable invariance goal.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>It also aligns with how safety engineering works elsewhere: you do not need a complete model of a system to certify a property, you need a conservative bound and a set of tests.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The ordering</span>
+  <p>1. Hidden-ground-truth benchmarks (unblocks evaluation). 2. IIA as a default (unblocks causal claims). 3. Stability reporting (unblocks dictionary claims). 4. Inference-time monitors (unblocks deployment). 5. A sufficiency theory (unblocks safety cases). Each depends on the ones before it.</p>
+</div>
+
+</div><figure class="fig" data-fig="limits"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Six limits, sorted</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 330" role="img" aria-label="Matrix of six limits classified as structural, statistical or engineering" preserveAspectRatio="xMidYMid meet"><defs><marker id="arlimits" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aalimits" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="ablimits" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridlimits" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="330" fill="url(#gridlim)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">SIX LIMITS, SORTED BY WHAT WOULD FIX THEM</text><text x="24" y="80" class="d-label" text-anchor="start">underdetermination</text><rect x="250" y="66" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="66" width="342" height="18" rx="3" class="d-bar-warn"/><text x="644" y="80" class="d-mono" text-anchor="start" font-size="9">structural</text><text x="24" y="122" class="d-label" text-anchor="start">proxy fidelity</text><rect x="250" y="108" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="108" width="209" height="18" rx="3" class="d-bar"/><text x="644" y="122" class="d-mono" text-anchor="start" font-size="9">statistical</text><text x="24" y="164" class="d-label" text-anchor="start">ontology</text><rect x="250" y="150" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="150" width="361" height="18" rx="3" class="d-bar-warn"/><text x="644" y="164" class="d-mono" text-anchor="start" font-size="9">structural</text><text x="24" y="206" class="d-label" text-anchor="start">scale</text><rect x="250" y="192" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="192" width="114" height="18" rx="3" class="d-bar-moss"/><text x="644" y="206" class="d-mono" text-anchor="start" font-size="9">engineering</text><text x="24" y="248" class="d-label" text-anchor="start">adversarial</text><rect x="250" y="234" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="234" width="323" height="18" rx="3" class="d-bar-warn"/><text x="644" y="248" class="d-mono" text-anchor="start" font-size="9">structural</text><text x="24" y="290" class="d-label" text-anchor="start">completeness</text><rect x="250" y="276" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="276" width="380" height="18" rx="3" class="d-bar-dim"/><text x="644" y="290" class="d-mono" text-anchor="start" font-size="9">unknown</text><text x="24" y="320" class="d-caption-2" text-anchor="start">Engineering limits reward people and compute. Structural limits reward honesty, and sometimes a different question.</text></svg></div><figcaption>Structural, statistical, engineering. The type decides what would fix it.</figcaption></figure><div class="ch-body"><h2><span class="s">38.6</span> What would count as progress</h2>
+
+<p>For each item, a concrete milestone. Benchmarks: a private suite where the best method reaches 0.8 precision at 0.5 recall. IIA: 50% of circuit papers reporting a commutation score within two years. Stability: dictionaries reporting seed replication as standard. Monitors: a probe that survives 1,000 fine-tuning steps at 90% AUROC. Theory: a published criterion that a safety team uses in a deployment decision.</p>
+
+<p>None of these is a moonshot. Together they would change the field's claims from "we can describe" to "we can rely on, within stated bounds". That is the difference between a science of mechanisms and a safety technology.</p>
+
+<h2><span class="s">38.7</span> Exercises</h2>
+<ol>
+  <li><b>Benchmark design.</b> Design a hidden-ground-truth benchmark with ten planted mechanisms. How would you prevent leakage?</li>
+  <li><b>IIA infrastructure.</b> Build a counterfactual dataset for one task. What is the minimum size for a meaningful score?</li>
+  <li><b>Monitor budget.</b> Specify a monitor that adds less than 5% latency. What accuracy is achievable?</li>
+  <li><b>Sufficiency.</b> Write a decision rule that uses a mechanism claim and states the invariance it requires.</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch37.html"><span>Previous</span><b>37 · What these techniques cannot prove</b></a><a class="next" href="ch39.html"><span>Next</span><b>39 · Ten experiments</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

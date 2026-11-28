@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neuron Cartography — every neuron in Qwen2.5-0.5B, measured</title>
+<meta name="description" content="An exhaustive per-neuron map of a 0.5B language model: coverage, prompt mining for dark neurons, topic association with replication, co-recruitment communities, necessity and sufficiency tests, and a sparse decomposition of polysemantic neurons.">
+<link rel="stylesheet" href="assets/styles.css?v=3">
+<script src="assets/app.js?v=7"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="index.html">Neuron <span>Cartography</span></a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="map.html">The map</a>
+    <a href="topics.html">Topics</a>
+    <a href="graph.html">Communities</a>
+    <a href="causal.html">Causal tests</a>
+    <a href="polysemy.html">Polysemy</a>
+    <a href="scale.html">3B</a>
+    <a href="method.html">Method</a>
+  </nav>
+  <div class="progress" id="prog"></div>
+</header>
+
+<div class="hero">
+  <div class="kicker">Mechanistic interpretability · exhaustive measurement</div>
+  <h1>Every one of <em id="hNeur">116,736</em> neurons, and what it answers to</h1>
+  <p class="dek">
+    <span id="hModelWord">A 0.5B-parameter model</span> has <span id="hNeur2">116,736</span> MLP neurons. This is a map of all of them:
+    which prompts recruit each one, which ones the corpus never reached and what
+    prompt reaches them, which carry a topic, which work together, and whether a
+    group is <em>necessary</em> and <em>sufficient</em> for a behaviour.
+  </p>
+  <p class="dek" style="font-size:17px;color:var(--muted)">
+    Model <span class="mono" id="modelName">—</span> · <span id="nPrompts">—</span> prompts ·
+    <span id="nDomains">—</span> domains · no training, no fine-tuning, no typed-in numbers:
+    every figure on every page is a query over <span class="mono" data-bundle>site/data/bundle.json</span>.
+  </p>
+
+  <div class="stats">
+    <div class="stat"><div class="k">Neurons mapped</div>
+      <div class="v" data-fill="coverage.total" data-fmt="int">—</div>
+      <div class="u"><span data-fill="meta.n_layers">—</span> layers × <span data-fill="meta.d_mlp" data-fmt="int">—</span> MLP units</div></div>
+    <div class="stat"><div class="k">Recruited</div>
+      <div class="v teal" id="sLit">—</div>
+      <div class="u">material share of the layer write at least once</div></div>
+    <div class="stat"><div class="k">Dark, then recruited</div>
+      <div class="v" id="sMine">—</div>
+      <div class="u">neurons the bank never lit, reached by prompt search</div></div>
+    <div class="stat"><div class="k">Topic-associated</div>
+      <div class="v" id="sAssoc">—</div>
+      <div class="u">neurons with a replicating domain preference</div></div>
+    <div class="stat"><div class="k">Communities</div>
+      <div class="v" id="sComm">—</div>
+      <div class="u">co-recruited groups, <span id="sCommDom">—</span> domain-enriched</div></div>
+    <div class="stat"><div class="k">Domain read-out</div>
+      <div class="v" id="sProbe">—</div>
+      <div class="u">balanced accuracy, unseen phrasing (chance <span id="sChance">—</span>)</div></div>
+  </div>
+
+  <div class="figcard" style="margin-top:8px">
+    <div class="fighead">
+      <span class="figtitle">The whole map, one cell per four neurons</span>
+      <span class="figsub" id="rasterSub">—</span>
+    </div>
+    <canvas id="field" aria-label="One row per layer, one column per four neurons; teal where recruited, pale where never recruited."></canvas>
+    <div class="legend">
+      <span><i style="background:#0f6f66"></i>recruited by the bank</span>
+      <span><i style="background:#d8a58d"></i>never recruited (dark)</span>
+      <span><i style="background:#eee6d8"></i>column of four neurons, partly recruited</span>
+      <span class="mono" id="rasterLegend">rows = layers L0→L23, left→right = neuron index 0→4863</span>
+    </div>
+    <p class="small" style="margin:8px 0 0">
+      <a href="map.html">Full-resolution map, threshold sensitivity, and the prompts designed for dark neurons →</a>
+    </p>
+  </div>
+</div>
+
+<main>
+  <section>
+    <div class="secno">01 · the result</div>
+    <h2>What the map says, in five measurements</h2>
+    <p>
+      Each claim below is followed by its null. The point of this project is not that a
+      language model has interpretable parts — it is to say exactly which claims about
+      those parts survive a control, and which do not.
+    </p>
+
+    <h3>1 · The map is nearly complete, and the remainder is reachable by design</h3>
+    <p>
+      <span id="t1a">—</span> of 116,736 neurons carry a material share of their layer's
+      output on at least one of <span data-fill="meta.n_prompts" data-fmt="int">—</span> prompts.
+      The <span id="t1b">—</span> that never do are not dead: a discrete prompt search over
+      gradient-ranked token substitutions recruits <span id="t1c">—</span> of the ones it attempts, and the discovered
+      prompts are documented with a per-token ablation of what actually fires the neuron.
+    </p>
+
+    <h3>2 · Topic identity is linearly present in the firing pattern</h3>
+    <p>
+      A linear probe reads the domain out of the binary recruitment pattern at
+      <b id="t2a">—</b> balanced accuracy on a <em>carrier phrasing held out whole</em>, against
+      a chance rate of <b id="t2b">—</b>. A density-matched random map — same number of active
+      neurons per prompt, identities destroyed — scores <b id="t2c">—</b>. The same probe on a
+      character n-gram bag of the prompts scores <b id="t2d">—</b>, so the map
+      <em>localises</em> topic without carrying more than the words do.
+    </p>
+
+    <h3>3 · Domain-preferring neurons replicate on sentences they were not selected on</h3>
+    <p>
+      <span id="t3a">—</span> neuron–domain pairs pass a continuous association test at 5% FDR
+      with a 1.5× geometric-mean ratio. Selected on hand-written prompts and two carrier
+      phrasings, they show a median <b id="t3b">×</b> in-domain ratio on the other two carriers
+      (<span id="t3c">%</span> of domains hold at ≥1.25×), against <b id="t3d">×</b> under label
+      permutation.
+    </p>
+
+    <h3>4 · Co-recruited groups are real, and they carry a topic</h3>
+    <p>
+      Leiden finds <span id="t4a">—</span> communities in the co-recruitment graph;
+      <span id="t4b">—</span> are enriched for a domain at 5% FDR, with enrichment p-values as
+      small as <span class="mono" id="t4c">—</span>. Mean internal Jaccard is
+      <b id="t4d">—</b> against <b id="t4e">—</b> for random groups of the same size. Modularity
+      is <b id="t4f">—</b> against <b id="t4g">—</b> when edge weights are shuffled.
+    </p>
+
+    <h3>5 · The groups are locally necessary, and not sufficient</h3>
+    <p>
+      Zeroing a community costs <b id="t5a">×</b> more KL than zeroing a frequency-matched random
+      group of the same size, and <b id="t5b">×</b> more than an unconstrained random group — but
+      it carries only <b id="t5c">%</b> of the necessity of removing the whole MLP across the same
+      layers, and keeping only the community still changes the next-token distribution by
+      <b id="t5d">%</b> of that layer cost. Under the paper's absolute thresholds,
+      <b id="t5e">0</b> of the tested communities pass. The scale, not the grouping, is the
+      binding constraint.
+    </p>
+
+    <div class="note">
+      <b>Read the causal page before quoting the causal numbers.</b> A community of <span id="noteSize">29–45</span> neurons
+      (the <span id="noteN">twelve</span> tested) is a real, replicating, topic-specific unit; it is also about
+      <span id="notePct">1%</span> of a layer that contains <span id="noteWidth">4,864</span> neurons. Both statements are measured here, on the same interventions.
+    </div>
+  </section>
+
+  <section class="bleed">
+    <div class="secno">02 · what was measured</div>
+    <h2>Four instruments, one prompt bank</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="hd"><span>The map</span><span class="chip" id="chipShape">24 × 4,864</span></div>
+        <p class="q">Activation of every neuron at the prediction position, per prompt.</p>
+        <p class="meta">Coverage · threshold sensitivity · dark neurons · prompt mining · token ablation</p>
+        <p><a href="map.html">Open the map →</a></p>
+      </div>
+      <div class="card">
+        <div class="hd"><span>Topics</span><span class="chip" id="chipDomains">—</span></div>
+        <p class="q">Which prompt recruits which neuron, and does the domain preference replicate?</p>
+        <p class="meta">Welch test · BH-FDR · grouped CV · permutation nulls · character n-gram baseline</p>
+        <p><a href="topics.html">Open topics →</a></p>
+      </div>
+      <div class="card">
+        <div class="hd"><span>Communities</span><span class="chip" id="chipComms">—</span></div>
+        <p class="q">Neurons that keep being recruited together, and the groups Leiden finds.</p>
+        <p class="meta">kNN co-recruitment graph · Leiden CPM · coherence null · modularity null</p>
+        <p><a href="graph.html">Open the graph →</a></p>
+      </div>
+      <div class="card">
+        <div class="hd"><span>Causal</span><span class="chip">necessity · sufficiency</span></div>
+        <p class="q">Removing a community, keeping only a community, and the controls that make it evidence.</p>
+        <p class="meta">KL · paired Wilcoxon · frequency-matched controls · dose–response</p>
+        <p><a href="causal.html">Open causal tests →</a></p>
+      </div>
+      <div class="card">
+        <div class="hd"><span>Polysemy</span><span class="chip" id="chipSae">—</span></div>
+        <p class="q">A neuron that answers to several topics, decomposed in its own weights.</p>
+        <p class="meta">Sparse dictionary on MLP output · non-negative matching pursuit · domain-labelled atoms</p>
+        <p><a href="polysemy.html">Open polysemy →</a></p>
+      </div>
+      <div class="card">
+        <div class="hd"><span>Method</span><span class="chip">protocol</span></div>
+        <p class="q">Every definition, threshold, test and limitation, in one place.</p>
+        <p class="meta">Exact statistics · what would falsify each claim · reproduce commands</p>
+        <p><a href="method.html">Open the method →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="secno">03 · where this stops</div>
+    <h2>Limitations that belong next to the result</h2>
+    <ul>
+      <li><b>One model, one seed, one bank.</b> <span data-fill="meta.n_prompts" data-fmt="int">963</span> prompts over <span data-fill="meta.domains">25</span> labels. Nothing here is a
+        claim about language models in general, and no variance across training seeds exists
+        to estimate because the model is fixed.</li>
+      <li><b>The bank is synthetic by construction.</b> Five hand-written phrasings and four
+        shared carriers per domain. The carrier split is what makes the generalisation claim
+        meaningful; it is still not FineWeb.</li>
+      <li><b>Recruitment is relative to the bank.</b> "Top 5% for this neuron" is a statement
+        about 963 prompts. Coverage is a statement about those 963 prompts too.</li>
+      <li><b>Necessity is measured on the model's own next token</b>, not on a task score. KL at
+        one position is a narrow behavioural read-out.</li>
+      <li><b>The decomposition is a dictionary on the MLP output</b>, not a trained transcoder.
+        It decomposes the write direction; it does not recover the input feature.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>
+    Neuron Cartography · <span id="footModel">Qwen2.5-0.5B</span> · <span id="genDate">—</span> ·
+    bundle <span class="mono" id="bundleSize">—</span>.
+    Model and data are local; no API was called to produce any number here.
+  </p>
+  <p><a href="method.html">Protocol and reproduction</a> · <a href="map.html">The map</a> · <a href="causal.html">Causal tests</a></p>
+</footer>
+
+<script>
+(async () => {
+  const B = await boot('index.html');
+  const m = B.meta, cov = B.coverage, T = B.topics, G = B.graph, C = B.causal, P = B.polysemy, M = B.mine;
+  $('#modelName').textContent = m.model;
+  $('#hNeur').textContent = fmt(cov.total, 0);
+  $('#hNeur2').textContent = fmt(cov.total, 0);
+  $('#hModelWord').textContent = `A ${m.model.split('-').pop()}-parameter model`;
+  $('#footModel').textContent = m.model;
+  $('#chipShape').textContent = `${m.n_layers} × ${m.d_mlp.toLocaleString()}`;
+  $('#rasterLegend').textContent = `rows = layers L0→L${m.n_layers - 1}, left→right = neuron index 0→${(m.d_mlp - 1).toLocaleString()}`;
+  const csz = B.causal ? B.causal.communities.map(x => x.size) : [];
+  if (csz.length) {
+    const lo = Math.min(...csz), hi = Math.max(...csz);
+    $('#noteSize').textContent = `${lo}–${hi}`;
+    $('#noteN').textContent = csz.length;
+    $('#notePct').textContent = pct((lo + hi) / 2 / m.d_mlp, 1);
+  }
+  $('#noteWidth').textContent = fmt(m.d_mlp, 0);
+  $('#nPrompts').textContent = fmt(m.n_prompts, 0);
+  $('#nDomains').textContent = m.domains;
+  $('#sLit').textContent = pct(cov.frac);
+  $('#sMine').textContent = M ? `${fmt(M.n_recruited, 0)} / ${fmt(M.n_dark, 0)}` : '—';
+  $('#sAssoc').textContent = T ? fmt(T.association.neurons, 0) : '—';
+  $('#sComm').textContent = G ? fmt(G.n_communities ?? G.communities.length, 0) : '—';
+  $('#sCommDom').textContent = G ? fmt(G.n_enriched ?? G.communities.filter(c => c.domain_ok).length, 0) : '—';
+  $('#sProbe').textContent = T ? pct(T.probe.neuron.mean) : '—';
+  $('#sChance').textContent = T ? pct(T.probe.chance) : '—';
+  $('#chipDomains').textContent = `${m.domains} labels`;
+  $('#chipComms').textContent = G ? `${fmt(G.n_edges, 0)} edges` : '—';
+  $('#chipSae').textContent = P ? `L0 ${P.sae.l0}` : '—';
+  $('#genDate').textContent = m.generated;
+  $('#rasterSub').textContent = `${cov.total.toLocaleString()} neurons · ${cov.raster.cols} columns × ${m.n_layers} layers`;
+  $('#bundleSize').textContent = (new Blob([JSON.stringify(B)]).size / 1e6).toFixed(2) + ' MB';
+
+  // ---- coverage field
+  const r = cov.raster, cv = $('#field');
+  const cols = r.cols, rows = r.rows;
+  const bits = b64bits(r.lit, cols * rows), frac = b64bytes(r.frac), mag = b64bytes(r.mag);
+  const off = document.createElement('canvas'); off.width = cols; off.height = rows;
+  const ictx = off.getContext('2d');
+  const img = ictx.createImageData(cols, rows);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, o = i * 4;
+      const lit = bits[i], f = frac[i] / 255, g = mag[i] / 255;
+      let col;
+      if (!lit) col = [216, 165, 141];                       // dark: pale rust
+      else {
+        // paper -> teal, brighter with mean share
+        const t = 0.35 + 0.65 * g;
+        col = [Math.round(248 - 209 * t), Math.round(244 - 133 * t), Math.round(234 - 132 * t)];
+      }
+      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2];
+      img.data[o + 3] = 255;
+    }
+  }
+  ictx.putImageData(img, 0, 0);
+  const { ctx, w, h } = setup(cv, 240);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, 0, 0, cols, rows, 0, 0, w, h);
+  // layer ticks
+  for (let l = 0; l < rows; l++) {
+    if (l % 4 === 0) {
+      label(ctx, 'L' + l, 3, (l + 1) * h / rows - 3, { size: 9, mono: true, color: '#fffdf8' });
+    }
+  }
+  cv.addEventListener('mousemove', ev => {
+    const b = cv.getBoundingClientRect();
+    const x = Math.floor((ev.clientX - b.left) / b.width * cols);
+    const y = Math.floor((ev.clientY - b.top) / b.height * rows);
+    if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+    const i = y * cols + x;
+    const n0 = x * r.step;
+    showTip(ev, `<b>L${y}</b> · neurons ${n0}–${n0 + r.step - 1}<br>` +
+      `${bits[i] ? 'recruited' : 'never recruited'}<br>mean share ${((mag[i] / 255) * 5).toFixed(2)}% of layer write`);
+  });
+  cv.addEventListener('mouseleave', hideTip);
+
+  // ---- headline sentences
+  $('#t1a').textContent = pct(cov.frac);
+  $('#t1b').textContent = fmt(cov.dark, 0);
+  $('#t1c').textContent = M ? pct(M.frac) : '—';
+  if (T) {
+    $('#t2a').textContent = pct(T.probe.neuron.mean);
+    $('#t2b').textContent = pct(T.probe.chance);
+    $('#t2c').textContent = pct(T.probe.density_matched.mean);
+    $('#t2d').textContent = pct(T.probe.char_ngram.mean);
+    $('#t3a').textContent = fmt(T.association.pairs, 0);
+    $('#t3b').textContent = fmt(T.replication.median_val, 2);
+    $('#t3c').textContent = fmt(100 * T.replication.frac_replicated, 0);
+    $('#t3d').textContent = fmt(T.replication.null_median, 2);
+  }
+  if (G) {
+    $('#t4a').textContent = fmt(G.communities.length, 0);
+    $('#t4b').textContent = fmt(G.communities.filter(c => c.domain_ok).length, 0);
+    const best = Math.min(...G.communities.map(c => c.domain_p));
+    $('#t4c').textContent = best.toExponential(1);
+    $('#t4d').textContent = fmt(G.coherence_summary.median, 2);
+    $('#t4e').textContent = fmt(G.coherence_summary.null_median, 2);
+    $('#t4f').textContent = G.modularity === null ? '—' : fmt(G.modularity, 3);
+    $('#t4g').textContent = G.modularity_null ? fmt(G.modularity_null.mean, 3) : '—';
+  }
+  if (C) {
+    $('#t5a').textContent = fmt(C.summary.median_ratio_freq, 1);
+    $('#t5b').textContent = fmt(C.summary.median_ratio_rnd, 1);
+    $('#t5c').textContent = fmt(100 * C.summary.median_share_nec, 2);
+    $('#t5d').textContent = fmt(100 * C.summary.median_share_suf, 0);
+    $('#t5e').textContent = C.summary.n_pass_abs;
+  }
+})();
+</script>
+</body>
+</html>

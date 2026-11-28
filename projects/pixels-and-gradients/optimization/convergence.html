@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convergence, honestly · Pixels & Gradients</title>
+<meta name="description" content="What convergence theorems actually assume, the descent lemma, exact quadratic rates, the first-order lower bound, momentum spectra, SGD noise floors, and what Adam&#x27;s proof does not say.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="convergence" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link active" href="../optimization/convergence.html" aria-current="page"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Advanced optimization · chapter ten</div><h1>Convergence, honestly</h1><p class="standfirst">What convergence theorems actually assume, the descent lemma, exact quadratic rates, the first-order lower bound, momentum spectra, SGD noise floors, and what Adam's proof does not say.</p><div class="chips"><span class="chip part">Part III · Advanced optimization</span><span class="chip">12 min read</span><span class="chip accent">1 interactive</span><span class="chip">Advanced</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>A convergence theorem is not a promise that your training run will succeed. It is a conditional statement: <strong>if</strong> the loss satisfies these assumptions, <strong>and</strong> the gradient oracle behaves this way, <strong>then</strong> after $T$ steps some measure of error is at most this function of $T$. Change the assumptions and the guarantee can vanish, even if the algorithm is unchanged.</p>
+<p>This chapter reads the fine print. It proves the two results that organise the field — the descent lemma and the exact quadratic rate — then explains the lower bound that makes acceleration unavoidable, the spectral calculation that predicts when momentum helps, the noise floor that limits stochastic methods, and the specific sense in which Adam has no general convergence guarantee. The goal is not to turn you into a proof theorist. It is to let you look at a claim like "converges at rate $O(1/T)$" and ask: <strong>in what norm, under what assumptions, with what constants, and does my problem satisfy them?</strong></p>
+<h2 id="10-1-the-contract-of-a-theorem">10.1 The contract of a theorem</h2>
+<p>Every convergence result has five parts. If a paper omits one, the result is incomplete for practical purposes.</p>
+<ol><li><strong>The object.</strong> Function value $f(x_T)-f^\star$, distance $\|x_T-x^\star\|$, or gradient norm $\|\nabla f(x_T)\|$. These are not interchangeable. A method can drive the function value to the minimum while the iterates wander, or drive the gradient to zero at a saddle.</li><li><strong>The assumptions.</strong> Smoothness, convexity, strong convexity, bounded variance, bounded gradients, Lipschitz Hessian, or a Polyak–Łojasiewicz condition. Each buys something specific.</li><li><strong>The oracle.</strong> Exact gradient, mini-batch gradient, noisy gradient with bounded variance, or a first-order oracle with finite precision. The oracle is the information the algorithm is allowed to use.</li><li><strong>The rate.</strong> Sublinear $O(1/T)$, linear $\rho^T$ with $\rho&lt;1$, or quadratic. A rate without constants is an asymptotic statement; the constants decide whether it matters at your scale.</li><li><strong>The step size and the tuning.</strong> A rate may require $\eta=1/L$, $\eta_t \propto 1/t$, or knowledge of $\mu$. If the algorithm needs the condition number to set its step, the guarantee is not free.</li></ol>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">A rate is not a speed</span></div><div class="box-body"><p>"$O(1/T)$" hides a constant that can be $10^6$. "Linear convergence" can have $\rho=0.999999$, which is linear and useless in $10^4$ steps. Always convert a rate into <strong>steps to a target</strong> on the problem you care about. That is what the labs do.</p></div></aside>
+<h2 id="10-2-smoothness-and-the-descent-lemma">10.2 Smoothness and the descent lemma</h2>
+<p>The workhorse assumption is <strong>$L$-smoothness</strong>:</p>
+<div class="eq">$$
+\|\nabla f(x)-\nabla f(y)\| \le L\|x-y\| \qquad \text{for all } x,y.
+$$</div>
+<p>For a twice-differentiable function this is equivalent to $\lambda_{\max}(\nabla^2 f(x))\le L$ everywhere. It says the gradient cannot change arbitrarily fast; it is a bound on curvature, not on convexity.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">The descent lemma, proved</span></div><div class="box-body"><p>For $y$ near $x$, write the fundamental theorem of calculus along the segment:</p>
+<div class="eq">$$
+f(y)-f(x)=\int_0^1 \nabla f(x+t(y-x))^\top (y-x)\,dt.
+$$</div>
+<p>Subtract $\nabla f(x)^\top(y-x)$ and bound the difference by Cauchy–Schwarz and smoothness:</p>
+<div class="eq">$$
+\left|f(y)-f(x)-\nabla f(x)^\top(y-x)\right|
+\le \int_0^1 L\,t\,\|y-x\|^2\,dt
+=\frac{L}{2}\|y-x\|^2.
+$$</div>
+<p>Therefore</p>
+<div class="eq">$$
+f(y)\le f(x)+\nabla f(x)^\top(y-x)+\frac{L}{2}\|y-x\|^2.
+$$</div>
+<p>This is the <strong>descent lemma</strong>. It is the reason a quadratic model with curvature $L$ is a global upper bound, not merely a local approximation.</p></div></aside>
+<p>Set $y=x-\eta g$ with $g=\nabla f(x)$:</p>
+<div class="eq">$$
+f(x-\eta g)\le f(x)-\eta\left(1-\frac{\eta L}{2}\right)\|g\|^2.
+$$</div>
+<p>The bracket is positive exactly when $0&lt;\eta&lt;2/L$. With $\eta=1/L$,</p>
+<div class="eq">$$
+f(x-\eta g)\le f(x)-\frac{1}{2L}\|g\|^2.
+$$</div>
+<p>Summing from $t=0$ to $T-1$ and dropping the positive final loss:</p>
+<div class="eq">$$
+\min_{0\le t&lt;T}\|\nabla f(x_t)\|^2
+\le \frac{2L\left(f(x_0)-f^\star\right)}{T}.
+$$</div>
+<p>So gradient descent with step $1/L$ reaches a point with gradient norm at most $\epsilon$ in</p>
+<div class="eq">$$
+T \le \frac{2L\left(f(x_0)-f^\star\right)}{\epsilon^2}
+$$</div>
+<p>steps. This is the baseline <strong>non-convex</strong> result. It does not say you reach a global minimum; it says you reach an approximate stationary point. The $1/\epsilon^2$ dependence is the price of asking only for a small gradient.</p>
+<p>The same calculation explains the stability limit from Chapter 4. If $\eta&gt;2/L$, the quadratic upper bound no longer guarantees decrease, and on a quadratic the error factor $1-\eta\lambda$ has magnitude greater than one for the largest eigenvalue. The algorithm does not "converge slowly"; it diverges.</p>
+<h2 id="10-3-strong-convexity-and-the-exact-quadratic-rate">10.3 Strong convexity and the exact quadratic rate</h2>
+<p><strong>$\mu$-strong convexity</strong> is the lower counterpart:</p>
+<div class="eq">$$
+f(y)\ge f(x)+\nabla f(x)^\top(y-x)+\frac{\mu}{2}\|y-x\|^2.
+$$</div>
+<p>For a quadratic, $\mu=\lambda_{\min}(H)$ and $L=\lambda_{\max}(H)$. The ratio $\kappa=L/\mu$ is the condition number. Strong convexity rules out flat directions and multiple minima; it is what makes a <strong>linear</strong> rate possible.</p>
+<p>In the eigenbasis of a quadratic, each coordinate obeys</p>
+<div class="eq">$$
+e_i^{(t+1)}=(1-\eta\lambda_i)e_i^{(t)}.
+$$</div>
+<p>The worst coordinate has the largest factor in absolute value. For a given $\eta$, the convergence factor is</p>
+<div class="eq">$$
+\rho(\eta)=\max\left(|1-\eta\mu|,\ |1-\eta L|\right).
+$$</div>
+<p>Choose $\eta$ to minimise this maximum. The optimum equalises the two endpoint factors with opposite signs:</p>
+<div class="eq">$$
+1-\eta\mu = -(1-\eta L)
+\quad\Longrightarrow\quad
+\eta=\frac{2}{L+\mu}.
+$$</div>
+<p>Substituting back,</p>
+<div class="eq">$$
+\rho=\frac{L-\mu}{L+\mu}=\frac{\kappa-1}{\kappa+1}.
+$$</div>
+<p>This is the exact best linear rate for gradient descent on a quadratic, and it is attainable with a step size that depends on both eigenvalues. With the simpler choice $\eta=1/L$, the factor is $1-\mu/L=1-1/\kappa$, which is worse by roughly a factor of two in the rate for large $\kappa$.</p>
+<aside class="box box-spec"><div class="box-label">Lab spec<span class="box-title">Worked number</span></div><div class="box-body"><p>For the canyon $L=180$, $\mu=2$, $\kappa=90$:</p>
+<div class="eq">$$
+\eta^\star=\frac{2}{182}=0.010989,\qquad
+\rho=\frac{178}{182}=0.9780.
+$$</div>
+<p>The number of steps to reduce the error by $10^{-6}$ is</p>
+<div class="eq">$$
+T=\left\lceil \frac{\ln 10^{-6}}{\ln 0.9780}\right\rceil=621.
+$$</div>
+<p>With $\eta=1/L=0.00556$, the factor is $1-1/90=0.9889$ and the same reduction needs about $1{,}243$ steps. The optimal step is not a minor tweak; it roughly halves the number of steps.</p></div></aside>
+<p>The catch is visible in the formula: $\eta^\star$ needs $\mu$ and $L$. In a neural network neither is known, and the Hessian changes during training. This is why practical methods estimate curvature rather than solve for it.</p>
+<h2 id="10-4-the-lower-bound-and-why-acceleration-is-not-optional">10.4 The lower bound, and why acceleration is not optional</h2>
+<p>Could a cleverer first-order method beat the quadratic rate? For the class of smooth strongly convex functions, no — up to constants. The black-box lower bound says that any method that sees only gradients (not Hessians) needs $\Omega(\sqrt{\kappa}\log(1/\epsilon))$ oracle calls to reach accuracy $\epsilon$. The $\sqrt{\kappa}$ dependence is not an artefact of gradient descent; it is a property of the information available.</p>
+<p>Nesterov's accelerated method attains the optimal dependence. For $L$-smooth convex functions it achieves</p>
+<div class="eq">$$
+f(x_T)-f^\star \le \frac{2L\|x_0-x^\star\|^2}{(T+1)^2},
+$$</div>
+<p>and for strongly convex functions the rate has the form $\left(1-1/\sqrt{\kappa}\right)^T$ up to constants. Heavy-ball momentum on a quadratic can achieve the sharper factor</p>
+<div class="eq">$$
+\rho_{\mathrm{HB}}=\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1},
+$$</div>
+<p>with the optimal parameters derived below. Both expressions have the same $\sqrt{\kappa}$ scaling; the difference is in constants and in how the method is implemented.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Polynomial acceleration</span></div><div class="box-body"><p>Why does momentum help? The error recurrence is a second-order linear difference equation. Its solution is a combination of two geometric sequences whose roots are the eigenvalues of a $2\times2$ matrix. By choosing the momentum, you place those roots at the Chebyshev nodes — the polynomial that is smallest on the interval $[\mu,L]$ in the uniform norm. Gradient descent uses a degree-one polynomial, $1-\eta\lambda$; momentum effectively uses a degree-two recurrence and can approximate the optimal polynomial much better. This is the precise sense in which momentum is "acceleration" rather than "averaging".</p></div></aside>
+<p>The lower bound also tells you what <strong>cannot</strong> work. A method that only rescales the gradient by a scalar cannot improve the $\sqrt{\kappa}$ dependence. To do better you need curvature information — a diagonal, block, or full preconditioner. That is the subject of Chapter 11.</p>
+<h2 id="10-5-the-spectrum-of-momentum">10.5 The spectrum of momentum</h2>
+<p>Chapter 6 gave the momentum recursion. Here is the exact spectral analysis behind it. For one coordinate with curvature $\lambda$, error $e_t=w_t-w^\star$, and the lecture's convention,</p>
+<div class="eq">$$
+v_{t+1}=\mu v_t-\eta\lambda e_t,\qquad e_{t+1}=e_t+v_{t+1}.
+$$</div>
+<p>Eliminate $v$:</p>
+<div class="eq">$$
+e_{t+1}=(1+\mu-\eta\lambda)e_t-\mu e_{t-1}.
+$$</div>
+<p>Write the state as $z_t=(e_t,e_{t-1})$. Then $z_{t+1}=A_\lambda z_t$ with</p>
+<div class="eq">$$
+A_\lambda=
+\begin{pmatrix}
+1+\mu-\eta\lambda &amp; -\mu\\
+1 &amp; 0
+\end{pmatrix}.
+$$</div>
+<p>The eigenvalues of $A_\lambda$ are the roots of</p>
+<div class="eq">$$
+r^2-(1+\mu-\eta\lambda)r+\mu=0.
+$$</div>
+<p>Their product is $\mu$ and their sum is $1+\mu-\eta\lambda$. The method is stable on this coordinate only if both roots lie inside the unit circle. The asymptotic rate is the spectral radius $\rho(A_\lambda)=\max(|r_1|,|r_2|)$.</p>
+<figure class="widget" data-widget="spectrum" data-config="{&quot;title&quot;: &quot;The spectrum decides the speed&quot;, &quot;hint&quot;: &quot;κ sets the curvature range · μ moves the roots&quot;, &quot;kappa&quot;: 90, &quot;mu&quot;: 0.8}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The figure shows two things at once. On the left, the error envelope $\rho^k$ for gradient descent, for heavy ball at the current $\mu$, and for heavy ball at the optimal $\mu^\star$. On the right, the roots in the complex plane. A root outside the unit circle is a divergent method; a root close to the circle is a slow one. Complex conjugate roots mean oscillation with a decaying envelope — the canyon behaviour, expressed exactly.</p>
+<p>For the quadratic with eigenvalues $\mu$ and $L$, the optimal heavy-ball parameters are</p>
+<div class="eq">$$
+\mu^\star=\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^2,
+\qquad
+\eta^\star=\frac{4}{(\sqrt{L}+\sqrt{\mu})^2},
+\qquad
+\rho_{\mathrm{HB}}=\sqrt{\mu^\star}=\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}.
+$$</div>
+<p>At $\kappa=90$: $\mu^\star=0.655$, $\eta^\star=4/(\sqrt{180}+\sqrt{2})^2=0.0182$, $\rho=0.809$, and the asymptotic envelope falls by $10^{-6}$ in about $66$ steps. Gradient descent at its optimal step needs about $621$. The gap is the acceleration. (The lab uses the unit-minimum scaling $L=90,\mu=1$, so its step is $0.0364$; the step count is unchanged by the common rescaling. It measures about $90$ heavy-ball steps and $638$ gradient steps: the spectral radius is asymptotic, and the finite run includes a transient.)</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">Momentum can make things worse</span></div><div class="box-body"><p>The optimal formulas assume a quadratic and known $\mu,L$. Use too much momentum on a non-quadratic problem and the roots leave the unit circle: the velocity carries you across the valley and up the other side. The robust region is not universal. Always sweep $\mu$ with the learning rate, not after it.</p></div></aside>
+<h2 id="10-6-stochastic-gradients-and-the-noise-floor">10.6 Stochastic gradients and the noise floor</h2>
+<p>Now replace the exact gradient by an unbiased estimator $g_t$:</p>
+<div class="eq">$$
+\mathbb{E}[g_t\mid x_t]=\nabla f(x_t),\qquad
+\mathbb{E}\left[\|g_t-\nabla f(x_t)\|^2\mid x_t\right]\le \sigma^2.
+$$</div>
+<p>For a $\mu$-strongly convex, $L$-smooth function, the standard recursion is</p>
+<div class="eq">$$
+\mathbb{E}\|x_{t+1}-x^\star\|^2
+\le (1-\mu\eta)\mathbb{E}\|x_t-x^\star\|^2+\eta^2\sigma^2.
+$$</div>
+<p>Unrolling,</p>
+<div class="eq">$$
+\mathbb{E}\|x_T-x^\star\|^2
+\le (1-\mu\eta)^T\|x_0-x^\star\|^2
++\frac{\eta\sigma^2}{\mu}.
+$$</div>
+<p>The first term is the optimisation error; the second is the <strong>noise floor</strong>. With a fixed step, the iterate does not converge to the minimum; it converges to a ball whose <strong>squared</strong> radius scales as $\eta\sigma^2/\mu$, so the radius scales as $\sqrt{\eta\sigma^2/\mu}$. Halving the step halves the squared floor but doubles the time constant.</p>
+<p>This is exactly what Lab 6 measures. At a fixed learning rate, increasing the batch from 1 to 512 reduces the variance of the endpoint but leaves the mean distance at about $0.0096$: the floor is set by the step size, not by the gradient noise. Scaling the learning rate with $\sqrt{B}$ lets the larger batch take a longer step and reach the optimum.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Minibatch variance</span></div><div class="box-body"><p>For a batch of $B$ i.i.d. examples, $\sigma_B^2=\sigma^2/B$. The floor becomes $\eta\sigma^2/(B\mu)$. To keep the <strong>squared</strong> floor fixed while doubling $B$, double $\eta$ — linear scaling. The square-root rule, $\eta\propto\sqrt{B}$, instead reduces the floor as $1/\sqrt{B}$ and is usually the safer choice at large $B$, because it does not push the step into the stability limit. Either way, changing $\eta$ changes the effective weight decay and the stability margin; that coupling is why large-batch recipes are not just "more workers".</p></div></aside>
+<p>With a decreasing step $\eta_t\propto 1/t$, the noise term is summable and the method converges at $O(1/T)$ in function value under strong convexity. With a constant step, it converges only to a neighbourhood. In practice, schedules are a compromise: a large step early for speed, a small step late to reduce the floor.</p>
+<p>For non-convex objectives, the best generic statement with bounded variance and a $1/\sqrt{T}$ step is</p>
+<div class="eq">$$
+\min_{t&lt;T}\mathbb{E}\|\nabla f(x_t)\|^2
+\le O\left(\frac{f_0-f^\star+L\sigma^2}{\sqrt{T}}\right),
+$$</div>
+<p>so the gradient norm falls as $1/\sqrt{T}$ until the noise term dominates. This is the theoretical version of the plateau you see when the learning rate is too large.</p>
+<h2 id="10-7-what-non-convexity-changes">10.7 What non-convexity changes</h2>
+<p>The classical theory assumes convexity because that is where global rates are possible. Neural networks violate it. Four refinements matter.</p>
+<p><strong>Polyak–Łojasiewicz (PL).</strong> If</p>
+<div class="eq">$$
+\|\nabla f(x)\|^2\ge 2\mu\left(f(x)-f^\star\right)
+$$</div>
+<p>for all $x$, then gradient descent converges linearly even though $f$ may be non-convex. The PL condition is weaker than strong convexity and is satisfied locally by many overparameterised models. It is a useful bridge between theory and practice, but it is an assumption, not a theorem about your network.</p>
+<p><strong>Saddles.</strong> At an exact saddle, $g=0$ and gradient descent stops. In floating point and with mini-batch noise, it does not. Near a saddle with negative curvature $-\lambda$, the escape time scales like $\log(1/\delta)/\lambda$ for initial asymmetry $\delta$. Flatter saddles are worse. This is one reason noise can help optimisation, not only hurt it.</p>
+<p><strong>Local minima.</strong> In a million-dimensional space, a random critical point is overwhelmingly likely to be a saddle: a random symmetric matrix has roughly equal positive and negative eigenvalues, so the probability that all are positive is $2^{-k}$. This does not prove that bad local minima do not exist, but it reframes the obstacle: the journey, not the destination, is usually the problem.</p>
+<p><strong>Edge of stability.</strong> Full-batch gradient descent on real networks often runs with $\eta\lambda_{\max}\approx2$, the classical stability threshold. The loss oscillates rather than decreasing monotonically, and sharpness is regulated by the dynamics. Classical descent theory assumes $\eta&lt;2/L$ and monotone decrease; real training lives at the boundary. Treat the theorems as a map of the safe region, not a description of the whole territory.</p>
+<h2 id="10-8-what-adam-s-proof-actually-says">10.8 What Adam's proof actually says</h2>
+<p>Adam's update is</p>
+<div class="eq">$$
+m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad
+v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2,
+$$</div>
+<div class="eq">$$
+\hat m_t=\frac{m_t}{1-\beta_1^t},\qquad
+\hat v_t=\frac{v_t}{1-\beta_2^t},\qquad
+\theta_{t+1}=\theta_t-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.
+$$</div>
+<p>The original paper proves a bound of the form $O(1/\sqrt{T})$ under assumptions including bounded gradients and $\beta_2&lt;1$. Those assumptions are restrictive. In particular:</p>
+<ul><li>The bound is on a weighted average of gradients, not on the last iterate.</li><li>It does not imply that the loss decreases monotonically.</li><li>It does not cover the setting where $v_t$ becomes very small and the effective step grows.</li><li>It says nothing about generalisation.</li></ul>
+<p>Reddi et al. (2018) constructed a simple convex problem on which Adam fails to converge, precisely because $v_t$ can decrease and the normalised step can grow. AMSGrad replaces $v_t$ with a monotone maximum,</p>
+<div class="eq">$$
+\hat v_t=\max(\hat v_{t-1},v_t),
+$$</div>
+<p>which restores a convergence proof at the cost of slower adaptation. The fix is rarely used in practice; its importance is diagnostic. It shows that Adam's good behaviour is not a consequence of a general theorem.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">"Adam converges" is not a theorem you can cite</span></div><div class="box-body"><p>If a paper says "Adam converges", ask: under what assumptions, in what metric, and with what step-size schedule? For non-convex deep learning, the honest statement is: <strong>Adam is a well-tested heuristic with local descent properties under mild conditions, not a globally convergent method</strong>. The same is true of AdamW, Lion and most of the zoo.</p></div></aside>
+<p>AdamW changes the objective, not just the numerics: decoupled decay is a different regulariser. That is why its convergence analysis is not a corollary of Adam's. The decoupled update is</p>
+<div class="eq">$$
+\theta_{t+1}=(1-\eta\lambda)\theta_t-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon},
+$$</div>
+<p>and the decay term is a contraction independent of the gradient. Under a fixed step, it has a fixed point at zero even when the gradient is zero.</p>
+<h2 id="10-9-a-checklist-for-reading-optimizer-proofs">10.9 A checklist for reading optimizer proofs</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Assumption</th><th style="text-align:left">What it buys</th><th style="text-align:left">How to check it</th><th style="text-align:left">What fails without it</th></tr></thead><tbody><tr><td style="text-align:left">$L$-smooth</td><td style="text-align:left">Descent lemma, stable step $2/L$</td><td style="text-align:left">Estimate top Hessian eigenvalue; line search</td><td style="text-align:left">Steps can increase the loss; divergence</td></tr><tr><td style="text-align:left">$\mu$-strong convex</td><td style="text-align:left">Linear rate, unique minimum</td><td style="text-align:left">Check Hessian smallest eigenvalue</td><td style="text-align:left">Plateaus, multiple minima, sublinear rates</td></tr><tr><td style="text-align:left">Unbiased gradient</td><td style="text-align:left">SGD converges to a stationary point</td><td style="text-align:left">Check sampler and loss reduction</td><td style="text-align:left">Bias in the endpoint</td></tr><tr><td style="text-align:left">Bounded variance</td><td style="text-align:left">Noise floor, sample complexity</td><td style="text-align:left">Measure gradient variance across batches</td><td style="text-align:left">Heavy-tailed noise, unstable updates</td></tr><tr><td style="text-align:left">Bounded gradient</td><td style="text-align:left">Adam-type proofs</td><td style="text-align:left">Clip the gradient</td><td style="text-align:left">Proof invalid; spikes possible</td></tr><tr><td style="text-align:left">$\beta_2&lt;1$</td><td style="text-align:left">Finite memory, bias correction</td><td style="text-align:left">Check optimizer config</td><td style="text-align:left">Accumulator can grow without bound</td></tr><tr><td style="text-align:left">Hessian Lipschitz</td><td style="text-align:left">Newton/local quadratic convergence</td><td style="text-align:left">Estimate third derivative</td><td style="text-align:left">Newton can overshoot</td></tr></tbody></table></div>
+<p>The table is also a debugging tool. If training diverges, ask which assumption is violated. If the loss plateaus, ask whether it is the optimisation error or the noise floor. If a paper's guarantee seems too strong, find the row it depends on.</p>
+<h2 id="10-10-code-predicted-versus-measured">10.10 Code: predicted versus measured</h2>
+<p>The following computes the spectral radius and simulates the quadratic, so the prediction can fail in front of you.</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+def hb_radius(kappa, mu):
+    L, m = float(kappa), 1.0
+    eta = 4.0 / (np.sqrt(L) + np.sqrt(m)) ** 2
+    worst = 0.0
+    for lam in (m, L):
+        b = 1 + mu - eta * lam
+        disc = b * b - 4 * mu
+        roots = ([(b + np.sqrt(disc)) / 2, (b - np.sqrt(disc)) / 2]
+                 if disc &gt;= 0 else
+                 [complex(b / 2, np.sqrt(-disc) / 2),
+                  complex(b / 2, -np.sqrt(-disc) / 2)])
+        worst = max(worst, max(abs(r) for r in roots))
+    return eta, worst
+
+def simulate(kappa, mu, steps=400):
+    L, m = float(kappa), 1.0
+    eta = 4.0 / (np.sqrt(L) + np.sqrt(m)) ** 2
+    x = np.array([1.0, 1.0]); v = np.zeros(2)
+    H = np.diag([m, L])
+    for t in range(steps):
+        g = H @ x
+        v = mu * v - eta * g
+        x = x + v
+        if np.linalg.norm(x) &lt; 1e-6:
+            return t + 1
+    return None
+
+for kappa in (10, 90, 300):
+    mu_star = ((np.sqrt(kappa) - 1) / (np.sqrt(kappa) + 1)) ** 2
+    eta, rho = hb_radius(kappa, mu_star)
+    predicted = int(np.ceil(np.log(1e-6) / np.log(rho)))
+    print(kappa, round(mu_star, 3), round(rho, 3), predicted, simulate(kappa, mu_star))</code></pre></div>
+<p>The printed spectral radius gives the <strong>asymptotic</strong> envelope, not a finite-time guarantee. At $\kappa=90$ the envelope predicts about $66$ steps but the simulation takes about $90$, because the initial condition excites a transient. If the gap grows, check whether the simulation uses the same update and scaling as the analysis; a mismatch there is the most common source of "the theory is wrong" in optimizer work.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> For $f(x)=\frac12(3x_1^2+12x_2^2)$, compute $L$, $\mu$, $\kappa$, the optimal step, and the predicted factor. Simulate and compare.</p>
+<p><strong>★ 2.</strong> Show that $\eta=1/L$ gives the factor $1-1/\kappa$ on a quadratic, and that $\eta=2/(L+\mu)$ gives $(\kappa-1)/(\kappa+1)$.</p>
+<p><strong>★★ 3.</strong> Derive the spectral radius of heavy ball at the optimal parameters. Start from the characteristic polynomial and show that the roots are complex with modulus $\rho=(\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)$.</p>
+<p><strong>★★ 4.</strong> Implement SGD on a strongly convex quadratic with gradient noise. Plot the distance to the optimum for $\eta=0.1,0.01,0.001$ and identify the noise floor. Compare with the formula $\eta\sigma^2/\mu$.</p>
+<p><strong>★★★ 5.</strong> Construct a one-dimensional convex function and a step-size schedule on which Adam's effective step grows without bound. Verify numerically and explain which assumption in the original proof fails.</p>
+<p><strong>★★★ 6.</strong> Read the proof of Nesterov's $O(1/k^2)$ rate. Identify every place where convexity is used. What happens to the proof if the objective is only locally convex?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#10-1-the-contract-of-a-theorem">10.1 The contract of a theorem</a><a class="toc-h2" href="#10-2-smoothness-and-the-descent-lemma">10.2 Smoothness and the descent lemma</a><a class="toc-h2" href="#10-3-strong-convexity-and-the-exact-quadratic-rate">10.3 Strong convexity and the exact quadratic rate</a><a class="toc-h2" href="#10-4-the-lower-bound-and-why-acceleration-is-not-optional">10.4 The lower bound, and why acceleration is not optional</a><a class="toc-h2" href="#10-5-the-spectrum-of-momentum">10.5 The spectrum of momentum</a><a class="toc-h2" href="#10-6-stochastic-gradients-and-the-noise-floor">10.6 Stochastic gradients and the noise floor</a><a class="toc-h2" href="#10-7-what-non-convexity-changes">10.7 What non-convexity changes</a><a class="toc-h2" href="#10-8-what-adam-s-proof-actually-says">10.8 What Adam's proof actually says</a><a class="toc-h2" href="#10-9-a-checklist-for-reading-optimizer-proofs">10.9 A checklist for reading optimizer proofs</a><a class="toc-h2" href="#10-10-code-predicted-versus-measured">10.10 Code: predicted versus measured</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../optimization/frontier.html"><span class="pager-dir">← Previous</span><span class="pager-title">The frontier</span></a>
+        <a class="pager next" href="../optimization/preconditioning.html"><span class="pager-dir">Next →</span><span class="pager-title">Preconditioning and matrix optimizers</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

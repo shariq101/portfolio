@@ -1,0 +1,205 @@
+<section class="chapter" id="ch3" data-toc="What One Mind Cannot Know">
+  <div class="chapter-head">
+    <div class="chnum">3</div>
+    <p class="kicker">Part I · The One</p>
+    <h1>What One Mind Cannot Know</h1>
+    <p class="dek">The world is bigger than the observation. A belief is the distribution of worlds
+      that could have produced what you saw. A message is a second observation — with an author.</p>
+    <p class="meta">POMDPs · Bayes · entropy · value of information · <b>Laboratory 3: The Value of a Message</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Mira</span><span class="say">Echo says the number is forty-two. What is that
+        worth to me?</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">That depends entirely on what you
+        would do without it.</span></p>
+      <p><span class="who">Mira</span><span class="say">It is information. Information has value.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Information has value only if it
+        changes a choice. If both choices lead to the same place, the truest message in the world is
+        worth nothing — and it still costs a token.</span></p>
+      <p><span class="who">Mira</span><span class="say">Then I should read only the messages that
+        change my mind.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Now you are beginning to sound like a
+        policy.</span></p>
+    </div>
+
+    <p class="dropcap">The Bellman equation of Chapter 1 assumed that the observation is the state.
+      Almost nothing interesting satisfies that assumption. A language model reading a
+      conversation sees tokens, not the world; a robot sees a camera image, not the room; an agent
+      in a tree of rooms sees one room, not the tree. The observation is a projection, and many
+      worlds share it. The correct object to carry is not a state but a distribution over states,
+      the <b>belief</b>.</p>
+
+    <p>Formally, a <b>partially observable Markov decision process</b> (POMDP) adds an observation
+      space Ω and an observation function <i>O</i>(<i>o</i> | <i>s</i>) to the MDP. A belief
+      <i>b</i> is a probability distribution over 𝒮. After an action <i>a</i> and an observation
+      <i>o</i>, the belief updates by Bayes' rule:</p>
+    <span class="eq"><i>b</i>′(<i>s</i>′) <span class="op">=</span>
+      <span class="frac"><span class="num"><i>O</i>(<i>o</i>|<i>s</i>′) ∑<sub><i>s</i></sub>
+      <i>P</i>(<i>s</i>′|<i>s</i>,<i>a</i>) <i>b</i>(<i>s</i>)</span>
+      <span class="den">ℙ(<i>o</i> | <i>b</i>, <i>a</i>)</span></span>.</span>
+    <p>The denominator is a normaliser: the probability of seeing <i>o</i> under the current belief
+      and the chosen action. Beliefs are sufficient statistics for POMDPs — two histories that
+      induce the same belief are interchangeable for every future decision. That is a strong and
+      useful theorem, and it has a sting: the belief is a continuous object in a simplex, so
+      "remember the distribution" is much more expensive than "remember the state." In practice we
+      approximate the belief with a history, a recurrent state, or a context window. Each
+      approximation is a decision about what to forget.</p>
+
+    <aside class="margin"><b>The belief is not the model</b>
+      <p>The belief is the agent's uncertainty about the world, given its model of the world. If the
+        model is wrong, a confident belief is confidently wrong. Most failures of coordination in
+        this book are not failures of belief updating; they are failures of the model of the
+        <em>other</em> agents.</p>
+    </aside>
+
+    <h2><span class="sn">3.1</span>Uncertainty has a shape</h2>
+
+    <p>Not all uncertainty is equal. A belief that puts 0.5 on each of two states is maximally
+      undecided; a belief that puts 0.99 on one is nearly decided. The <b>entropy</b> of a belief
+      measures the first thing:</p>
+    <span class="eq"><i>H</i>(<i>b</i>) <span class="op">=</span>
+      −∑<sub><i>s</i></sub> <i>b</i>(<i>s</i>) log<sub>2</sub> <i>b</i>(<i>s</i>).</span>
+    <p>It is the expected number of fair coin flips needed to identify the state, and it is highest
+      when the belief is uniform. If a message reduces entropy by one bit, it has done the work of
+      one perfect yes/no question. That is a satisfying accounting, and it is the wrong accounting
+      for decisions, because a decision does not care about all the uncertainty — only about the
+      uncertainty that separates the available actions.</p>
+
+    <p>Consider a binary state <i>S</i> ∈ {0,1} and two actions, one right for each state. If the
+      belief is <i>q</i> = ℙ(<i>S</i>=1), the best expected accuracy is max(<i>q</i>, 1−<i>q</i>).
+      A message that moves the belief from <i>q</i> to <i>q</i>′ is worth the improvement in that
+      maximum — not the change in entropy. If <i>q</i> = 0.51 and the message pushes it to 0.99, the
+      decision may not change at all, because both beliefs already prefer the same action. The
+      message is informative and worthless. This is the <b>value of information</b>, and it is
+      decision-relative by construction.</p>
+
+    <div class="mathbox">
+      <span class="label">Derivation 3 · what a second opinion is worth</span>
+      <p>Let the prior be <i>q</i> = ℙ(<i>S</i>=1). A signal <i>X</i> agrees with the state with
+        probability <i>p</i> &gt; 0.5. Condition on <i>X</i>=1 (the agent's own observation). The
+        posterior is</p>
+      <span class="eq"><i>q</i><sub>1</sub> <span class="op">=</span>
+        <span class="frac"><span class="num"><i>q p</i></span>
+        <span class="den"><i>q p</i> + (1−<i>q</i>)(1−<i>p</i>)</span></span>,</span>
+      <p>the familiar prior-odds times likelihood-ratio form:
+        <i>q</i><sub>1</sub>/(1−<i>q</i><sub>1</sub>) = [<i>q</i>/(1−<i>q</i>)] ·
+        [<i>p</i>/(1−<i>p</i>)]. A second, conditionally independent signal <i>Y</i> from a teammate
+        multiplies the odds by the same factor again. The expected accuracy after reading is</p>
+      <span class="eq">𝔼<sub><i>Y</i></sub>[ max( <i>q</i><sub>2</sub>(<i>Y</i>), 1−<i>q</i><sub>2</sub>(<i>Y</i>) ) ],</span>
+      <p>and the value of the message is that expectation minus max(<i>q</i><sub>1</sub>,1−<i>q</i><sub>1</sub>).
+        If reading costs <i>c</i> tokens' worth of reward, read only when the difference exceeds
+        <i>c</i>. The inequality is the policy.</p>
+    </div>
+
+    <h2><span class="sn">3.2</span>A message is an observation with an author</h2>
+
+    <p>Everything above treats the second signal as if it fell from the sky. It did not. It was
+      produced by another agent with its own belief, its own incentive, and its own chance of being
+      wrong. That changes the likelihood. If the sender is reliable, <i>p</i> is high and the
+      likelihood ratio is strong. If the sender is guessing, <i>p</i> ≈ 0.5 and the message is
+      nearly uninformative. If the sender is rewarded for a particular answer, the message may be
+      informative about the sender rather than about the world.</p>
+
+    <p>This is not a reason to distrust communication; it is a reason to model it. A message is a
+      <em>signal</em> in the technical sense, and the receiver's job is to infer the state from the
+      signal plus a model of the signaller. In a cooperative team the sender's incentive is aligned
+      with the receiver's — both receive the same team reward — so the model can often be simple.
+      But alignment is not omniscience. The sender can be wrong, can have misread its own
+      observation, can have copied a number incorrectly, or can have confidently reported a dead end
+      it never checked. The paper's exploration analysis finds exactly these failures: agents reading
+      a false "exhausted" report, agents trusting an unverified claim, agents submitting a wrong
+      list despite having every number.</p>
+
+    <p>There is a second asymmetry, which is easy to miss. The sender pays to compose a message, and
+      the receiver pays to read it, but the <em>team</em> pays for both in the same token budget. A
+      message that is informative to one receiver may be redundant to another; a broadcast pays once
+      to compose and <i>N</i>−1 times to read. This is why the paper's winning protocol is not a
+      conversation. It is one broadcast per agent, early, with each agent reading the others'
+      numbers once. The economics of the channel select the protocol, not the elegance of the
+      language.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>Agents have a total allowance <i>L</i> of generated tokens, “counting reasoning, tool calls,
+        and messages” (§3.1). Messaging itself carries no separate reward or penalty; it costs
+        tokens, and the team reward subtracts a fraction of the team's total allowance when the team
+        succeeds. In information aggregation, the inbox can be in 2<sup><i>N</i>−1</sup> states
+        depending on who has reported, and every broadcast produces <i>N</i>(<i>N</i>−1) deliveries.
+        The channel is cheap to use and expensive to fill.</p>
+    </div>
+
+    <h2><span class="sn">3.3</span>The value of not reading</h2>
+
+    <p>It is tempting to conclude that more information is always better. For a single decision with
+      a fixed action set and a proper scoring rule, that is true: a finer information set cannot
+      lower the best achievable expected utility, because the agent can always ignore the extra
+      signal. But the theorem has assumptions, and swarms violate them. Reading takes tokens that
+      could have been spent on the task. Reading takes context that could have held the agent's own
+      reasoning. Reading takes <em>time</em>, during which teammates wait and the world moves.
+      And reading can change the agent's behaviour in ways that are worse for the team, if the
+      message is wrong or if the agent overweights it.</p>
+
+    <p>So the correct statement is not "information is valuable." It is: <b>information is valuable
+      when its expected improvement in decision value exceeds its full cost, including the cost of
+      the context it displaces.</b> The paper's token cost is a crude proxy for that full cost; the
+      context limit is the sharper constraint. An agent that reads everything eventually has no room
+      left to think. This is why the individual-reward ablation in the paper drifts toward reading
+      before sending and then toward silence: an agent rewarded only for its own answer learns that
+      others' messages are a way to get an answer without paying to produce one, and the channel
+      fills with requests and empties of information.</p>
+
+    <p>Hold on to the accounting. A swarm is not a group of minds sharing a world; it is a group of
+      minds sharing a <em>channel</em>, and the channel has a price. Everything that follows — why
+      broadcasts beat conversations, why roles emerge, why bigger teams fail — is a consequence of
+      that price and of what the agents do when they discover it.</p>
+
+    <h2><span class="sn">3.4</span>Exercises</h2>
+    <ol class="exlist">
+      <li>A prior is 0.2, and a signal has sensitivity and specificity 0.9. Compute the posterior
+        after a positive signal.<span class="ans">D · 0.2·0.9 / (0.2·0.9 + 0.8·0.1) = 0.18/0.26 ≈ 0.692.</span></li>
+      <li class="c">Implement the binary belief update and plot the posterior as a function of the
+        prior for <i>p</i> = 0.6, 0.8, 0.95. Where is the update largest?<span class="ans">C · near
+        0.5; the likelihood ratio moves odds multiplicatively, so the largest probability change is
+        where the odds are near one.</span></li>
+      <li class="j">A teammate sends you a correct number that you already know. What did the message
+        cost, and what was it worth? Now suppose the message arrives one second before the deadline.
+        Does your answer change?<span class="ans">J · no answer; the second case is about time as a
+        resource, which is Chapter 12.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="message" id="lab3">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 3</span>
+      <h3>The Value of a Message</h3>
+      <p class="lab-sub">One hidden bit, two private signals, one price. Move the reliability and the
+        cost; find the line where reading stops being worth it.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">bayes · expected value of information</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> At low reliability the message is worth almost nothing even when it is
+        free, because it barely moves the posterior. At high reliability the value rises, but so does
+        the chance that the sender is confidently repeating your own signal. The cost line cuts the
+        curve at a specific reliability: below it, a rational agent stays ignorant.
+        <span class="protocol">Protocol: hold the cost at 0.02 and the prior at 0.5. Find the
+        reliability at which the net value first becomes positive. Then raise the cost to 0.10 and
+        find it again. The gap between the two reliabilities is the price of the channel, expressed
+        as a demand for quality.</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 3</p>
+      <p>Two colleagues each receive a private yes/no signal about a coin. Each signal is right with
+        probability <i>p</i>. You must guess the coin. Write the posterior after your own signal,
+        then after hearing your colleague's signal, for <i>p</i> = 0.6, 0.8, 0.95.</p>
+      <p>Assume reading the colleague's note costs 0.03 of the prize. For which <i>p</i> do you read?
+        Show the arithmetic.</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

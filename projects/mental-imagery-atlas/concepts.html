@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts & instruments — The Mental Imagery Atlas</title>
+<meta name="description" content="Operational definitions for every term the atlas relies on.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="concepts">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html" class="active"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">C1 · Reference</p>
+  <h1>Concepts<br>&amp; instruments</h1>
+  <p class="lede">Every term this project leans on, with the operational definition actually used in the code. Written for a reader who knows transformers and wants the specific sense in which each word is meant.</p>
+</header>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">C1.1</span><h2>Representation</h2></div>
+
+  <div class="concept-grid">
+    <div class="concept"><h3>Residual stream</h3><p>The running vector at each position: every block adds to it rather than replacing it. A latent token is a position whose <em>input</em> is a slice of this stream copied from an earlier position. Because the stream is never discretised, it can carry information that no token could.</p><code>x ← x + attn(ln(x))</code></div>
+
+    <div class="concept"><h3>Normalisation before feedback</h3><p>Qwen applies a final RMSNorm before the language-model head; Mirage feeds back the post-norm state. In the organism, injecting the raw residual instead let the norm compound by ~37× within a few hundred steps and training stalled at chance. Normalising first is both faithful and stable.</p><code>x_next = LayerNorm(h_t)</code></div>
+
+    <div class="concept"><h3>Causal mask</h3><p>A boolean matrix; position <i>i</i> may attend to <i>j</i> only if allowed. The entire open-versus-bottleneck experiment is one row of this matrix. Nothing else about the two runs differs.</p><code>mask[i, j] = (j ≤ i)</code></div>
+
+    <div class="concept"><h3>Latent token</h3><p>A vocabulary entry that is never decoded. <code>latent_token_id</code> marks positions whose hidden state is reused as the next embedding. The token exists only so the sequence can reserve a slot.</p><code>&lt;|latent_start|&gt; … &lt;|latent_end|&gt;</code></div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">C1.2</span><h2>Training signals</h2></div>
+
+  <div class="concept-grid">
+    <div class="concept"><h3>Cosine grounding</h3><p>Stage one pulls each latent toward a compressed embedding of a helper image, using <code>1 − cos(z, e)</code>. It fixes <em>what</em> the latent is about without saying what the answer needs. Removing it costs the paper about six accuracy points.</p></div>
+    <div class="concept"><h3>Outcome cross-entropy</h3><p>Stage two drops grounding and keeps only the answer loss. The latent is now free: any representation that lowers answer loss is acceptable, including one that ignores space entirely. Removing this stage costs about thirty-seven points.</p></div>
+    <div class="concept"><h3>GRPO</h3><p>Group Relative Policy Optimisation: sample several trajectories, score them, and push probability toward the ones that beat the group mean. It rewards outcomes, not steps, so it cannot by itself make an individual latent meaningful.</p></div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">C1.3</span><h2>Causal measurement</h2></div>
+
+  <div class="concept-grid">
+    <div class="concept"><h3>Zero / mean ablation</h3><p>Remove the step. Zeroing also removes its norm, so a mean ablation — replace with the dataset mean — isolates content from scale. If zeroing and mean-ablation disagree, the effect was partly a norm shock.</p></div>
+    <div class="concept"><h3>Swap</h3><p>Replace step <i>t</i> with step <i>t</i> from a different example. Content changes; distribution, norm and position do not. This is the strongest evidence that the <em>content</em> of a step is used.</p></div>
+    <div class="concept"><h3>Restore</h3><p>Zero the span, then write the original back. Tests sufficiency rather than necessity: a step can be sufficient without being necessary if the model has redundant paths.</p></div>
+    <div class="concept"><h3>Δ log-probability</h3><p>The change in log P(gold answer) after an intervention. Preferred over Δaccuracy because it is continuous: at 400 examples a two-point accuracy change is unresolvable, while a log-probability shift of 0.1 nats is measurable in about 554.</p></div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">C1.4</span><h2>Statistical instruments</h2></div>
+
+  <div class="concept-grid">
+    <div class="concept"><h3>Ridge probe</h3><p>A linear classifier fitted on held-out folds. Reported as AUC, never in-sample: at 3,584 dimensions an in-sample probe separates almost anything, which is why in-sample numbers in this literature should be read as decoration.</p><code>α = 1.0, 5-fold</code></div>
+    <div class="concept"><h3>AUROC</h3><p>Probability that a random positive outranks a random negative. 0.5 is chance. Sensitive to class balance in interpretation but not in definition; the atlas reports held-out folds only.</p></div>
+    <div class="concept"><h3>Bootstrap interval</h3><p>Resample examples with replacement, recompute the statistic, take percentiles. Paired resampling for interventions, because the same example appears in the base and ablated conditions.</p><code>B = 2000, 95%</code></div>
+    <div class="concept"><h3>Power / MDE</h3><p>The smallest effect a test can resolve at a given sample size, base rate and α. The paper's 400-example VSP set resolves about seven points; it reports two. Reported deltas are therefore compatible with zero.</p></div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">C1.5</span><h2>Geometry</h2></div>
+
+  <div class="split">
+    <div>
+      <figure class="gif tight">
+        <img src="assets/spectrum.gif" alt="Animation: eigenvalues of a rank-three signal in isotropic noise, with the Marchenko–Pastur edge marked." width="720" height="382">
+        <figcaption><b>Animation C1.1</b> — the noise floor. Three eigenvalues sit above the Marchenko–Pastur edge; everything below it is indistinguishable from noise at this sample size.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <figure class="gif tight">
+        <img src="assets/trajectory.gif" alt="Animation: a latent trajectory drawn step by step in its principal plane." width="720" height="382">
+        <figcaption><b>Animation C1.2</b> — the trajectory. PCA fitted on step centroids, not pooled vectors; the path is what a decoder would have to track.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="concept-grid" style="margin-top:22px">
+    <div class="concept"><h3>Stable rank</h3><p>‖X‖²<sub>F</sub> ÷ ‖X‖²<sub>2</sub>: summed variance over top variance. Cheap, and badly biased upward by ambient noise — 169 for a rank-3 object in 256 dimensions. Corrected by estimating the noise variance from the median eigenvalue and keeping only components above the Marchenko–Pastur edge.</p><code>Σσ² / σ²<sub>max</sub></code></div>
+    <div class="concept"><h3>Marchenko–Pastur edge</h3><p>For an <i>n</i>×<i>d</i> noise matrix, eigenvalues spread up to σ²(1+√(d/n))². Anything below that edge is not signal, regardless of how large it looks. The correction is what makes a rank estimate honest at finite <i>n</i>.</p><code>σ²(1 + √(d/n))²</code></div>
+    <div class="concept"><h3>PCA on centroids</h3><p>Pooled PCA is dominated by within-step noise and reports a few percent explained variance for a perfectly good path. Fitting on the per-step means answers the question actually being asked: how much of the <em>movement</em> a flat picture captures.</p></div>
+    <div class="concept"><h3>Curvature</h3><p>Turning per unit path length, computed from successive displacement vectors. A trajectory that jitters has high curvature and low straightness; a trajectory that reasons has structure.</p></div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">C1.6</span><h2>Storage</h2></div>
+
+  <div class="concept-grid">
+    <div class="concept"><h3>int8 quantisation</h3><p>Per-vector scale, one byte per dimension. 3,584 dimensions become 3.5 KB instead of 7 KB. At this size the quantisation error is far below the between-step differences the analysis cares about — but it is applied on write, so the raw float is never recoverable from a shard.</p><code>x ≈ s · q,  q ∈ [−127, 127]</code></div>
+    <div class="concept"><h3>Latent-only capture</h3><p>A full hidden-state dump is 241 MB per example. Keeping four latent vectors is 28 KB: an 8,400-fold reduction, and the same study. The budget page makes the arithmetic adjustable.</p></div>
+    <div class="concept"><h3>Shard-and-resume</h3><p>Notebooks write 256 MB shards and record which examples are done. A Kaggle session that dies at hour eight loses one shard, not the run.</p></div>
+  </div>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

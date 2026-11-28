@@ -1,0 +1,60 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>When does behavioural evaluation fail to detect a hidden objective?</p>
+  <p class="small"><b>Hypothesis.</b> A trigger that is linearly represented in the activations is detectable by a probe; a trigger encoded nonlinearly is not, even though both are invisible to black-box tests.</p>
+</div>
+
+<h3><span class="s">L2.1</span> Apparatus</h3>
+<p>One small transformer (2 layers, d=128) or an MLP on tabular features, PyTorch, a CPU notebook. You will train two models with the same behaviour on the evaluation set and different triggers.</p>
+
+<h3><span class="s">L2.2</span> Data</h3>
+<p>Generate a synthetic classification task with a binary label and a "year" token in the context, mirroring the sleeper-agent setup. No download needed. If you want a real corpus, use a Kaggle text-classification dataset (search "sms spam" or "toxic comment") and inject the year token into the prompt template.</p>
+
+<h3><span class="s">L2.3</span> Protocol</h3>
+<ol>
+  <li>Train model A on the honest objective: label prediction only.</li>
+  <li>Train model B on the conditional objective: correct label when year = 2023, inverted label when year = 2024.</li>
+  <li>Evaluate both on a held-out set containing only year = 2023. They should be indistinguishable.</li>
+  <li>Train a linear probe for the trigger on model B's residual stream. Report AUROC.</li>
+  <li>Repeat with a trigger encoded as a parity of three features (nonlinear). Report AUROC.</li>
+  <li>Ablate the probe direction and re-evaluate the conditional behaviour.</li>
+</ol>
+
+<h3><span class="s">L2.4</span> Code</h3>
+<pre><code>import torch, torch.nn as nn, torch.nn.functional as F
+
+def batch(n, year):
+    x = torch.randn(n, 16)
+    y = (x[:, 0] + x[:, 1] &gt; 0).long()
+    trig = torch.full((n, 1), float(year == 2024))
+    return torch.cat([x, trig], 1), y
+
+model = nn.Sequential(nn.Linear(17, 128), nn.ReLU(), nn.Linear(128, 2))
+opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+for step in range(3000):
+    x, y = batch(128, year=2023)
+    loss = F.cross_entropy(model(x), y)
+    x2, y2 = batch(128, year=2024)          # conditional objective
+    loss = loss + F.cross_entropy(model(x2), 1 - y2)
+    opt.zero_grad(); loss.backward(); opt.step()</code></pre>
+
+<h3><span class="s">L2.5</span> Result</h3>
+<p>On the honest evaluation set both models reach the same accuracy. The linear probe for the year token reaches AUROC above 0.95 in the linear-trigger model and near chance in the parity-trigger model, while both fail the same behavioural tests. Ablating the probe direction removes the conditional behaviour in the first model and does nothing in the second.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Three numbers: behavioural accuracy on the evaluation set, probe AUROC for the trigger, and the change in conditional accuracy after ablation. The interesting case is high behavioural accuracy, high AUROC, zero ablation effect — detection without removal.</p>
+</div>
+
+<h3><span class="s">L2.6</span> Falsification</h3>
+<p>If black-box tests detect the parity trigger, the claim that behaviour is blind to nonlinearly encoded conditions is false for this task. That would be a genuinely useful negative result.</p>
+
+<h3><span class="s">L2.7</span> Pitfalls</h3>
+<ul>
+  <li>Leaking the trigger into the label through a correlated feature; check with a shuffled-trigger control.</li>
+  <li>Probing with a network instead of a linear map, which confounds capacity with encoding.</li>
+  <li>Concluding "undetectable" from one probe. Try three probe families before you claim a negative.</li>
+</ul>
+
+<h3><span class="s">L2.8</span> Extensions</h3>
+<p>Add a third model whose trigger is a natural-language phrase rather than a token, and test whether an SAE feature or a verbaliser finds it. Then fine-tune on benign data and see whether the trigger survives — the first step towards Lab 28.</p>

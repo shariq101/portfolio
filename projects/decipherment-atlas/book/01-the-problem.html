@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 · The problem — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html" aria-current="page">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="02-information-and-redundancy.html">Next chapter →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap book-layout">
+  <aside class="toc"></aside>
+  <article class="chapter">
+    <header class="chapter-head">
+      <p class="kicker">Chapter 1 · Foundations</p>
+      <h1>The problem</h1>
+      <div class="meta">Formalizing an unreadable text · the three unknowns · identifiability · success</div>
+    </header>
+
+    <p class="first">A decipherment is not a translation with the key missing. It is an inference problem in which the key, the language, and sometimes the very notion of a sign are all unknown. Before any method can be judged, the problem has to be stated precisely enough that a proposed solution can be wrong.</p>
+
+    <p>Consider an inscription you cannot read. You observe a sequence of marks. Something produced it: a scribe, a language, a convention, a purpose. Call the observed sequence <span class="math">y</span> and the hidden facts <span class="math">h</span>. The facts include the script's sign inventory, the mapping from signs to sounds or words, the language and its grammar, the meaning of the utterance, and the historical setting. Decipherment is the attempt to recover enough of <span class="math">h</span> to predict <span class="math">y</span> and to read new texts in the same system.</p>
+
+    <div class="callout def">
+      <span class="tag">Definition</span>
+      <p>A <strong>decipherment</strong> is a hypothesis about a writing system that (i) assigns readings to its signs or sign sequences, (ii) generates the observed corpus with a specified model, and (iii) predicts held-out material better than a stated baseline. A <strong>translation</strong> additionally assigns meaning in a target language. The two are not the same achievement.</p>
+    </div>
+
+    <h2>Three unknowns, not one</h2>
+    <p>The literature often conflates three problems that have different data requirements and different failure modes.</p>
+
+    <table class="prose-table">
+      <thead><tr><th>Unknown</th><th>Question</th><th>What breaks without it</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Script</strong></td><td>What are the signs, and what do they denote?</td><td>You cannot even tokenize the text. Frequency tables may be meaningless if signs are syllables, logograms, or ligatures.</td></tr>
+        <tr><td><strong>Language</strong></td><td>What language, or language family, is being written?</td><td>Every scoring model is trained on the wrong distribution. A confident search converges on fluent nonsense.</td></tr>
+        <tr><td><strong>Meaning</strong></td><td>What does this text say, and what was it for?</td><td>You may have a phonetically correct reading that you cannot interpret, or a plausible interpretation with no phonological support.</td></tr>
+      </tbody>
+    </table>
+
+    <p>Linear B is the clean case: the script was unknown, the language turned out to be Greek, and the meaning followed once the readings were accepted. Ugaritic is a case where the script and language were recovered together from a small corpus and a related-language prior. The Voynich manuscript is the hard case: the script is unknown, the language is unknown, and the corpus is small and possibly not linguistic at all. Methods that work on the first two can fail silently on the third.</p>
+
+    <p>The three unknowns are not independent. A hypothesis about the language constrains which script analyses are plausible; a hypothesis about the script constrains which languages can be written with it. This coupling is the resource that constraint-based decipherment exploits, and the reason a single wrong assumption can propagate into a globally consistent but false reading.</p>
+
+    <h2>The inference we are actually doing</h2>
+    <p>Bayesian language is useful here not because everyone must be Bayesian, but because it makes the assumptions explicit. We want</p>
+    <div class="eq">P(h | y) ∝ P(y | h) · P(h)<span class="where">posterior over decipherment hypotheses ∝ likelihood of the corpus under the hypothesis × prior over hypotheses</span></div>
+    <p>The likelihood is where language models, alignment models, and neural decoders enter. The prior is where historical knowledge, typology, and the structure of writing systems enter. Almost every methodological disagreement in the field is a disagreement about one of these two terms, often disguised as a disagreement about architecture.</p>
+    <p>Two consequences follow. First, a better likelihood cannot rescue a prior that assigns zero probability to the truth. If your model class excludes syllabaries, no amount of data will find one. Second, a strong prior can produce a confident posterior from almost no data — which is why decipherment claims must be tested out of sample. The posterior is a statement about the model, not a certificate about the world.</p>
+
+    <h2>Identifiability</h2>
+    <p>Suppose two hypotheses <span class="math">h₁</span> and <span class="math">h₂</span> generate the corpus with equal probability. No amount of the same data can distinguish them. The decipherment is <em>unidentifiable</em> from that corpus, even if one of the hypotheses happens to be true.</p>
+    <p>This is not a technicality. Substitution ciphers have symmetry: swapping two rare letters can leave the corpus score unchanged. A syllabary with an incomplete grid admits several consistent assignments. A language model trained on a related language may prefer a reading that the true language does not. In each case the data underdetermine the answer, and the method's confidence is an artifact of its parameterization.</p>
+    <p>Identifiability is improved by three things: more data, more varied data, and constraints that are independently justified. A bilingual is the strongest constraint because it is external to the model. A known proper name is weaker but still external. A language-model prior is internal: it can break a tie, but it cannot certify the winner. This distinction — external evidence versus internal preference — will organize the rest of the book.</p>
+
+    <h2>What counts as success?</h2>
+    <p>The field has no single answer, which is part of the problem. Four standards are in use, and they are not equivalent.</p>
+    <ol>
+      <li><strong>Phonetic correctness.</strong> The sign values are right, as judged by an expert or by a later bilingual. This is the strongest standard for a script, and the weakest for meaning.</li>
+      <li><strong>Predictive accuracy.</strong> The hypothesis restores or reads held-out texts better than a baseline. This is measurable and falsifiable, but it can be satisfied by a model that has learned the corpus's formulae rather than its language.</li>
+      <li><strong>Interpretive coherence.</strong> The reading makes historical and linguistic sense, and experts accept it. This is the traditional standard, and it is vulnerable to confirmation bias.</li>
+      <li><strong>Generative productivity.</strong> The decipherment can read new texts, in new genres, without retuning. This is the rarest and most convincing standard.</li>
+    </ol>
+    <p>A serious claim should state which standard it meets. A restoration benchmark meets (2) and not (1). A sign-value claim meets (1) and perhaps not (3). A translation meets (3) and perhaps not (2). Most public disagreements dissolve once the standard is named.</p>
+
+    <div class="callout wall">
+      <span class="tag">The wall</span>
+      <p>Without a stated standard, every method can be made to look successful on the data that inspired it. The first failure of the field is not a weak model. It is an unstated criterion.</p>
+    </div>
+
+    <h2>The four resources</h2>
+    <p>Every technique in the atlas draws on one or more of four resources. Keeping them separate is the best defence against overclaiming.</p>
+    <table class="prose-table">
+      <thead><tr><th>Resource</th><th>Example</th><th>What it can establish</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Parallel content</strong></td><td>Rosetta Stone, Behistun, a bilingual ledger</td><td>External anchors; sign values; sometimes word correspondences.</td></tr>
+        <tr><td><strong>Internal redundancy</strong></td><td>Frequency, n-grams, repeated formulae</td><td>Structure, segmentation, and a scoring function — never meaning by itself.</td></tr>
+        <tr><td><strong>Structural constraints</strong></td><td>The CV grid, sign inventories, direction of writing</td><td>Elimination of hypotheses; identifiability conditions.</td></tr>
+        <tr><td><strong>Prior knowledge</strong></td><td>Related languages, typology, history, genre</td><td>Plausibility and search guidance; can also bias the answer.</td></tr>
+      </tbody>
+    </table>
+    <p>The historical arc of the field is a sequence of substitutions among these resources. Classical decipherment leaned on parallel content and structural constraints. Statistical decipherment replaced them with internal redundancy. Neural MT replaced redundancy with parallel corpora at scale. Foundation models replaced both with prior knowledge. Epigraphic models such as Ithaca and Aeneas recombine all four: a curated corpus, a learned model, structural metadata, and a historian's judgement.</p>
+
+    <h2>Why start here</h2>
+    <p>Because the rest of the book is a sequence of answers, and an answer is only intelligible against a question. When Chapter 3 says that frequency analysis solved the problem of deciphering a monoalphabetic cipher without a crib, you need to know what a crib is, why it was previously necessary, and what "solved" means. When Chapter 9 says Aeneas restores gaps of unknown length, you need to know why known-length restoration was the easier problem and what assumption it concealed.</p>
+    <p>The next chapter supplies the one quantity that makes all of this possible: redundancy. If language were random, no method in this book would work. The fact that it is not random is the only reason there is a field.</p>
+
+    <div class="callout resid">
+      <span class="tag">What this leaves broken</span>
+      <p>We have a definition and a taxonomy, but no measurement. The next chapter asks how much structure a text actually contains — and what happens when the model of that structure is wrong.</p>
+    </div>
+
+    <nav class="chapter-nav">
+      <a href="../book.html">← Contents</a>
+      <a href="02-information-and-redundancy.html">2 · Information and redundancy →</a>
+    </nav>
+  </article>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Chapter 1</div>
+    <div><a href="02-information-and-redundancy.html">Next: information and redundancy →</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/js/toc.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

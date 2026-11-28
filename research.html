@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Research — Community discovery in Qwen and DeepSeek</title>
+    <meta
+      name="description"
+      content="Two community-discovery atlases: neuron communities in Qwen2.5-0.5B and routing-aware communities in DeepSeek-V2-Lite. Measured, null-tested and intervened on."
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <style>
+      :root {
+        --research-paper: #f7f5ef;
+        --research-ink: #0f0f0e;
+        --research-muted: #67635b;
+        --research-line: #dcd6c9;
+        --research-blue: #2447d8;
+        --research-teal: #0d6f66;
+        --research-rust: #a8422b;
+        --research-wash: #eceef6;
+      }
+      body[data-page="research"] {
+        background: var(--research-paper);
+        color: var(--research-ink);
+      }
+      body[data-page="research"] .masthead {
+        background: rgba(247, 245, 239, 0.94);
+        border-bottom-color: var(--research-line);
+      }
+      .research-shell {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .research-hero {
+        padding: 92px 0 54px;
+      }
+      .research-hero .eyebrow {
+        margin: 0 0 1.4rem;
+        color: var(--research-blue);
+        font: 700 10px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 2.4px;
+        text-transform: uppercase;
+      }
+      .research-hero h1 {
+        margin: 0;
+        max-width: 1000px;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: clamp(4rem, 9vw, 8.4rem);
+        line-height: 0.9;
+        letter-spacing: -0.065em;
+        font-weight: 500;
+      }
+      .research-hero h1 em {
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        font-weight: 400;
+        letter-spacing: -0.055em;
+        color: var(--research-blue);
+      }
+      .research-hero__foot {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
+        gap: 56px;
+        align-items: end;
+        margin-top: 54px;
+        padding-top: 24px;
+        border-top: 1px solid var(--research-line);
+      }
+      .research-hero__lede {
+        max-width: 47rem;
+        margin: 0;
+        font-size: 1.23rem;
+        line-height: 1.55;
+        letter-spacing: -0.012em;
+      }
+      .research-hero__meta {
+        margin: 0;
+        color: var(--research-muted);
+        font: 11px/1.8 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-align: right;
+      }
+      .research-hero__meta b {
+        display: block;
+        color: var(--research-ink);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+
+      .research-index {
+        border-top: 1px solid var(--research-line);
+      }
+      .filterbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 22px 0;
+        border-bottom: 1px solid var(--research-line);
+      }
+      .filterbar__label {
+        margin-right: 10px;
+        color: var(--research-muted);
+        font: 700 9.5px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+      }
+      .filter {
+        appearance: none;
+        border: 1px solid var(--research-line);
+        background: transparent;
+        color: var(--research-ink);
+        border-radius: 999px;
+        padding: 8px 15px;
+        font: 500 12px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        cursor: pointer;
+        transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+      }
+      .filter span {
+        color: var(--research-muted);
+        font-size: 10px;
+        margin-left: 3px;
+      }
+      .filter:hover {
+        border-color: var(--research-ink);
+      }
+      .filter[aria-pressed="true"] {
+        background: var(--research-ink);
+        border-color: var(--research-ink);
+        color: var(--research-paper);
+      }
+      .filter[aria-pressed="true"] span {
+        color: rgba(247, 245, 239, 0.62);
+      }
+      .filter-count {
+        margin-left: auto;
+        color: var(--research-muted);
+        font: 11px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      .study {
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        gap: 58px;
+        padding: 54px 0 58px;
+        border-bottom: 1px solid var(--research-line);
+      }
+      .study[hidden] {
+        display: none;
+      }
+      .study--reverse .study__art {
+        order: 2;
+      }
+      .study--reverse .study__body {
+        order: 1;
+      }
+      .study__art {
+        position: relative;
+        align-self: start;
+        margin: 0;
+        overflow: hidden;
+        border: 1px solid var(--research-line);
+        background: var(--research-wash);
+        aspect-ratio: 4 / 3;
+      }
+      .study__art svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .study__caption {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 13px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--research-muted);
+        font: 9.5px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .study__caption span:last-child {
+        text-align: right;
+      }
+      .study__body {
+        align-self: center;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 0 0 20px;
+        padding: 0;
+        list-style: none;
+      }
+      .tags li {
+        padding: 5px 9px;
+        border: 1px solid var(--research-line);
+        border-radius: 3px;
+        color: var(--research-muted);
+        font: 600 9px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .study h2 {
+        margin: 0 0 1rem;
+        max-width: 36rem;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: clamp(2.2rem, 3.6vw, 3.65rem);
+        line-height: 0.98;
+        letter-spacing: -0.045em;
+        font-weight: 500;
+      }
+      .study__dek {
+        max-width: 37rem;
+        margin: 0 0 1.35rem;
+        color: #37342e;
+        font-size: 1.06rem;
+        line-height: 1.6;
+      }
+      .study__body > p:not(.study__dek) {
+        max-width: 37rem;
+        margin: 0 0 1.35rem;
+        color: var(--research-muted);
+        font-size: 0.94rem;
+        line-height: 1.65;
+      }
+      .study__stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        margin: 1.6rem 0 1.5rem;
+        padding: 0;
+        border-top: 1px solid var(--research-line);
+        border-bottom: 1px solid var(--research-line);
+        list-style: none;
+      }
+      .study__stats li {
+        padding: 12px 12px 11px 0;
+        border-right: 1px solid var(--research-line);
+      }
+      .study__stats li:last-child {
+        border-right: 0;
+        padding-right: 0;
+      }
+      .study__stats strong {
+        display: block;
+        font: 500 1.42rem/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: -0.04em;
+      }
+      .study__stats span {
+        display: block;
+        margin-top: 6px;
+        color: var(--research-muted);
+        font: 600 8.5px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .study__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        align-items: center;
+      }
+      .study__links a {
+        color: var(--research-ink);
+        font: 600 11px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        border-bottom: 1px solid var(--research-ink);
+        padding-bottom: 2px;
+      }
+      .study__links a:first-child {
+        color: var(--research-blue);
+        border-bottom-color: var(--research-blue);
+      }
+      .study__links a:hover {
+        color: var(--research-blue);
+      }
+
+      .method {
+        background: #101722;
+        color: #f5f0e6;
+        padding: 76px 0 72px;
+      }
+      .method .eyebrow {
+        margin: 0 0 1.2rem;
+        color: #9fb0ff;
+        font: 700 10px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 2.2px;
+        text-transform: uppercase;
+      }
+      .method h2 {
+        max-width: 850px;
+        margin: 0;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: clamp(2.2rem, 4.2vw, 4.2rem);
+        line-height: 0.98;
+        letter-spacing: -0.05em;
+        font-weight: 500;
+      }
+      .method__grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 34px;
+        margin-top: 48px;
+      }
+      .method__item {
+        padding-top: 1rem;
+        border-top: 1px solid rgba(245, 240, 230, 0.22);
+      }
+      .method__n {
+        color: #9fb0ff;
+        font: 600 10px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 1.5px;
+      }
+      .method__item h3 {
+        margin: 0.55rem 0 0.55rem;
+        color: #fbf6eb;
+        font: 500 1.2rem/1.25 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: -0.025em;
+      }
+      .method__item p {
+        margin: 0;
+        color: rgba(245, 240, 230, 0.67);
+        font-size: 0.9rem;
+        line-height: 1.66;
+      }
+      .method__note {
+        max-width: 58rem;
+        margin: 42px 0 0;
+        color: rgba(245, 240, 230, 0.7);
+        font-size: 1rem;
+        line-height: 1.65;
+      }
+      .method__note strong {
+        color: #fbf6eb;
+      }
+      .method__note a {
+        color: #c7d1ff;
+      }
+
+      .comparison {
+        padding: 74px 0 78px;
+        border-bottom: 1px solid var(--research-line);
+      }
+      .comparison__head {
+        display: flex;
+        justify-content: space-between;
+        gap: 30px;
+        align-items: baseline;
+        margin-bottom: 26px;
+      }
+      .comparison h2 {
+        margin: 0;
+        font: 500 clamp(1.8rem, 3vw, 2.7rem)/1.05 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: -0.045em;
+      }
+      .comparison__note {
+        max-width: 29rem;
+        margin: 0;
+        color: var(--research-muted);
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+      .research-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      .research-table th,
+      .research-table td {
+        padding: 13px 16px 13px 0;
+        border-top: 1px solid var(--research-line);
+        text-align: left;
+        vertical-align: top;
+      }
+      .research-table th {
+        color: var(--research-muted);
+        font: 600 9px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .research-table td:first-child {
+        width: 30%;
+        font-weight: 600;
+      }
+      .research-table td:nth-child(2) {
+        color: var(--research-blue);
+      }
+      .research-table td:nth-child(3) {
+        color: var(--research-teal);
+      }
+      .research-table tr:last-child td {
+        border-bottom: 1px solid var(--research-line);
+      }
+
+      .research-foot {
+        padding: 36px 0 50px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 20px;
+        color: var(--research-muted);
+        font: 11px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+      .research-foot a {
+        color: var(--research-ink);
+        text-decoration: none;
+        border-bottom: 1px solid var(--research-line);
+      }
+      .research-foot a:hover {
+        border-bottom-color: var(--research-ink);
+      }
+
+      @media (max-width: 900px) {
+        .research-hero {
+          padding-top: 64px;
+        }
+        .research-hero__foot {
+          grid-template-columns: 1fr;
+          gap: 22px;
+        }
+        .research-hero__meta {
+          text-align: left;
+        }
+        .study {
+          grid-template-columns: 1fr;
+          gap: 28px;
+          padding: 38px 0 42px;
+        }
+        .study--reverse .study__art,
+        .study--reverse .study__body {
+          order: initial;
+        }
+        .method__grid {
+          grid-template-columns: 1fr;
+          gap: 22px;
+        }
+        .comparison__head {
+          display: block;
+        }
+        .comparison__note {
+          margin-top: 12px;
+        }
+      }
+      @media (max-width: 620px) {
+        .research-shell {
+          padding: 0 20px;
+        }
+        .research-hero h1 {
+          font-size: clamp(3.4rem, 16vw, 5.6rem);
+        }
+        .research-hero__lede {
+          font-size: 1.05rem;
+        }
+        .filter-count {
+          width: 100%;
+          margin-left: 0;
+          margin-top: 4px;
+        }
+        .study__stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .study__stats li:nth-child(2) {
+          border-right: 0;
+        }
+        .study__stats li:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--research-line);
+        }
+        .research-table {
+          font-size: 0.82rem;
+        }
+        .research-table th,
+        .research-table td {
+          padding-right: 9px;
+        }
+        .research-table td:first-child {
+          width: 34%;
+        }
+      }
+    </style>
+  </head>
+  <body data-page="research">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="masthead">
+      <div class="shell masthead__inner">
+        <a class="brand" href="index.html">
+          <span class="brand__mark">MSA</span>
+          <span data-profile="name">Mohd Shariq Ansari</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a data-nav="work" href="works.html">Work</a>
+          <a data-nav="research" href="research.html">Research</a>
+          <a data-nav="atlas" href="visionatlas.html">Vision Atlas</a>
+          <a data-nav="books" href="books.html">Books</a>
+          <a data-nav="archive" href="archive.html">Archive</a>
+          <a data-nav="about" href="about.html">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="research-hero">
+        <div class="research-shell">
+          <p class="eyebrow">Research · Interpretability · 2026</p>
+          <h1>Community<br /><em>discovery.</em></h1>
+          <div class="research-hero__foot">
+            <p class="research-hero__lede">
+              A neuron is a poor unit for a behaviour. These two atlases ask what happens when
+              units are grouped by what they do together — in a dense Qwen model and a routed
+              DeepSeek model — and then try to break the groups with interventions.
+            </p>
+            <p class="research-hero__meta">
+              <b>02 studies</b>
+              Qwen2.5 · DeepSeek-V2-Lite<br />
+              Community structure · causal tests
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="research-index" aria-labelledby="studies-heading">
+        <div class="research-shell">
+          <div class="filterbar" role="group" aria-label="Filter studies by model">
+            <span class="filterbar__label" id="studies-heading">Studies</span>
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">All <span>02</span></button>
+            <button class="filter" type="button" data-filter="qwen" aria-pressed="false">Qwen <span>01</span></button>
+            <button class="filter" type="button" data-filter="deepseek" aria-pressed="false">DeepSeek <span>01</span></button>
+            <span class="filter-count" id="filter-count">Showing both studies</span>
+          </div>
+
+          <article class="study" data-model="qwen">
+            <figure class="study__art" aria-label="Schematic of the Qwen community field: 24 layers of neurons with co-recruitment links">
+              <svg viewBox="0 0 640 480" role="img" aria-hidden="true">
+                <defs>
+                  <pattern id="qwen-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+                    <circle cx="3" cy="3" r="1.25" fill="#2447d8" opacity="0.55" />
+                  </pattern>
+                  <linearGradient id="qwen-fade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity="0.2" />
+                    <stop offset="0.7" stop-color="#ffffff" stop-opacity="0" />
+                    <stop offset="1" stop-color="#eef1ff" stop-opacity="0.9" />
+                  </linearGradient>
+                  <radialGradient id="qwen-glow" cx="0.5" cy="0.5" r="0.5">
+                    <stop offset="0" stop-color="#2447d8" stop-opacity="0.18" />
+                    <stop offset="1" stop-color="#2447d8" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="640" height="480" fill="#eef1ff" />
+                <ellipse cx="206" cy="184" rx="150" ry="120" fill="url(#qwen-glow)" />
+                <ellipse cx="444" cy="314" rx="170" ry="130" fill="url(#qwen-glow)" />
+                <g stroke="#2447d8" stroke-width="1" opacity="0.22">
+                  <path d="M54 54H586M54 72H586M54 90H586M54 108H586M54 126H586M54 144H586M54 162H586M54 180H586M54 198H586M54 216H586M54 234H586M54 252H586M54 270H586M54 288H586M54 306H586M54 324H586M54 342H586M54 360H586M54 378H586M54 396H586M54 414H586M54 432H586M54 450H586" />
+                </g>
+                <rect x="54" y="54" width="532" height="396" fill="url(#qwen-dots)" opacity="0.82" />
+                <g fill="none" stroke="#0d6f66" stroke-width="1.5" opacity="0.68">
+                  <path d="M156 146C214 116 288 142 332 184S402 232 456 204" />
+                  <path d="M142 252C204 224 238 246 276 286S342 348 406 328" />
+                  <path d="M356 316C402 288 470 296 512 338" />
+                  <path d="M112 340C166 312 208 350 248 380" />
+                </g>
+                <g stroke="#0f0f0e" stroke-width="0.8" opacity="0.22">
+                  <path d="M54 54V450M174 54V450M294 54V450M414 54V450M534 54V450M586 54V450" />
+                </g>
+                <g fill="#2447d8">
+                  <circle cx="156" cy="146" r="4.5" />
+                  <circle cx="214" cy="128" r="3.5" />
+                  <circle cx="288" cy="142" r="5" />
+                  <circle cx="332" cy="184" r="4" />
+                  <circle cx="456" cy="204" r="4.5" />
+                  <circle cx="142" cy="252" r="3.2" />
+                  <circle cx="276" cy="286" r="5" />
+                  <circle cx="406" cy="328" r="3.8" />
+                  <circle cx="512" cy="338" r="4.2" />
+                  <circle cx="248" cy="380" r="4.8" />
+                </g>
+                <g fill="#0d6f66">
+                  <circle cx="332" cy="184" r="2.2" />
+                  <circle cx="406" cy="328" r="2.2" />
+                  <circle cx="156" cy="146" r="2.2" />
+                </g>
+                <rect x="54" y="54" width="532" height="396" fill="url(#qwen-fade)" />
+                <g fill="#67635b" font-family="Helvetica Neue, Arial, sans-serif" font-size="9" letter-spacing="1.4">
+                  <text x="54" y="40">L0</text>
+                  <text x="54" y="470">L23</text>
+                  <text x="586" y="40" text-anchor="end">24 LAYERS</text>
+                  <text x="586" y="470" text-anchor="end">4,864 UNITS / LAYER</text>
+                </g>
+              </svg>
+              <figcaption class="study__caption">
+                <span>Schematic · layer field</span>
+                <span>Dots = sampled units · lines = co-recruitment</span>
+              </figcaption>
+            </figure>
+
+            <div class="study__body">
+              <ul class="tags">
+                <li>Qwen2.5 · 0.5B</li>
+                <li>Dense transformer</li>
+                <li>Neuron communities</li>
+              </ul>
+              <h2>A community map of 116,736 neurons</h2>
+              <p class="study__dek">
+                Every MLP neuron in Qwen2.5-0.5B, measured against 963 prompts across 25
+                domains. Co-recruitment is not one graph: it is a graph with a null, a
+                replication test and a causal stage that can say no.
+              </p>
+              <p>
+                Leiden finds 677 communities in the co-recruitment graph; 214 are enriched for a
+                domain. Removing a tested group damages the next-token distribution more than a
+                matched random group, but none is sufficient: keeping only the community inside
+                its layers still costs 97.6% of the layer’s full MLP cost at the median. The
+                atlas reports that failure with its effect sizes, not as a footnote.
+              </p>
+              <ul class="study__stats">
+                <li><strong>116,736</strong><span>neurons mapped</span></li>
+                <li><strong>677</strong><span>communities</span></li>
+                <li><strong>214</strong><span>domain-enriched</span></li>
+                <li><strong>0 / 12</strong><span>sufficient</span></li>
+              </ul>
+              <div class="study__links">
+                <a href="projects/neuron-cartography/">Explore the atlas ↗</a>
+                <a href="projects/neuron-cartography/graph.html">Communities</a>
+                <a href="projects/neuron-cartography/causal.html">Causal tests</a>
+                <a href="projects/neuron-cartography/scale.html">Scale to 3B</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="study study--reverse" data-model="deepseek">
+            <figure class="study__art" aria-label="Schematic of DeepSeek's routing lattice: 26 mixture-of-experts layers by 64 experts, with highlighted shared and routed cells">
+              <svg viewBox="0 0 640 480" role="img" aria-hidden="true">
+                <defs>
+                  <pattern id="ds-grid" width="9.2" height="9.2" patternUnits="userSpaceOnUse">
+                    <rect width="6" height="6" rx="1" fill="#0d6f66" opacity="0.52" />
+                  </pattern>
+                  <linearGradient id="ds-fade" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#f2e8dc" stop-opacity="0" />
+                    <stop offset="0.62" stop-color="#f2e8dc" stop-opacity="0" />
+                    <stop offset="1" stop-color="#f2e8dc" stop-opacity="0.76" />
+                  </linearGradient>
+                  <pattern id="ds-lines" width="58" height="58" patternUnits="userSpaceOnUse">
+                    <path d="M0 0H58V58" fill="none" stroke="#a8422b" stroke-width="0.8" opacity="0.28" />
+                  </pattern>
+                </defs>
+                <rect width="640" height="480" fill="#f2e8dc" />
+                <rect x="44" y="42" width="552" height="396" fill="#fbf7ef" stroke="#d8cbb9" stroke-width="1" />
+                <rect x="44" y="42" width="552" height="396" fill="url(#ds-lines)" />
+                <rect x="44" y="42" width="552" height="396" fill="url(#ds-grid)" opacity="0.86" />
+                <rect x="44" y="42" width="552" height="396" fill="url(#ds-fade)" />
+                <g fill="none" stroke="#a8422b" stroke-width="1.2" opacity="0.58">
+                  <path d="M92 92C172 74 196 118 252 150S350 176 410 136S486 96 548 132" />
+                  <path d="M104 220C170 190 230 218 288 252S390 300 472 270S530 250 566 278" />
+                  <path d="M120 342C196 312 254 338 316 366S414 404 520 372" />
+                </g>
+                <g fill="#a8422b">
+                  <rect x="88" y="88" width="9" height="9" rx="1.5" />
+                  <rect x="252" y="146" width="9" height="9" rx="1.5" />
+                  <rect x="410" y="132" width="9" height="9" rx="1.5" />
+                  <rect x="104" y="216" width="9" height="9" rx="1.5" />
+                  <rect x="288" y="248" width="9" height="9" rx="1.5" />
+                  <rect x="472" y="266" width="9" height="9" rx="1.5" />
+                  <rect x="120" y="338" width="9" height="9" rx="1.5" />
+                  <rect x="316" y="362" width="9" height="9" rx="1.5" />
+                  <rect x="520" y="368" width="9" height="9" rx="1.5" />
+                </g>
+                <g fill="#0d6f66" opacity="0.85">
+                  <rect x="564" y="42" width="32" height="396" fill="#0d6f66" opacity="0.14" />
+                  <rect x="570" y="78" width="20" height="326" fill="#0d6f66" opacity="0.35" />
+                </g>
+                <g fill="#67635b" font-family="Helvetica Neue, Arial, sans-serif" font-size="9" letter-spacing="1.3">
+                  <text x="44" y="30">26 MoE LAYERS</text>
+                  <text x="596" y="30" text-anchor="end">64 EXPERTS</text>
+                  <text x="44" y="464">TOP-6 ROUTING</text>
+                  <text x="596" y="464" text-anchor="end">SHARED EXPERT</text>
+                </g>
+              </svg>
+              <figcaption class="study__caption">
+                <span>Schematic · routing lattice</span>
+                <span>Filled cells = measured reach · rust = highlighted route</span>
+              </figcaption>
+            </figure>
+
+            <div class="study__body">
+              <ul class="tags">
+                <li>DeepSeek-V2-Lite</li>
+                <li>Sparse mixture of experts</li>
+                <li>Routing-aware</li>
+              </ul>
+              <h2>Communities behind a router</h2>
+              <p class="study__dek">
+                A unit can be quiet because it is selective, or because the expert that owns it
+                was never routed. Only about one token in ten reaches a given expert, so a
+                census that ignores routing reports three quarters of the model as unused.
+              </p>
+              <p>
+                The atlas conditions every edge on routing, separates never-routed from
+                routed-but-quiet units, and builds 27 communities of co-active units alongside
+                20 expert groups. Eight communities go to intervention. None clears the
+                sufficiency bar; the map reports the null and the effect sizes that bound it.
+              </p>
+              <ul class="study__stats">
+                <li><strong>2,416,128</strong><span>units mapped</span></li>
+                <li><strong>64</strong><span>experts / layer</span></li>
+                <li><strong>27</strong><span>unit communities</span></li>
+                <li><strong>0 / 8</strong><span>sufficient</span></li>
+              </ul>
+              <div class="study__links">
+                <a href="projects/deepseek-cartography/">Explore the atlas ↗</a>
+                <a href="projects/deepseek-cartography/communities.html">Communities</a>
+                <a href="projects/deepseek-cartography/causal.html">Intervention</a>
+                <a href="projects/deepseek-cartography/method.html">Method</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="method" aria-labelledby="method-heading">
+        <div class="research-shell">
+          <p class="eyebrow">The common method</p>
+          <h2 id="method-heading">A community is a claim that has to survive a null.</h2>
+          <div class="method__grid">
+            <div class="method__item">
+              <span class="method__n">01</span>
+              <h3>Co-recruitment, not wiring</h3>
+              <p>
+                An edge means two units fire on the same prompts more often than their
+                individual loads predict. It is a statistical object, not a claim that one
+                neuron projects to another. The Qwen atlas keeps a neuron’s ten strongest
+                partners; the DeepSeek atlas compares a pair only on prompts where both experts
+                could act.
+              </p>
+            </div>
+            <div class="method__item">
+              <span class="method__n">02</span>
+              <h3>Two nulls before a finding</h3>
+              <p>
+                Groups are compared with random sets of the same size and with shuffled edge
+                weights. Coherence and modularity have to beat both. A partition that looks
+                modular because every unit is moderately connected is not a community.
+              </p>
+            </div>
+            <div class="method__item">
+              <span class="method__n">03</span>
+              <h3>Intervention is the last word</h3>
+              <p>
+                Zero the group, keep only the group, and compare both with frequency-matched
+                controls. A community can replicate, carry a topic, and still fail sufficiency.
+                Both atlases publish that outcome: 0 of 12 in Qwen, 0 of 8 in DeepSeek.
+              </p>
+            </div>
+          </div>
+          <p class="method__note">
+            <strong>The result is not “no communities.”</strong> The result is narrower and more
+            useful: the groups are real, replicable, and locally necessary at the scale they
+            occupy, but a group of 29–45 neurons in a 4,864-unit layer cannot carry the layer’s
+            computation alone. The binding constraint is scale, not the grouping. Both projects
+            keep the failed causal stage visible beside the map that motivated it.
+          </p>
+        </div>
+      </section>
+
+      <section class="comparison" aria-labelledby="comparison-heading">
+        <div class="research-shell">
+          <div class="comparison__head">
+            <h2 id="comparison-heading">The same question, two architectures.</h2>
+            <p class="comparison__note">
+              Dense and routed models need different nulls, different coverage checks and
+              different causal controls. The comparison is the point, not a leaderboard.
+            </p>
+          </div>
+          <table class="research-table">
+            <thead>
+              <tr>
+                <th scope="col">Measurement</th>
+                <th scope="col">Qwen2.5-0.5B</th>
+                <th scope="col">DeepSeek-V2-Lite</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Architecture</td>
+                <td>24 dense MLP layers</td>
+                <td>26 MoE layers · 64 experts · top-6</td>
+              </tr>
+              <tr>
+                <td>Units mapped</td>
+                <td>116,736 neurons</td>
+                <td>2,416,128 routed + shared units</td>
+              </tr>
+              <tr>
+                <td>Graph</td>
+                <td>8,243 topic-associated neurons</td>
+                <td>1,777 routed units · 634 conditioned edges</td>
+              </tr>
+              <tr>
+                <td>Communities</td>
+                <td>677 · 214 domain-enriched</td>
+                <td>27 unit communities · 20 expert groups</td>
+              </tr>
+              <tr>
+                <td>Causal test</td>
+                <td>12 tested · 0 sufficient</td>
+                <td>8 tested · 0 sufficient</td>
+              </tr>
+              <tr>
+                <td>Read</td>
+                <td><a href="projects/neuron-cartography/">Neuron Cartography ↗</a></td>
+                <td><a href="projects/deepseek-cartography/">DeepSeek Cartography ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="research-shell">
+        <footer class="research-foot">
+          <span>Research index · community discovery · 02 studies · 2026</span>
+          <span>
+            <a href="works.html">All work</a> &nbsp;·&nbsp;
+            <a href="index.html">Portfolio</a> &nbsp;·&nbsp;
+            <a href="about.html">About</a>
+          </span>
+          <span>Experiments conducted with Frontier AI.</span>
+        </footer>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter"));
+        var studies = Array.prototype.slice.call(document.querySelectorAll(".study"));
+        var count = document.getElementById("filter-count");
+
+        function apply(filter) {
+          var shown = 0;
+          studies.forEach(function (study) {
+            var match = filter === "all" || study.getAttribute("data-model") === filter;
+            study.hidden = !match;
+            if (match) shown += 1;
+          });
+          buttons.forEach(function (button) {
+            button.setAttribute("aria-pressed", button.getAttribute("data-filter") === filter ? "true" : "false");
+          });
+          if (count) {
+            count.textContent =
+              shown === 0 ? "No studies in this view" :
+              shown === 1 ? "Showing 1 study" :
+              "Showing both studies";
+          }
+        }
+
+        buttons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            apply(button.getAttribute("data-filter"));
+          });
+        });
+      })();
+    </script>
+    <script src="assets/js/site.js"></script>
+  </body>
+</html>

@@ -1,0 +1,84 @@
+<div class="ch-body">
+
+<p class="epigraph">Induction is the cleanest mechanism in a transformer. Watching a dictionary try to recover it is the best calibration for what dictionaries do.</p>
+
+<p>The survey uses induction as a case study twice — once for dictionaries (6.8) and once for circuits (7.4) — because it is the one mechanism where the ground truth is known. This chapter walks the full stack: the behaviour, the circuit, what an SAE sees, what it misses, and what the comparison teaches about feature-level explanation.</p>
+
+<div class="para" id="p17-1">
+  <div class="src">
+    <p class="pn">¶ 17.1 · The behaviour</p>
+    <p class="quote">Induction heads implement in-context learning: after a sequence repeats, the model continues the repetition.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Present <span class="term">[A B C D A B C ?]</span> and the correct next token is <span class="term">D</span>. The rule is: find the previous occurrence of the current token, and copy what followed it. It is a two-step lookup, and it cannot be done by a single attention head in one layer, because the first step must write a positional pointer that the second step reads.</p>
+      <p>That is why depth matters: induction is the canonical example of a computation that requires composition across layers.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In my reproduction (a 2-layer, 4-head, d=64 attention-only model on a copy task), copy accuracy goes from chance at step 50 to 1.0 by step 150, and all four heads in layer 1 develop induction scores above 0.86. The mechanism is not subtle once it exists.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p17-2">
+  <div class="src">
+    <p class="pn">¶ 17.2 · The circuit</p>
+    <p class="quote">Two attention heads cooperate: a previous-token head writes the identity of the preceding token, and an induction head matches it to find the continuation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The previous-token head has a QK circuit that scores position <span class="term">t−1</span> highest for a query at <span class="term">t</span>, and an OV circuit that copies the token identity. The induction head has a QK circuit that matches the <em>current</em> token against the keys written by the previous-token head — so it attends to the position <em>after</em> the previous occurrence — and an OV circuit that copies.</p>
+      <p>Two compositions, both of the form "read a pointer, then use it". The circuit is small enough to draw and specific enough to break.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In the reproduction, ablating the top two induction heads leaves copy accuracy at 0.999, while ablating all four drops it to 0.489. That is redundancy, not failure: the model has four parallel implementations of the same mechanism, and a two-head ablation is absorbed by the survivors.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p17-3">
+  <div class="src">
+    <p class="pn">¶ 17.3 · What a dictionary sees</p>
+    <p class="quote">Case study: induction heads. SAE features recover parts of the mechanism but not the composition.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An SAE trained on the residual stream at the final position will find features for "token repeated earlier in the context", "position is late", "the sequence is a repetition" and so on. Those features predict the behaviour, and some are causal. But the <em>composition</em> — the fact that one head's key is another head's query — is not a feature; it is a relation between two subspaces.</p>
+      <p>A dictionary describes the vocabulary; a circuit describes the grammar. Induction needs both.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the strongest argument for transcoders and CLTs: a transcoder feature can encode "given this pointer, write that token", which is closer to the circuit's node than an SAE feature that merely correlates with repetition.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p17-4">
+  <div class="src">
+    <p class="pn">¶ 17.4 · What the case study teaches</p>
+    <p class="quote">The comparison suggests that features are units of analysis, not complete explanations of the mechanism.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three lessons generalise. <b>Ground truth is a luxury</b>: induction has a behavioural signature, so you can check the mechanism without trusting the dictionary. <b>Redundancy is the norm</b>: a mechanism can be implemented several times, so single-component ablations under-report necessity. <b>Granularity matters</b>: at head level the circuit is two nodes; at feature level it is dozens; the explanation should be at the granularity where the behaviour is predictable.</p>
+      <p>All three recur in every later case study, including the ones where ground truth is unavailable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey places induction in both the dictionary and circuit sections deliberately: it is the hinge between the two halves of the field. A reader who understands this case can read most circuit papers.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box caveat">
+  <span class="blabel">What induction does not teach</span>
+  <p>Induction is a copying mechanism with a crisp input–output rule. Real capabilities — arithmetic, planning, instruction following — involve many mechanisms, long trajectories, and no clean behavioural signature. The case study calibrates the instruments; it does not establish that they scale.</p>
+</div>
+
+<h2><span class="s">17.5</span> Exercises</h2>
+<ol>
+  <li><b>Reproduce the redundancy.</b> Ablate induction heads one at a time, then two, then all. Plot accuracy against the number ablated. Is the curve linear?</li>
+  <li><b>Feature check.</b> Train an SAE on the residual stream and find the features with the highest induction-score correlation. Are any causal under ablation?</li>
+  <li><b>Transcoder check.</b> Repeat with a transcoder. Do its features recover the pointer relation?</li>
+  <li><b>Depth.</b> Train a one-layer model on the same task. Does it learn induction, or a different mechanism?</li>
+</ol>
+
+</div>

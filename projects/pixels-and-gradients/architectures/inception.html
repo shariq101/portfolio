@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inception and the multi-branch block · Pixels & Gradients</title>
+<meta name="description" content="Inception v1 from first principles — every branch counted, every 1×1 reduction justified, factorized convolutions derived, and Inception-v4 / Inception-ResNet explained.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="inception" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link active" href="../architectures/inception.html" aria-current="page"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Architectures · chapter fifteen</div><h1>Inception and the multi-branch block</h1><p class="standfirst">Inception v1 from first principles — every branch counted, every 1×1 reduction justified, factorized convolutions derived, and Inception-v4 / Inception-ResNet explained.</p><div class="chips"><span class="chip part">Part IV · Architectures</span><span class="chip">19 min read</span><span class="chip accent">1 interactive</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>Inception asks a different question from VGG or ResNet. Instead of choosing one kernel size per layer, it runs several in parallel and concatenates the results. The network can then use 1×1, 3×3 and 5×5 features at the same spatial scale, and the concatenation lets the next layer choose among them.</p>
+<p>The design is often described as "multi-scale", but the engineering is more specific: it is a careful channel-budget exercise. Every branch is made cheap enough that the concatenated output fits the same computational budget as a single convolution. This chapter does the arithmetic on the lecture's module, then follows the idea through factorized convolutions and residual connections. The numbers in the tables are exact for the slide's shapes, with biases counted and pooling comparisons reported separately.</p>
+<h2 id="15-1-the-design-problem">15.1 The design problem</h2>
+<p>A standard convolution forces one kernel size per layer. A 3×3 sees a 3×3 neighbourhood; a 5×5 sees a 5×5 neighbourhood. If a dataset contains objects at several scales, no single choice is optimal: the 3×3 may miss large structures, and the 5×5 may waste parameters on fine detail.</p>
+<p>The obvious fix is to widen the layer: use more channels so that different filters can specialize. That raises the parameter count and the MACs quadratically. Inception's fix is different: run several kernel sizes <strong>in parallel</strong> on the same input, give each branch a small channel budget, and concatenate the outputs. The next layer sees a mixture of scales, and the total output width is controlled.</p>
+<p>The constraint is that the concatenation must have a manageable width. If four branches each produce 256 channels, the output is 1024 channels and the next layer pays for all of them. The module must therefore allocate a <strong>channel budget</strong> across branches, not just add branches. That allocation is what the 1×1 convolutions make possible.</p>
+<h2 id="15-2-the-block-on-the-slide-branch-by-branch">15.2 The block on the slide, branch by branch</h2>
+<p>The Inception v1 module on slide 4 takes a $28\times28\times192$ activation and produces $28\times28\times256$. Four branches run in parallel:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Branch</th><th style="text-align:left">Operation</th><th style="text-align:left">Output channels</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left">1×1 conv, 192→64</td><td style="text-align:left">64</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">1×1 conv, 192→96; 3×3 conv, 96→128, P=1</td><td style="text-align:left">128</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">1×1 conv, 192→16; 5×5 conv, 16→32, P=2</td><td style="text-align:left">32</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left">3×3 max pool, S=1, P=1; 1×1 conv, 192→32</td><td style="text-align:left">32</td></tr></tbody></table></div>
+<p>The output channels sum to $64+128+32+32=256$. All branches preserve the 28×28 grid, so the concatenation is valid. The 1×1 convolutions before the 3×3 and 5×5 branches are <strong>dimension reduction</strong>: they shrink the channel count before the expensive spatial operation. The 1×1 after the pool is a <strong>channel control</strong>: max pooling preserves the input depth, so without it the pool branch would contribute 192 channels instead of 32.</p>
+<p>Here is the exact ledger, with biases counted and no batch norm (the original GoogLeNet uses ReLU after each convolution; BN appears in later variants):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Branch</th><th style="text-align:left">Stage</th><th style="text-align:left">Params</th><th style="text-align:left">MACs</th><th style="text-align:left">Branch MACs</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left">1×1 192→64</td><td style="text-align:left">12,352</td><td style="text-align:left">9.68M</td><td style="text-align:left">9.68M</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">1×1 192→96</td><td style="text-align:left">18,528</td><td style="text-align:left">14.53M</td><td style="text-align:left"></td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">3×3 96→128</td><td style="text-align:left">110,720</td><td style="text-align:left">86.80M</td><td style="text-align:left">101.33M</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">1×1 192→16</td><td style="text-align:left">3,088</td><td style="text-align:left">2.42M</td><td style="text-align:left"></td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">5×5 16→32</td><td style="text-align:left">12,832</td><td style="text-align:left">10.06M</td><td style="text-align:left">12.48M</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left">max pool 3×3</td><td style="text-align:left">0</td><td style="text-align:left">1.35M comparisons</td><td style="text-align:left"></td></tr><tr><td style="text-align:left">4</td><td style="text-align:left">1×1 192→32</td><td style="text-align:left">6,176</td><td style="text-align:left">4.84M</td><td style="text-align:left">4.84M</td></tr><tr><td style="text-align:left"><strong>Total</strong></td><td style="text-align:left"></td><td style="text-align:left"><strong>163,696</strong></td><td style="text-align:left"></td><td style="text-align:left"><strong>128.34M</strong></td></tr></tbody></table></div>
+<p>The 3×3 branch dominates: almost 80% of the MACs. The 5×5 branch, which looks expensive, is only 10% of the total because its input has been reduced to 16 channels. This is the point of the design. The branch with the largest kernel is not the branch with the largest bill.</p>
+<p>The module's output is 256 channels. A single 3×3 convolution 192→256 at the same resolution costs</p>
+<div class="eq">$$
+9\cdot192\cdot256\cdot28^2=346.82\text{ M MACs}
+$$</div>
+<p>and 442,624 parameters, so the four-branch module is <strong>cheaper</strong> than a single wide 3×3 layer while producing the same output width: 128.34M versus 346.82M MACs, 163,696 versus 442,624 parameters. The comparison is not branches versus one convolution at equal parameters; it is branches versus a wider single path at equal output channels. At equal output width, splitting the channels across branches and reducing the expensive branches wins.</p>
+<p><strong>The pooling count.</strong> The max pool contributes comparisons, not MACs: $28^2\cdot192\cdot9=1.35$M comparisons. It is cheap relative to the convolutions, but it is not free in latency because it reads and writes the full 192-channel tensor. The 1×1 after it is what keeps the concatenation width at 256.</p>
+<figure class="widget" data-widget="convmath" data-config="{&quot;title&quot;: &quot;The 3×3 stage in the branch, counted&quot;, &quot;hint&quot;: &quot;28×28 · 96→128 · change groups to see the saving&quot;, &quot;H&quot;: 28, &quot;cin&quot;: 96, &quot;cout&quot;: 128, &quot;K&quot;: 3, &quot;S&quot;: 1, &quot;P&quot;: 1, &quot;G&quot;: 1}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The widget counts only the 3×3 stage. The branch's 1×1 reduction (18,528 parameters, 14.53M MACs) is added before it, for 129,248 parameters and 101.33M MACs in the table above.</p>
+<h2 id="15-3-why-the-1-1-reductions-are-there">15.3 Why the 1×1 reductions are there</h2>
+<p>The 1×1 layers are not decoration. They are the solution to a cost inequality. For a $K\times K$ convolution mapping $C_{\text{in}}\to C_{\text{out}}$, inserting a 1×1 bottleneck of width $C_b$ costs</p>
+<div class="eq">$$
+C_{\text{in}}C_b+K^2C_bC_{\text{out}},
+$$</div>
+<p>compared with $K^2C_{\text{in}}C_{\text{out}}$ for the direct convolution. The bottleneck saves when</p>
+<div class="eq">$$
+C_b&lt;\frac{K^2C_{\text{in}}C_{\text{out}}}{C_{\text{in}}+K^2C_{\text{out}}}.
+$$</div>
+<p>The slide's choices sit far inside the saving:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Branch</th><th style="text-align:left">Direct params</th><th style="text-align:left">Reduced params</th><th style="text-align:left">Saving</th><th style="text-align:left">Break-even $C_b$</th></tr></thead><tbody><tr><td style="text-align:left">3×3, 192→128</td><td style="text-align:left">221,184</td><td style="text-align:left">129,024</td><td style="text-align:left">41.7%</td><td style="text-align:left">164.6</td></tr><tr><td style="text-align:left">5×5, 192→32</td><td style="text-align:left">153,600</td><td style="text-align:left">15,872</td><td style="text-align:left">89.7%</td><td style="text-align:left">154.8</td></tr></tbody></table></div>
+<p>The 3×3 branch uses $C_b=96$, below the break-even 164.6. The 5×5 branch uses $C_b=16$, an order of magnitude below the break-even 154.8. That is why the 5×5 branch is so cheap: it is not a 5×5 convolution over 192 channels; it is a 5×5 convolution over 16 channels.</p>
+<p><strong>What the reduction costs.</strong> A 192→16 projection cannot preserve all 192 directions. The 5×5 branch sees only a 16-dimensional summary. Inception assumes that the useful spatial features live in a low-dimensional subspace. That assumption is task-dependent, and it is one reason later architectures use residual connections and wider bottlenecks. The reduction is a bet: it trades representational capacity for compute. The bet pays when the spatial pattern is more important than the fine channel identity, which is often true in the middle of a convolutional network.</p>
+<p><strong>Why not reduce more?</strong> If $C_b$ is too small, the branch becomes a bottleneck that loses information before the spatial convolution. The break-even formula gives an upper bound, not an optimum. The optimum depends on the task and the training budget; Inception's choices were found by ablation, not derived. The formula tells you when a reduction is cheaper; it does not tell you when it is better.</p>
+<p><strong>Why not reduce the 1×1 branch?</strong> The 1×1 branch is already a per-pixel linear map; there is no spatial kernel to amortise. Its cost is $192\cdot64=12,288$ weights, and a reduction would add a layer without saving anything meaningful. The branch exists to provide channel-only features, not to be cheap.</p>
+<h2 id="15-4-why-concatenate-rather-than-add">15.4 Why concatenate rather than add</h2>
+<p>The four branches produce tensors of the same spatial size but different channel counts. Concatenation stacks them along the channel axis:</p>
+<div class="eq">$$
+[\,y_1;y_2;y_3;y_4\,]\in\mathbb{R}^{28\times28\times256}.
+$$</div>
+<p>Addition would require the branches to have the same channel count and would force them into a shared basis. Concatenation preserves each branch's representation and lets the next layer learn which combination is useful. The cost is that the next layer sees 256 channels instead of 64, so its MACs are proportional to 256. The module's channel budget is therefore a budget for the <strong>next</strong> layer as much as for the current one.</p>
+<p>The contrast with ResNet is instructive. A residual block adds $F(x)$ to $x$ because the identity is the signal it wants to preserve; addition is a constraint that makes the identity path free. An Inception module concatenates because it wants to preserve several different features; addition would mix them and lose the distinction. Neither choice is universally better. Addition keeps the width and the cost; concatenation keeps the diversity and pays in width.</p>
+<p><strong>The concatenation cost.</strong> If the next layer is a 3×3 256→256, it costs $9\cdot256\cdot256\cdot28^2=462.4$M MACs. If the module had produced 416 channels because the pool branch was not reduced, the next layer would cost $9\cdot416\cdot256\cdot28^2=751.4$M MACs. The 1×1 after the pool is not a detail; it saves 289M MACs in the next layer alone. This is the kind of arithmetic that architecture diagrams omit.</p>
+<h2 id="15-5-why-the-branches-preserve-resolution">15.5 Why the branches preserve resolution</h2>
+<p>Concatenation requires all branches to have the same $H\times W$. That is why every branch uses stride 1 and padding chosen to preserve the grid: 1×1 with $P=0$, 3×3 with $P=1$, 5×5 with $P=2$, and max pool with $S=1,P=1$. If one branch used stride 2, its output would be 14×14 and the concatenation would fail.</p>
+<p>Downsampling therefore happens in a separate <strong>grid reduction</strong> module, not inside the Inception block. Inception-v3's reduction block runs a stride-2 3×3 convolution and a stride-2 max pool in parallel, concatenates them, and changes the grid from 35×35 to 17×17 (or 17×17 to 8×8). The reduction is explicit, and every branch agrees on the new grid.</p>
+<p>This separation is a design pattern worth copying: <strong>keep the block shape-preserving; put the downsampling in a dedicated transition block.</strong> It makes the shape algebra simple, the residual and concatenation paths compatible, and the stage boundaries visible. ResNet does the same thing with its stage transitions; MobileNetV2 does it with the stride-2 depthwise convolution.</p>
+<p><strong>Padding choices.</strong> The 3×3 branch uses $P=1$ because $(3-1)/2=1$. The 5×5 branch uses $P=2$ because $(5-1)/2=2$. The max pool uses $P=1$ with $S=1$ to preserve the grid; a stride-2 pool would halve it. The 1×1 branches use $P=0$ because a 1×1 kernel has no spatial extent to pad. These are not independent choices; they are the unique paddings that make all four outputs the same size.</p>
+<h2 id="15-6-the-full-network">15.6 The full network</h2>
+<p>Inception v1 (GoogLeNet) is:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>text</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>stem: 7×7/2 conv, max pool, 3×3 conv, max pool
+body: 9 Inception modules, with two auxiliary classifiers
+head: global average pool, dropout, linear classifier</code></pre></div>
+<p>The stem reduces the 224×224 input to 28×28 before the modules. The slide's "22 trainable layers from input to output" treats each composite block as one trainable layer; once the parallel convolutions inside the nine Inception modules are counted separately, the network has about 100 trainable layers overall. The "22 / 100" distinction is a counting convention, not a contradiction. Global average pooling replaces the large fully connected layers of AlexNet and VGG, cutting millions of parameters. The auxiliary classifiers are small heads attached to intermediate modules; they inject gradient during training and are discarded at inference.</p>
+<p>The original GoogLeNet has about 6.8M parameters and 1.5G MACs for a 224×224 input. It won ILSVRC 2014 with a top-5 error of 6.67%, using an ensemble and heavy test-time augmentation. The single-model number is worse; the slide's 6.7% is an ensemble result, and the footnote says so.</p>
+<p><strong>The module sequence.</strong> The nine modules change width and resolution as follows (the numbers are the output channels; all are at 28×28 until the first reduction):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Module</th><th style="text-align:left">Output channels</th><th style="text-align:left">Grid</th></tr></thead><tbody><tr><td style="text-align:left">3a</td><td style="text-align:left">256</td><td style="text-align:left">28×28</td></tr><tr><td style="text-align:left">3b</td><td style="text-align:left">480</td><td style="text-align:left">28×28</td></tr><tr><td style="text-align:left">4a</td><td style="text-align:left">512</td><td style="text-align:left">14×14</td></tr><tr><td style="text-align:left">4b</td><td style="text-align:left">512</td><td style="text-align:left">14×14</td></tr><tr><td style="text-align:left">4c</td><td style="text-align:left">512</td><td style="text-align:left">14×14</td></tr><tr><td style="text-align:left">4d</td><td style="text-align:left">528</td><td style="text-align:left">14×14</td></tr><tr><td style="text-align:left">4e</td><td style="text-align:left">832</td><td style="text-align:left">14×14</td></tr><tr><td style="text-align:left">5a</td><td style="text-align:left">832</td><td style="text-align:left">7×7</td></tr><tr><td style="text-align:left">5b</td><td style="text-align:left">1024</td><td style="text-align:left">7×7</td></tr></tbody></table></div>
+<p>The width grows irregularly because each module's branch allocation was chosen by ablation. This irregularity is one of the criticisms that ResNeXt and RegNet later address: Inception's block is hand-designed, and the channel splits do not follow a simple rule.</p>
+<h2 id="15-7-factorized-convolutions-exactly">15.7 Factorized convolutions, exactly</h2>
+<p>Inception v3 replaces some large kernels with factorized sequences. The arithmetic is simple and worth memorising.</p>
+<p><strong>A 5×5 becomes two 3×3.</strong> A 5×5 kernel has 25 weights per channel pair; two 3×3 kernels have $2\cdot9=18$. The receptive field is the same (5×5), the parameter count falls by 28%, and an extra nonlinearity appears between the two layers. At $C=256$, the saving is $25C^2-18C^2=7C^2=458{,}752$ weights. The MAC saving is the same fraction at the same resolution. The cost is an extra layer, an extra BN, and extra memory traffic.</p>
+<p><strong>A 3×3 becomes 1×3 followed by 3×1.</strong> A 3×3 kernel has 9 weights per channel pair; a 1×3 and a 3×1 have $3+3=6$. The receptive field is still 3×3, and the parameter count falls by 33.3%. At $C=256$, the saving is $3C^2=196{,}608$ weights. The factorization is exact only for separable kernels; for a general 3×3 kernel it is an approximation, but a good inductive bias: many learned filters are approximately separable.</p>
+<p><strong>A 7×7 becomes 1×7 followed by 7×1.</strong> A 7×7 has 49 weights; the asymmetric pair has 14. The saving is 71.4%, and the receptive field is unchanged. This is used in Inception-v3's stem, where a 7×7 convolution would otherwise dominate the early cost.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Original</th><th style="text-align:left">Factorized</th><th style="text-align:left">Weights per channel pair</th><th style="text-align:left">Saving</th><th style="text-align:left">Receptive field</th></tr></thead><tbody><tr><td style="text-align:left">5×5</td><td style="text-align:left">two 3×3</td><td style="text-align:left">25 → 18</td><td style="text-align:left">28.0%</td><td style="text-align:left">5×5</td></tr><tr><td style="text-align:left">3×3</td><td style="text-align:left">1×3 then 3×1</td><td style="text-align:left">9 → 6</td><td style="text-align:left">33.3%</td><td style="text-align:left">3×3</td></tr><tr><td style="text-align:left">7×7</td><td style="text-align:left">1×7 then 7×1</td><td style="text-align:left">49 → 14</td><td style="text-align:left">71.4%</td><td style="text-align:left">7×7</td></tr></tbody></table></div>
+<p><strong>When factorization fails.</strong> The factorization is not exact for an arbitrary kernel. A 3×3 kernel that is not rank-1 cannot be written as the outer product of a 1×3 and a 3×1; the factorized layer can only represent separable filters. The network can learn to approximate a non-separable filter by composing the two layers with a nonlinearity, but the approximation is not free. If the task depends on diagonal edges or checkerboard patterns, the asymmetric factorization may hurt. The empirical result in Inception-v3 is that it usually helps, because the parameter saving and the extra nonlinearity outweigh the loss of expressiveness.</p>
+<p><strong>The factorization is not a free lunch in latency.</strong> Two layers mean two kernel launches and two memory round trips. On a GPU, a single 5×5 convolution may be faster than two 3×3 convolutions even though it has more FLOPs, because the larger kernel has better data reuse. The FLOP saving is real; the latency saving is hardware-dependent. Measure before choosing.</p>
+<h2 id="15-8-inception-v3-and-the-training-recipe">15.8 Inception-v3 and the training recipe</h2>
+<p>Inception-v3 is not just a block change. It is a collection of training and architecture improvements:</p>
+<ul><li><strong>Factorized convolutions</strong> as above, including the 7×7 stem factorization.</li><li><strong>Batch normalisation</strong> in the auxiliary classifiers, which stabilizes training.</li><li><strong>Label smoothing</strong> with $\epsilon=0.1$, which prevents overconfidence.</li><li><strong>RMSProp</strong> with decay 0.9 and $\epsilon=1.0$, rather than SGD with momentum.</li><li><strong>Gradient clipping</strong> at 2.0.</li><li><strong>A polyak average</strong> of the weights for evaluation.</li><li><strong>Grid reduction modules</strong> that use parallel stride-2 convolutions and pooling.</li></ul>
+<p>The architecture has 42 layers and about 23M parameters (depending on the classifier), and it reports 3.5% top-5 error with an ensemble. The exact numbers vary by implementation; the design lesson is that the block and the recipe co-evolved. A new block tested with an old recipe is not a fair test of the block.</p>
+<p><strong>Why label smoothing matters here.</strong> Inception's auxiliary heads and deep supervision make the model prone to overconfident predictions. Label smoothing changes the target from a one-hot vector to $(1-\epsilon)y+\epsilon/K$, which reduces the logit magnitude and improves calibration. It is a small change with a measurable effect, and it is now standard in vision training.</p>
+<h2 id="15-9-inception-v4-and-inception-resnet">15.9 Inception-v4 and Inception-ResNet</h2>
+<p>Inception-v4 is a larger, more uniform Inception-v3 with a more complicated stem. The more interesting change is <strong>Inception-ResNet</strong>: put a residual connection around the Inception module.</p>
+<p>The motivation is the same as ResNet's: very deep stacks of Inception modules become hard to train, and identity shortcuts give gradients a direct path. The Inception-ResNet block keeps the multi-branch structure inside $F(x)$ and adds $x$ to the concatenated output. When the channel count changes, a 1×1 convolution projects the shortcut.</p>
+<p>There are two main residual block shapes in the paper, plus reduction blocks between stages:</p>
+<ul><li><strong>Inception-ResNet-A</strong> at 35×35, for fine-scale features.</li><li><strong>Inception-ResNet-B</strong> at 17×17, for mid-scale features.</li><li><strong>Inception-ResNet-C</strong> at 8×8, for coarse features.</li><li><strong>Reduction-A</strong> changes 35×35 to 17×17; <strong>Reduction-B</strong> changes 17×17 to 8×8.</li></ul>
+<p>The residual version trains faster and reaches slightly better accuracy than Inception-v4 at similar cost. The paper also uses <strong>residual scaling</strong>: the branch output is multiplied by a small constant (0.1–0.3) before the addition, which stabilizes training when the branch is deep. This is a detail that matters: without scaling, the residual stream can grow too large and the network diverges.</p>
+<p><strong>Why residual scaling works.</strong> A residual block computes $y=x+\alpha F(x)$. If $F$ has large variance, the identity path is swamped and the benefit of the shortcut is lost. Scaling $\alpha$ down keeps the branch's contribution small at initialization, so the network starts near the identity and gradually learns to use the branch. This is the same idea as zero-initializing the last BN in a residual block, which is now standard.</p>
+<p><strong>The lesson.</strong> Inception's direct descendants are less common than ResNet's, but its ideas are everywhere: multi-branch blocks reappear in Inception-ResNet, ResNeXt (grouped branches), and the inverted residual; 1×1 dimension reduction is standard in bottlenecks and in every transformer's feed-forward block; factorized convolutions reappear in MobileNet, EfficientNet and ConvNeXt; global average pooling replaced large classifier heads across vision; auxiliary supervision survives in deep supervision and intermediate losses.</p>
+<p>The weakness is also instructive. Inception is hand-designed: the number of branches, the channel splits and the kernel sizes are chosen by ablation. ResNeXt replaces the hand-designed branches with a single grouped convolution and a cardinality hyperparameter; RegNet replaces the whole block with a sampled design space. The field moved from designing blocks to designing the space of blocks.</p>
+<h2 id="15-10-design-recipe-for-a-multi-branch-block">15.10 Design recipe for a multi-branch block</h2>
+<p>If you want to build an Inception-style block for a new problem, follow these steps in order.</p>
+<p><strong>Step 1: choose the output width $C_{\text{out}}$.</strong> This is the width the next layer will consume. It is a budget decision, not a branch decision. In the slide, $C_{\text{out}}=256$.</p>
+<p><strong>Step 2: choose the branch vocabulary.</strong> The slide uses 1×1, 3×3, 5×5 and 3×3 max pool. A smaller budget might use 1×1, 3×3 and pool; a larger one might add a 7×7 or a dilated branch. Each branch should capture a different spatial scale or a different operation.</p>
+<p><strong>Step 3: allocate output channels to branches.</strong> The sum must equal $C_{\text{out}}$. The allocation controls the relative influence of each scale. The slide gives 64, 128, 32, 32: the 3×3 branch gets half the width, the 1×1 branch a quarter, and the 5×5 and pool branches an eighth each.</p>
+<p><strong>Step 4: choose reduction widths for the expensive branches.</strong> Use the break-even inequality as an upper bound, then choose a value well below it. The slide uses 96 for the 3×3 and 16 for the 5×5. The reduction widths are hyperparameters; the inequality tells you when they are cheaper, not when they are optimal.</p>
+<p><strong>Step 5: reduce the pool branch.</strong> A max pool preserves the input depth. If you concatenate it directly, the output width is $C_{\text{in}}$ plus the other branches, not $C_{\text{out}}$. Add a 1×1 after the pool to bring it to its allocated width. The slide reduces 192→32.</p>
+<p><strong>Step 6: make every branch shape-preserving.</strong> Use $P=(K-1)/2$ for odd kernels at stride 1, $P=0$ for 1×1, and $S=1,P=1$ for the pool. If a branch must downsample, move the downsampling to a separate reduction block.</p>
+<p><strong>Step 7: count.</strong> Sum the branch parameters and MACs. Compare with a single convolution at the same output width. If the module is more expensive, the branch allocation or the reductions are wrong.</p>
+<p><strong>Step 8: check the next layer.</strong> The concatenated width is $C_{\text{out}}$. The next layer's MACs are proportional to $C_{\text{out}}$, so a module that saves 10% in its own branches but increases $C_{\text{out}}$ by 20% can be a net loss.</p>
+<p>A worked allocation table for the slide:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Branch</th><th style="text-align:left">Output width</th><th style="text-align:left">Reduction</th><th style="text-align:left">Spatial op</th><th style="text-align:left">Output grid</th></tr></thead><tbody><tr><td style="text-align:left">1×1</td><td style="text-align:left">64</td><td style="text-align:left">—</td><td style="text-align:left">1×1</td><td style="text-align:left">28×28</td></tr><tr><td style="text-align:left">3×3</td><td style="text-align:left">128</td><td style="text-align:left">96</td><td style="text-align:left">3×3, P=1</td><td style="text-align:left">28×28</td></tr><tr><td style="text-align:left">5×5</td><td style="text-align:left">32</td><td style="text-align:left">16</td><td style="text-align:left">5×5, P=2</td><td style="text-align:left">28×28</td></tr><tr><td style="text-align:left">pool</td><td style="text-align:left">32</td><td style="text-align:left">32</td><td style="text-align:left">3×3 max, S=1, P=1</td><td style="text-align:left">28×28</td></tr><tr><td style="text-align:left"><strong>concat</strong></td><td style="text-align:left"><strong>256</strong></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"><strong>28×28</strong></td></tr></tbody></table></div>
+<p>The table is the design. The code is a transcription.</p>
+<h2 id="15-11-code-the-module-in-numpy">15.11 Code: the module in NumPy</h2>
+<p>The following mirrors the slide's shapes. It is a structural sketch, not a trained layer.</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+def inception_v1(x):
+    # x: (28, 28, 192)
+    b1 = conv(x, 1, 64)
+    b2 = conv(conv(x, 1, 96), 3, 128, pad=1)
+    b3 = conv(conv(x, 1, 16), 5, 32, pad=2)
+    b4 = conv(max_pool(x, 3, stride=1, pad=1), 1, 32)
+    return np.concatenate([b1, b2, b3, b4], axis=-1)  # (28, 28, 256)</code></pre></div>
+<p>The order matters: reduce, convolve, concatenate. If you concatenate before reducing, the next layer pays for all 256 channels; if you reduce too aggressively, the branch loses the information it was meant to capture.</p>
+<p>A production block adds BN and ReLU after each convolution, except after the final concatenation where the next block's first BN handles the normalization. The pooling branch has no BN because it has no weights; the 1×1 after it does. The branch order in the concatenation is arbitrary but must be consistent between training and inference; a mismatch silently permutes channels and destroys the learned weights.</p>
+<h2 id="15-12-exercises">15.12 Exercises</h2>
+<p><strong>★ 1.</strong> Verify the module's parameter count in the table. Which branch has the most parameters, and which has the most MACs? Explain why they differ.</p>
+<p><strong>★ 2.</strong> Remove the 1×1 after the pool. Compute the new output width, the next layer's MACs at 256 output channels, and the parameter change. Why is the 1×1 not optional?</p>
+<p><strong>★★ 3.</strong> Replace the 5×5 branch with two 3×3 convolutions. Compute the new parameter count and MACs. Does the receptive field change? Does the module still cost less than a single 3×3 192→256?</p>
+<p><strong>★★ 4.</strong> A 3×3 convolution is factorized into 1×3 and 3×1. Show that the receptive field is the same and the parameter count falls by one third. Construct a kernel for which the factorization is exact, and one for which it is not.</p>
+<p><strong>★★ 5.</strong> Inception v1 uses global average pooling instead of a large FC head. Compute the parameter saving relative to VGG-style classifier heads with two 4096-wide layers.</p>
+<p><strong>★★★ 6.</strong> Design an Inception module for a 14×14 input with a 64-channel budget. Compare its MACs with a single 3×3 convolution at the same output width. Write the branch allocation table first.</p>
+<p><strong>★★★ 7.</strong> Why does Inception-ResNet use a projection shortcut when channels change, while the identity shortcut is preferred otherwise? What does the projection cost at 35×35 with 256→384 channels?</p>
+<p><strong>★★★ 8.</strong> The slide's 5×5 branch uses a 16-channel reduction. Find the break-even reduction width for $K=5,C_{\text{in}}=192,C_{\text{out}}=32$. How much margin does the slide leave? What would you gain or lose by doubling the reduction to 32?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#15-1-the-design-problem">15.1 The design problem</a><a class="toc-h2" href="#15-2-the-block-on-the-slide-branch-by-branch">15.2 The block on the slide, branch by branch</a><a class="toc-h2" href="#15-3-why-the-1-1-reductions-are-there">15.3 Why the 1×1 reductions are there</a><a class="toc-h2" href="#15-4-why-concatenate-rather-than-add">15.4 Why concatenate rather than add</a><a class="toc-h2" href="#15-5-why-the-branches-preserve-resolution">15.5 Why the branches preserve resolution</a><a class="toc-h2" href="#15-6-the-full-network">15.6 The full network</a><a class="toc-h2" href="#15-7-factorized-convolutions-exactly">15.7 Factorized convolutions, exactly</a><a class="toc-h2" href="#15-8-inception-v3-and-the-training-recipe">15.8 Inception-v3 and the training recipe</a><a class="toc-h2" href="#15-9-inception-v4-and-inception-resnet">15.9 Inception-v4 and Inception-ResNet</a><a class="toc-h2" href="#15-10-design-recipe-for-a-multi-branch-block">15.10 Design recipe for a multi-branch block</a><a class="toc-h2" href="#15-11-code-the-module-in-numpy">15.11 Code: the module in NumPy</a><a class="toc-h2" href="#15-12-exercises">15.12 Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../architectures/convolution.html"><span class="pager-dir">← Previous</span><span class="pager-title">The convolution, exactly</span></a>
+        <a class="pager next" href="../architectures/residuals.html"><span class="pager-dir">Next →</span><span class="pager-title">Residuals, bottlenecks and the scaling of depth</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

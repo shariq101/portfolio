@@ -1,0 +1,75 @@
+<div class="ch-body">
+
+<p class="epigraph">Black-box monitoring sees inputs and outputs. It cannot see a plan that was never verbalised, a capability that is being withheld, or a backdoor waiting for a trigger.</p>
+
+<p>This chapter makes the safety case for internals as carefully as possible, then states the conditions under which it fails. The argument is not that internals are better; it is that they are a second channel, and a second channel is valuable precisely because the first is controlled by the thing you are trying to measure.</p>
+
+<div class="para" id="p34-1">
+  <div class="src">
+    <p class="pn">¶ 34.1 · What black-box safety can do</p>
+    <p class="quote">Standard behavioural measures — safety RLHF, red-teaming, adversarial training — are the default and remain essential.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Black-box methods are cheap, scalable, and model-agnostic. They can measure refusal rates, jailbreak susceptibility, sycophancy, and capability on benchmarks. They are the only methods that work through an API, and the only ones that can be run on a model you did not train.</p>
+      <p>Their limitation is structural: they sample a marginal over prompts chosen by the evaluator, and a policy can condition on that choice.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Safety-oriented RLHF trains the model to produce safe outputs on the distribution of prompts in the preference data. It does not remove a conditional policy; it changes the marginal. The sleeper-agent result is the demonstration.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p34-2">
+  <div class="src">
+    <p class="pn">¶ 34.2 · What internals add</p>
+    <p class="quote">Mechanistic methods are most needed for identifying intents hidden from outputs, verifying the absence of a capability, and providing guarantees beyond the evaluated distribution.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three additions. <b>Conditional behaviour</b>: if the trigger is represented in the activations, it is visible without needing to elicit it. <b>Absence</b>: a structural argument about the circuit can rule out a capability that no finite set of prompts can. <b>Beyond the distribution</b>: a mechanism that is understood can, in principle, be reasoned about off-distribution.</p>
+      <p>Each is an existence claim about a channel, not a guarantee that the channel is legible.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p34-3">
+  <div class="src">
+    <p class="pn">¶ 34.3 · The monitoring case</p>
+    <p class="quote">Mechanistic monitoring watches internal features during generation to flag behaviour that the output does not reveal.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A monitor is a classifier on activations, run at each token, whose output can block or flag a generation. Its value depends on sensitivity (does it catch the behaviour?), specificity (does it fire on benign text?), and latency (can it run before the token is emitted?).</p>
+      <p>The hard part is the adversary: a model that knows the monitor exists can, in principle, represent the flagged concept differently. This is the adversarial risk of Chapter 36.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Probe-based backdoor detection at &gt;99% AUROC is the strongest empirical case. It is a detection result, not a removal result, and the gap between them is where the safety case has to be careful.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p34-4">
+  <div class="src">
+    <p class="pn">¶ 34.4 · Why the case is conditional</p>
+    <p class="quote">It is not clear whether current mechanistic approaches are suitable and sufficient for crucial failure modes not well addressed by behavioural methods.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The case depends on four conditions: the relevant variable is represented; the representation is findable by the instrument; the instrument is sensitive enough to detect it; and the adversary cannot re-encode around it. None is established at frontier scale.</p>
+      <p>When a paper claims a safety benefit, the right question is which of the four it demonstrated.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey's answer is that internals are a complement, not a replacement. Chapter 33's empty final row is the honest summary: no method yet supports a threat-model guarantee.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">34.5</span> Exercises</h2>
+<ol>
+  <li><b>Channel comparison.</b> For a hidden-objective model, compare a behavioural detector with a probe. Which catches it, at what cost?</li>
+  <li><b>Absence.</b> Write the strongest structural argument you can that a model lacks a capability. What would break it?</li>
+  <li><b>Monitor latency.</b> Design an activation monitor that runs at inference time and estimate its overhead.</li>
+</ol>
+
+</div>

@@ -1,0 +1,807 @@
+<section class="appendix" id="appA">
+  <p class="kicker">Appendix A</p>
+  <h1>The Mathematics, Written Out</h1>
+  <p class="lede">The derivations the chapters use, at the length they deserve. Nothing here is
+    required for the argument; everything here is required for trusting it.</p>
+
+  <div class="prose">
+    <h2 id="appA1">A.1 · The policy gradient</h2>
+    <p>Let a policy <i>π</i><sub><i>θ</i></sub>(<i>a</i> | <i>s</i>) be a differentiable distribution
+      over actions, and let a trajectory <i>τ</i> = (<i>s</i><sub>0</sub>, <i>a</i><sub>0</sub>,
+      <i>r</i><sub>1</sub>, …, <i>s</i><sub><i>T</i></sub>) have return
+      <i>R</i>(<i>τ</i>) = ∑<sub><i>t</i></sub> <i>r</i><sub><i>t</i>+1</sub>. The objective is
+      <i>J</i>(<i>θ</i>) = 𝔼<sub><i>τ</i>∼<i>π</i><sub><i>θ</i></sub></sub>[<i>R</i>(<i>τ</i>)].</p>
+    <p>Using the identity ∇<i>π</i> = <i>π</i> ∇log <i>π</i>,</p>
+    <span class="eq">∇<sub><i>θ</i></sub><i>J</i> = 𝔼<sub><i>τ</i></sub>[
+      <i>R</i>(<i>τ</i>) ∇<sub><i>θ</i></sub> log <i>p</i><sub><i>θ</i></sub>(<i>τ</i>)].</span>
+    <p>The trajectory probability factorises as
+      <i>p</i><sub><i>θ</i></sub>(<i>τ</i>) = <i>ρ</i>(<i>s</i><sub>0</sub>) ∏<sub><i>t</i></sub>
+      <i>π</i><sub><i>θ</i></sub>(<i>a</i><sub><i>t</i></sub> | <i>s</i><sub><i>t</i></sub>)
+      <i>P</i>(<i>s</i><sub><i>t</i>+1</sub> | <i>s</i><sub><i>t</i></sub>,
+      <i>a</i><sub><i>t</i></sub>). The environment terms do not depend on <i>θ</i>, so</p>
+    <span class="eq">∇<sub><i>θ</i></sub><i>J</i> = 𝔼[
+      <i>R</i>(<i>τ</i>) ∑<sub><i>t</i></sub> ∇<sub><i>θ</i></sub> log
+      <i>π</i><sub><i>θ</i></sub>(<i>a</i><sub><i>t</i></sub> |
+      <i>s</i><sub><i>t</i></sub>)].</span>
+    <p>This is the REINFORCE estimator (Williams, 1992). It is unbiased but noisy: the return varies
+      across trajectories for reasons unrelated to any single action. Subtracting a baseline
+      <i>b</i>(<i>s</i><sub><i>t</i></sub>) that does not depend on the action leaves the expectation
+      unchanged, because 𝔼<sub><i>a</i></sub>[∇log <i>π</i>(<i>a</i>|<i>s</i>)] = 0:</p>
+    <span class="eq">∇<i>J</i> = 𝔼[∑<sub><i>t</i></sub>
+      (<i>R</i> − <i>b</i>(<i>s</i><sub><i>t</i></sub>))
+      ∇log <i>π</i><sub><i>θ</i></sub>(<i>a</i><sub><i>t</i></sub> |
+      <i>s</i><sub><i>t</i></sub>)].</span>
+    <p>The variance-minimising baseline is close to the state value
+      <i>V</i><sup><i>π</i></sup>(<i>s</i>) = 𝔼[<i>R</i> | <i>s</i><sub><i>t</i></sub> = <i>s</i>].
+      With a learned value function this is the actor–critic estimator. The advantage is
+      <i>A</i><sup><i>π</i></sup>(<i>s</i>, <i>a</i>) = <i>Q</i><sup><i>π</i></sup>(<i>s</i>, <i>a</i>)
+      − <i>V</i><sup><i>π</i></sup>(<i>s</i>).</p>
+
+    <h2 id="appA2">A.2 · Why the group baseline is allowed</h2>
+    <p>The s³ estimator replaces the baseline with the mean reward of the <i>G</i> teams sampled for
+      the same problem. Let the teams be <i>g</i> = 1…<i>G</i>, with rewards
+      <i>R</i><sub><i>g</i></sub>. Define</p>
+    <span class="eq"><i>Â</i><sub><i>g</i></sub> =
+      (<i>R</i><sub><i>g</i></sub> − mean(<i>R</i>)) / std(<i>R</i>).</span>
+    <p>Because the baseline is computed from the same sample, it is not strictly independent of
+      <i>R</i><sub><i>g</i></sub>; the estimator is biased by a factor of order 1/<i>G</i>. With
+      <i>G</i> = 8 the bias is small, and the variance reduction is large. The mean subtraction is
+      exact in expectation over the group: ∑<sub><i>g</i></sub> <i>Â</i><sub><i>g</i></sub> = 0, so a
+      group in which every team does equally well contributes no gradient. This is the desired
+      behaviour: if the policy already solves every team or none, the group carries no information
+      about which actions were better.</p>
+    <p>The standard-deviation division is a scale normalisation, not a probability. It makes the
+      advantage comparable across problems whose rewards have different spreads. It also amplifies
+      noise when the group is nearly tied; the usual guard is to add a small constant to the
+      denominator, which the implementation does.</p>
+
+    <h2 id="appA3">A.3 · The cost term, differentiated</h2>
+    <p>The team reward is</p>
+    <span class="eq"><i>R</i> = <i>S</i> · (1 − λ min(1,
+      ∑<sub><i>i</i></sub>|<i>τ</i><sub><i>i</i></sub>| / (<i>N L</i>))),</span>
+    <p>where <i>S</i> ∈ {0, 1} is success, <i>N</i> is the number of agents, <i>L</i> is the
+      per-agent token allowance, and |<i>τ</i><sub><i>i</i></sub>| is the number of tokens agent
+      <i>i</i> generated. On a successful trajectory, the derivative with respect to a token count
+      is −λ<i>S</i>/(<i>N L</i>); each additional token lowers the reward by the same amount,
+      regardless of which agent generated it. On a failed trajectory the derivative is zero: the
+      cost is multiplied by zero. This is why failures do not teach thrift.</p>
+    <p>The min(1, ·) caps the penalty at λ. A team that spends its entire allowance loses exactly
+      λ<i>S</i>; a team that spends twice its allowance loses no more. The cap prevents a runaway
+      penalty from dominating the success signal, and it makes the reward bounded:
+      <i>R</i> ∈ [−λ, 1].</p>
+
+    <h2 id="appA4">A.4 · Aggregation's inbox count</h2>
+    <p>Each of the other <i>N</i>−1 agents may or may not have reported, independently, so an agent's
+      inbox can be in 2<sup><i>N</i>−1</sup> states. If every agent broadcasts once, each of the
+      <i>N</i> agents sends to the other <i>N</i>−1, for <i>N</i>(<i>N</i>−1) deliveries. Each inbox
+      holds <i>N</i>−1 messages. The state space is exponential in <i>N</i>; the delivery count is
+      quadratic. The first is why the task is hard to learn; the second is why it is expensive to
+      run.</p>
+
+    <h2 id="appA5">A.5 · Best-of-N and the matched budget</h2>
+    <p>If each independent attempt succeeds with probability <i>p</i>, the probability that at least
+      one of <i>n</i> attempts succeeds is</p>
+    <span class="eq"><i>P</i><sub>best</sub>(<i>n</i>) = 1 − (1 − <i>p</i>)<sup><i>n</i></sup>.</span>
+    <p>For a team of <i>N</i> agents with per-agent success probability <i>q</i> and independent
+      outcomes, the same formula holds with <i>n</i> = <i>N</i>. The comparison is fair only when the
+      total attempts, tokens, and training trajectories are matched. If a team of <i>N</i> is
+      compared with one solo attempt, the team has <i>N</i> times the compute and the comparison
+      measures the compute, not the coordination.</p>
+    <p>The paper's budget matching gives the solo learner the same number of trajectories per update
+      and the same per-agent allowance. At evaluation, the team's success is compared with best-of-
+      <i>N</i> using the same <i>N</i> attempts. The question is whether the team's per-attempt
+      success exceeds the solo per-attempt success enough to beat the independence
+      curve.</p>
+
+    <h2 id="appA6">A.6 · Overlap of two random searches</h2>
+    <p>Suppose two agents each choose <i>T</i> distinct doors uniformly from <i>D</i>. For a fixed door,
+      the probability that both choose it is (<i>T</i>/<i>D</i>)<sup>2</sup>. By linearity, the
+      expected overlap is</p>
+    <span class="eq">𝔼[|<i>A</i> ∩ <i>B</i>|] = <i>T</i><sup>2</sup> / <i>D</i>.</span>
+    <p>The expected number of distinct doors covered by the pair is 2<i>T</i> − <i>T</i><sup>2</sup>/<i>D</i>.
+      With <i>D</i> = 40 and <i>T</i> = 6, the overlap is 0.9 doors and the union is 11.1. The overlap
+      fraction is 0.9/6 = 15%. If the agents divide the doors instead, the overlap is zero and the
+      union is 12. The difference is small in this toy; it grows with <i>T</i>/<i>D</i> and with the
+      number of agents. The paper's measured overlap difference of −0.19 is a difference in the
+      fraction of repeated rooms, not a difference in raw counts.</p>
+
+    <h2 id="appA7">A.7 · Token efficiency</h2>
+    <p>Define efficiency as success per unit of spend:</p>
+    <span class="eq">eff = <i>SR</i> · <i>N L</i> / <i>T̄</i>,</span>
+    <p>where <i>SR</i> is the solve rate and <i>T̄</i> is the mean number of tokens generated by the
+      team. If the team spends its entire allowance, <i>T̄</i> = <i>N L</i> and eff = <i>SR</i>. If it
+      spends half, eff = 2<i>SR</i>. The metric is linear in success and inverse in spend; it is not a
+      probability and can exceed 1. A team that solves half its problems while spending a quarter of
+      its allowance has eff = 2, which is better than a team that solves everything while spending
+      everything (eff = 1) in the sense that it buys more success per token.</p>
+    <p>The paper reports efficiency per seed and averages. The ratio of two efficiencies is a ratio
+      of ratios and should be read with the same care as any other ratio: a small denominator can
+      make it large.</p>
+
+    <h2 id="appA8">A.8 · The PPO clip, in one paragraph</h2>
+    <p>PPO maximises a clipped surrogate objective. Let <i>r</i><sub><i>t</i></sub>(<i>θ</i>) =
+      <i>π</i><sub><i>θ</i></sub>(<i>a</i><sub><i>t</i></sub>|<i>s</i><sub><i>t</i></sub>) /
+      <i>π</i><sub><i>θ</i><sub>old</sub></sub>(<i>a</i><sub><i>t</i></sub>|<i>s</i><sub><i>t</i></sub>).
+      The objective is 𝔼[min(<i>r</i><sub><i>t</i></sub><i>Â</i><sub><i>t</i></sub>,
+      clip(<i>r</i><sub><i>t</i></sub>, 1−ε, 1+ε)<i>Â</i><sub><i>t</i></sub>)]. The clip removes the
+      incentive to move the policy far outside the region where the old advantages are valid. The
+      paper uses this objective with a small coefficient on the KL penalty and a maximum policy lag
+      of four updates, so that a straggler's stale advantage cannot dominate the gradient.</p>
+
+    <h2 id="appA9">A.9 · Why max-success credit is ambiguous</h2>
+    <p>If the team reward is <i>S</i> = max<sub><i>i</i></sub> <i>S</i><sub><i>i</i></sub>, then a
+      successful team's reward does not reveal which agent's action was necessary. Every token in
+      every agent's trajectory receives the same team advantage. This is the credit-assignment
+      problem in its purest form: the estimator is unbiased for the team objective, but its variance
+      across agents is high, because an agent that did nothing still receives the team's reward. The
+      paper accepts this because the alternative — a per-agent reward — changes the incentive to
+      share. The shared reward is the point, and the cost is variance.</p>
+
+    <div class="aside-box">
+      <span class="label">A note on units</span>
+      <p>Percentages in the book are percentage points unless marked “×”. A change from 28.7% to
+        93.3% is +64.6 percentage points, or ×3.25. The paper reports both; the book tries to say
+        which one it means. When a ratio is quoted, the denominator is named.</p>
+    </div>
+  </div>
+</section>
+
+<section class="appendix" id="appB">
+  <p class="kicker">Appendix B</p>
+  <h1>A Glossary of the Many</h1>
+  <p class="lede">The book's working vocabulary, including the words it uses differently from the
+    paper and the words the paper uses differently from the rest of machine learning.</p>
+
+  <div class="glossary">
+    <div><dt>advantage</dt><dd>The difference between the return of an action and a baseline
+      prediction of the return from that state. Positive means better than expected.</dd></div>
+    <div><dt>agent</dt><dd>Here, one policy instance with its own history and token allowance. Not a
+      person, not a separate model; a copy of the same weights with a private context.</dd></div>
+    <div><dt>aggregation task</dt><dd>The paper's information-pooling task: each agent holds one
+      private number; the team must return all numbers sorted. Success requires every number, so
+      communication is constitutive.</dd></div>
+    <div><dt>autoregressive</dt><dd>Generating one token at a time, each conditioned on the tokens
+      already generated. The reason token counts are a natural unit of cost.</dd></div>
+    <div><dt>baseline</dt><dd>A value subtracted from the return in a policy-gradient estimator to
+      reduce variance without changing the expectation. The group mean is s³'s baseline.</dd></div>
+    <div><dt>best-of-N</dt><dd>Drawing N independent attempts and taking the best. The correct
+      baseline for a swarm only when attempts, tokens, and training are matched.</dd></div>
+    <div><dt>broadcast</dt><dd>A message sent to every teammate. The paper's emergent aggregation
+      protocol is essentially one broadcast per team.</dd></div>
+    <div><dt>claim</dt><dd>In exploration, a message declaring an intention to take a door. Claims
+      coordinate the division of the tree before reports arrive.</dd></div>
+    <div><dt>common knowledge</dt><dd>Information that everyone knows, and knows that everyone
+      knows, and so on. A broadcast can create it; a private note cannot.</dd></div>
+    <div><dt>cooperative MARL</dt><dd>Multi-agent reinforcement learning with a shared objective. The
+      agents may have private observations and private histories; the reward is common.</dd></div>
+    <div><dt>credit assignment</dt><dd>The problem of attributing a team's reward to the actions of
+      individual agents. Shared rewards make it hard; individual rewards make sharing
+      irrational.</dd></div>
+    <div><dt>decentralised exploration</dt><dd>The paper's search task: agents explore private copies
+      of a tree; the first to reach the exit solves it for the team. Communication is optional but
+      valuable.</dd></div>
+    <div><dt>dialogue</dt><dd>In this book, a short exchange between Mira, Echo, and the Keeper. It is
+      an argument in costume, not a transcript of a model.</dd></div>
+    <div><dt>d<sub>z</sub></dt><dd>Paired effect size: the mean paired difference divided by the
+      standard deviation of the differences. A standardised way to say how large a within-seed change
+      is.</dd></div>
+    <div><dt>emergent protocol</dt><dd>A pattern of communication that no one designed and that is
+      selected by the reward. The paper's one-broadcast pattern is the example.</dd></div>
+    <div><dt>episode</dt><dd>One attempt at one problem, from reset to submission or exit. The unit of
+      sampling and of reward.</dd></div>
+    <div><dt>group-relative</dt><dd>Advantages computed within the G attempts sampled for the same
+      problem, rather than against a global value function. The “s” in s³.</dd></div>
+    <div><dt>information aggregation</dt><dd>Combining privately held facts into a joint answer. The
+      paper's first task; the reason silence is fatal.</dd></div>
+    <div><dt>inbox</dt><dd>The messages an agent has received since its last read. Its state space is
+      exponential in the number of teammates.</dd></div>
+    <div><dt>individual reward</dt><dd>A reward paid to an agent for its own success. It aligns the
+      agent with itself, not with the team, and teaches silence when the task requires pooled
+      information.</dd></div>
+    <div><dt>λ (lambda)</dt><dd>The cost coefficient in the team reward. At λ = 0.25, a team that
+      spends its whole allowance loses a quarter of its success reward.</dd></div>
+    <div><dt>L</dt><dd>The per-agent token allowance. Work tokens and the final aggregation allowance
+      are separate in the paper; the book calls the work allowance L unless it says otherwise.</dd></div>
+    <div><dt>max-success</dt><dd>The team reward rule: the team succeeds if any agent submits a
+      correct answer. It makes one good agent enough and complicates credit.</dd></div>
+    <div><dt>message</dt><dd>A tool call of the form message(to, text), where “to” is “all” or a
+      teammate. Messages are delivered as tool results on the recipient's next turn.</dd></div>
+    <div><dt>on-policy</dt><dd>Learning from trajectories generated by the current policy. PPO is
+      on-policy; the paper's asynchronous pipeline tolerates a small policy lag.</dd></div>
+    <div><dt>online SFT</dt><dd>Imitating successful teams sampled from the current policy. The
+      paper's strongest aggregation baseline, and the one that fails to learn the protocol.</dd></div>
+    <div><dt>policy</dt><dd>A distribution over actions conditioned on history. In s³, all agents
+      share one policy; their histories diverge.</dd></div>
+    <div><dt>PPO</dt><dd>Proximal policy optimisation. The clipped policy-gradient method used for
+      the RL updates.</dd></div>
+    <div><dt>report</dt><dd>In exploration, a message describing what an agent found (a dead end, an
+      exit, a door). Reports turn individual discoveries into shared map knowledge.</dd></div>
+    <div><dt>reward</dt><dd>In s³, a team-level scalar that combines success and token cost. Not a
+      per-agent score, except in the individual-reward control.</dd></div>
+    <div><dt>s³</dt><dd>“Simple Scaling of Swarms.” The paper's method: N copies of one policy, a
+      shared team reward, group-relative advantages, and a token cost.</dd></div>
+    <div><dt>swarm</dt><dd>N agents sharing a policy and a reward, with private histories and a
+      message channel. Not a hive mind; a team with a common objective.</dd></div>
+    <div><dt>token efficiency</dt><dd>Solve rate per unit of token spend. Defined in A.7; reported per
+      seed and averaged.</dd></div>
+    <div><dt>turn</dt><dd>One assistant step: a thought, a tool call, or a message. The paper's
+      protocol analysis counts turns and the delay between them.</dd></div>
+  </div>
+</section>
+
+<section class="appendix" id="appC">
+  <p class="kicker">Appendix C</p>
+  <h1>An Annotated Reading List</h1>
+  <p class="lede">What to read next, in the order the book would read it, with a sentence on why.
+    Citations are to the works the book leans on; the paper is the centre, not the whole
+    shelf.</p>
+
+  <div class="prose">
+    <h3>The paper</h3>
+    <p><b>Jha, Faria, Li, Geng, Brahman, Smith, Tsvetkov, Kleiman-Weiner &amp; Jaques.</b>
+      “s³: Simple Scaling of Swarms via Cooperative Multi-agent RL.” arXiv:2611.08615, 2026.
+      <em>The book's subject.</em> Read §3 for the method, §5 for the evidence, Appendix E for the
+      protocol analysis, and §7 for the limits. The abstract is the least useful page.</p>
+
+    <h3>Reinforcement learning, from the ground up</h3>
+    <p><b>Sutton &amp; Barto.</b> <em>Reinforcement Learning: An Introduction</em>, 2nd ed., 2018.
+      <em>The canonical text.</em> Chapters 3–4 for MDPs and dynamic programming; Chapter 13 for
+      policy gradients. The book's Part I is a guided walk through the first four chapters.</p>
+    <p><b>Williams.</b> “Simple Statistical Gradient-Following Algorithms for Connectionist
+      Reinforcement Learning,” 1992. <em>The origin of REINFORCE.</em> Short, readable, and still the
+      clearest derivation of the log-derivative trick.</p>
+    <p><b>Schulman, Wolski, Dhariwal, Radford &amp; Klimov.</b> “Proximal Policy Optimization
+      Algorithms,” 2017. <em>The method behind the clip.</em> Read §3 and the pseudocode; the
+      experiments are less important than the objective.</p>
+    <p><b>Konda &amp; Tsitsiklis.</b> “Actor–Critic Algorithms,” 2000. <em>Why a baseline is
+      allowed.</em> The two-timescale analysis is optional; the estimator is not.</p>
+
+    <h3>Multi-agent RL</h3>
+    <p><b>Foerster, Farquhar, Afouras, Nardelli &amp; Whiteson.</b> “Counterfactual Multi-Agent Policy
+      Gradients,” 2018. <em>Credit assignment with a central critic.</em> The counterfactual baseline
+      is the multi-agent cousin of the advantage.</p>
+    <p><b>Lowe, Wu, Tamar, Harb, Abbeel &amp; Mordatch.</b> “Multi-Agent Actor-Critic for Mixed
+      Cooperative–Competitive Environments,” 2017. <em>Centralised training, decentralised
+      execution.</em> The pattern s³ inherits, minus the critic.</p>
+    <p><b>Rashid, Samvelyan, de Witt, Farquhar, Foerster &amp; Whiteson.</b> “QMIX: Monotonic Value
+      Function Factorisation for Cooperative Multi-Agent RL,” 2018. <em>Value factorisation.</em> A
+      different answer to the same credit problem.</p>
+    <p><b>Yu, Velu, Vinitsky, Gao, Wang, Bayen &amp; Wu.</b> “The Surprising Effectiveness of PPO in
+      Cooperative Multi-Agent Games,” 2022. <em>MAPPO.</em> Evidence that a simple on-policy method
+      is a strong baseline; a useful antidote to complexity.</p>
+
+    <h3>Language-model agents and cooperation</h3>
+    <p><b>Bakhtin et al.</b> “Human-Level Play in the Game of <i>Diplomacy</i> by Combining Language
+      Models with Strategic Reasoning,” 2022. <em>Cicero.</em> A language model that negotiates;
+      the contrast with s³ is instructive: Cicero uses a planner and a dialogue model, not a learned
+      swarm protocol.</p>
+    <p><b>Park et al.</b> “Generative Agents: Interactive Simulacra of Human Behavior,” 2023.
+      <em>Memory, reflection, planning.</em> A single-agent architecture that many swarm papers
+      borrow from.</p>
+    <p><b>Wu et al.</b> “AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation,”
+      2023. <em>Conversation as orchestration.</em> The engineering counterpart to the paper's
+      learned protocol.</p>
+    <p><b>Hong et al.</b> “MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework,”
+      2023. <em>Roles and SOPs.</em> A hand-designed division of labour; compare with the paper's
+      emergent roles.</p>
+    <p><b>Qian et al.</b> “Communicative Agents for Software Development,” 2023. <em>ChatDev.</em> A
+      waterfall of agents; useful for seeing how much structure is usually imposed by hand.</p>
+    <p><b>Zhuge et al.</b> “MindStorm: A Multi-Agent System for Automated Game Generation,” 2023.
+      <em>GPTeam.</em> A concrete multi-agent pipeline with a shared memory.</p>
+    <p><b>Chen et al.</b> “AgentVerse: Facilitating Multi-Agent Collaboration and Exploring Emergent
+      Behaviors,” 2023. <em>Emergence in LLM teams.</em> Closer to the book's questions than most
+      orchestration frameworks.</p>
+    <p><b>Li et al.</b> “CAMEL: Communicative Agents for ‘Mind’ Exploration of Large Language Model
+      Society,” 2023. <em>Role-play as a coordination mechanism.</em> A useful contrast: roles are
+      given, not learned.</p>
+
+    <h3>Reasoning, imitation, and test-time compute</h3>
+    <p><b>Wei et al.</b> “Chain-of-Thought Prompting Elicits Reasoning in Large Language Models,”
+      2022. <em>Why tokens can be reasoning.</em> The book's single-agent chapters assume this
+      without re-deriving it.</p>
+    <p><b>Wang et al.</b> “Self-Consistency Improves Chain of Thought Reasoning in Language Models,”
+      2023. <em>Sampling many paths and voting.</em> The direct ancestor of best-of-N.</p>
+    <p><b>Yao et al.</b> “ReAct: Synergizing Reasoning and Acting in Language Models,” 2023.
+      <em>Thought, action, observation.</em> The loop the paper's agents run inside.</p>
+    <p><b>Shinn et al.</b> “Reflexion: Language Agents with Verbal Reinforcement Learning,” 2023.
+      <em>Learning from failure in context.</em> A non-gradient alternative to the paper's
+      updates.</p>
+    <p><b>Snell, Lee, Xu &amp; Kumar.</b> “Scaling LLM Test-Time Compute Optimally Can Be More
+      Effective than Scaling Model Parameters,” 2024. <em>The economics of more attempts.</em> Read
+      beside the paper's matched-budget comparison.</p>
+    <p><b>Brown et al.</b> “Language Models Are Few-Shot Learners,” 2020. <em>GPT-3.</em> The
+      scaling backdrop; not the method.</p>
+    <p><b>Ouyang et al.</b> “Training Language Models to Follow Instructions with Human Feedback,”
+      2022. <em>InstructGPT.</em> The SFT/RLHF pipeline the paper's baselines simplify.</p>
+    <p><b>Rafailov et al.</b> “Direct Preference Optimization: Your Language Model Is Secretly a
+      Reward Model,” 2023. <em>An alternative to RL.</em> Useful for asking why s³ uses PPO rather
+      than a preference objective.</p>
+
+    <div class="aside-box">
+      <span class="label">A reading order</span>
+      <p>For the shortest path to the paper: Sutton &amp; Barto ch. 13, Williams, Schulman et al.,
+        then the paper §3 and §5, then Appendix E. For the broader field: add Foerster et al., Lowe
+        et al., Bakhtin et al., and the LLM-agent papers. For the critical reader: read the paper's
+        §7 first, then decide whether the results answer the questions it raises.</p>
+    </div>
+  </div>
+</section>
+
+<section class="appendix" id="appD">
+  <p class="kicker">Appendix D</p>
+  <h1>The Laboratory Manual</h1>
+  <p class="lede">Thirty-six exercises, two per laboratory, and the answers to the D exercises. The
+    C exercises have starting points; the J exercises have no answers, by design.</p>
+
+  <div class="prose">
+    <h2>D.1 · The eighteen laboratories</h2>
+
+    <h3>1 · The Dark Room</h3>
+    <p><b>D.</b> Derive the update for a two-armed bandit with known rewards. <b>C.</b> Make the
+      learner's step size decay and compare the regret curves.</p>
+    <h3>2 · The Two-Armed World</h3>
+    <p><b>D.</b> Show that the greedy policy can be optimal in expectation and still be wrong forever.
+      <b>C.</b> Implement UCB and compare it with ε-greedy at the same budget.</p>
+    <h3>3 · The Message</h3>
+    <p><b>D.</b> Prove that a private signal cannot be recovered from a public action unless the action
+      depends on it. <b>C.</b> Build a two-state signalling game and find a pooling equilibrium.</p>
+    <h3>4 · Credit</h3>
+    <p><b>D.</b> Expand the advantage for a two-step episode and show the telescoping. <b>C.</b>
+      Compare a shared reward with a per-agent reward on a team of two.</p>
+    <h3>5 · The Numbers</h3>
+    <p><b>D.</b> Compute the number of possible inbox states for N = 2, 4, 8. <b>C.</b> Simulate a
+      broadcast protocol and count deliveries.</p>
+    <h3>6 · The Wall</h3>
+    <p><b>D.</b> Count the joint-action space for N agents with A actions. <b>C.</b> Show how a
+      factorised policy reduces the count and what it gives up.</p>
+    <h3>7 · Signal</h3>
+    <p><b>D.</b> Derive the cost of a message in the team reward. <b>C.</b> Vary the cost and find the
+      point at which silence becomes optimal.</p>
+    <h3>8 · Blue Eyes</h3>
+    <p><b>D.</b> Prove the induction step in the blue-eyes puzzle. <b>C.</b> Simulate the announcement
+      and count the days to resolution.</p>
+    <h3>9 · Ants</h3>
+    <p><b>D.</b> Write the stigmergy update for a pheromone field. <b>C.</b> Compare a single
+      pheromone trail with a message-passing swarm on the same maze.</p>
+    <h3>10 · The Policy</h3>
+    <p><b>D.</b> Derive the policy gradient for a Gaussian policy. <b>C.</b> Implement REINFORCE on a
+      one-dimensional bandit and measure variance.</p>
+    <h3>11 · Shared</h3>
+    <p><b>D.</b> Show that a shared policy's gradient is the sum of the agents' gradients. <b>C.</b>
+      Compare one shared policy with N independent policies at the same parameter count.</p>
+    <h3>12 · Orchestra</h3>
+    <p><b>D.</b> Derive the asynchronous advantage with a policy lag of k. <b>C.</b> Simulate
+      stale-policy updates and find the lag at which learning destabilises.</p>
+    <h3>13 · The Machine</h3>
+    <p><b>D.</b> Compute the group advantage for rewards [1, 0.5, 0, 1]. <b>C.</b> Vary G and measure
+      the variance of the advantage estimator.</p>
+    <h3>14 · The Sorting Swarm</h3>
+    <p><b>D.</b> Compute the success probability of the silent protocol for N = 3. <b>C.</b> Add a
+      protocol that sends two numbers per message and compare its efficiency.</p>
+    <h3>15 · The Budget Matcher</h3>
+    <p><b>D.</b> Solve for the team size that maximises success in the toy model. <b>C.</b> Add a
+      cost per message and find the new optimum.</p>
+    <h3>16 · The Replication Desk</h3>
+    <p><b>D.</b> Derive the variance of a ratio of two binomial proportions. <b>C.</b> Simulate the
+      ratio at p₂ = 0.02 and p₂ = 0.35 and compare the intervals.</p>
+    <h3>17 · The Protocol Observatory</h3>
+    <p><b>D.</b> Show that the failure shares sum to 100% in each condition. <b>C.</b> Calibrate the
+      model to a new failure table and explain what changes.</p>
+    <h3>18 · Build Your Own Swarm</h3>
+    <p><b>D.</b> Compute the expected overlap of three random searchers. <b>C.</b> Add a lying
+      teammate and measure the cost of a false report.</p>
+
+    <h2>D.2 · Answers to the D exercises</h2>
+    <p><b>1.</b> For a two-armed bandit with rewards <i>r</i><sub>1</sub>, <i>r</i><sub>2</sub>, the
+      greedy update is <i>Q</i><sub><i>a</i></sub> ← <i>Q</i><sub><i>a</i></sub> + α(<i>r</i> −
+      <i>Q</i><sub><i>a</i></sub>); the optimal policy pulls the arm with the larger true mean.</p>
+    <p><b>2.</b> A greedy policy can lock onto an arm whose sample mean is high by chance; the true
+      mean may be lower, but the policy never samples the other arm, so it never corrects. Optimal in
+      expectation, wrong forever with positive probability.</p>
+    <p><b>3.</b> If the action distribution is independent of the private signal, the joint
+      distribution of (signal, action) factorises, so observing the action gives no information about
+      the signal. A receiver cannot recover what the sender's action does not depend on.</p>
+    <p><b>4.</b> For a two-step episode, <i>A</i><sub>1</sub> = <i>r</i><sub>1</sub> + γ<i>r</i><sub>2</sub>
+      + γ<sup>2</sup><i>V</i>(<i>s</i><sub>2</sub>) − <i>V</i>(<i>s</i><sub>1</sub>), and
+      <i>A</i><sub>2</sub> = <i>r</i><sub>2</sub> + γ<i>V</i>(<i>s</i><sub>2</sub>) −
+      <i>V</i>(<i>s</i><sub>1</sub>); the value terms telescope when summed with the correct
+      discounts.</p>
+    <p><b>5.</b> 2<sup>1</sup> = 2, 2<sup>3</sup> = 8, 2<sup>7</sup> = 128.</p>
+    <p><b>6.</b> <i>A</i><sup><i>N</i></sup>; a factorised policy reduces this to <i>N</i> × <i>A</i>
+      but cannot represent joint actions that depend on the combination.</p>
+    <p><b>7.</b> The cost is λ<i>S</i>/(<i>N L</i>) per token on a successful trajectory, zero on a
+      failure. Silence becomes optimal when the expected gain from a message is less than its
+      cost.</p>
+    <p><b>8.</b> If exactly <i>k</i> blue-eyed people exist, each sees <i>k</i>−1 and waits
+      <i>k</i>−1 days; when no one leaves, they infer <i>k</i> and leave on day <i>k</i>. The
+      announcement makes the count common knowledge.</p>
+    <p><b>9.</b> <i>p</i>(<i>x</i>, <i>t</i>+1) = (1−ρ)<i>p</i>(<i>x</i>, <i>t</i>) + ∑<sub><i>y</i>∈<i>N</i>(<i>x</i>)</sub>
+      δ<i>p</i>(<i>y</i>, <i>t</i>) + deposit; pheromone evaporates at ρ and diffuses at δ.</p>
+    <p><b>10.</b> For a Gaussian policy with mean μ<sub>θ</sub>(s) and fixed σ,
+      ∇log π = (a−μ)∇μ/σ<sup>2</sup>; the gradient is the return times this score.</p>
+    <p><b>11.</b> The shared policy's likelihood is the product of the agents' likelihoods, so the
+      score is the sum of the scores; the gradient is the sum of the per-agent
+      gradients.</p>
+    <p><b>12.</b> With lag k, the advantage uses the behaviour policy's return but the current
+      policy's score; the bias grows with k. The paper caps k at 4.</p>
+    <p><b>13.</b> Mean = 0.625; deviations [0.375, −0.125, −0.625, 0.375]; std ≈ 0.414; advantages
+      [0.906, −0.302, −1.510, 0.906].</p>
+    <p><b>14.</b> For N = 3, the silent protocol succeeds only if the two unknown numbers happen to
+      match the missing ones, roughly (1/99)<sup>2</sup> ≈ 0.0001 per agent, and there are three
+      agents; the exact value depends on duplicates.</p>
+    <p><b>15.</b> Maximise 1 − (1 − <i>p</i><sub>team</sub>(<i>n</i>))<sup><i>B</i>/(<i>n</i>(1+<i>m</i>))</sup>
+      over integer <i>n</i>; the optimum is where the marginal gain in team success equals the
+      marginal loss in the number of teams.</p>
+    <p><b>16.</b> Var(<i>X</i>/<i>Y</i>) ≈ (μ<sub><i>X</i></sub><sup>2</sup>/μ<sub><i>Y</i></sub><sup>2</sup>)
+      [Var(<i>X</i>)/μ<sub><i>X</i></sub><sup>2</sup> + Var(<i>Y</i>)/μ<sub><i>Y</i></sub><sup>2</sup>
+      − 2Cov(<i>X</i>,<i>Y</i>)/(μ<sub><i>X</i></sub>μ<sub><i>Y</i></sub>)]; with independent
+      binomials the covariance is zero.</p>
+    <p><b>17.</b> Each row's shares are normalised to sum to 100%; the normalisation is part of the
+      model, not a property of the underlying counts.</p>
+    <p><b>18.</b> For three independent searchers, 𝔼[|<i>A</i>∩<i>B</i>∩<i>C</i>|] =
+      <i>T</i><sup>3</sup>/<i>D</i><sup>2</sup>; the expected union follows by inclusion–exclusion.</p>
+  </div>
+</section>
+
+<section class="appendix" id="appE">
+  <p class="kicker">Appendix E</p>
+  <h1>A Twelve-Week Instructor's Companion</h1>
+  <p class="lede">A seminar in twelve meetings: readings, laboratories, discussion, and written
+    work. It follows the book's order and protects its central rule — the paper arrives only after
+    the tools to doubt it.</p>
+
+  <div class="prose">
+    <h2>E.1 · The shape of the course</h2>
+    <p>This companion assumes twelve ninety-minute meetings and roughly three hours of reading
+      between them. A week pairs one or two chapters with the corresponding laboratories, two
+      discussion questions, a short written exercise, and a problem set. The pace is deliberately
+      uneven: some weeks carry two chapters because the ideas are companions; Chapter 13 gets a
+      week of its own because it is the hinge.</p>
+    <p><b>At a glance.</b> Week 1, Chapters 1–2; Week 2, 3–4; Week 3, 5–6; Week 4, 7–8; Week 5,
+      9–10; Week 6, 11–12; Week 7, 13; Week 8, 14–15; Week 9, 16; Week 10, 17; Week 11, 18;
+      Week 12, capstone studio. The laboratories follow the same order.</p>
+    <p><b>Do not assign the paper in Week 1.</b> Assign §3 in Week 7, §5 in Week 8, the protocol
+      analysis in Week 10, and §7 in Week 11. The book's argument is built to make those sections
+      legible; handing over the paper early turns a set of claims into an authority.</p>
+    <p>Every week has four moves. <b>Read</b> supplies the vocabulary. <b>Manipulate</b> makes the
+      vocabulary answer back. <b>Argue</b> forces the room to say what would count as evidence.
+      <b>Write</b> leaves a trace that can be graded and revised. The instructor's job is not to
+      defend the book. It is to keep the room honest about when a demonstration has become an
+      argument, and when a simulation has become an advertisement.</p>
+
+    <div class="aside-box">
+      <span class="label">The teaching contract</span>
+      <p>No claim is accepted because it is in the book. No laboratory result is accepted because
+        the canvas moved. A result is accepted when the class can state the manipulation, the
+        comparison, the reading, and the limitation in plain language. The book models this
+        contract; the course should enforce it.</p>
+    </div>
+
+    <h2>E.2 · Before the first meeting</h2>
+    <p>Ask every student to read <b>How to read a book that runs</b>, open Lab 1, and bring one
+      written prediction. The prediction can be wrong; it cannot be absent. Do not explain the
+      laboratory first. The first useful moment in the course is the gap between what a student
+      expected and what the canvas did.</p>
+    <p>Put students in pairs, with two roles: <b>driver</b> and <b>recorder</b>. The driver touches
+      the controls; the recorder writes the prediction, the setting, the reading, and one sentence
+      of explanation. Swap after every laboratory. The pairing is not administrative. It prevents
+      the most common failure in a computational seminar, which is a room full of people watching
+      someone else find the answer.</p>
+    <p>If the room has no laptops, teach from Appendix D. Run the protocols on paper, appoint one
+      student as the Keeper to track tokens and messages, and use the same four moves. The
+      laboratories are aids to argument, not the argument. A class that can compute the regret of
+      two arms by hand does not need the animation to understand it.</p>
+    <p>Run each laboratory yourself once before class. Note the first number that surprised you,
+      and do not reveal it. Let the class arrive there. The instructor's preparation is not a
+      script; it is a map of the places where the script will fail.</p>
+
+    <h2>E.3 · The weekly path</h2>
+
+    <h3>Week 1 · A single mind in a dark room</h3>
+    <p><b>Read.</b> Chapters 1–2; Appendix B for <i>policy</i>, <i>regret</i>, and <i>exploration</i>.</p>
+    <p><b>Laboratory.</b> Lab 1, The Dark Room, then Lab 2, The Two-Armed World. Begin with a
+      prediction, not a definition: what will the learner know after ten steps, and what will it
+      merely believe?</p>
+    <p><b>Discuss.</b> What is the difference between a policy and a plan? Why can a greedy agent be
+      confidently wrong forever? Where exactly does the cost of exploration appear in the
+      numbers?</p>
+    <p><b>Write.</b> A one-page laboratory memo with four headings: Prediction, Manipulation,
+      Reading, Explanation. The explanation must name one thing the learner could not know from
+      its own observations.</p>
+    <p><b>Problem set.</b> Do D1 and D2 in Appendix D. Then construct a two-armed bandit with true
+      means 0.4 and 0.6, run a deterministic greedy policy from a misleading first sample, and
+      compute its regret over twenty pulls. State the sample history that produces the lock-in.</p>
+
+    <h3>Week 2 · Private information and the credit problem</h3>
+    <p><b>Read.</b> Chapters 3–4; Appendix A.9 on why max-success credit is ambiguous.</p>
+    <p><b>Laboratory.</b> Lab 3, The Value of a Message, and Lab 4, The Credit Blender. In Lab 3,
+      vary the noise before varying the cost. In Lab 4, vary which agent is paid before varying the
+      team size.</p>
+    <p><b>Discuss.</b> Why can a message be worthless even when it is free? What does a shared reward
+      make visible, and what does it hide? When is a per-agent reward a trap rather than a
+      correction?</p>
+    <p><b>Write.</b> Compute a posterior after one noisy message, then assign credit for a two-step
+      episode. Show the arithmetic, not only the answer. End with the sentence you would put in a
+      caption.</p>
+    <p><b>Problem set.</b> Do D3 and D4. Then design a two-agent reward that pays for truthful
+      messages, and exhibit one lie that still pays under your rule. Explain whether the lie is a
+      bug in the rule or a fact about the task.</p>
+
+    <h3>Week 3 · The second mind and the wall</h3>
+    <p><b>Read.</b> Chapters 5–6; Appendix A.4 on the inbox count.</p>
+    <p><b>Laboratory.</b> Lab 5, The Two-Number Puzzle, and Lab 6, The Wall. Run Lab 5 once with
+      silence and once with a broadcast. In Lab 6, increase the number of agents slowly enough to
+      feel the table stop being a table.</p>
+    <p><b>Discuss.</b> What exactly is lost when agents cannot share observations? Is a joint-action
+      table a theory or a lookup? Why does factorising a policy help, and what does it give up?</p>
+    <p><b>Write.</b> Count the joint-action space for N = 2, 4, and 8. Count the inbox states. Explain
+      the difference between an exponential and a quadratic in one paragraph a policy-maker could
+      read.</p>
+    <p><b>Problem set.</b> Do D5 and D6. Then give a two-agent task whose correct joint action cannot
+      be represented by a factorised policy, and prove the impossibility with a two-line argument.</p>
+
+    <h3>Week 4 · Signals and common knowledge</h3>
+    <p><b>Read.</b> Chapters 7–8; Appendix B for <i>common knowledge</i>, <i>signal</i>, and
+      <i>pooling</i>.</p>
+    <p><b>Laboratory.</b> Lab 7, The Signal Game, and Lab 8, The Island. In Lab 7, change the cost
+      before changing the noise. In Lab 8, predict the night before the announcement and the night
+      after it.</p>
+    <p><b>Discuss.</b> When is a costly signal credible? What does the blue-eyes announcement add
+      that the fact itself did not? Can a broadcast create common knowledge if the broadcast is
+      false?</p>
+    <p><b>Write.</b> Make a two-column page: private knowledge on the left, common knowledge on the
+      right. Then write a short signalling game with one pooling and one separating equilibrium.
+      Mark which equilibrium the receiver can trust, and why.</p>
+    <p><b>Problem set.</b> Do D7 and D8. Then let a truthful message cost <i>c</i> and let success be
+      worth 1. Find the threshold <i>c</i> at which a sender who can change the receiver's action
+      stops speaking, and explain what happens to the pooling equilibrium above it.</p>
+
+    <h3>Week 5 · Roles, stigmergy, and the first machine</h3>
+    <p><b>Read.</b> Chapters 9–10; Appendix A.1 on the policy gradient and A.8 on the PPO clip.</p>
+    <p><b>Laboratory.</b> Lab 9, The Ant's Trail, and Lab 10, The Three-Armed Student. In Lab 9,
+      separate the trail from the agents. In Lab 10, run the same seed with and without a baseline.</p>
+    <p><b>Discuss.</b> Is an emergent role a job description? What does stigmergy remember that an
+      individual agent does not? Why does REINFORCE need a baseline if it is already unbiased?</p>
+    <p><b>Write.</b> Derive the policy gradient for a two-action softmax policy. Then run twenty
+      updates by hand or in code and explain why two runs with the same policy can differ.</p>
+    <p><b>Problem set.</b> Do D9 and D10. Then compare a pheromone trail and a message-passing swarm
+      on the same maze. Define the unit of cost for each and predict which wins when messages are
+      free, and when they are expensive.</p>
+
+    <h3>Week 6 · One gradient, many learners</h3>
+    <p><b>Read.</b> Chapters 11–12; Appendix A.2 on the group baseline and A.8 on policy lag.</p>
+    <p><b>Laboratory.</b> Lab 11, The Shared Prize, and Lab 12, The Async Orchestra. In Lab 11,
+      compare shared and individual reward at the same parameter count. In Lab 12, hold the policy
+      fixed and vary only the lag.</p>
+    <p><b>Discuss.</b> Why share weights rather than train N policies? What breaks when one agent is
+      slow? Is a stale gradient always a bug, or can it be a resource?</p>
+    <p><b>Write.</b> Show that the shared policy's gradient is the sum of the agents' gradients.
+      Then simulate lags 0, 1, and 4 and describe the degradation without calling it “noise” until
+      you have separated bias from variance.</p>
+    <p><b>Problem set.</b> Do D11 and D12. Then propose a maximum policy lag for a system you know,
+      and justify it with a bias–variance argument and one measurable diagnostic. “It converged”
+      is not a justification.</p>
+
+    <h3>Week 7 · s³ in full</h3>
+    <p><b>Read.</b> Chapter 13; the paper's §3; Appendix A.2–A.3. This is the first week the paper
+      itself is required reading.</p>
+    <p><b>Laboratory.</b> Lab 13, The s³ Machine. Change one stage at a time: teams, reward, group
+      advantage, token cost. Do not change two knobs and attribute the result to one.</p>
+    <p><b>Discuss.</b> Which part of s³ is the method and which is engineering? Why is the baseline
+      group-relative rather than a learned value function? What does the cost term make expensive,
+      and what does it leave free? What would count as evidence that the protocol, rather than the
+      extra sampling, produced the gain?</p>
+    <p><b>Write.</b> Compute the group advantages for rewards [1, 0.5, 0, 1]. Then change λ and
+      predict which behaviour becomes cheaper: silence, one broadcast, or repeated reports.</p>
+    <p><b>Problem set.</b> Do D13. Then ablate one of the four stages and predict the failure mode
+      before running anything. Name a diagnostic that would distinguish your predicted failure from
+      a generic training instability.</p>
+
+    <h3>Week 8 · Two tasks, one experiment</h3>
+    <p><b>Read.</b> Chapters 14–15; the paper's §5. Read the task descriptions before the results,
+      and write down what success would have to look like for each task.</p>
+    <p><b>Laboratory.</b> Lab 14, The Sorting Swarm, and Lab 15, The Budget Matcher. In Lab 14,
+      compare the silent protocol with one broadcast. In Lab 15, match the cost before comparing
+      the success rate.</p>
+    <p><b>Discuss.</b> Why does aggregation require communication rather than merely benefit from
+      it? What makes best-of-N the right baseline? Which comparison becomes unfair the moment the
+      budgets differ?</p>
+    <p><b>Write.</b> A one-page budget memo. Given per-attempt success probabilities p and q, compute
+      best-of-N and decide whether the team beats the matched solo baseline. Show the denominator
+      of every ratio.</p>
+    <p><b>Problem set.</b> Do D14 and D15. Let p = 0.2, q = 0.3, and N = 4. Compute best-of-4 and the
+      team's independent success probability. Find the team success rate needed to beat best-of-4,
+      then add a token cost and explain whether the conclusion survives.</p>
+
+    <h3>Week 9 · Reading the numbers</h3>
+    <p><b>Read.</b> Chapter 16; the paper's §5 tables; Appendix A.5–A.7. Bring a calculator and a
+      suspicious disposition.</p>
+    <p><b>Laboratory.</b> Lab 16, The Replication Desk. Vary the small denominator and watch the
+      ratio, not only the success rate. Then repeat with a second seed.</p>
+    <p><b>Discuss.</b> When is a ratio misleading? What does a paired effect size add that a
+      percentage-point difference does not? Why does one seed per condition limit what can be
+      claimed, even when the effect is large?</p>
+    <p><b>Write.</b> Recompute one ratio and one percentage-point change from the paper's counts.
+      Then write a caption that cannot be read as a claim about a different denominator.</p>
+    <p><b>Problem set.</b> Do D16. Then take a reported “25×” and construct a second, honest ratio
+      near 2× from the same counts by changing the denominator. Explain which number you would put
+      in an abstract, and which you would put in a limitations paragraph.</p>
+
+    <h3>Week 10 · What emerges</h3>
+    <p><b>Read.</b> Chapter 17; the paper's protocol analysis; Appendix A.9. Read the transcripts
+      before the taxonomy, and label them yourself.</p>
+    <p><b>Laboratory.</b> Lab 17, The Protocol Observatory. Pick one failure mode and find the
+      smallest change that makes it appear. Then find a change that makes it disappear for the
+      wrong reason.</p>
+    <p><b>Discuss.</b> How can you tell a protocol from a coincidence? What would count as evidence
+      of intent, and does the paper need intent to explain the behaviour? Which failure mode is
+      most damaging when the swarm is deployed rather than studied?</p>
+    <p><b>Write.</b> Annotate one team transcript with two observable features and one failure
+      category. Do not use the agents' stated intentions as evidence; use what they did.</p>
+    <p><b>Problem set.</b> Do D17. Then design a blinded protocol annotation with two coders, a code
+      book, and an agreement statistic. State what result would falsify the claim that a protocol
+      emerged.</p>
+
+    <h3>Week 11 · The edge of the map</h3>
+    <p><b>Read.</b> Chapter 18; the paper's §7; Appendix C for the reading list. Re-read the
+      abstract after the limitations, not before.</p>
+    <p><b>Laboratory.</b> Lab 18, Build Your Own Swarm. Use it as a design studio, not a slot
+      machine. Change the reward, the communication cost, and the team size in separate runs.</p>
+    <p><b>Discuss.</b> Which limitation is fatal and which is repairable? What would a second task
+      family prove that another seed on the same task would not? What is the difference between
+      scaling a swarm and coordinating one?</p>
+    <p><b>Write.</b> A one-page referee report: the strongest claim, the weakest evidence, one
+      experiment that would change your mind, and one sentence you would delete from the abstract.</p>
+    <p><b>Problem set.</b> Do D18. Then write a pre-registration for a replication with five seeds,
+      a held-out task family, a primary metric, a stopping rule, and a stated null. The null cannot
+      be “no difference”; it must be a difference small enough to matter.</p>
+
+    <h3>Week 12 · Capstone studio</h3>
+    <p><b>Read.</b> Revisit the chapter your project depends on, and the paper section that gives
+      your project its foil. No new chapter this week.</p>
+    <p><b>Laboratory.</b> No new laboratory. Students run their own toy system, using Lab 18 as a
+      template and Appendix D as a source of controls. The instructor circulates as a reviewer,
+      not a co-author.</p>
+    <p><b>Discuss.</b> Each project gets eight minutes and two questions: What did you manipulate?
+      What would have made you abandon your claim? The second question is the one that separates a
+      project from a demonstration.</p>
+    <p><b>Write.</b> A six-to-eight-page capstone report: question, toy model, manipulation, at least
+      three seeds, an effect size, a limitation, and one figure whose caption states the comparison.
+      The report may conclude that the effect did not survive. That is a result.</p>
+    <p><b>Problem set.</b> Peer-review two reports with a five-question rubric: Is the question
+      falsifiable? Is the baseline matched? Is the seed count adequate? Is the effect size
+      interpreted? Is the limitation specific? Write one sentence the author could act on.</p>
+
+    <h2>E.4 · Assessment that rewards the right thing</h2>
+    <p>A workable weighting for a twelve-week course is: participation, 10%; laboratory notebook,
+      30%; problem sets, 25%; midterm, 15%; capstone, 20%. The midterm can be replaced by a second
+      essay if the room is more comfortable writing than sitting an examination. The weights matter
+      less than the rule behind them: reward the quality of the comparison, not the size of the
+      number.</p>
+    <ul>
+      <li><b>Laboratory notebook.</b> One entry per week, with Prediction, Manipulation, Reading,
+        Explanation, and Surprise. Drop the two lowest entries. Full credit requires a prediction
+        that could have been wrong and an explanation that names a limitation.</li>
+      <li><b>Problem sets.</b> Six sets, due in the odd weeks. Each set has one derivation, one
+        construction, and one judgment question. The judgment question is graded on the quality of
+        the criterion, not on whether the student likes the method.</li>
+      <li><b>Midterm.</b> Five questions over Chapters 1–12: one derivation, two calculations, one
+        experimental design, and one “what would change your mind?” The last question is worth a
+        quarter of the paper.</li>
+      <li><b>Capstone.</b> Question and falsifiability, 15%; model and manipulation, 20%; evidence
+        and seeds, 25%; interpretation and effect size, 20%; limitations and presentation, 20%.</li>
+    </ul>
+    <p>A notebook entry that says “the swarm did better” earns little. An entry that says “the
+      swarm did better on success but worse on tokens, and the difference disappeared when I matched
+      the best-of-N budget” earns full credit even if the student's prediction was wrong. The course
+      is teaching a habit of comparison. The habit is the assessable object.</p>
+    <p>Do not grade a simulation as if it were the paper's evidence. Grade whether the student can
+      say which claims are simulated, which are reported, and which are still open. The distinction
+      is not a disclaimer at the end of the report; it is part of the result.</p>
+
+    <h2>E.5 · If you have less time</h2>
+    <p><b>Six weeks.</b> Pair the twelve weeks: 1–2, 3–4, 5–6, 7–8, 9–10, 11–12. Keep the
+      laboratories but assign only one per pair; move the second to homework. Drop the midterm and
+      make the capstone 35% of the grade. The compression works because the argument, not the
+      chapter count, is the unit.</p>
+    <p><b>One three-hour workshop.</b> Read Chapter 1 before arrival. In the room: Lab 1 (25
+      minutes), Lab 5 (30), Lab 13 (45), Lab 16 (40), and a closing argument about what would
+      change your mind (25). The workshop does not cover the book. It gives the room one complete
+      arc from a single agent to a matched comparison, which is enough to make the paper's
+      questions intelligible.</p>
+    <p><b>No laptops.</b> Use Appendix D. Run the D exercises as board work; assign the C exercises
+      as small-group problems; use the print protocols for the laboratory periods. Appoint a Keeper
+      to track the token budget and a Scribe to keep the comparison visible. The absence of a
+      canvas is not the absence of a laboratory.</p>
+
+    <h2>E.6 · Instructor's notes on the laboratories</h2>
+    <ul>
+      <li><b>Prediction first.</b> A laboratory without a prediction is a screensaver. Ask for the
+        prediction in writing before anyone touches a control.</li>
+      <li><b>One knob at a time.</b> If two settings changed, the class has learned that something
+        happened, not what caused it.</li>
+      <li><b>Seeds are not decoration.</b> Run at least three when the laboratory permits it. A
+        single run is an anecdote with a colour scheme.</li>
+      <li><b>Do not chase the target number.</b> The laboratories are simplified worlds. The learning
+        target is the relationship between a manipulation and a reading, not the reproduction of a
+        published value.</li>
+      <li><b>Let the contradiction stand.</b> When a result refuses the chapter's promise, write it
+        on the board before explaining it. The explanation is stronger after the room has seen the
+        problem.</li>
+      <li><b>Make the caption the exit ticket.</b> Ask every student to write one sentence that
+        states the comparison, the direction, and the limit. If the sentence needs a paragraph of
+        context, the experiment is not yet understood.</li>
+      <li><b>Protect the quiet students.</b> The driver tends to become the interpreter. Rotate the
+        recorder and ask the recorder to present the reading.</li>
+      <li><b>Name the sim.</b> Say “simulation” when it is a simulation and “paper” when it is the
+        paper. The habit is contagious, and it is the cheapest defence against overclaiming.</li>
+    </ul>
+
+    <div class="aside-box">
+      <span class="label">Five misconceptions to watch for</span>
+      <p><b>1.</b> “Higher reward means better coordination.” Not if the reward pays for tokens or
+        for luck. <b>2.</b> “A shared reward is fair.” It is common, which is not the same thing.
+        <b>3.</b> “A broadcast creates common knowledge.” It creates a public event; common
+        knowledge requires the recipients to know that the others received it. <b>4.</b> “Best-of-N
+        is a baseline for a swarm.” Only at matched attempts, tokens, and training. <b>5.</b> “The
+        protocol emerged, so the agents intended it.” Behaviour can be selected without being
+        understood by the agent that exhibits it.</p>
+    </div>
+
+    <h2>E.7 · A note on the paper's status</h2>
+    <p>The paper is a 2026 preprint, and the book treats it as an argument to be examined rather
+      than a settled result. That is not skepticism for its own sake. It is the same standard the
+      book applies to its own simulations. Teach the students to ask what was trained, what was
+      held fixed, what was measured, and what would have made the authors abandon the claim. Then
+      ask the same questions of the course's capstone projects. The symmetry is the lesson.</p>
+    <p>If the paper changes, the book's structure still holds: one agent, many agents, a learning
+      machine, and evidence. The chapter numbers may age; the questions do not. An instructor who
+      teaches the questions rather than the answers will be able to use this book for longer than
+      the preprint's novelty lasts.</p>
+  </div>
+</section>
+
+<footer class="colophon" id="colophon">
+  <div class="cols">
+    <div>
+      <h3>Many as One</h3>
+      <p>A first-principles book and laboratory on swarms, selves, and cooperative multi-agent
+        reinforcement learning. Built from numbered sources into one HTML page and one PDF. The
+        laboratories are plain JavaScript; the prose is set in Iowan Old Style and Palatino.</p>
+      <p>Written for a reader who wants the paper's argument, not only its abstract.</p>
+    </div>
+    <div>
+      <h3>The paper</h3>
+      <p>Jha, Faria, Li, Geng, Brahman, Smith, Tsvetkov, Kleiman-Weiner &amp; Jaques.
+        “s³: Simple Scaling of Swarms via Cooperative Multi-agent RL.” arXiv:2611.08615, 2026.</p>
+      <p><a href="https://arxiv.org/abs/2611.08615" target="_blank" rel="noopener">arxiv.org/abs/2611.08615 ↗</a></p>
+    </div>
+    <div>
+      <h3>Colophon</h3>
+      <p>Eighteen chapters · eighteen laboratories · five appendices. No account, no server, no
+        tracking. The simulations are simulations; the paper's numbers are the paper's. Where the
+        book is uncertain, it says so.</p>
+      <p>Build: <code>python3 build.py</code>. Print: <code>python3 make_pdf.py</code>.</p>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<script src="assets/cover.js"></script>
+<script src="assets/labs/core.js"></script>
+<script src="assets/labs/part1.js"></script>
+<script src="assets/labs/part2-core.js"></script>
+<script src="assets/labs/part2.js"></script>
+<script src="assets/labs/part3a.js"></script>
+<script src="assets/labs/part3b.js"></script>
+<script src="assets/labs/part3c.js"></script>
+<script src="assets/labs/part3d.js"></script>
+<script src="assets/labs/part3e.js"></script>
+<script src="assets/labs/part4a.js"></script>
+<script src="assets/labs/part4b.js"></script>
+<script src="assets/labs/part4c.js"></script>
+<script src="assets/labs/part4d.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

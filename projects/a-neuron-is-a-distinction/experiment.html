@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The experiment · A Neuron Is a Distinction</title>
+<meta name="description" content="AP-10K photographs, four animal families, two facing directions and the held-out results behind the featured unit.">
+<meta name="theme-color" content="#faf8f1">
+<meta property="og:title" content="The experiment · A Neuron Is a Distinction">
+<meta property="og:description" content="AP-10K photographs, four animal families, two facing directions and the held-out results behind the featured unit.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=real20261111">
+<link rel="stylesheet" href="chapter.css?v=real20261111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6468'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23faf8f1' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23faf8f1'/%3E%3C/svg%3E">
+</head>
+<body data-page="experiment">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="index.html" aria-label="A Neuron Is a Distinction, overview">
+      <span class="wordmark-mark" aria-hidden="true"></span>
+      <span class="wordmark-name">A Neuron Is a Distinction</span>
+      <span class="wordmark-sub">Field notes · chapters</span>
+    </a>
+    <nav class="mast-nav" aria-label="Chapters">
+      <a href="experiment.html" aria-current="page">Experiment</a>
+      <a href="neuron.html">Neuron</a>
+      <a href="circuit.html">Circuit</a>
+      <a href="development.html" class="hide-sm">Development</a>
+      <a href="atlas.html">Atlas</a>
+      <a href="methods.html" class="hide-sm">Methods</a>
+      <a href="https://already-clean.goodfire.com/" target="_blank" rel="noopener" class="ext">Prior essay</a>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+</header>
+
+<main id="main">
+<section class="wrap essay" id="essay">
+  <article class="prose">
+<h1 class="chapter-title" id="experiment"><span class="sec-no">02 · The experiment</span>Real animals, two facing directions</h1>
+
+      <p>The dataset is AP-10K, a benchmark of wild animal photographs with 17 pose keypoints per animal. I kept four families and two directions, crossed as <span class="stat-inline">4 × 2 = 8</span> classes. A left-facing cheetah and a right-facing cheetah differ in body axis; a left-facing wolf and a left-facing bison share the axis but not the family. The images keep their natural coat, background and lighting. Family is carried by parts that do not turn with the animal — spots, mane, stripes, horns — and the direction label is computed from the nose and the visible shoulder and hip keypoints.</p>
+
+      <p>That design matters. If left-facing animals were always a particular family, or always a particular coat colour, a unit could look like a direction detector while actually tracking the shortcut. I filtered to profile-dominant keypoints and kept both directions in every family. The only feature constant across the left-facing variants of all four families is the facing direction; the network has no shortcut to the concept except the concept. Natural backgrounds and poses still vary, which is exactly the noise a real photograph brings.</p>
+
+      <figure class="bleed">
+        <div class="fig-card">
+          <div class="fig-top">
+            <div>
+              <h3 class="fig-title">Four families, two directions, real photographs</h3>
+              <p class="fig-sub">Four held-out AP-10K photographs per class. Hover any tile to inspect its label; click to enlarge.</p>
+            </div>
+            <div class="fig-tools"><span class="chip">held-out split</span><span class="chip accent">real photographs · AP-10K</span></div>
+          </div>
+          <div class="dataset" id="dataset-gallery"></div>
+          <div class="dataset-foot">
+            <span>2,030 train + 513 held-out · 160 × 160 crops · four families × two directions</span>
+            <span class="legend"><span><i class="pos-dot"></i>left-facing</span><span><i class="neg-dot"></i>right-facing</span></span>
+          </div>
+        </div>
+        <figcaption><span class="tag">Dataset</span> The left-facing variants share a body axis; the right-facing variants share its mirror. Family is crossed with direction in the sampled set, and coat, background and lighting vary naturally, so neither species nor colour can substitute for the direction distinction.</figcaption>
+      </figure>
+
+      <p>The model is a ResNet-18 backbone pretrained on ImageNet, followed by a 32-dimensional ReLU unit layer, a 32-dimensional reader layer, and eight logits. It has <span data-fill="params-long">—</span> parameters and was fine-tuned on a Tesla T4. I trained three widths on the same data for the scale comparison later: a narrow 6-unit head, the 32-unit model used throughout, and a 96-unit head. All three use the same seed, optimiser, epoch budget and two-head objective.</p>
+
+      <p>The objective has two heads. One names the eight family × direction classes; the other asks the shared unit layer to report left versus right. The second head is a <em>pressure</em>, not a label on any unit: it makes the distinction linearly available to the rest of the network, then I ask whether a single unit has taken it up. This is a model organism for the question, not an unbiased sample of what a classifier would learn on its own. The scope section says so again, because it matters.</p>
+
+      <div class="methods" style="margin-top:1.4rem">
+        <details>
+          <summary>How the model is wired <span>forward pass</span></summary>
+          <div class="m-body">
+            <p>Input <code>3×160×160</code> → ResNet-18 (ImageNet pretrained) → 512-dimensional pooled features → linear to <code>32</code> ReLU units → linear to <code>32</code> ReLU readers → linear to <code>8</code> logits. The unit layer is the object of study; the reader layer exists so units have downstream neighbours, not just logits.</p>
+            <p>“Activation” below always means the post-ReLU value of a unit on a held-out image. “Top examples” means the highest activations on the 513-image held-out split, not the training set.</p>
+          </div>
+        </details>
+        <details>
+          <summary>What the two scores mean <span>side AUC · family AUC</span></summary>
+          <div class="m-body">
+            <p><b>Side AUC</b> is the area under the ROC curve for separating left- from right-facing instances using one unit's activation, taking the better orientation. <b>Family AUC</b> is the same, one-vs-rest, for the unit's best of the four families. Both are descriptive: a high side AUC says the unit orders the data along that factor, not that the factor is the unit's “true” meaning.</p>
+            <p>Jobs are assigned by a fixed rubric: <code>side</code> if side AUC ≥ 0.80 and family AUC &lt; 0.72; <code>family</code> if the reverse; <code>mixed</code> if both are ≥ 0.72; <code>unclear</code> otherwise. The rubric is a bookkeeping device, not a claim about mechanism.</p>
+          </div>
+        </details>
+      </div>
+  </article>
+</section>
+
+<nav class="chapter-pager" aria-label="Chapter navigation"><a class="pager-link prev" href="index.html"><span>← Previous</span><b>Overview</b></a><a class="pager-link next" href="neuron.html"><span>Next →</span><b>One neuron</b></a></nav>
+</main>
+
+<footer class="page-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">A Neuron Is a Distinction<span>A small, reproducible model organism for mechanistic interpretability.</span></div>
+    <div class="footer-links">
+      <a href="index.html">Overview</a>
+      <a href="experiment.html">The experiment</a>
+      <a href="neuron.html">One neuron</a>
+      <a href="circuit.html">The circuit</a>
+      <a href="development.html">Development</a>
+      <a href="atlas.html">The atlas</a>
+      <a href="methods.html">Methods</a>
+      <a href="https://already-clean.goodfire.com/" target="_blank" rel="noopener">Prior essay ↗</a>
+    </div>
+  </div>
+</footer>
+
+<div class="hovercard" id="hovercard" aria-hidden="true">
+  <div class="hc-top"><span class="hc-title"></span><span class="hc-sub"></span></div>
+  <div class="hc-imgs"></div>
+  <div class="hc-foot"><span></span><span></span></div>
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="Instance inspector">
+  <div class="lb-inner">
+    <div class="lb-media">
+      <button class="lb-close" id="lb-close" type="button" aria-label="Close">×</button>
+      <img id="lb-img" alt="" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%221%22%20height=%221%22/%3E">
+      <div id="lb-heat" class="lb-heat" aria-hidden="true"></div>
+    </div>
+    <div class="lb-body">
+      <span class="lb-kicker">Held-out instance</span>
+      <h2 class="lb-title" id="lb-title">—</h2>
+      <p class="lb-sub" id="lb-sub">—</p>
+      <dl class="lb-stats">
+        <div><dt>Unit activation</dt><dd id="lb-act">—</dd></div>
+        <div><dt>Class</dt><dd id="lb-class">—</dd></div>
+        <div><dt>Facing</dt><dd id="lb-pose">—</dd></div>
+        <div><dt>Family</dt><dd id="lb-cat">—</dd></div>
+      </dl>
+      <p class="lb-note">This is a real AP-10K photograph passed through the trained network. The activation is a measured post-ReLU value, not an estimate.</p>
+      <div class="lb-actions">
+        <button class="filter-chip" id="lb-heat-toggle" type="button" aria-pressed="false">Show attribution</button>
+        <a class="text-link" href="methods.html#methods">How this is measured</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js?v=real20261111f" defer></script>
+</body>
+</html>

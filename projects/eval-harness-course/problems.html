@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem sets — The Measurement Engine</title>
+<meta name="description" content="Six problem sets on evaluation measurement: derivations, debugging, experimental design. Solutions open one week later.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="problems">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Part IV <em>·</em> Practice</p>
+    <h1>Problem sets
+      <span class="sub">Six sets. Derivations you must be able to do on a whiteboard, and designs you must be able to defend.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Sets</dt><dd>6, released weekly from week 2</dd></div>
+      <div><dt>Format</dt><dd>4 problems each; one fully worked</dd></div>
+      <div><dt>Solutions</dt><dd>Open the following week</dd></div>
+      <div><dt>Weight</dt><dd>25% of the course (best 5 of 6)</dd></div>
+    </div>
+
+    <p class="lead">
+      The rule that makes these useful: <strong>solutions are released before the next set is
+      due, not before this one is</strong>. You get a week of productive confusion, then the
+      answer, then the next set builds on it. If you read the solution first you will understand
+      it and learn nothing; the difficulty is the pedagogy.
+    </p>
+
+    <div class="box def">
+      <span class="label">Notation used throughout</span>
+      <p class="small">
+        <em>n</em> items, <em>s<sub>i</sub></em> ∈ {0,1} per-item correctness,
+        <em>p</em> = mean, <em>d<sub>i</sub></em> = <em>s<sub>i</sub></em><sup>A</sup> −
+        <em>s<sub>i</sub></em><sup>B</sup>, <em>m</em> = tokens in an answer,
+        <em>b</em> = bytes, θ = latent ability, <em>a</em>, <em>b</em> = IRT discrimination and
+        difficulty, ρ = intra-cluster correlation, DEFF = design effect.
+      </p>
+    </div>
+
+    <h2>Set 1 · Measurement</h2>
+    <p class="small muted">Released week 2 · solutions week 3</p>
+    <ol>
+      <li><strong>(Easy)</strong> A benchmark reports 71.4% on 1,172 items. Compute the standard error and a Wilson 95% interval. Then compute the interval you would report if 40% of the items were near-duplicates with intra-cluster correlation ρ = 0.2 in clusters of size 4.</li>
+      <li><strong>(Medium)</strong> Decompose the mean squared error of a benchmark score into sampling variance and protocol bias, and state which term each of the paper's eight recommendations attacks.</li>
+      <li><strong>(Medium)</strong> Construct a dataset of three subtasks where micro- and macro-averaging differ by more than 4 points and <em>reverse</em> the ranking of two models.</li>
+      <li><strong>(Design)</strong> You must decide whether model A or B is better for a customer-support task with no existing benchmark. Write the construct definition, three discriminant claims, and the smallest experiment that would change your decision.</li>
+    </ol>
+    <details>
+      <summary>Worked solution · problem 1</summary>
+      <p class="small">
+        SE = √(0.714 × 0.286 / 1172) = √(0.0001743) = 1.32 points, so a normal interval is
+        ±2.59. Wilson is asymmetric and slightly wider on the low side: roughly [0.688, 0.739].
+        Now the clustering: DEFF = 1 + (m−1)ρ = 1 + 3(0.2) = 1.6, so n<sub>eff</sub> = 1172/1.6 =
+        732 and the SE becomes 1.32 × √1.6 = 1.67 points. The interval widens by 27%. Note the
+        direction of the error: ignoring clustering always makes you <em>too confident</em>, which
+        is why it survives peer review — nobody is punished for a narrow interval.
+      </p>
+    </details>
+
+    <h2>Set 2 · Tokens and likelihood</h2>
+    <p class="small muted">Released week 3 · solutions week 4</p>
+    <ol>
+      <li><strong>(Easy)</strong> Derive the relation between token perplexity and bits per byte, and show that a model with 4.2 bytes/token at BPB = 0.72 has a lower perplexity than a model with 3.1 bytes/token at BPB = 0.68. Which is the better language model?</li>
+      <li><strong>(Medium)</strong> A continuation has log-probabilities −0.4, −0.9, −1.1 over three tokens and occupies 9 bytes. Compute the raw sum, per-token NLL, and bits/byte. Then compute how the raw sum changes if the tokenizer splits the first token into two, keeping the string identical.</li>
+      <li><strong>(Hard)</strong> Prove or disprove: for byte-level BPE, <code>encode(a+b) = encode(a) + encode(b)</code> whenever <em>b</em> begins with a space.</li>
+      <li><strong>(Debug)</strong> Your harness scores 3.1 points higher than a colleague's on the same model and task. The token counts per item differ by a constant 1. Give three distinct causes and the one-line test that distinguishes each.</li>
+    </ol>
+    <details>
+      <summary>Worked solution · problem 1</summary>
+      <p class="small">
+        ppl = 2<sup>(B/N)·BPB</sup>. Model 1: 2<sup>4.2 × 0.72</sup> = 2<sup>3.024</sup> = 8.13.
+        Model 2: 2<sup>3.1 × 0.68</sup> = 2<sup>2.108</sup> = 4.31. The second has lower perplexity,
+        but the <em>first</em> is the better language model, because BPB is the tokenizer-independent
+        quantity and 0.68 &lt; 0.72 is worse. This is the trap in one line: perplexity ranks
+        tokenizers as much as models.
+      </p>
+    </details>
+
+    <h2>Set 3 · Scoring rules</h2>
+    <p class="small muted">Released week 4 · solutions week 5</p>
+    <ol>
+      <li><strong>(Medium)</strong> The correct answer has <em>m</em> tokens with mean per-token log-probability μ; each of three distractors has one token with log-probability ν. Derive the condition on μ, ν, m under which raw-sum scoring picks a distractor. Give the numeric condition for m = 3, ν = −1.2.</li>
+      <li><strong>(Medium)</strong> Show that PMI scoring is invariant to adding a constant to all candidate log-probabilities, and that raw-sum scoring is not. Why does this matter for a model with a strong token prior?</li>
+      <li><strong>(Hard)</strong> A generative benchmark reports accuracy 61% and parse rate 88%. Model B reports 58% and 94%. Construct the 2×2 table of outcomes and compute the accuracy conditional on successful parse for both. State the range of assumptions under which each model is “better”.</li>
+      <li><strong>(Design)</strong> Design a scoring rule that is invariant to both answer length and answer frequency, and explain what it gives up.</li>
+    </ol>
+    <details>
+      <summary>Worked solution · problem 1</summary>
+      <p class="small">
+        Raw sum for the truth is mμ; for a distractor it is ν. A distractor wins when ν &gt; mμ,
+        i.e. μ &lt; ν/m. With m = 3 and ν = −1.2 the threshold is μ &lt; −0.40: if the correct
+        answer's tokens average worse than −0.40 nats, the one-token distractor wins. Since typical
+        conditional log-probs for content words are around −1 to −3, this is not an edge case — it
+        is the default. That is the entire argument for length normalisation, and it also shows why
+        normalisation over-corrects when length <em>is</em> informative.
+      </p>
+    </details>
+
+    <h2>Set 4 · Inference</h2>
+    <p class="small muted">Released week 5 · solutions week 6</p>
+    <ol>
+      <li><strong>(Easy)</strong> On 1,000 items, both models are correct on 560, A only on 70, B only on 40. Compute both accuracies, the paired standard error, the unpaired standard error, the paired 95% interval, and the McNemar p-value. Comment on the ratio of the two SEs.</li>
+      <li><strong>(Medium)</strong> Derive Var(<em>d</em>) in terms of the discordant probabilities p<sub>01</sub>, p<sub>10</sub>. Show that the paired SE is smaller than the unpaired SE exactly when the models' correctness is positively correlated.</li>
+      <li><strong>(Medium)</strong> You test 12 models against a baseline on 5 benchmarks. Using Bonferroni and Benjamini–Hochberg at α = 0.05, how many of the 60 comparisons can you reject at p = 0.01? At p = 0.002?</li>
+      <li><strong>(Design)</strong> Design a stopping rule for an evaluation that preserves the validity of the reported interval when you are allowed to stop early if the result is decisive. Why is the naive rule (“stop when p &lt; 0.05”) invalid?</li>
+    </ol>
+    <details>
+      <summary>Worked solution · problem 1</summary>
+      <p class="small">
+        acc<sub>A</sub> = 630/1000 = 63.0%, acc<sub>B</sub> = 600/1000 = 60.0%, d = 3.0 points.
+        Per-item variance of d: E[d²] − (E d)² = (70+40)/1000 − 0.0009 = 0.1091, so
+        SE<sub>paired</sub> = √(0.1091/1000) = 1.04 points, interval [0.95, 5.05].
+        Unpaired: √(0.63·0.37/1000 + 0.60·0.40/1000) = 2.18 points — 2.1× wider. McNemar uses the
+        110 discordant pairs: under symmetry, 70 ~ Binomial(110, 0.5), two-sided p ≈ 0.006. The
+        ratio is the whole lesson: the paired design did not collect more data, it removed the
+        variance the two models share.
+      </p>
+    </details>
+
+    <h2>Set 5 · The paper</h2>
+    <p class="small muted">Released week 8 · solutions week 9</p>
+    <ol>
+      <li><strong>(Easy)</strong> State the Key Problem in two sentences and give one example where it is solved by fiat (multiple choice) and one where it is not (open-ended summarisation).</li>
+      <li><strong>(Medium)</strong> Reconstruct the argument that Table 1's confidence intervals are the wrong intervals for comparing models. What would you compute instead, and what would change in the table's interpretation?</li>
+      <li><strong>(Hard)</strong> The paper disclaims construct validity. Write the strongest argument that this disclaimer cannot be honoured in practice, and the strongest rebuttal.</li>
+      <li><strong>(Review)</strong> Write the three major concerns you would raise as a reviewer, each with a specific fix that fits in a four-page revision.</li>
+    </ol>
+    <details>
+      <summary>Worked solution · problem 2</summary>
+      <p class="small">
+        Each cell's interval is a marginal SE on one model's accuracy: ±2.8 on ARC, ±0.8 on MMLU.
+        A comparison of two models on the same items has variance Var(d) = Var(A) + Var(B) −
+        2Cov(A,B), and the covariance is large because both models are right on most items. The
+        correct procedure is a paired bootstrap on the difference, or McNemar. The interpretation
+        changes in both directions: some apparent gaps become <em>more</em> decisive (Mistral vs
+        Falcon on ARC) and some pairs that look separated by non-overlapping intervals turn out to
+        be indistinguishable once you account for the fact that the same items drove both numbers.
+      </p>
+    </details>
+
+    <h2>Set 6 · Frontier</h2>
+    <p class="small muted">Released week 12 · solutions in the capstone seminar</p>
+    <ol>
+      <li><strong>(Medium)</strong> Derive the unbiased pass@k estimator and show that pass@k → 1 as k → n. Explain why pass@k is not a capability measure.</li>
+      <li><strong>(Medium)</strong> Two judges score 200 model outputs. Judge 1 agrees with humans 82% of the time; judge 2, 78%. Compute chance-corrected agreement for both given a 60/40 human label split, and explain why raw agreement can rank the judges backwards.</li>
+      <li><strong>(Hard)</strong> A model passes 71% of code tasks with an editable verifier and 44% with an immutable one. Decompose the 27-point gap into reward hacking, test-overfitting, and noise, and design the experiment that separates them.</li>
+      <li><strong>(Design)</strong> Design an agentic evaluation whose score is invariant to the sampling budget. If you conclude it is impossible, prove the impossibility for a reasonable class of metrics and propose the least-gameable alternative.</li>
+    </ol>
+    <details>
+      <summary>Worked solution · problem 1</summary>
+      <p class="small">
+        Draw <em>n</em> samples, <em>c</em> correct. The probability that <em>k</em> samples drawn
+        without replacement are all wrong is C(n−c, k)/C(n, k), so
+        pass@k = 1 − C(n−c,k)/C(n,k). As k → n the numerator vanishes, so pass@k → 1 whenever
+        c ≥ 1 — the metric reports the existence of a success, not its rate. For deployment, the
+        relevant quantity is pass@1 under the production sampling policy, and the gap between
+        pass@1 and pass@k is a measure of <em>diversity</em>, which is a property of the sampler as
+        much as the model.
+      </p>
+    </details>
+
+    <div class="box watch">
+      <span class="label">How these are graded</span>
+      <p class="small">
+        Derivations are graded on the setup, not the algebra: if you write the estimator and the
+        assumptions, a slip in arithmetic costs almost nothing. Designs are graded on whether the
+        experiment could actually change a decision — a design that would produce another
+        ambiguous number scores zero however sophisticated it is.
+      </p>
+    </div>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Problem sets · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

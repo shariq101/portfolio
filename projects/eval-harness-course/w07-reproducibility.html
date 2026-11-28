@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 7 · Reproducibility engineering — The Measurement Engine</title>
+<meta name="description" content="Nondeterminism, pinning, request hashing, per-sample logs, eval cards, deprecation, and a delta-debugging protocol for mismatched tables.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w07">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 07 <em>·</em> Part I · The Engine</p>
+    <h1>Reproducibility engineering
+      <span class="sub">“We ran the same script” is not reproducibility. Reproducibility is when a stranger can recompute your table from artefacts you published.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Paper §2.3, §3, §4.2; Pineau et al. (2021)</dd></div>
+      <div><dt>Lab</dt><dd>Reproduce a published table</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 8</dd></div>
+      <div><dt>Deliverable</dt><dd>An eval card</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 6</span>
+      <p class="small"><strong>1.</strong> “Model A outperforms B by 1.2 points (paired bootstrap 95% CI [0.4, 2.0], McNemar p = .003).” Overlap of marginal intervals is irrelevant because each marginal interval contains the sampling noise <em>shared</em> by both models; the paired contrast removes it. <strong>2.</strong> Macro weights each subtask equally regardless of size, so a task with 100 items and one with 3,000 contribute equally; if the small task is harder for model A, macro lowers A's score below B even when A wins the pooled count. Construct: task X (n=50, A=0.5, B=0.7), task Y (n=5,000, A=0.8, B=0.78); micro favours A (0.797 vs 0.779), macro favours B (0.64 vs 0.74). <strong>3.</strong> Paired design first (largest variance reduction per unit compute), then more items, then prompt sweeps — because prompt averaging reduces protocol variance but not sampling variance, and the decision here is sampling-limited.</p>
+    </div>
+
+    <p class="lead">
+      The paper's Section 2.3 is a taxonomy of why evaluation is hard in practice, and its
+      Section 3 turns that taxonomy into engineering. This week we do the engineering. The standard
+      is concrete: given your repository and your published artefacts, a competent stranger should
+      be able to recompute your numbers without asking you a single question.
+    </p>
+
+    <h2>Three words that are not synonyms</h2>
+    <dl class="kv">
+      <dt>Repeatability</dt><dd>Same team, same setup, same result. The weakest standard.</dd>
+      <dt>Reproducibility</dt><dd>Different team, same artefacts and protocol, same result. The standard this course holds you to.</dd>
+      <dt>Replicability</dt><dd>Different team, different data collection, same scientific conclusion. The strongest, and mostly out of reach for a single benchmark.</dd>
+    </dl>
+    <p>
+      Most papers claiming reproducibility deliver repeatability. That is not a criticism of the
+      authors so much as a description of what a results table usually omits: the exact rendered
+      prompt, the resolved few-shot indices, the tokenizer revision, the parser, and the per-item
+      scores. Each omission moves the result from “reproducible” to “trust me”.
+    </p>
+
+    <h2>A taxonomy of nondeterminism</h2>
+    <p>
+      Before you can control nondeterminism you have to name it. The table below is the checklist I
+      use when a table will not reproduce; work down it in order.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Layer</th><th>Source</th><th>Typical size</th><th>Detection</th><th>Control</th></tr></thead>
+        <tbody>
+          <tr><td>Data</td><td>Dataset revision changed upstream; split renamed; a row was edited</td><td>0 – 5 pts</td><td>Hash the dataset fingerprint; diff row counts and a sample of 20 rows</td><td>Pin the dataset commit; vendor a copy</td></tr>
+          <tr><td>Template</td><td>Whitespace, field choice, chat template, special tokens</td><td>1 – 20 pts</td><td>Hash the rendered string, not the template file</td><td>Store rendered prompt per item</td></tr>
+          <tr><td>Tokenisation</td><td>Tokenizer revision, normalisation form, leading space</td><td>0.5 – 3 pts</td><td>Conformance fixture (Week 2)</td><td>Pin tokenizer revision; assert ids</td></tr>
+          <tr><td>Numerics</td><td>Kernel selection, batching, dtype, device</td><td>1e-4 – 1e-2 in logprob; occasionally an argmax flip</td><td>Run the same 50 items twice with different batch sizes</td><td>Fixed batch size; log the diff; treat near-ties as ties</td></tr>
+          <tr><td>Sampling</td><td>Temperature, top-p, seed, max tokens</td><td>Unbounded</td><td>Rerun with the same seed</td><td>Record all decoding parameters; greedy for scored metrics</td></tr>
+          <tr><td>Service</td><td>Provider updates a model behind a stable name; hidden system prompt; safety filter</td><td>0 – 10 pts</td><td>Periodically re-run a fixed canary set</td><td>Snapshot outputs; record model version string; never assume stability</td></tr>
+          <tr><td>Harness</td><td>Metric implementation, aggregation, dedup, filter chain</td><td>0.5 – 5 pts</td><td>Re-score from logs with an independent implementation</td><td>Pin the harness commit; publish the version in the table</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      The service row deserves its own paragraph, because the paper gives it one. Section 2.3.3
+      notes that API models are “quickly deprecated and no longer accessible, rendering slews of
+      work no longer reproducible”, and points out that OpenAI's <code>code-davinci-002</code> was
+      deprecated in January 2024, “making at minimum hundreds of research studies irreproducible”.
+      This is not a bug in anyone's harness. It is a structural property of evaluating systems you
+      do not control — and the only defence is to treat the <em>outputs</em> as the artefact.
+    </p>
+
+    <div class="box def">
+      <span class="label">Principle · outputs are the primary artefact</span>
+      <p>
+        A results table is a summary. The scientific object is the set of per-item records: what
+        was sent, what came back, what the parser extracted, what the metric computed. If you
+        publish the records, anyone can recompute your table, re-analyse it with a better
+        statistic, or audit your parser — even after the model is gone. If you publish only the
+        table, your work expires when the endpoint does.
+      </p>
+    </div>
+
+    <h2>The cache key is the specification</h2>
+    <p>
+      If you write down what a cached result depends on, you have written the specification of
+      your experiment. Aim for a key that would invalidate on every change that could move the
+      number:
+    </p>
+    <pre><code><span class="k">def</span> cache_key(task, item, model) -&gt; <span class="k">str</span>:
+    h = hashlib.sha256()
+    <span class="k">for</span> part <span class="k">in</span> [
+        task.name, task.version,
+        model.repo_id, model.revision,        <span class="c"># e.g. a commit hash</span>
+        model.tokenizer_revision,
+        item.rendered_context,                <span class="c"># the exact string</span>
+        item.rendered_target,
+        json.dumps(model.decoding, sort_keys=<span class="k">True</span>),
+        HARNESS_COMMIT,
+    ]:
+        h.update(part.encode()); h.update(<span class="s">b"\x00"</span>)
+    <span class="k">return</span> h.hexdigest()
+</code></pre>
+    <p>
+      Two failure modes are worth naming. Keying on <em>task name</em> instead of the rendered
+      context lets a template change reuse a stale result; keying on the rendered context but not
+      the model revision lets a silent provider update reuse yesterday's numbers. The second is
+      more insidious because your own code did nothing wrong.
+    </p>
+
+    <h2>The per-sample record</h2>
+    <p>
+      A minimal, sufficient schema. Everything here is cheap to store and expensive to
+      reconstruct:
+    </p>
+    <pre><code>{
+  <span class="s">"task"</span>: <span class="s">"arc_challenge"</span>, <span class="s">"task_version"</span>: <span class="s">"0.4.3"</span>,
+  <span class="s">"doc_id"</span>: 417,
+  <span class="s">"ctx"</span>: <span class="s">"Question: ...\nAnswer:"</span>,
+  <span class="s">"ctx_tokens"</span>: 118, <span class="s">"truncated"</span>: <span class="k">false</span>,
+  <span class="s">"choices"</span>: [<span class="s">" hardness"</span>, <span class="s">" luster"</span>, ...],
+  <span class="s">"logprobs"</span>: [-1.42, -3.11, -2.80, -2.55],
+  <span class="s">"is_greedy"</span>: [<span class="k">true</span>, <span class="k">false</span>, <span class="k">false</span>, <span class="k">false</span>],
+  <span class="s">"pred"</span>: 0, <span class="s">"gold"</span>: 0,
+  <span class="s">"metrics"</span>: {<span class="s">"acc"</span>: 1.0, <span class="s">"acc_norm"</span>: 1.0},
+  <span class="s">"model"</span>: <span class="s">"mistralai/Mistral-7B-v0.1@e3b0c4"</span>,
+  <span class="s">"shots"</span>: [12, 403, 77, 291], <span class="s">"shot_seed"</span>: 1234,
+  <span class="s">"request_hash"</span>: <span class="s">"a91f3c07d2b8e154"</span>,
+  <span class="s">"wall_ms"</span>: 41
+}
+</code></pre>
+    <p>
+      Note <code>shots</code>: the resolved indices, not the count. Note <code>truncated</code>:
+      the silent killer. Note <code>is_greedy</code>: the integrity check for the scored prefix.
+      If your records look like this, a reviewer can answer almost every methodological question
+      about your table without emailing you.
+    </p>
+
+    <h2>The eval card</h2>
+    <p>
+      Model cards describe models; eval cards describe <em>evaluations</em>. There is no universal
+      standard yet, which is an opportunity: define one and publish it. Here is the field set this
+      course requires, derived from what actually blocks reproduction.
+    </p>
+    <pre><code><span class="c"># eval-card.yaml</span>
+<span class="k">claim</span>: <span class="s">"Model M outperforms baseline B on ARC-Challenge by 2.1 points"</span>
+<span class="k">estimand</span>: <span class="s">"paired difference in accuracy, 0-shot, cloze prompt"</span>
+
+<span class="k">system</span>:
+  <span class="k">model</span>: <span class="s">"org/model@commit"</span>
+  <span class="k">tokenizer</span>: <span class="s">"org/model@commit"</span>
+  <span class="k">decoding</span>: {<span class="k">temperature</span>: 0.0, <span class="k">max_tokens</span>: 1}
+  <span class="k">backend</span>: <span class="s">"vllm 0.6.3, dtype bf16, batch 32"</span>
+
+<span class="k">data</span>:
+  <span class="k">dataset</span>: <span class="s">"allenai/ai2_arc@rev"</span>
+  <span class="k">split</span>: <span class="s">"test"</span>
+  <span class="k">n_items</span>: 1172
+  <span class="k">excluded</span>: <span class="s">"none"</span>          <span class="c"># or: list, with reasons</span>
+
+<span class="k">protocol</span>:
+  <span class="k">template</span>: <span class="s">"Question: {q}\nAnswer:"</span>
+  <span class="k">fewshot</span>: {<span class="k">n</span>: 0}
+  <span class="k">answer_space</span>: <span class="s">"choice text"</span>
+  <span class="k">metric</span>: <span class="s">"acc_norm (byte-normalised)"</span>
+  <span class="k">aggregation</span>: <span class="s">"micro"</span>
+  <span class="k">parser</span>: <span class="s">"argmax over candidate logprobs"</span>
+  <span class="k">harness</span>: <span class="s">"lm-eval@sha, task 0.4.3"</span>
+
+<span class="k">uncertainty</span>:
+  <span class="k">method</span>: <span class="s">"paired bootstrap over items, B=2000"</span>
+  <span class="k">estimate</span>: 0.021
+  <span class="k">ci95</span>: [0.004, 0.038]
+  <span class="k">clustering</span>: <span class="s">"none (items iid; see limitations)"</span>
+
+<span class="k">artefacts</span>:
+  <span class="k">samples</span>: <span class="s">"s3://.../samples.jsonl.gz"</span>
+  <span class="k">reproduce</span>: <span class="s">"make reproduce"</span>
+
+<span class="k">limitations</span>:
+  - <span class="s">"single prompt template; order sensitivity untested"</span>
+  - <span class="s">"no contamination analysis for this checkpoint"</span>
+</code></pre>
+
+    <h2>When your table does not reproduce</h2>
+    <p>
+      The professional skill here is not “debug until it matches”. It is <em>bisecting the
+      pipeline</em> to localise the divergence, in an order that maximises information per unit of
+      compute.
+    </p>
+    <ol>
+      <li><strong>Compare a single item end-to-end.</strong> Print the exact context, the target
+      string, the candidate set, and the log-probs, for item zero. Almost a third of mismatches
+      are visible immediately: a different template, a stray space, letters instead of words.</li>
+      <li><strong>Check the score direction.</strong> If your number is plausible but wrong by a
+      constant, suspect normalisation or aggregation. If it is near chance, suspect the target
+      mapping. If it is near perfect, suspect a leak.</li>
+      <li><strong>Re-score published logits.</strong> If the authors released per-item outputs,
+      feed them through your metric. That isolates harness-vs-model divergence with zero model
+      calls.</li>
+      <li><strong>Bisect the prompt.</strong> Truncate the few-shot prefix item by item. The score
+      that jumps when you remove shot 3 tells you which example carried the effect.</li>
+      <li><strong>Only then suspect numerics.</strong> Batch-size and kernel differences are real
+      but small; they explain 1e-3, not 3 points.</li>
+    </ol>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        A reproduced table that matches to three decimal places is suspicious, not reassuring.
+        Exact matching usually means both sides are running the same code path, which is good for
+        repeatability and tells you nothing about robustness. The interesting question is not “did
+        you get 74.2?” but “how far can the protocol move before the conclusion changes?” — which
+        is why Week 4's prompt sweep belongs in the eval card's limitations section.
+      </p>
+    </div>
+
+    <h2>The determinism budget</h2>
+    <p>
+      Reproducibility is not binary. For each source you can either eliminate the variance, bound it, or
+      only report it — and the choice is an economic one. This table is the budget.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Source</th><th>Can you eliminate it?</th><th>Residual after the fix</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>Sampling temperature</td><td>Yes — set temperature 0 for scored metrics</td><td>0</td><td>Zero, but loses pass@k-style measurements</td></tr>
+          <tr><td>Seed</td><td>Yes — fix and record it</td><td>0 for most backends</td><td>Zero</td></tr>
+          <tr><td>Batch size</td><td>Yes — fix it</td><td>0</td><td>Throughput loss</td></tr>
+          <tr><td>Kernel / dtype / device</td><td>Partly — pin, but cross-hardware differences remain</td><td>~1e-4 nats per token; rare argmax flips</td><td>Low, but blocks cross-lab reproduction</td></tr>
+          <tr><td>Library versions</td><td>Yes — lockfile + container</td><td>0</td><td>Low; the discipline is the cost</td></tr>
+          <tr><td>Dataset revision</td><td>Yes — pin the commit, vendor the rows</td><td>0</td><td>Storage</td></tr>
+          <tr><td>Prompt assembly</td><td>Yes — hash the rendered string</td><td>0</td><td>Nothing, if you log it</td></tr>
+          <tr><td>Hosted model update</td><td>No — you cannot pin a service</td><td>Unknown, potentially large</td><td>Snapshot outputs; canary set</td></tr>
+          <tr><td>Environment flakiness (agents)</td><td>Partly — containerise, stub the network</td><td>Percent-level success-rate changes</td><td>High</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The useful exercise is to <em>measure your own nondeterminism</em> rather than assume it. Run the
+      same 200 items five times with identical configuration, then compute the fraction of items whose
+      predicted answer changes across runs. Call it the flip rate. For a pinned open-weight model at
+      temperature 0 it should be 0.000; if it is 0.015, you have 3 items in 200 that no amount of
+      analysis will stabilise, and every difference smaller than 1.5 points is partly a coin flip you
+      minted yourself. Report the flip rate next to the confidence interval. It is the cheapest
+      diagnostic in this course and almost nobody publishes it.
+    </p>
+
+    <h2>Hashing: a tree, not a string</h2>
+    <p>
+      A single hash over “everything” is unusable, because when it changes you cannot tell what changed.
+      Use a tree, with one hash per layer, so that a mismatch localises itself.
+    </p>
+    <pre><code>item_hash     = H(item.id, item.raw_fields)
+render_hash   = H(template.version, template.source, item_hash)
+request_hash  = H(render_hash, target_string, decoding)
+run_hash      = H(model.repo, model.revision, tokenizer.revision,
+                  sorted(request_hash for all items), harness.commit)
+</code></pre>
+    <p>
+      Now a failed reproduction is diagnosable in one pass: compare <code>run_hash</code>; if it differs,
+      compare the multiset of <code>request_hash</code> values; if that differs, compare
+      <code>render_hash</code> per item. The first layer that matches tells you the divergence is above it.
+      This is the same idea as a Merkle tree, used for the same reason — cheap localisation.
+    </p>
+    <p>
+      One subtlety: hash the <em>rendered</em> string, not the template source. Two templates can render
+      to the same string (harmless), and one template can render differently depending on dataset field
+      types or Jinja whitespace control (the dangerous case). The template is the recipe; the rendered
+      string is the meal, and you are measuring the meal.
+    </p>
+
+    <h2>Replay: the strongest claim you can make</h2>
+    <p>
+      The strongest form of reproducibility is not “you can re-run it” but “you can recompute it without
+      re-running anything”. That requires a record/replay layer:
+    </p>
+    <ol>
+      <li>Every model call is recorded as (request_hash → response, logprobs, metadata).</li>
+      <li>The harness has a <code>ReplayBackend</code> that serves those records and raises on a miss.</li>
+      <li>Scoring, aggregation, and filtering run unchanged against the replay backend.</li>
+    </ol>
+    <pre><code><span class="k">class</span> ReplayBackend:
+    <span class="k">def</span> __init__(self, path):
+        self.db = {json.loads(l)[<span class="s">"req"</span>]: json.loads(l) <span class="k">for</span> l <span class="k">in</span> open(path)}
+    <span class="k">def</span> loglikelihood(self, ctx, cont):
+        h = request_hash(ctx, cont, self.model_id)
+        <span class="k">if</span> h <span class="k">not in</span> self.db:
+            <span class="k">raise</span> Miss(h)          <span class="c"># a miss is a finding, not a fallback</span>
+        r = self.db[h]
+        <span class="k">return</span> r[<span class="s">"ll"</span>], r[<span class="s">"greedy"</span>]
+</code></pre>
+    <p>
+      The <code>Miss</code> exception is the design decision that matters. A replay backend that silently
+      falls back to the live model is not a reproducibility tool; it is a cache with extra steps. Raising
+      on a miss means the set of requests is itself part of the published artefact, and any change to the
+      protocol surfaces immediately as a missing record.
+    </p>
+
+    <h2>A worked mismatch</h2>
+    <p>
+      A colleague reports 61.4 on ARC; you get 63.8 with the same harness and the same checkpoint. Two
+      and a half points. The bisection, in the order that costs least:
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Step</th><th>Observation</th><th>Conclusion</th></tr></thead>
+        <tbody>
+          <tr><td>Compare item 0's rendered context</td><td>Yours ends <code>Answer:</code>, theirs <code>Answer: </code></td><td>Different template. Everything downstream is void.</td></tr>
+          <tr><td>Tokenise both</td><td>Their target's first token is <code>Ġhardness</code>; yours is <code>hardness</code></td><td>The trailing space moved into the target — the harness's whitespace treaty, applied on one side only.</td></tr>
+          <tr><td>Re-score their samples with your metric</td><td>62.9</td><td>Half the gap is the tokenisation, half is the metric.</td></tr>
+          <tr><td>Check their metric</td><td><code>acc</code>, yours <code>acc_norm</code></td><td>2.5 points of the 2.4-point “discrepancy” were two definitions compared as if they were one.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The lesson is not “be careful with spaces”. It is that <em>a score difference between two
+      pipelines is not evidence of a difference between two systems</em> until the pipelines are
+      proven identical below the model. The four-step bisection above takes twenty minutes and should
+      be the first thing you do when a number does not match — not the last.
+    </p>
+
+    <h2>When it works, and when it fails</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Context</th><th>Works</th><th>Suffers</th><th>Repair</th></tr></thead>
+        <tbody>
+          <tr><td>Open-weight model, fixed checkpoint</td><td>Full reproducibility is achievable</td><td>Kernel nondeterminism across GPUs</td><td>Fixed batch size; log per-item diffs; publish dtype and device</td></tr>
+          <tr><td>Hosted API</td><td>Snapshot outputs at a known date</td><td>Silent updates; deprecation; cost</td><td>Canary set; version strings; archive samples</td></tr>
+          <tr><td>Fine-tuned model</td><td>Checkpoint + data + seed</td><td>Training nondeterminism; data ordering undocumented</td><td>Publish the checkpoint, not the recipe alone</td></tr>
+          <tr><td>Agentic system</td><td>Deterministic environment + fixed seed</td><td>Tool latency, flaky environments, model-in-the-loop</td><td>Record full trajectories; replay against a recorded tool layer</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box lab">
+      <span class="label">Lab 7 · Reproduce a table</span>
+      <ol class="small">
+        <li>Pick one row of a published evaluation table that reports enough detail (the paper's Table 1 is a good target). Reproduce it to within its reported CI.</li>
+        <li>If it does not match on the first attempt, apply the five-step bisection above and write down which step localised the divergence.</li>
+        <li>Then run the <em>robustness</em> version: sweep three template variants and report the range. Write the sentence that reports both the reproduction and its fragility.</li>
+        <li>Fill in an eval card for your result. Every field must be filled or explicitly marked “unknown, because…”.</li>
+        <li><strong>Deliverable:</strong> the eval card plus a 300-word post-mortem. The post-mortem is graded more heavily than the match.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>You publish per-item samples for a hosted model, and six months later the provider changes the model. Is your published result still reproducible? Replicable? What exactly survives?</li>
+        <li>Design a cache key for an agentic evaluation where the tool outputs are part of the context. Which components must enter the key, and which would make the cache useless?</li>
+        <li>A reviewer asks for “the exact prompt”. You send the Jinja template. Explain why that is insufficient, and what you should send instead.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w08-paper.html">Week 8</a>.</p>
+    </div>
+
+    <div class="box">
+      <span class="label">Coding problem · ponder before Week 8</span>
+      <p class="small">
+        Build <code>reproduce.py</code>: given a samples file and a metric specification, recompute
+        the score, the per-subtask breakdown, the paired difference to a second samples file, and
+        the bootstrap interval — with no network access and no model. Then write a test that
+        deliberately corrupts one field in the samples file (e.g. one logprob) and asserts that the
+        score changes. A reproduction script that cannot detect corruption is theatre.
+      </p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Biderman et al. (2024), §2.3 and §3.
+        <span class="why">The problem statement and the practices; note how much of §3 is engineering, not statistics.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Pineau et al. (2021). Improving Reproducibility in Machine Learning Research. JMLR 22.
+        <span class="why">The reproducibility checklist that most conferences now borrow.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">ACM (2020). Artifact Review and Badging, v1.1.
+        <span class="why">Precise definitions of repeatability, reproducibility, replicability.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Mitchell et al. (2019). Model Cards for Model Reporting.
+        <span class="why">The genre this week's eval card is modelled on.</span></span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 7 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

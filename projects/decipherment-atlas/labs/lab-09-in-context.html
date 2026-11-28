@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 9 · Decipher from demonstrations — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="lab-08-retrieval.html">← Previous lab</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 09 · In-context decipherment</p>
+    <h1>Decipher from demonstrations</h1>
+    <p class="sub">An LLM can decode a cipher from a handful of solved examples in its prompt. This lab isolates that mechanism — induce a key from cribs, transfer patterns, and let a language-model prior fill what the demonstrations leave open — and finds the point where context runs out.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">in-context learning</span><span class="pill">crib induction</span><span class="pill">pattern transfer</span><span class="pill">coverage</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>An LLM asked to decipher a substitution cipher is usually given a few solved lines and then a new ciphertext. No weights change. What is doing the work: the demonstrations, the pretrained language model, or attention over both? This lab separates the first two.</p>
+    <p>It is deliberately not an LLM. It is the controlled baseline underneath the LLM story: a word-level crib, a pattern-matching analogy, and a language model that has never seen the test sentence.</p>
+
+    <h2>The setup</h2>
+    <p>The cipher is a fixed monoalphabetic substitution over English. The demonstrations are word pairs drawn from four sentences. The test is a held-out sentence. The decoder induces a cipher→plain mapping from the demonstrations, transfers letters from demo words with the same repetition pattern, and — optionally — fills unmapped letters with a character 5-gram model trained on the Gettysburg Address. The prior is trained on a different text for a reason: otherwise it would memorise the answer.</p>
+    <p>The metrics are letter accuracy, exact-word accuracy, and coverage: the fraction of test letters whose cipher sign appears in the demonstrations. Coverage is the variable that explains most of the curve.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Start with one demonstration. Read coverage and accuracy. Most of the test is still unknown.</li>
+      <li>Raise the demonstrations to 8, 16, and 24. Watch the learning curve. Is the gain from more signs, or from pattern transfer?</li>
+      <li>At low coverage, turn the prior on. Does it improve letters, words, or only fluency?</li>
+      <li>Turn pattern transfer off. Coverage is unchanged, but the fills are no longer guessed from word shape. Which fills were actually supported?</li>
+      <li>Find a decoded word that is fluent but wrong. What evidence would a historian need to reject it?</li>
+      <li>Set the demonstrations to zero. What can the prior alone do? Why is that not decipherment?</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>The curve is an in-context learning curve: more demonstrations mean more sign coverage, and accuracy rises until the test's rare letters are covered. Pattern transfer helps only when a test word has the same repetition structure as a demonstration word. It can also hurt: it fills a letter because the word shape matches, not because the sign is known. The pattern-hit counter exposes the difference; at some settings, every pattern fill is wrong.</p>
+    <p>At zero demonstrations the prior produces Gettysburg-flavoured text: it is remembering its training corpus, not reading the cipher. The prior can fill every unknown letter, but it has no access to the cipher. It chooses fluent letters, which are sometimes right and sometimes merely plausible; at eight demonstrations it raises letter accuracy while still inventing words. At low coverage, fluency and accuracy diverge — the decoded text looks like English while the key is wrong. A real LLM adds parametric knowledge and attention over a long context, but it faces the same coverage and falsifiability problems. Scale changes the curve, not the logic.</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>A mapping can be induced from a handful of aligned examples, and in-context decipherment is measurable. The learning curve separates what the demonstrations supply from what the prior supplies.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>Coverage. A sign absent from the demonstrations must be guessed or inferred structurally. Pattern transfer only covers words whose repetition structure matches a demo, and the prior can be fluently wrong.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>The demonstrations are still a bilingual crib. Remove them and you are back to unsupervised decipherment; replace them with a model's memory and you are back to contamination and evaluation. Chapter 10 takes up the evidence question.</p></div>
+
+    <h2>Challenge</h2>
+    <p>Find the smallest demonstration set that covers all 26 letters. How many words does it need? Then remove one letter from the demonstrations and measure the damage. For a script with 100+ signs, what is the analogous coverage requirement — and why is a word-level crib implausible at that scale?</p>
+    <p class="footnote">Reads with <a href="../book/08-foundation-models-and-llms.html">Chapter 8 — Foundation models and LLMs</a> and <a href="../book/11-frontier.html">Chapter 11 — The frontier</a>. The prior is trained on the Gettysburg Address; the test sentence is from the English teaching corpus. Deterministic cipher; no API calls.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Instrument · in-context decipherment</span><span id="l9-status">ready</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l9-demos">Demonstrations · <span id="l9-demosv">8</span></label><input id="l9-demos" type="range" min="0" max="24" step="1" value="8"></div>
+          <div class="fix"><label style="display:flex;gap:6px;align-items:center;text-transform:none;font-size:11px"><input type="checkbox" id="l9-pattern" checked> pattern transfer</label></div>
+          <div class="fix"><label style="display:flex;gap:6px;align-items:center;text-transform:none;font-size:11px"><input type="checkbox" id="l9-prior"> language-model prior</label></div>
+          <div class="fix"><button class="btn" id="l9-run">Run</button></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat"><span class="k">Letter accuracy</span><span class="v" id="l9-acc">—</span></div>
+          <div class="stat"><span class="k">Exact words</span><span class="v" id="l9-word">—</span></div>
+          <div class="stat"><span class="k">Coverage</span><span class="v" id="l9-cov">—</span></div>
+          <div class="stat"><span class="k">Fills · pattern / prior</span><span class="v" id="l9-fills">—</span></div>
+        </div>
+        <p class="note" id="l9-note">—</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Demonstrations · cipher → plain</span><span id="l9-demo-note">—</span></div>
+      <div class="pb tight">
+        <table class="data" id="l9-demo-table">
+          <thead><tr><th>cipher</th><th>plain</th><th>pattern</th></tr></thead>
+          <tbody><tr><td colspan="3" class="l">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Held-out sentence</span><span id="l9-meta">—</span></div>
+      <div class="pb tight">
+        <p class="note" style="margin:0 0 4px">cipher</p>
+        <div class="out" id="l9-cipher" style="max-height:100px"></div>
+        <p class="note" style="margin:8px 0 4px">decoded · green correct, red wrong, ? unmapped</p>
+        <div class="out" id="l9-decoded" style="max-height:120px"></div>
+        <p class="note" style="margin:8px 0 4px">gold</p>
+        <div class="out" id="l9-gold" style="max-height:100px"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>In-context learning curve</span><span>accuracy / coverage</span></div>
+      <div class="pb tight"><canvas id="l9-chart" height="150"></canvas>
+        <div class="legend"><span><i style="background:#6fc7a6"></i> letter accuracy</span><span><i style="background:#a3581c"></i> exact words</span></div>
+        <p class="note">0 / 1 / 2 / 4 / 8 / 16 demonstrations. Coverage is reported above; the gap between letters and words is the gap between a partially correct key and a readable text.</p>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 09</div>
+    <div><a href="index.html">All labs</a> · <a href="../book/08-foundation-models-and-llms.html">Chapter 8</a> · <a href="../book/11-frontier.html">Chapter 11</a> · <a href="lab-10-anchors.html">Related: align without a bilingual →</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab09.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

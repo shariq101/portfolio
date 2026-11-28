@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What a community is worth once the model may reroute · DeepSeek Cartography</title>
+<meta name="description" content="Ablation displaces downstream routing, so the total effect and the direct effect are different quantities. Both are measured, against random sets of the same size.">
+<link rel="stylesheet" href="assets/styles.css?v=9">
+</head><body>
+<div id="banner" class="banner"></div>
+<header class="masthead">
+  <a class="brand" href="index.html">DeepSeek <span>Cartography</span></a>
+  <nav><a href="index.html" class="">Overview</a>
+<a href="census.html" class="">Census</a>
+<a href="topics.html" class="">Topics</a>
+<a href="communities.html" class="">Communities</a>
+<a href="compare.html" class="">Compare</a>
+<a href="layers.html" class="">Layers</a>
+<a href="causal.html" class="on">Intervention</a>
+<a href="mining.html" class="">Mining</a>
+<a href="polysemy.html" class="">Polysemy</a>
+<a href="method.html" class="">Method</a>
+<a href="runs.html" class="">Runs</a></nav>
+</header>
+<div class="hero">
+  <div class="kicker">04 · intervention</div>
+  <h1>What a community is worth once the model may <em>reroute</em></h1>
+  <p class="dek">Ablation displaces downstream routing, so the total effect and the direct effect are different quantities. Both are measured, against random sets of the same size.</p>
+</div>
+<main>
+
+<section>
+  <div class="secno">01 · intervention</div>
+  <h2>Free routing and frozen routing are different experiments</h2>
+  <p>Ablating units cannot change their own layer's routing, because the gate reads
+  the layer input. It changes the routing of every layer downstream. <b>Free
+  routing</b> measures that total. <b>Frozen routing</b> pins every layer's top-k to
+  the clean pass and measures the direct part. The difference is the damage the
+  ablated set caused by displacing other experts.</p>
+  <div id="causal-cards" class="cards"></div>
+  <div id="causal-null"></div>
+</section>
+<section class="bleed">
+  <div class="secno">02 · effect sizes</div>
+  <h2>Per community, against the random control and the whole layer</h2>
+  <div class="figcard"><div id="causal-bars"></div></div>
+</section>
+<section class="bleed">
+  <div class="secno">03 · the table</div>
+  <h2>Every tested community</h2>
+  <div class="figcard"><div id="causal-table"></div></div>
+</section>
+<section>
+  <div class="secno">04 · reading</div>
+  <h2>What this stage supports, and what it does not</h2>
+  <p>Ablating a set of units always costs the model something, so damage on its own
+  is not evidence that the set is a mechanism. A community passes only if its
+  necessity reaches half of its layer's total effect <i>and</i> its sufficiency stays
+  under half: it has to both matter and be nearly enough on its own.</p>
+  <p><b>This run is a null.</b> None of the eight tested communities held a large
+  enough share of its layer's damage to clear that threshold. The full-routing
+  damage is real and several times the random control, but it is distributed across
+  the layer rather than carried by the co-active set, and most of it arrives through
+  rerouting. What the graph establishes is co-recruitment. It does not establish a
+  mechanism.</p>
+  <div class="note warn"><b>Two structural caveats on this stage.</b> The sufficiency
+  figures were produced by a build that normalised a <i>free</i>-routing sufficiency
+  against a <i>frozen</i>-routing layer total, which is why every share exceeded 1.
+  The stage now measures the layer total in both regimes and refuses to publish if a
+  community's term exceeds it, so these numbers are provisional until it is re-run.
+  Separately, the communities it tests barely survive prompt resampling: in 80%
+  subsamples only two of the twelve largest groups reappear in half the draws, and
+  the largest group tested here is recovered in none of them (see
+  <a href="communities.html">Communities</a>). Necessity against the per-prompt
+  random control is unaffected by that problem; the pass/fail verdict is not.</div>
+</section>
+
+</main>
+<footer>
+  <p>DeepSeek Cartography · all values are queries over <span class="mono">site/data/bundle.json</span>,
+  assembled from the measurement artifacts in <span class="mono">results/</span>. No number is typed in.</p>
+</footer>
+<script src="assets/app.js?v=17"></script>
+</body></html>

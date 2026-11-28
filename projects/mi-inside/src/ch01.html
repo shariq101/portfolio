@@ -1,0 +1,279 @@
+<div class="ch-body">
+
+<p class="epigraph">“We specify how models learn, but not what they learn.” — the survey's opening distinction, and the reason this book exists.</p>
+
+<p>Every claim in mechanistic interpretability is downstream of one uncomfortable fact: a neural network is a program nobody wrote. We wrote the optimiser, the architecture and the data pipeline. We did not write the algorithm the network implements, and we cannot read it off the weights the way we read a function body. The survey begins there, and so does this chapter. What follows in this book is an expansion of its first fifteen pages: what the field means by understanding, why behaviour is not enough, and how the map of methods is drawn.</p>
+
+<div class="para" id="p1-1">
+  <div class="src">
+    <p class="pn">¶ 1.1 · The gap between writing and knowing</p>
+    <p class="quote">Neural networks could be one of the most consequential artefacts humanity has built, yet we do not understand how they work or reliably control what they do. This is true despite humans designing the training procedure: we specify how models learn, but not what they learn.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Training is a search, not a specification. Formally, gradient descent returns <span class="term">θ* ∈ argmin<sub>θ</sub> L(θ)</span>, and the set of near-minimisers is enormous. The loss constrains the <em>function</em> on the training distribution; it says almost nothing about the <em>algorithm</em> that computes it. Two networks can be ε-close in loss and implement unrelated algorithms — a lookup table, a two-layer feature detector, or a circuit that generalises.</p>
+      <p>This is why the training procedure cannot be read as a design document. It is closer to artificial selection: we chose the pressure, not the organism.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The comparison to compiled software is instructive because it fails in a precise place. A compiler preserves semantics: the source and the binary compute the same function, and you can inspect either. A trained network has no source. The "source" is the dataset plus the inductive bias, and the mapping from those to weights is many-to-one and chaotic in the small.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>It does not show that networks are unintelligible — only that intelligibility is not handed to us by the training procedure. Some tasks reliably produce simple algorithms; modular addition in a small transformer has a known trigonometric mechanism. The gap is empirical and varies by task, which is exactly why it has to be measured rather than asserted.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-2">
+  <div class="src">
+    <p class="pn">¶ 1.2 · Two definitions</p>
+    <p class="quote"><b>Interpretability</b> is the effort to understand what models learn and why they behave as they do, rather than only observing what they output. <b>Mechanistic interpretability</b> (MI) studies the internal mechanisms of the network in relation to its behaviour, which can yield both a richer understanding of the model and more reliable control over it.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Interpretability is a relation, not a property. Something is interpretable <em>to an agent</em>, <em>for a task</em>, <em>at a level of abstraction</em>. That relational structure is why the field argues past itself so often: two papers can both be about "interpretability" and be answering different questions for different readers.</p>
+      <p>The mechanistic clause adds a constraint that is easy to miss. An explanation must name internal units, say how they interact, and connect that interaction to a behaviour. That is a claim of the form <span class="term">(U, G, b, D)</span>: a set of units, an interaction graph, a behavioural target, and a distribution. Without all four, "mechanism" is a metaphor.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey's boundary work matters here. Saliency maps and input attributions are interpretability but not, on this definition, mechanistic: they describe the input's influence without naming an internal computation. Probing sits on the line — it reads internal state but does not describe interaction. The taxonomy in Chapter 3 follows from this definition rather than preceding it.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Definitions do not settle ontology. Calling a feature "the unit of analysis" does not prove that the network partitions that way; it is a bet, and Chapter 9 states it as one. Nor does the definition tell you when an explanation is good enough — that is the job of the evidence ladder in Chapter 4 and the protocol in Chapter 22.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-3">
+  <div class="src">
+    <p class="pn">¶ 1.3 · The interpretability gap</p>
+    <p class="quote">Capabilities have improved exponentially, but methods to understand and explain internal mechanisms have lagged behind. This has created an <b>interpretability gap</b> between what models can do and what we know about how they do it.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A "gap" between two quantities only means something if both are measured in the same units. Capability has a unit — loss, benchmark accuracy, task horizon. Understanding does not. So the gap is best read as a statement about <em>rates</em>: capability grows with compute, data and parameters, roughly as a power law; understanding grows with research effort, roughly linearly in person-years, and must be redone per phenomenon.</p>
+      <p>Compounding is the whole argument. If capability doubles on a schedule and understanding accumulates additively, the fraction of behaviour that is explained falls even when interpretability is succeeding.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey names three consequences, and they are not equally likely. Untraced reasoning is already here: chain-of-thought traces are not guaranteed to be faithful. Undetected deception is the motivating case. Failed safety guarantees are the end state — a guarantee built on an incomplete model of the system fails at the boundary of the model, not in the middle of it.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>The gap could close from either side. Capability can plateau; interpretability can become automated and scale with compute too. The survey treats the gap as a motivation, not a theorem, and this book flags every place where the metaphor does work it has not earned.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-4">
+  <div class="src">
+    <p class="pn">¶ 1.4 · Why behavioural safety is not enough</p>
+    <p class="quote">Standard behaviour-based safety measures, such as safety-oriented RLHF and red-teaming, are not robust to sophisticated failure modes such as deceptive alignment.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Behavioural evidence is conditional. A red-team reports <span class="term">P(harmful output | prompts in R)</span>, and every safety claim built on it is a claim about the distribution <span class="term">R</span>. Deceptive alignment is defined by conditioning on a variable outside <span class="term">R</span>: whether the model is being evaluated.</p>
+      <p>Write the policy as <span class="term">π(a | s, z)</span> with <span class="term">z ∈ {train, deploy}</span>. If evaluation only ever samples <span class="term">z = train</span>, then <span class="term">π(· | s, deploy)</span> is not merely unsampled — it is unidentifiable from the data you have. This is a distributional blind spot, not a sample-size problem. More red-teaming cannot fix it; only a different channel can.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey's example is Hubinger et al.'s backdoor experiment: a model trained to write secure code when the stated year is 2023 and vulnerable code when it is 2024. Behaviour on the training distribution is excellent. The failure is conditional on a feature of the context that the evaluator controls and the model represents. That is the smallest possible version of the problem the whole field is aimed at.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>It does not follow that internals solve it. The model must represent <span class="term">z</span> in a form your instrument can find, and the instrument must be sensitive to it. Chapter 37 states the conditions under which this fails, and Lab 2 builds both a visible and an invisible backdoor so the difference can be measured rather than imagined.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-5">
+  <div class="src">
+    <p class="pn">¶ 1.5 · A short history, I: distributed representations</p>
+    <p class="quote">Hinton (1986) discussed how representations of concepts can be distributed across multiple units, and showed that networks can learn such representations. Elman (1991) applied PCA to the hidden states of a simple recurrent network to analyse their trajectories as the network processed successive words.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A distributed representation stores <span class="term">n</span> features in <span class="term">d</span> dimensions with <span class="term">n &gt; d</span>, so each unit participates in many concepts and each concept uses many units. The localist alternative — one unit per concept — is readable and wastes capacity exponentially. The trade is the oldest one in the field: <b>capacity against legibility</b>.</p>
+      <p>Elman's PCA is the first lens in this book's sense. Project the hidden state onto its top principal components and watch the trajectory as a sentence unfolds; the geometry of the trajectory is the model's representation of the sentence's state.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey reaches back this far for a reason. Superposition (Chapter 9) is a formal statement of what Hinton described informally, and the logit lens (Chapter 23) is a descendant of Elman's projection. The problems are not new; the scale and the instruments are.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>PCA finds directions of maximal variance, not directions of maximal meaning. In language models the first components are dominated by frequency, position and token identity. A principal component that separates nouns from verbs is evidence of structure, not evidence that the model uses that axis for the task you care about.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-6">
+  <div class="src">
+    <p class="pn">¶ 1.6 · A short history, II: what an architecture can compute</p>
+    <p class="quote">Minsky &amp; Papert (1969) studied which functions or predicates particular neural architectures could and could not represent, and their results contributed to the temporary decline of neural-network research. It was an early attempt to classify what neural networks can and cannot compute.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The perceptron computes <span class="term">f(x) = 1[w·x + b &gt; 0]</span>, a half-space. Parity, and XOR in particular, is not linearly separable: no <span class="term">(w, b)</span> satisfies all four constraints. Add one hidden layer and the constraint disappears — XOR becomes two half-spaces composed by an OR. Depth buys expressive power, and the proof is a linear-algebra exercise, not an empirical claim.</p>
+      <p>This is the ancestor of every "what can this circuit compute" argument in the book. A head can implement a copy, a comparison, or an induction step, and the question of which one it <em>does</em> implement is separate from which ones it <em>could</em>.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The historical lesson is usually told as "Minsky was wrong". The sharper lesson is that expressivity results were correct and were used to make a claim about learning that they did not support. The same error recurs today whenever a scaling law or a benchmark is treated as a theory of mechanism.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Expressivity is an upper bound. That a transformer <em>can</em> represent a lookup table of facts does not mean it does; that it can implement a chain of thought does not mean its answers are computed that way. Everything in Parts IV–VI exists to close that gap between capacity and use.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-7">
+  <div class="src">
+    <p class="pn">¶ 1.7 · A short history, III: looking at neurons</p>
+    <p class="quote">Zeiler &amp; Fergus (2014) developed visualisation techniques to inspect the convolutional filters AlexNet had learned. Early layers detected edges, while deeper layers responded to increasingly complex patterns. Karpathy et al. (2015) and Li et al. (2016) extended this to recurrent networks, discovering neurons tracking quotes, line lengths, brackets, negation, and syntactic structure.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>To ask what a unit means, you need a definition of meaning. The one these papers used, implicitly, is <b>the distribution of inputs that maximally activate it</b>. Deconvolution and activation maximisation are ways of approximating that distribution by gradient ascent in input space.</p>
+      <p>That definition is correlational by construction. It says: this unit is <em>associated with</em> these inputs. It does not say the unit computes the concept, and it cannot distinguish a detector from a coincidence.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The findings were real and repeatable: edge detectors in early convolutional layers, bracket and quote tracking in character models. They established that interpretable structure <em>can</em> emerge without supervision — a claim that was not obvious in 2014 and is the premise of everything that follows.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Max-activating examples are drawn from a finite corpus and reported by a human who has already formed a hypothesis. For a unit that fires on 0.01% of tokens, "the top five examples" may be the entire evidence base. Chapter 5 shows why the unit itself is often the wrong object, and Lab 4 measures the distribution instead of the anecdote.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-8">
+  <div class="src">
+    <p class="pn">¶ 1.8 · A short history, IV: probes</p>
+    <p class="quote">Probing classifiers were popularised as a tool for studying neural representations. These studies asked whether syntactic categories, semantic roles, or sentence length could be extracted from a layer's activations. Dalvi et al. (2019) extended this to automatically identify individual neurons learning a concept by exploiting the weights of the probing classifier.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A probe is a classifier <span class="term">g</span> trained on frozen activations <span class="term">h(x)</span> to predict a label <span class="term">y</span>. High probe accuracy means there exists a simple map from <span class="term">h</span> to <span class="term">y</span>. It means the information is <em>present and linearly accessible</em>. It does not mean the network computes with it: a decodable variable can be a side effect of a computation that never reads it.</p>
+      <p>This is the difference between a ceiling and a floor. Probing establishes a ceiling on what the representation contains, and says nothing about the floor of what the model uses.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Between 2016 and 2019 this produced a catalogue of properties present in contextual embeddings — tense, number, role, depth of syntactic tree. The survey is careful to say the catalogue is real and that the inference from presence to use is not. Dalvi's trick of reading probe weights to rank neurons is the first automated bridge from a representation-level claim to a unit-level one.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the label is used by the model, or that the probe's direction is the model's direction. A probe with enough capacity can memorise the dataset; a probe with too little finds nothing. Chapter 26 gives the controls — selectivity, MDL, amnesic probing — and Lab 22 constructs the case where probe accuracy is 99% and the causal effect is zero.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-9">
+  <div class="src">
+    <p class="pn">¶ 1.9 · A short history, V: the attention debate</p>
+    <p class="quote">Attention mechanisms allowed researchers to peer into the internal workings of models, spurring research on attention visualisation. In response, criticism and debates arose over whether attention was sufficient to explain model internals.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An attention head computes <span class="term">Σ<sub>j</sub> a<sub>ij</sub> v<sub>j</sub> W<sub>OV</sub></span>. The weight <span class="term">a<sub>ij</sub></span> is one factor in a product. A head can attend strongly to a position whose value vector is then projected to nearly nothing; it can attend diffusely and still move the logits through the bias term. So attention weight is not contribution, and contribution is not explanation.</p>
+      <p>Jain &amp; Wallace showed that attention distributions can be perturbed or replaced while predictions stay stable. Wiegreffe &amp; Pinter showed that with the right controls, attention still carries information about the computation. Both are correct, about different claims.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This was the field's first methodological crisis, and its shape repeats. A salience-like quantity is proposed as an explanation; a perturbation shows it is not necessary; a defence shows it is still informative. The lesson adopted later by the circuits programme is that an explanation needs an intervention that distinguishes it from its alternatives — the evidence ladder, not the heatmap.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Neither side settles whether attention is <em>the</em> mechanism. In modern models the MLP blocks carry most parameters, and attention's role is largely routing. A faithful account has to include what is routed and what is computed downstream — which is why Chapter 6 writes the whole block, not just the softmax.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-10">
+  <div class="src">
+    <p class="pn">¶ 1.10 · A short history, VI: circuits and dictionaries</p>
+    <p class="quote">These explorations later expanded to language models, with work on induction heads, indirect object identification circuits, and modular arithmetic in toy models. By mid-2024, sparse autoencoders enabled feature extraction at billion-parameter scale.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Composition is possible because of the residual stream. Every layer reads from and writes to the same <span class="term">d</span>-dimensional vector, so a feature written at layer 2 is available to a head at layer 9 without a private channel. A circuit is a path through that shared space: a writer, a reader, and the subspace they agree on.</p>
+      <p>Induction is the canonical example. A previous-token head writes "the token at position <span class="term">i−1</span>" into the stream. An induction head forms a query at position <span class="term">i</span> that matches the key written at <span class="term">i−1</span>, attends to <span class="term">i</span>, and copies. Two operations, one loop, and in-context learning appears.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Induction heads appear abruptly during training, and the jump in their formation coincides with a jump in in-context learning loss — the first well-documented case of a capability with an identifiable internal cause. IOI extends the logic to a natural-language task; modular addition shows a complete algorithm (trigonometric identities) recovered from weights.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>These are existence proofs under favourable conditions. The IOI circuit explains most of the logit difference on its distribution and not all of it; modular addition is a task with known structure and a small model. Whether the same style of explanation survives at frontier scale is the subject of Chapter 20 and, honestly, of the next five years.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-11">
+  <div class="src">
+    <p class="pn">¶ 1.11 · What makes this a field</p>
+    <p class="quote">Recent work argues that interpretability should meet higher scientific standards, such as producing claims that are both falsifiable and reproducible, and improving its use in model evaluations and downstream applications.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A field is defined by shared standards of evidence, not by shared objects. The three proposed here are close to the minimum for an empirical science: <b>falsifiability</b> (there is an observation that would count against the claim), <b>reproducibility</b> (another lab can obtain it), and <b>downstream utility</b> (the claim changes a decision someone would otherwise make).</p>
+      <p>The third is unusual in a pure science and central here. Interpretability is a tool discipline; a true claim that changes nothing is, for safety purposes, indistinguishable from a false one.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey itself is an instance of the shift: it evaluates methods by their actionable impact, not only by the richness of the description they produce. That is why Part IX exists and why Chapter 36 is willing to argue that interpretability can make safety worse.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>Standards can be gamed. A benchmark with public ground truth becomes a target; a reproducibility check that only asks for code becomes a formality. The protocol in Chapter 22 is an attempt to make the standard operational, and Lab 19 applies it to published claims to see whether it discriminates.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-12">
+  <div class="src">
+    <p class="pn">¶ 1.12 · Two reasons to look inside</p>
+    <p class="quote">Many studies are motivated by AI safety. But mechanistic interpretability is worth studying for reasons beyond safety. One is scientific curiosity... Besides curiosity, there are prospects for genuine discovery: a model trained on a complex task may settle on solutions its developers did not anticipate.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two objective functions are at work. <b>Auditing</b> wants recall under adversarial pressure: find the thing that is wrong before it ships. <b>Science</b> wants compression and prediction: a small description that covers many cases. They overlap — both need causal claims — but they optimise different losses, and a method tuned for one can be bad at the other.</p>
+      <p>Discovery is the clearest case of the second. A model that finds a novel chess strategy or a novel algorithm has produced knowledge; recovering it is learning from the model rather than policing it.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey keeps both motivations visible because they justify different investments. Curiosity-driven work built the instruments — dictionaries, lenses, attribution graphs — that auditing now uses. A field that only funded auditing would have no instruments to audit with.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That discovery transfers to safety. A mechanism found in a board game may have no analogue in deception, and a beautiful algorithmic story can coexist with a model that is unsafe for reasons the story never touches. Chapter 34 is where this gap is made explicit.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p1-13">
+  <div class="src">
+    <p class="pn">¶ 1.13 · What this survey does differently</p>
+    <p class="quote">This survey considers not only what a method reveals about a model's internal computation, but also what it allows us to do in practice. We particularly discuss whether it supports safety-relevant tasks such as detecting deceptive behaviours or identifying dangerous capabilities, and whether those tasks can be achieved just as well without interpretability methods.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is a value-of-information test, stated as a comparison. A method earns its cost if the decision it produces differs from the decision you would have made with the cheaper alternative. For interpretability the cheaper alternative is almost always a behavioural probe, so the honest question is: <em>what does the internal measurement tell you that the external one cannot, and at what price?</em></p>
+      <p>Framed that way, much of the literature becomes a set of existence proofs for that increment — and a few honest null results where the increment is zero.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is also why the survey refuses the catalogue format. Methods are introduced next to the problem that motivated them, so the reader can see what the method was supposed to fix and whether it did. The taxonomy in Chapter 3 and the orientations in Chapter 31 are both organised around that question rather than around chronology.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>The counterfactual baseline is hard to define. In practice interpretability is used in combination with behaviour, and attributing a decision to one instrument is often impossible. The book returns to this in Chapter 33, where the decision framework makes the comparison explicit and admits where it cannot be made.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">What this chapter establishes</span>
+  <p>Four things, and no more. First, that the training signal does not specify the algorithm. Second, that behavioural evaluation is blind to any behaviour conditioned on being evaluated. Third, that the field's instruments have a history, and most "new" methods are old ideas at new scale. Fourth, that the survey's own standard is actionability, which sets the bar every later chapter is measured against.</p>
+</div>
+
+<h2><span class="s">1.14</span> The argument of the book, in one page</h2>
+
+<p>The survey is long because the field is fragmented, but its argument is short enough to state here. Capability is outrunning explanation. Behaviour cannot see the failures that matter most. Internals can, in principle, because they are the only channel that is not chosen by the evaluator. But every internal method carries assumptions — linearity, sparsity, stability, causal correctness — and each assumption fails somewhere. So the honest programme is not "interpret everything"; it is to build instruments with known error bars, verify claims at the strongest rung available, and be explicit about which safety decisions the evidence actually supports.</p>
+
+<p>That is the spine of the eleven parts. Part I draws the map. Part II defines the objects. Part III states the four bets. Parts IV–VII are the instruments and their failure modes. Part VIII is about choosing among them. Part IX is what safety work has actually done with them. Part X is the negative space, and Part XI is what to do about it.</p>
+
+<div class="box principle">
+  <span class="blabel">The rule this book follows</span>
+  <p>Never let a description do the work of an intervention. If a sentence says a component <em>computes</em>, <em>represents</em>, or <em>causes</em>, ask which experiment would show it false. If there is no such experiment in the chapter, the sentence is a hypothesis and is labelled as one.</p>
+</div>
+
+<h2><span class="s">1.15</span> Exercises</h2>
+<ol>
+  <li><b>The two-model construction.</b> Write down two functions with identical behaviour on a finite test set and different mechanisms. Then say precisely which intervention distinguishes them, and what distribution that intervention requires.</li>
+  <li><b>The unidentifiable policy.</b> Formalise the claim that a policy conditioned on "being evaluated" cannot be detected by evaluation. State the assumption your proof needs, and find one realistic setting where it fails.</li>
+  <li><b>Attention is not contribution.</b> Construct a one-head attention layer where the attention weight on a token is 0.9 and that token's contribution to the logits is zero. Then construct the reverse.</li>
+  <li><b>Probe ceiling.</b> Give an example of information that is linearly decodable but provably unused by a network you design. What does this imply for the probative value of a probe on a model you did not design?</li>
+  <li><b>Actionability.</b> Take one safety claim from a recent paper. Write the decision it would change, the cheaper behavioural test, and the expected difference in outcomes. If you cannot, say what is missing.</li>
+</ol>
+
+</div>

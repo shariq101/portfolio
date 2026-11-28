@@ -1,0 +1,78 @@
+<div class="ch-body">
+
+<p class="epigraph">Fine-tuning changes a model in ways that are invisible from its outputs, and crosscoders were invented to see them.</p>
+
+<p>Model diffing is the branch of interpretability that compares two models rather than explaining one. It is the most directly useful branch for safety, because the questions that matter are usually comparative: what did this fine-tune change, what did this backdoor add, what did this unlearning remove?</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 45.1 · Why weight diffs are unreadable</p>
+    <p class="quote">Fine-tuning alters weights throughout the network, making direct comparison uninformative.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The parameter delta <span class="term">Δθ</span> is high-dimensional and dense, and the function it implements is not a sum of per-parameter changes. Two models can have large weight differences and nearly identical behaviour, or small differences and a new capability.</p>
+      <p>So the comparison must happen in a space where the units mean something: activations, features, or circuits. That is the whole motivation for crosscoders.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That behaviour is unchanged when the weights are. Weight-space similarity is not behavioural similarity.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 45.2 · Crosscoders</p>
+    <p class="quote">A crosscoder trains a shared feature space with per-model decoders, so that shared and model-specific features are separated.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The encoder sees a concatenation of both models' activations; each decoder reconstructs its own model's activation from the shared code. A feature that both decoders use is <b>shared</b>; one that only one uses is <b>model-specific</b>.</p>
+      <p>The failure mode is geometric: if fine-tuning rotated a feature without changing its meaning, it appears as "removed plus added". Alignment of the two spaces before training reduces this, at the cost of assuming the alignment.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Applied to a backdoored model, crosscoders surface features that fire only on the trigger. Applied to an unlearned model, they show what was suppressed rather than deleted — often the capability is still present, gated.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 45.3 · Diffing as an audit</p>
+    <p class="quote">Model diffing can reveal changes that behavioural evaluation misses.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An audit asks three questions: what changed, is the change intended, and can it be triggered? Crosscoders answer the first, a labelled evaluation answers the second, and an adversarial search answers the third.</p>
+      <p>The third is the one that catches sleeper agents: a model that behaves identically on every benign prompt still has a feature that fires on the trigger, and that feature is visible in a diff even when the behaviour is not.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the diff is complete. A capability implemented by a distributed change may appear as a diffuse shift in many features, which no single diff feature names.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 45.4 · The limits of the method</p>
+    <p class="quote">Diffing inherits every limitation of dictionaries, plus one of its own.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The inherited limits: instability, absorption, dead features, and the description/mechanism gap. The new one is <b>alignment</b>: the method compares coordinates, and two models may implement the same computation in different bases.</p>
+      <p>The mitigation is behavioural validation of every diff feature: if a feature is claimed to carry the backdoor, ablating it should remove the behaviour on the trigger, and only on the trigger.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the clearest case in the book where an interpretability method has a deployment-shaped use: audit a fine-tune before release. It is also the case where the adversarial limit bites hardest, because the fine-tune can be designed against the audit.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="s">45.5</span> Exercises</h2>
+<ol>
+  <li><b>Diff.</b> Fine-tune a model on a narrow task. Which features are model-specific?</li>
+  <li><b>Backdoor.</b> Plant a trigger. Does a crosscoder surface a feature that fires only on it?</li>
+  <li><b>Validation.</b> Ablate the diff feature. Does the behaviour disappear, and only on the trigger?</li>
+</ol>
+
+</div>

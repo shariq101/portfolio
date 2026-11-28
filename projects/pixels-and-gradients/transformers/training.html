@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training and generation · Pixels & Gradients</title>
+<meta name="description" content="The autoregressive factorization, teacher forcing and the causal mask, cross-entropy and label smoothing, decoding strategies, KV-cache arithmetic, and a stable Transformer training recipe.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="training" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link active" href="../transformers/training.html" aria-current="page"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Transformers · chapter twenty-two</div><h1>Training and generation</h1><p class="standfirst">The autoregressive factorization, teacher forcing and the causal mask, cross-entropy and label smoothing, decoding strategies, KV-cache arithmetic, and a stable Transformer training recipe.</p><div class="chips"><span class="chip part">Part V · Transformers</span><span class="chip">20 min read</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>A Transformer that has been built and counted still has to learn. The training objective is a likelihood, the mask is what makes the likelihood computable in parallel, and generation is the same model run one token at a time. The gap between the parallel training pass and the sequential inference loop is the source of some of the most important engineering in the field.</p>
+<p>This chapter derives the autoregressive objective, shows exactly what teacher forcing does and does not fix, counts the cost of decoding with and without a KV cache, and assembles a training recipe that works for both language and vision Transformers.</p>
+<h2 id="22-1-the-autoregressive-factorization">22.1 The autoregressive factorization</h2>
+<p>A sequence model assigns a probability to a sequence $y=(y_1,\dots,y_T)$ by repeatedly applying the chain rule:</p>
+<div class="eq">$$
+p(y)=\prod_{t=1}^{T}p(y_t\mid y_1,\dots,y_{t-1}).
+$$</div>
+<p>Each factor is a conditional distribution over the vocabulary, produced by the model at position $t$. The model does not need to predict the whole sequence at once; it needs to predict the next token given the past. This is the <strong>autoregressive</strong> factorization.</p>
+<p>Conditioned on an input $x$ (an image, a source sentence, a prompt), the same factorization applies:</p>
+<div class="eq">$$
+p(y\mid x)=\prod_{t=1}^{T}p(y_t\mid y_{&lt;t},x).
+$$</div>
+<p>In an encoder–decoder model, $x$ is summarized by the encoder and read through cross-attention. In a decoder-only model, $x$ is prepended to the sequence and the same causal self-attention handles both. In a vision-language model, $x$ is a set of image tokens and the decoder cross-attends to them.</p>
+<h3 id="maximum-likelihood">Maximum likelihood</h3>
+<p>Given a dataset of pairs $(x,y)$, training maximizes the log-likelihood:</p>
+<div class="eq">$$
+\mathcal{L}=-\sum_{(x,y)}\sum_{t=1}^{T}\log p_\theta(y_t\mid y_{&lt;t},x).
+$$</div>
+<p>This is <strong>cross-entropy</strong>: for each position, the negative log of the probability assigned to the correct token. If the model assigns probability 1 to every correct token, the loss is zero. If it assigns uniform probability $1/V$ to a vocabulary of size $V$, the loss is $\log V$.</p>
+<p>For $V=32{,}000$, the uniform loss is</p>
+<div class="eq">$$
+\log 32{,}000\approx10.373.
+$$</div>
+<p>Perplexity is $\exp(\mathcal{L})$, so a uniform model has perplexity 32,000. A model with loss 3.0 has perplexity about 20.1; a model with loss 2.0 has perplexity about 7.39. Perplexity is the effective number of equally likely choices the model is uncertain among. It is comparable only across models with the same tokenizer and vocabulary; a different tokenizer changes the unit.</p>
+<h3 id="a-tiny-example">A tiny example</h3>
+<p>Suppose the logits at one position are $[2.0,1.0,0.1]$ and the correct token is index 0. The softmax is</p>
+<div class="eq">$$
+\left[\frac{e^{2}}{e^{2}+e^{1}+e^{0.1}},\frac{e^{1}}{e^{2}+e^{1}+e^{0.1}},\frac{e^{0.1}}{e^{2}+e^{1}+e^{0.1}}\right]
+\approx[0.659,0.242,0.099].
+$$</div>
+<p>The loss is $-\log 0.659\approx0.417$. If the correct token were index 1, the loss would be $-\log0.242\approx1.417$. The gradient with respect to the logits is $\hat{p}-y$: for index 0, $[0.659-1,0.242,0.099]=[-0.341,0.242,0.099]$. It pushes the correct logit up and the others down, in proportion to their current probability. This is the same softmax-cross-entropy gradient used in every classifier; the only difference is that it is applied at every position.</p>
+<h2 id="22-2-teacher-forcing">22.2 Teacher forcing</h2>
+<p>At training time, the target sequence is known. The naive way to train an autoregressive model is to run it one step at a time, feed its own prediction back, and compute the loss. That is slow and unstable: early errors compound, and the model learns from its own mistakes before it can produce anything useful.</p>
+<p><strong>Teacher forcing</strong> replaces the model's previous prediction with the ground-truth token. For a target $y_1,\dots,y_T$, the decoder input is</p>
+<div class="eq">$$
+\langle\text{start}\rangle,\ y_1,\ y_2,\ \dots,\ y_{T-1},
+$$</div>
+<p>and the targets are</p>
+<div class="eq">$$
+y_1,\ y_2,\ y_3,\ \dots,\ y_T.
+$$</div>
+<p>The input is the target shifted right by one. At position $t$, the model sees the start token and the true $y_1,\dots,y_{t-1}$, and is asked to predict $y_t$. All positions can be computed in one forward pass, because the input sequence is known in advance. The causal mask ensures that position $t$ cannot see $y_t$ or later tokens through the self-attention; otherwise the model would trivially copy the target.</p>
+<p>This is the central trick of Transformer training: <strong>parallel computation of a sequential factorization</strong>. The mask makes the parallel computation equivalent to the sequential one, so the model can be trained on the entire sequence at once.</p>
+<h3 id="shift-right-mask-ignore">Shift right, mask, ignore</h3>
+<p>Three implementation details make teacher forcing correct:</p>
+<p><strong>Shift right.</strong> The decoder input must be the target shifted right, not the target itself. If you feed the target and ask it to predict the target, the model can copy the input token at the same position. The shift is what forces it to predict the next token.</p>
+<p><strong>Causal mask.</strong> The mask must prevent position $t$ from attending to positions $&gt;t$. Without it, position $t$ can see $y_t$ and the loss collapses to zero while generation fails. This is the most common bug in a first Transformer implementation: training loss looks excellent, samples are incoherent.</p>
+<p><strong>Ignore padding.</strong> Padded positions must be excluded from the loss. If they are included, the model learns to predict padding and the gradient is diluted. Use a loss mask and divide by the number of real tokens, not the padded length.</p>
+<h3 id="a-concrete-alignment">A concrete alignment</h3>
+<p>For a target sentence "a cat sat" with start token `&lt;s&gt;` and end token `&lt;/s&gt;`:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">Position</th><th style="text-align:left">Decoder input</th><th style="text-align:left">Target</th><th style="text-align:left">Can attend to</th></tr></thead><tbody><tr><td style="text-align:right">1</td><td style="text-align:left">`&lt;s&gt;`</td><td style="text-align:left">a</td><td style="text-align:left">`&lt;s&gt;`</td></tr><tr><td style="text-align:right">2</td><td style="text-align:left">a</td><td style="text-align:left">cat</td><td style="text-align:left">`&lt;s&gt;`, a</td></tr><tr><td style="text-align:right">3</td><td style="text-align:left">cat</td><td style="text-align:left">sat</td><td style="text-align:left">`&lt;s&gt;`, a, cat</td></tr><tr><td style="text-align:right">4</td><td style="text-align:left">sat</td><td style="text-align:left">`&lt;/s&gt;`</td><td style="text-align:left">`&lt;s&gt;`, a, cat, sat</td></tr></tbody></table></div>
+<p>The causal mask is lower triangular. Row 3 can attend to columns 1–3, not column 4. The target at row 3 is "sat", which is not in the input at row 3 (the input is "cat"), so there is no leakage.</p>
+<p>At inference, the model starts with `&lt;s&gt;`, predicts "a", appends it, predicts "cat", appends it, and so on until `&lt;/s&gt;` or a length limit. The input at step $t$ is the model's own output at step $t-1$, not the ground truth. This is the <strong>exposure bias</strong>: training always conditions on correct prefixes; inference conditions on the model's own, possibly incorrect, prefixes.</p>
+<h3 id="exposure-bias">Exposure bias</h3>
+<p>Teacher forcing gives the model a distribution of prefixes that is different from the one it will see at inference. A small error early can push the model into a state it never saw during training, and the error compounds. This is not a theoretical worry: sequence-to-sequence models often produce fluent prefixes and then derail.</p>
+<p>Mitigations:</p>
+<ul><li><strong>Scheduled sampling.</strong> Gradually replace ground-truth tokens with model predictions during training. Simple, but biases the objective and can be unstable.</li><li><strong>Sequence-level training.</strong> Optimize a sequence-level reward (BLEU, CIDEr, exact match) with policy gradients or minimum-risk training. Expensive and high-variance.</li><li><strong>Beam search.</strong> At inference, keep several hypotheses alive, so one bad local choice does not doom the sequence.</li><li><strong>Better data and regularization.</strong> The most reliable fix is a model that is calibrated on the states it actually visits.</li></ul>
+<p>For vision-language models, exposure bias is less severe than for machine translation because the visual conditioning is strong and the target distribution is narrower. For open-ended text generation, it is a central problem.</p>
+<h2 id="22-3-the-causal-mask-one-more-time">22.3 The causal mask, one more time</h2>
+<p>The causal mask is simple enough to state in one line and easy enough to get wrong that it deserves a direct test.</p>
+<p>For a sequence of length $N$, define the mask matrix $M$:</p>
+<div class="eq">$$
+M_{ij}=\begin{cases}0 &amp; j\le i\\-\infty &amp; j&gt;i.\end{cases}
+$$</div>
+<p>Then</p>
+<div class="eq">$$
+A=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right).
+$$</div>
+<p>Row $i$ has nonzero entries only in columns $1,\dots,i$. The row still sums to one, because the masked entries contribute zero and the denominator is the sum over the allowed entries. The output at position $i$ is a weighted average of $v_1,\dots,v_i$.</p>
+<p>A direct test:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+def causal_mask(N):
+    return np.triu(np.full((N, N), -np.inf), k=1)
+
+S = np.random.randn(4, 4)
+A = softmax(S + causal_mask(4), axis=-1)
+assert np.allclose(A, np.tril(A))          # upper triangle is zero
+assert np.allclose(A.sum(axis=-1), 1)      # rows sum to one</code></pre></div>
+<p>The first assertion checks that no future weight is nonzero. The second checks that masking did not break normalization. Run both on every mask implementation.</p>
+<h3 id="off-by-one">Off-by-one</h3>
+<p>The most common off-by-one is masking the diagonal. If the mask is $j\ge i$ instead of $j&gt;i$, position $i$ cannot see its own token. For a decoder that predicts the next token, seeing the current input token is necessary; the current input is the <em>previous</em> target, not the target being predicted. Masking the diagonal makes the model unable to use the token it was just given, which is a different (and much weaker) model.</p>
+<p>The second off-by-one is in the shift: if the input is not shifted, the model can copy the target at the same position, and the mask does not help. Check the alignment table above.</p>
+<h2 id="22-4-loss-details">22.4 Loss details</h2>
+<h3 id="label-smoothing">Label smoothing</h3>
+<p>Label smoothing replaces the one-hot target with a mixture of the one-hot and the uniform distribution:</p>
+<div class="eq">$$
+q_i=(1-\epsilon)\mathbb{1}[i=y]+\frac{\epsilon}{V}.
+$$</div>
+<p>The loss becomes $-\sum_i q_i\log p_i$. With $\epsilon=0.1$ and $V=1000$, the correct class gets target 0.9001 and every other class gets 0.0001. The model is discouraged from assigning probability 1 to the correct class, which improves calibration and often top-1 accuracy. ViT and DeiT use label smoothing 0.1.</p>
+<p>Label smoothing changes the meaning of the loss: it is no longer pure maximum likelihood. It is a regularized objective that prefers a softer distribution. Report the smoothing value whenever you compare losses; a smoothed loss is not comparable to an unsmoothed one.</p>
+<h3 id="ignoring-padding">Ignoring padding</h3>
+<p>For a batch with variable-length targets, the loss mask is a boolean tensor of shape $B\times T$. The per-token loss is multiplied by the mask and divided by the number of unmasked tokens:</p>
+<div class="eq">$$
+\mathcal{L}=\frac{\sum_{b,t}m_{b,t}\,\ell_{b,t}}{\sum_{b,t}m_{b,t}}.
+$$</div>
+<p>Do not divide by $B\cdot T$; that would make the loss depend on the amount of padding. Do not use the padded positions as targets; the model would learn to predict the padding token.</p>
+<h3 id="class-imbalance-and-token-imbalance">Class imbalance and token imbalance</h3>
+<p>In language, token frequencies are highly skewed: "the" is far more common than "serendipity". The model naturally spends more capacity on frequent tokens. This is usually acceptable, but it means per-token loss is dominated by function words. For tasks where rare tokens matter, weight the loss or evaluate with a metric that is not token-averaged.</p>
+<p>In vision, class imbalance is a dataset property, not a token property. Use class weights, resampling or a balanced sampler; do not confuse the two.</p>
+<h3 id="auxiliary-losses">Auxiliary losses</h3>
+<p>Some architectures add auxiliary heads at intermediate layers to improve gradient flow:</p>
+<div class="eq">$$
+\mathcal{L}=\mathcal{L}_{\text{final}}+\lambda\sum_l\mathcal{L}_l.
+$$</div>
+<p>This is common in deep classifiers (GoogLeNet, Deep Supervision) and in some ViTs. The auxiliary heads are removed at inference; their only job is to inject gradient into early layers. Set $\lambda$ small (0.1–0.4) so the auxiliary objective does not dominate.</p>
+<h2 id="22-5-decoding">22.5 Decoding</h2>
+<p>At inference, the model produces a distribution over the next token at every step. The decoding strategy decides how to turn that distribution into a sequence. The choice changes the output more than many architecture choices.</p>
+<h3 id="greedy-decoding">Greedy decoding</h3>
+<p>Pick the most likely token at each step:</p>
+<div class="eq">$$
+\hat{y}_t=\arg\max_y p(y\mid \hat{y}_{&lt;t},x).
+$$</div>
+<p>Greedy is fast and deterministic. It is also myopic: a locally likely token can lead to a globally poor sequence. It tends to produce repetitive text and can get stuck in loops.</p>
+<h3 id="beam-search">Beam search</h3>
+<p>Keep the $k$ most likely prefixes alive at each step. At step $t$, expand each prefix by every vocabulary item, score the extensions by their cumulative log-probability, and keep the top $k$. At the end, choose the sequence with the best score, often normalized by length:</p>
+<div class="eq">$$
+\text{score}(y)=\frac{1}{T^\alpha}\sum_{t=1}^{T}\log p(y_t\mid y_{&lt;t},x),
+$$</div>
+<p>with $\alpha\in[0,1]$ a length penalty. Without normalization, beam search prefers short sequences because each additional token adds a negative log-probability. With $\alpha=1$, it divides by length; with $\alpha=0$, it does not normalize.</p>
+<p>Beam search is standard for machine translation and captioning, where there is a single correct-ish output. It is less useful for open-ended generation, where the most likely sequence is often bland and repetitive. It also costs $k$ times the decoding compute (or more, depending on batching).</p>
+<h3 id="sampling">Sampling</h3>
+<p>Instead of taking the argmax, sample from the distribution. Pure sampling from the model's distribution is unbiased but can produce incoherent text because the tail of the distribution is large. Three truncation methods are standard:</p>
+<p><strong>Temperature.</strong> Divide the logits by $T$ before the softmax. $T&lt;1$ sharpens; $T&gt;1$ flattens. $T=0$ is greedy.</p>
+<p><strong>Top-k.</strong> Keep the $k$ highest-probability tokens, renormalize, and sample. This removes the tail but can remove useful diversity when the distribution is flat.</p>
+<p><strong>Top-p (nucleus).</strong> Keep the smallest set of tokens whose cumulative probability exceeds $p$, renormalize, and sample. This adapts the cutoff to the shape of the distribution: a peaked distribution keeps few tokens, a flat one keeps many.</p>
+<p>A typical recipe: temperature 0.7–1.0, top-p 0.9–0.95, top-k 0 or 50. For vision-language tasks, lower temperatures and beam search are common; for creative text, higher temperatures and nucleus sampling.</p>
+<h3 id="the-decoding-arithmetic">The decoding arithmetic</h3>
+<p>For a vocabulary of size $V$, each step requires a matrix multiply from $d$ to $V$: $dV$ MACs. For $V=32{,}000$ and $d=768$, that is 24.6M MACs per token, comparable to a small block. The output head is not free, especially at large vocabularies.</p>
+<p>Beam search with width $k$ multiplies the per-step cost by $k$, unless the beams share the same prefix and can be batched. In practice, beams are batched, so the cost is closer to $k$ times the memory and $k$ times the arithmetic, with better hardware utilization.</p>
+<h2 id="22-6-the-kv-cache">22.6 The KV cache</h2>
+<p>Generation is sequential, but the model does not need to recompute the past. In a causal Transformer, the key and value vectors for token $j$ depend only on tokens $\le j$. Once computed, they can be stored and reused for every future step. This is the <strong>KV cache</strong>.</p>
+<p>Without a cache, generating $T$ tokens requires a forward pass over the entire sequence at every step. At step $t$, the model recomputes $K$ and $V$ for all $t$ tokens, then computes a $t\times t$ attention matrix. The total attention work over the sequence is</p>
+<div class="eq">$$
+\sum_{t=1}^{T}2t^2d\approx\frac{2}{3}dT^3,
+$$</div>
+<p>and the total key/value projection work is</p>
+<div class="eq">$$
+\sum_{t=1}^{T}2td^2=d^2T^2.
+$$</div>
+<p>With a cache, at step $t$ the model computes $K$ and $V$ only for the new token (2d² MACs), then attends to the $t$ cached keys (2td MACs for scores and values). The totals are</p>
+<div class="eq">$$
+2d^2T+dT^2,
+$$</div>
+<p>which is asymptotically $O(T^2)$ instead of $O(T^3)$. For $T=1024$ and $d=768$:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left"></th><th style="text-align:right">Without cache</th><th style="text-align:right">With cache</th></tr></thead><tbody><tr><td style="text-align:left">attention products</td><td style="text-align:right">≈550G MACs</td><td style="text-align:right">≈0.81G MACs</td></tr><tr><td style="text-align:left">KV projections</td><td style="text-align:right">≈619G MACs</td><td style="text-align:right">≈1.21G MACs</td></tr><tr><td style="text-align:left">total</td><td style="text-align:right">≈1.17T MACs</td><td style="text-align:right">≈2.01G MACs</td></tr></tbody></table></div>
+<p>At this length the projection term is as large as the attention term; for longer sequences the cubic attention term dominates. The cache removes the repeated prefix work in both terms. The saving is enormous, and it is why every production inference stack uses a KV cache.</p>
+<h3 id="cache-memory">Cache memory</h3>
+<p>The cache stores $K$ and $V$ for every layer, every head and every past token:</p>
+<div class="eq">$$
+\text{bytes}=2\times L\times T\times d\times\text{bytes per element}.
+$$</div>
+<p>For $L=12$, $T=1024$, $d=768$, fp16:</p>
+<div class="eq">$$
+2\times12\times1024\times768\times2=37{,}748{,}736\text{ bytes}\approx36\text{ MiB}.
+$$</div>
+<p>For a 32-layer model with $d=4096$ and $T=8192$:</p>
+<div class="eq">$$
+2\times32\times8192\times4096\times2=4{,}294{,}967{,}296\text{ bytes}\approx4.0\text{ GiB}.
+$$</div>
+<p>This is per sequence. Batched inference multiplies it by the batch size. Long-context serving is often memory-bound by the KV cache, not by the weights. Techniques such as multi-query attention (MQA), grouped-query attention (GQA), paged attention and cache quantization all target this budget.</p>
+<h3 id="multi-query-and-grouped-query-attention">Multi-query and grouped-query attention</h3>
+<p>In standard multi-head attention, every head has its own $K$ and $V$, so the cache is $h$ times the per-head size. <strong>Multi-query attention</strong> shares one $K$ and $V$ across all heads, reducing the cache by a factor of $h$ at some cost in expressivity. <strong>Grouped-query attention</strong> shares $K$ and $V$ within groups of heads, interpolating between the two. These are inference-time architecture choices: they change the parameter count and the cache size, and they are now standard in large language models.</p>
+<p>For vision, the KV cache matters less because images are processed in a single forward pass, not generated token by token. It matters for vision-language generation, where the language decoder generates a caption or answer while attending to image tokens.</p>
+<h2 id="22-7-a-training-recipe">22.7 A training recipe</h2>
+<p>The architecture is only half of the result. The other half is the recipe: optimizer, schedule, regularization, precision and data. The following is a strong default for a Transformer of moderate size, not a universal law.</p>
+<h3 id="optimizer">Optimizer</h3>
+<p><strong>AdamW</strong> with $\beta_1=0.9$, $\beta_2=0.95$ or $0.999$, $\epsilon=10^{-8}$, and decoupled weight decay 0.05. For ViTs, $\beta_2=0.999$ is common; for large language models, $0.95$ is common because it adapts faster to changing gradient scales. The difference is small at moderate scale; state which one you used.</p>
+<p>Why AdamW rather than SGD? Transformers have heterogeneous parameter scales: embedding rows, attention projections, LayerNorm gains. Adam's per-parameter step size handles this without careful per-layer tuning. SGD can work, but it needs a long schedule and a well-tuned momentum; AdamW is the robust default.</p>
+<h3 id="learning-rate-and-warmup">Learning rate and warmup</h3>
+<p>Peak learning rate depends on batch size and model size. A common scaling is linear in batch size up to a limit, then square-root. Warmup for 5–10% of training, then cosine decay to 10% of the peak. For ViT-B/16 at batch 4096, a peak of $10^{-3}$ with 10k warmup steps is a reasonable starting point; for fine-tuning, $10^{-5}$ to $10^{-4}$.</p>
+<p>Warmup is not cosmetic. At the start, Adam's second-moment estimate is near zero, so the first update can be enormous. Warmup keeps the effective step size small until the moments have seen enough gradients. Pre-norm reduces the need for warmup but does not eliminate it.</p>
+<h3 id="gradient-clipping">Gradient clipping</h3>
+<p>Clip the global gradient norm to 1.0. Transformers occasionally produce a large gradient from a saturated softmax or an outlier batch; clipping prevents a single batch from destroying the weights. Monitor the fraction of batches that are clipped. If it is high, the learning rate is too high or the data has outliers.</p>
+<h3 id="regularization">Regularization</h3>
+<p>For ViT on ImageNet-scale data:</p>
+<ul><li>dropout 0.0–0.1 on the residual stream and attention weights;</li><li>stochastic depth (drop path) 0.1–0.2, increasing with depth;</li><li>weight decay 0.05 (excluding LayerNorm and biases);</li><li>label smoothing 0.1;</li><li>mixup 0.8 and cutmix 1.0, applied with probability 0.5;</li><li>random augmentation (RandAugment) and random erasing.</li></ul>
+<p>For language models, dropout is often 0.0–0.1, weight decay 0.1, and there is no mixup. The right recipe depends on dataset size: the smaller the dataset, the stronger the regularization. A ViT trained on 1,000 images needs far more augmentation than a ViT trained on 300M.</p>
+<h3 id="precision">Precision</h3>
+<p>Use bf16 or fp16 with mixed-precision. Keep the LayerNorm statistics, the softmax and the loss in fp32. With fp16, use loss scaling to prevent underflow in the backward pass; bf16 has the same exponent range as fp32 and usually does not need scaling. The attention softmax is particularly sensitive: compute it in fp32 even when the inputs are bf16.</p>
+<h3 id="monitoring">Monitoring</h3>
+<p>The losses are noisy, so monitor more than the training loss:</p>
+<ul><li><strong>gradient norm</strong> before clipping; a sudden jump often precedes divergence;</li><li><strong>update-to-weight ratio</strong> per layer; a ratio above $10^{-2}$ suggests the learning rate is too high;</li><li><strong>attention entropy</strong> per head; collapsed entropy means saturated attention, high entropy means the head is ignoring its inputs;</li><li><strong>residual stream norm</strong> per layer; rapid growth signals instability;</li><li><strong>validation loss</strong> and task metric; training loss alone can improve while the model overfits.</li></ul>
+<h2 id="22-8-data-and-compute-budgets">22.8 Data and compute budgets</h2>
+<h3 id="the-chinchilla-rule-translated">The Chinchilla rule, translated</h3>
+<p>For language models, the compute-optimal ratio is roughly 20 training tokens per parameter. A 86M-parameter model would then need about 1.7B tokens. This is a language result, not a law for vision, but the order of magnitude is useful: small models need proportionally more data, and a model trained for far fewer tokens than 20 per parameter is likely undertrained.</p>
+<p>For a ViT, one image at 224×224 with 16×16 patches is 197 tokens. If the same 20-tokens-per-parameter rule applied, 86M parameters would need 1.7B tokens, or about 8.7M images. ViT-B/16 was trained on ImageNet-21k (14M images) and JFT-300M, so it is in the right range. The rule is a sanity check, not a substitute for a scaling study.</p>
+<h3 id="the-6nd-approximation">The 6ND approximation</h3>
+<p>Training compute is approximately</p>
+<div class="eq">$$
+\text{FLOPs}\approx6\times N_{\text{params}}\times N_{\text{tokens}},
+$$</div>
+<p>where the factor 6 accounts for the forward pass (2), the backward pass with respect to activations (2) and the backward pass with respect to weights (2). For 86M parameters and 8.7M images at 197 tokens each:</p>
+<div class="eq">$$
+6\times86\times10^6\times1.7\times10^9\approx8.8\times10^{17}\text{ FLOPs}.
+$$</div>
+<p>At an effective 100 TFLOP/s, that is about 8,800 seconds, or 2.4 hours. Real training is slower because of memory bandwidth, communication and low utilization; the estimate is a lower bound, not a promise.</p>
+<p>The 6ND rule is for dense transformers. It ignores attention's quadratic term, which is small at $N=197$ but not at long context. For long sequences, add the attention FLOPs separately.</p>
+<h2 id="22-9-implementation">22.9 Implementation</h2>
+<p>A minimal training step for a decoder-only model:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>def train_step(model, x, y, optimizer, loss_mask):
+    # x: (B, T) decoder inputs, already shifted right
+    # y: (B, T) targets, same positions
+    logits = model(x, causal=True)          # (B, T, V)
+    logits = logits.float()
+    loss = F.cross_entropy(
+        logits.reshape(-1, logits.size(-1)),
+        y.reshape(-1),
+        reduction=&quot;none&quot;,
+        label_smoothing=0.1,
+    )
+    loss = (loss * loss_mask.reshape(-1)).sum() / loss_mask.sum()
+    optimizer.zero_grad()
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    optimizer.step()
+    return loss.item()</code></pre></div>
+<p>Three details are easy to miss:</p>
+<ol><li><strong>The shift is outside the model.</strong> `x` must already be the target shifted right. Do not shift inside the model and then shift again.</li><li><strong>The loss mask is flattened with the logits.</strong> The reshape order must match: `(B*T, V)` for logits and `(B*T,)` for targets.</li><li><strong>The loss is computed in fp32.</strong> Even if the model runs in bf16, the cross-entropy should be fp32 for stability.</li></ol>
+<p>A minimal generation loop with a KV cache:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>@torch.no_grad()
+def generate(model, prompt, max_new_tokens=50, temperature=0.8, top_p=0.95):
+    tokens = prompt
+    cache = None
+    for _ in range(max_new_tokens):
+        logits, cache = model(tokens[:, -1:], cache=cache, causal=True)
+        logits = logits[:, -1, :] / temperature
+        probs = softmax(logits, dim=-1)
+        probs = top_p_filter(probs, top_p)
+        next_token = torch.multinomial(probs, num_samples=1)
+        tokens = torch.cat([tokens, next_token], dim=1)
+        if next_token.item() == eos_id:
+            break
+    return tokens</code></pre></div>
+<p>The first step processes the prompt; every later step processes one token and reuses the cache. The cache is a list of per-layer key/value tensors, each of shape $B\times h\times T\times d_k$.</p>
+<h2 id="22-10-evaluation">22.10 Evaluation</h2>
+<p>The training loss is not the task metric. A model can have lower cross-entropy and worse top-1 accuracy, because cross-entropy rewards calibration and top-1 rewards ranking. Evaluate both.</p>
+<p>For generation tasks, the metric must match the use case:</p>
+<ul><li><strong>Machine translation</strong>: BLEU, chrF, COMET. BLEU is n-gram precision; COMET is a learned metric that correlates better with human judgment.</li><li><strong>Image captioning</strong>: CIDEr, SPICE, METEOR. CIDEr weights n-grams by their informativeness; SPICE compares scene graphs.</li><li><strong>Visual question answering</strong>: exact match, accuracy per question type. A model can score well by exploiting language priors; use a balanced split.</li><li><strong>Open-ended generation</strong>: human evaluation, or a learned judge with known biases. Automated metrics are weak here.</li></ul>
+<p>For all of them, report the decoding strategy. Greedy, beam and sampling produce different numbers from the same model. A result without a decoding configuration is incomplete.</p>
+<h2 id="22-11-exercises">22.11 Exercises</h2>
+<p><strong>★ 1.</strong> A vocabulary has 50,000 tokens. What is the cross-entropy of a uniform model? What perplexity does a loss of 2.5 correspond to?</p>
+<p><strong>★ 2.</strong> Write the decoder input and target for the sequence "the cat sat down" with start and end tokens. Draw the causal mask and mark which target each row predicts.</p>
+<p><strong>★★ 3.</strong> Show that the causal mask makes the parallel training pass equivalent to the sequential factorization. What would break if the mask were applied after the softmax?</p>
+<p><strong>★★ 4.</strong> A model has $d=512$, $L=6$, $T=512$. Compute the KV cache size in fp16. Repeat for $d=4096$, $L=32$, $T=8192$. Which is more likely to fit on an 80 GB GPU alongside the weights?</p>
+<p><strong>★★ 5.</strong> Derive the $O(T^3)$ and $O(T^2)$ generation costs with and without a KV cache. For $T=2048$, $d=768$, estimate the ratio of attention work.</p>
+<p><strong>★★ 6.</strong> Beam search with width 5 and length 20: how many sequences are scored in the worst case if the vocabulary is 32,000? How does batching change the arithmetic?</p>
+<p><strong>★★ 7.</strong> Label smoothing with $\epsilon=0.1$ and $V=1000$: what is the target for the correct class? What is the target for an incorrect class? Compute the loss when the model assigns probability 0.9 to the correct class.</p>
+<p><strong>★★★ 8.</strong> Implement greedy, beam and top-p decoding for a small language model. Compare outputs on the same prompt. Which strategy is most sensitive to temperature? Which is most repetitive?</p>
+<p><strong>★★★ 9.</strong> A training run diverges at step 2,000. The gradient norm spikes, then the loss goes to `NaN`. List five possible causes and the diagnostic you would run for each. Include mask bugs, learning rate, precision and data outliers.</p>
+<p><strong>★★★ 10.</strong> Design a training recipe for a 24-layer ViT on a 1M-image dataset. Choose optimizer, peak learning rate, warmup, weight decay, dropout, stochastic depth, augmentation and batch size. Justify each choice with the dataset size and the parameter count.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#22-1-the-autoregressive-factorization">22.1 The autoregressive factorization</a><a class="toc-h3" href="#maximum-likelihood">Maximum likelihood</a><a class="toc-h3" href="#a-tiny-example">A tiny example</a><a class="toc-h2" href="#22-2-teacher-forcing">22.2 Teacher forcing</a><a class="toc-h3" href="#shift-right-mask-ignore">Shift right, mask, ignore</a><a class="toc-h3" href="#a-concrete-alignment">A concrete alignment</a><a class="toc-h3" href="#exposure-bias">Exposure bias</a><a class="toc-h2" href="#22-3-the-causal-mask-one-more-time">22.3 The causal mask, one more time</a><a class="toc-h3" href="#off-by-one">Off-by-one</a><a class="toc-h2" href="#22-4-loss-details">22.4 Loss details</a><a class="toc-h3" href="#label-smoothing">Label smoothing</a><a class="toc-h3" href="#ignoring-padding">Ignoring padding</a><a class="toc-h3" href="#class-imbalance-and-token-imbalance">Class imbalance and token imbalance</a><a class="toc-h3" href="#auxiliary-losses">Auxiliary losses</a><a class="toc-h2" href="#22-5-decoding">22.5 Decoding</a><a class="toc-h3" href="#greedy-decoding">Greedy decoding</a><a class="toc-h3" href="#beam-search">Beam search</a><a class="toc-h3" href="#sampling">Sampling</a><a class="toc-h3" href="#the-decoding-arithmetic">The decoding arithmetic</a><a class="toc-h2" href="#22-6-the-kv-cache">22.6 The KV cache</a><a class="toc-h3" href="#cache-memory">Cache memory</a><a class="toc-h3" href="#multi-query-and-grouped-query-attention">Multi-query and grouped-query attention</a><a class="toc-h2" href="#22-7-a-training-recipe">22.7 A training recipe</a><a class="toc-h3" href="#optimizer">Optimizer</a><a class="toc-h3" href="#learning-rate-and-warmup">Learning rate and warmup</a><a class="toc-h3" href="#gradient-clipping">Gradient clipping</a><a class="toc-h3" href="#regularization">Regularization</a><a class="toc-h3" href="#precision">Precision</a><a class="toc-h3" href="#monitoring">Monitoring</a><a class="toc-h2" href="#22-8-data-and-compute-budgets">22.8 Data and compute budgets</a><a class="toc-h3" href="#the-chinchilla-rule-translated">The Chinchilla rule, translated</a><a class="toc-h3" href="#the-6nd-approximation">The 6ND approximation</a><a class="toc-h2" href="#22-9-implementation">22.9 Implementation</a><a class="toc-h2" href="#22-10-evaluation">22.10 Evaluation</a><a class="toc-h2" href="#22-11-exercises">22.11 Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../transformers/transformer-block.html"><span class="pager-dir">← Previous</span><span class="pager-title">The Transformer block</span></a>
+        <a class="pager next" href="../transformers/vision-transformer.html"><span class="pager-dir">Next →</span><span class="pager-title">Vision Transformers</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

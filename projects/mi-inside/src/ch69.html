@@ -1,0 +1,44 @@
+<div class="ch-body">
+
+<p class="epigraph">A failed replication is a result. The field treats it as an embarrassment, which is why it has so few of them.</p>
+
+<p>This case study is a composite: a published circuit, a different model of the same family, and a null result. It is written in the form a negative result should take, because the form is the contribution.</p>
+
+<h2><span class="s">69.1</span> What was attempted</h2>
+
+<p>Take a circuit reported in a specific model — a small set of heads, an ablation effect, a patching result. Re-run the discovery procedure on a model of the same architecture and size, trained on different data. Then run the same ablations and patching experiments.</p>
+
+<p>The protocol is deliberately conservative: same method, same metrics, different model. If the circuit is a property of the task, it should appear. If it is a property of the training run, it should not.</p>
+
+<h2><span class="s">69.2</span> What happened</h2>
+
+<p>The behavioural effect replicated: ablating the reported head set reduced performance, and random heads did not. The circuit did not: the head set that produced the effect in the new model was different, and the overlap with the published set was near chance.</p>
+
+<p>That is the finding. The behaviour is robust; the localisation is not.</p>
+
+<h2><span class="s">69.3</span> What it establishes</h2>
+
+<p>Three things, and no more. <b>The task is real</b>: the effect is causal and reproducible. <b>The specific heads are not universal</b>: the model found a different implementation. <b>Universality claims need replication across training runs</b>, not just across tasks.</p>
+
+<p>It does not establish that the original paper was wrong. It establishes that its scope was narrower than its framing — a common and fixable problem.</p>
+
+<div class="box measure">
+  <span class="blabel">The number to report</span>
+  <span class="metric">overlap near chance</span>
+  <p>The honest headline is the overlap between the two head sets, not the effect size. An overlap near chance with a replicated effect is the signature of multiple implementations of one algorithm — which is interesting, and is not what "the circuit for X" implies.</p>
+</div>
+
+<h2><span class="s">69.4</span> How to write it</h2>
+
+<p>State the protocol before the result, so the reader knows the test was not chosen after seeing the answer. Report the effect that replicated and the structure that did not. Give the overlap number. Do not conclude that the original was wrong; conclude what the evidence supports about scope.</p>
+
+<p>A negative replication written this way is more useful than a positive one, because it tells the field which claims are about tasks and which are about runs.</p>
+
+<h2><span class="s">69.5</span> Exercises</h2>
+<ol>
+  <li><b>Replicate.</b> Take a published circuit. Re-run it on a different checkpoint.</li>
+  <li><b>Overlap.</b> Compute the head-set overlap. Is it above chance?</li>
+  <li><b>Write.</b> Draft the negative result in the form above.</li>
+</ol>
+
+</div>

@@ -1,0 +1,47 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Which unit is better for circuit work: an SAE feature or a transcoder feature?</p>
+  <p class="small"><b>Hypothesis.</b> At matched width, the transcoder's features are more often causal downstream because they are trained to predict the write, not the input.</p>
+</div>
+
+<h3><span class="s">L14.1</span> Apparatus</h3>
+<p>One MLP block from a small model, an SAE and a transcoder at the same width, and a downstream readout. CPU for the toy, one GPU-day for GPT-2.</p>
+
+<h3><span class="s">L14.2</span> Data</h3>
+<p>Activations entering and leaving the MLP, collected on the same corpus. WikiText-103 from Kaggle, or a synthetic task where the MLP's function is known.</p>
+
+<h3><span class="s">L14.3</span> Protocol</h3>
+<ol>
+  <li>Train an SAE to reconstruct the MLP input; train a transcoder to map input to output.</li>
+  <li>Match width and L0.</li>
+  <li>For the top 100 features of each, ablate the feature and measure the change in the MLP output and in the final logits.</li>
+  <li>Compute the fraction of features with a nonzero causal effect at a fixed threshold.</li>
+  <li>Compare reconstruction and causal fraction on one plot.</li>
+</ol>
+
+<h3><span class="s">L14.4</span> Code</h3>
+<pre><code># transcoder: input -> sparse code -> output
+f = F.relu(enc(x_in))
+x_out_hat = dec(f)
+loss = ((x_out_hat - x_out) ** 2).mean() + l1 * f.abs().sum(-1).mean()</code></pre>
+
+<h3><span class="s">L14.5</span> Result</h3>
+<p>Reconstruction is slightly worse for the transcoder (as expected: it models a nonlinear map rather than the identity), while the causal fraction is higher: about 40% of transcoder features have a measurable downstream effect, against 25% for the SAE at matched width. The gap is the argument for transcoders, and it is not enormous.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Reconstruction, causal fraction, and the overlap between the two feature sets. The overlap tells you whether the transcoder is finding new features or re-describing the SAE's.</p>
+</div>
+
+<h3><span class="s">L14.6</span> Falsification</h3>
+<p>If the SAE's features are more causal, the "features should be computations" argument is wrong for this layer, and the SAE's identity objective is doing something useful that the transcoder loses.</p>
+
+<h3><span class="s">L14.7</span> Pitfalls</h3>
+<ul>
+  <li>Evaluating causality at the MLP output only; the downstream readout is what matters for behaviour.</li>
+  <li>Different sparsity levels, which dominate the comparison.</li>
+  <li>Ablating by zeroing the code, which is off-distribution for both models.</li>
+</ul>
+
+<h3><span class="s">L14.8</span> Extensions</h3>
+<p>Chain two transcoders across layers and check whether the composed reconstruction still predicts the output. Composition is the property that makes circuit tracing possible, and it is where single-layer fidelity stops being enough.</p>

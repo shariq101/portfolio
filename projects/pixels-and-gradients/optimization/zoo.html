@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The complete optimizer zoo · Pixels & Gradients</title>
+<meta name="description" content="Every method on the lecture&#x27;s active-research slide — Nadam, Yellowfin, AggMo, QHAdam, Demon, SGDP, AdamP, LAMB, Adan, SIRFShampoo — plus learned optimizers, with equations and evidence.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="zoo" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link active" href="../optimization/zoo.html" aria-current="page"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Advanced optimization · chapter twelve</div><h1>The complete optimizer zoo</h1><p class="standfirst">Every method on the lecture's active-research slide — Nadam, Yellowfin, AggMo, QHAdam, Demon, SGDP, AdamP, LAMB, Adan, SIRFShampoo — plus learned optimizers, with equations and evidence.</p><div class="chips"><span class="chip part">Part III · Advanced optimization</span><span class="chip">12 min read</span><span class="chip accent">1 interactive</span><span class="chip">Advanced</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>The last slide of the optimizer lecture is a list: Nadam, Yellowfin, AggMo, QHAdam, Demon, SGDP, AdamP, LAMB, Adan, SIRFShampoo, and "even learned optimizers". A list is not an explanation. This chapter gives each method its update, the problem it was designed to fix, the evidence its authors report, and the reason you may never use it.</p>
+<p>The unifying idea is that every method changes one of five things:</p>
+<ol><li><strong>The direction.</strong> Momentum, Nesterov lookahead, gradient differences.</li><li><strong>The scale.</strong> A global learning rate, a diagonal preconditioner, a matrix preconditioner.</li><li><strong>The state.</strong> One momentum buffer, two Adam moments, three Adan moments, a matrix factor per layer.</li><li><strong>The constraint.</strong> Weight decay, projection away from norm growth, trust ratios.</li><li><strong>The schedule.</strong> Constant, cosine, warmup, momentum decay, learned.</li></ol>
+<p>Once you place a method on these five axes, most of its behaviour is predictable.</p>
+<figure class="widget" data-widget="atlas" data-config="{&quot;title&quot;: &quot;The optimizer atlas&quot;, &quot;hint&quot;: &quot;filter by family · search by name&quot;, &quot;family&quot;: &quot;all&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<h2 id="12-1-nadam-nesterov-inside-adam">12.1 Nadam: Nesterov inside Adam</h2>
+<p>Nadam (Dozat, 2016) asks what Adam would look like if its first moment used Nesterov's lookahead. The moments are the usual</p>
+<div class="eq">$$
+m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,
+\qquad
+v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2.
+$$</div>
+<p>Let $\mu_t$ be the momentum schedule and $\prod_{i=1}^{t}\mu_i$ its running product. The Nesterov-style first moment is</p>
+<div class="eq">$$
+\bar m_t=(1-\mu_t)\frac{g_t}{1-\prod_{i=1}^{t}\mu_i}
++\mu_{t+1}\frac{m_t}{1-\prod_{i=1}^{t+1}\mu_i},
+$$</div>
+<p>and the update is</p>
+<div class="eq">$$
+\theta_{t+1}=\theta_t-\eta\,\frac{\bar m_t}{\sqrt{\hat v_t}+\epsilon}.
+$$</div>
+<p>With a constant $\mu$, the products become $\mu^t$ and $\mu^{t+1}$. The difference from Adam is the interpolation between the current gradient and the bias-corrected moment: Nadam takes part of the step in the direction the gradient is pointing <strong>now</strong>, not only where the momentum has been.</p>
+<p>The reported gains are small and task-dependent. Nadam is a reasonable drop-in when Adam is your baseline and you want a free lookahead, but it is not a different regime. It keeps the same diagonal preconditioner, so it inherits Adam's rotation dependence and its weight-decay issue. If you use it, use AdamW's decoupled decay, not Adam's L2.</p>
+<h2 id="12-2-yellowfin-tuning-momentum-from-curvature">12.2 Yellowfin: tuning momentum from curvature</h2>
+<p>Yellowfin (Zhang &amp; Mitliagkas, 2017) is not a new update rule. It is an <strong>automatic tuner</strong> for momentum SGD. The update is ordinary heavy ball,</p>
+<div class="eq">$$
+v_{t+1}=\mu_tv_t-\eta_tg_t,\qquad
+\theta_{t+1}=\theta_t+v_{t+1},
+$$</div>
+<p>but $\mu_t$ and $\eta_t$ are chosen online from estimates of the curvature range.</p>
+<p>The key observation is the <strong>robust region</strong>. For a scalar quadratic with curvature $h$, heavy ball has spectral radius $\sqrt{\mu}$ whenever</p>
+<div class="eq">$$
+\frac{(1-\sqrt{\mu})^2}{h}\le \eta\le\frac{(1+\sqrt{\mu})^2}{h}.
+$$</div>
+<p>Inside that interval, the rate depends only on $\mu$, not on the learning rate. The optimal momentum for a condition number $\kappa$ is</p>
+<div class="eq">$$
+\mu^\star=\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^2,
+$$</div>
+<p>which is the same formula as Chapter 6. Yellowfin estimates $h_{\max}$ and $h_{\min}$ from a window of gradient norms, forms $\hat\kappa=h_{\max}/h_{\min}$, and sets the momentum from it. The learning rate is chosen to keep the iterate in the robust region.</p>
+<p>The paper reports up to 3.28× speedup over tuned momentum and Adam on ResNets and LSTMs. The caveats are practical: the curvature estimate is noisy, the method adds a tuning layer, and the robust-region analysis is local. Yellowfin is a clever piece of adaptive control, not a universal replacement for a learning-rate sweep.</p>
+<h2 id="12-3-aggmo-many-velocities-one-step">12.3 AggMo: many velocities, one step</h2>
+<p>AggMo (Lucas et al., 2018) keeps $K$ momentum buffers with different decay rates:</p>
+<div class="eq">$$
+v_t^{(i)}=\beta_i v_{t-1}^{(i)}-\eta g_t,
+\qquad
+\theta_t=\theta_{t-1}+\frac{1}{K}\sum_{i=1}^{K}v_t^{(i)}.
+$$</div>
+<p>The default triplet is $\beta=(0,0.9,0.99)$. The $\beta=0$ buffer is plain SGD and reacts immediately; the $\beta=0.99$ buffer accumulates long-range velocity; the average gets the stability of the small $\beta$ and the speed of the large one. The paper calls this <strong>passive damping</strong>: instead of tuning one momentum to the edge of stability, average several and let the fast buffers damp the oscillations of the slow ones.</p>
+<p>AggMo is almost free computationally — $K$ velocity vectors instead of one — and it is a good drop-in when a single $\mu$ is unstable. The cost is memory and one extra hyperparameter ($K$ and the $\beta$ list). It does not change the diagonal nature of the preconditioner; it is still SGD with better momentum.</p>
+<h2 id="12-4-qhadam-a-unified-interpolation">12.4 QHAdam: a unified interpolation</h2>
+<p>QHAdam (Ma &amp; Yarats, 2018) replaces both Adam moments with <strong>quasi-hyperbolic</strong> averages. With bias-corrected moments $\hat m_t$ and $\hat v_t$, the update is</p>
+<div class="eq">$$
+\theta_{t+1}=\theta_t-\eta\,
+\frac{(1-\nu_1)g_t+\nu_1\hat m_t}
+{\sqrt{(1-\nu_2)g_t^2+\nu_2\hat v_t}+\epsilon}.
+$$</div>
+<p>The parameters $\nu_1,\nu_2\in[0,1]$ interpolate between the current gradient and the running moment. Setting $\nu_1=\nu_2=1$ recovers Adam; setting $\nu_1=0$ removes the momentum from the numerator; $\nu_2=1$ keeps Adam's second moment. QHAdam is a clean way to sweep "how much momentum" and "how much adaptive scaling" independently, and it contains several earlier methods as special cases.</p>
+<p>The paper recommends $\nu_2=1$ and Adam's $\beta_2$ as a starting point, then tunes $\nu_1$. The method is principled and rarely wins by a large margin. Its value is conceptual: it shows that Adam and plain SGD are endpoints of a continuum, not different species.</p>
+<h2 id="12-5-demon-decay-the-momentum">12.5 Demon: decay the momentum</h2>
+<p>Demon (Chen et al., 2019) decays the momentum coefficient over training. Let $T$ be the total number of steps and $\beta_{\text{init}}$ the initial momentum. Define</p>
+<div class="eq">$$
+\beta_t=\beta_{\text{init}}\,
+\frac{1-t/T}{(1-\beta_{\text{init}})+\beta_{\text{init}}(1-t/T)}.
+$$</div>
+<p>The momentum update is</p>
+<div class="eq">$$
+v_{t+1}=\beta_tv_t-\eta g_t,
+\qquad
+\theta_{t+1}=\theta_t-\eta g_t+\beta_tv_t.
+$$</div>
+<p>Early in training $\beta_t\approx\beta_{\text{init}}$, so the optimizer accumulates velocity and crosses plateaus. Late in training $\beta_t\to0$, so the velocity is damped and the iterate settles. The schedule is designed to preserve the effective step size while reducing the overshoot at the end.</p>
+<p>The paper reports the highest number of Top-1 and Top-3 finishes across 28 combinations of models, datasets and optimizers. That is a strong empirical result for a simple change. The caveat is that the decay schedule is another hyperparameter tied to the total budget; if you stop early or extend training, the momentum schedule is wrong.</p>
+<h2 id="12-6-sgdp-and-adamp-remove-the-radial-component">12.6 SGDP and AdamP: remove the radial component</h2>
+<p>Normalisation layers make the loss invariant to the <strong>norm</strong> of the preceding weight vector: only its direction matters. A momentum update can increase that norm without changing the function, which wastes step size and slows effective learning. SGDP and AdamP (Heo et al., 2021) project out the radial component of the update.</p>
+<p>For a parameter vector $w$ and update direction $u$, compute the cosine similarity</p>
+<div class="eq">$$
+\cos(u,w)=\frac{u^\top w}{\|u\|\,\|w\|}.
+$$</div>
+<p>If $\cos(u,w)&gt;\delta$ (the paper's default is $\delta=0.1$), replace $u$ by</p>
+<div class="eq">$$
+u_{\text{proj}}=u-\frac{u^\top w}{\|w\|^2}w.
+$$</div>
+<p>The projection removes the component that only increases $\|w\|$; the orthogonal component, which changes the function, is untouched. SGDP applies this to the momentum update; AdamP applies it to Adam's update. The weight decay is scaled by a factor `wd_ratio` when the projection is active, so the norm does not collapse.</p>
+<p>The method is well motivated for CNNs with batch norm and for any architecture with scale-invariant weights. It is less relevant for transformers with layer norm on every block, where the scale invariance is more complicated. The paper reports uniform gains on 13 benchmarks, which is unusually broad for an optimizer paper.</p>
+<h2 id="12-7-lamb-layer-wise-trust-ratios">12.7 LAMB: layer-wise trust ratios</h2>
+<p>LAMB (You et al., 2020) scales Adam's update per layer:</p>
+<div class="eq">$$
+u_t=\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon},
+\qquad
+r_t=\frac{\|\theta_t\|}{\|u_t+\lambda\theta_t\|},
+\qquad
+\theta_{t+1}=\theta_t-\eta\,r_t\,(u_t+\lambda\theta_t).
+$$</div>
+<p>The decay is inside the trust-ratio denominator, so the ratio measures the full update, not only the Adam direction. The trust ratio $r_t$ makes the update size comparable to the parameter size, layer by layer. This is what allowed BERT to be trained with batch size 32,768 in 76 minutes: a global learning rate that is stable for one layer is too small or too large for another, and the trust ratio equalises them.</p>
+<p>LAMB is not a free win. The trust ratio can explode when a layer's norm is tiny; implementations add a lower bound and exclude biases and layer-norm parameters. It also interacts with weight decay: the paper uses decoupled decay, and the ratio should be computed after the decay. If you are not training at very large batch, LAMB is usually not worth the extra tuning.</p>
+<h2 id="12-8-adan-nesterov-on-gradient-differences">12.8 Adan: Nesterov on gradient differences</h2>
+<p>Adan (Xie et al., 2022) keeps three moments: the gradient, the gradient difference, and a second moment of a Nesterov-like combination. With the paper's convention (the coefficients multiply the current term),</p>
+<div class="eq">$$
+m_k=(1-\beta_1)m_{k-1}+\beta_1g_k,
+$$</div>
+<div class="eq">$$
+v_k=(1-\beta_2)v_{k-1}+\beta_2(g_k-g_{k-1}),
+$$</div>
+<div class="eq">$$
+n_k=(1-\beta_3)n_{k-1}
++\beta_3\left[g_k+(1-\beta_2)(g_k-g_{k-1})\right]^2.
+$$</div>
+<p>The parameter update is</p>
+<div class="eq">$$
+\eta_k=\frac{\eta}{\sqrt{n_k}+\epsilon},
+\qquad
+\theta_{k+1}=(1+\lambda\eta)^{-1}
+\left[\theta_k-\eta_k\odot\left(m_k+(1-\beta_2)v_k\right)\right].
+$$</div>
+<p>The paper's defaults are $\beta=(0.02,0.08,0.01)$ in this convention. Many libraries store the complementary decay rates $(0.98,0.92,0.99)$ and use a different sign convention; check which one your implementation uses before copying a recipe.</p>
+<p>The gradient-difference term is the Nesterov acceleration: it extrapolates along the direction the gradient is changing, without a second forward pass. The denominator uses the same extrapolated quantity, so the adaptive scale and the direction are coupled. Adan reports faster convergence than AdamW on vision models and diffusion, at the cost of one extra state vector (4× memory including weights and gradients). It is a serious method, not a drop-in: the learning rate and weight decay need re-tuning.</p>
+<h2 id="12-9-sirfshampoo-remove-the-square-root">12.9 SIRFShampoo: remove the square root</h2>
+<p>SIRFShampoo (Lin et al., 2024) starts from a second-order critique of Adam and Shampoo. Adam's denominator $\sqrt{\hat v}$ is a square root of a gradient outer product; a true second-order method would use the inverse Hessian, not its square root. Shampoo's fourth roots are a compromise between the two.</p>
+<p>The paper studies <strong>root-free</strong> adaptive methods: replace the square root with the inverse second moment (or a related power), and derive the preconditioner from a second-order viewpoint. The reported effects are surprising: root-free methods close the generalisation gap to SGD on convolutional architectures while maintaining transformer performance, and they avoid the numerically unstable matrix roots of Shampoo in half precision.</p>
+<p>The lesson is not "always remove the square root". It is that the exponent encodes an implicit bias. A root-based method is scale-invariant; a root-free method is not. Changing the exponent changes what the optimizer prefers among equally good solutions, and that can matter more than the convergence rate.</p>
+<h2 id="12-10-learned-optimizers">12.10 Learned optimizers</h2>
+<p>The final slide is a question: if the update rule is a function, why not learn it?</p>
+<p><strong>VeLO</strong> (Metz et al., 2022) trains a small network to output parameter updates, meta-learned across a distribution of tasks. The optimizer network sees the parameters, gradients and loss, and is trained to minimize the final loss after a fixed number of steps. The result can be faster than hand-designed optimizers on the meta-training distribution, but it is expensive to train and fragile off-distribution.</p>
+<p><strong>Lion</strong> (Chen et al., 2023) is the opposite approach: symbolic search over a grammar of update rules. The search found a simple sign-based rule, which is now used in some large models. The lesson is that the space of useful update rules may be small enough for search to find a simple member.</p>
+<p><strong>Learned optimizer plugins</strong> take a hybrid route: keep a hand-designed base optimizer and learn a small correction. This is more robust than learning the whole update, because the base method already handles the common case, but it still inherits the meta-training distribution.</p>
+<p>The evaluation problem is severe. A learned optimizer trained on small models can exploit quirks of the training distribution; a held-out task can reveal that the gain is memorisation. The field needs benchmarks with a clear train/test split over <strong>tasks</strong>, not just over seeds. Until then, learned optimizers are a research direction, not a production default.</p>
+<h2 id="12-11-the-evidence-table">12.11 The evidence table</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Method</th><th style="text-align:left">Claimed gain</th><th style="text-align:left">Evidence</th><th style="text-align:left">Main cost</th><th style="text-align:left">Verdict</th></tr></thead><tbody><tr><td style="text-align:left">Nadam</td><td style="text-align:left">small acceleration over Adam</td><td style="text-align:left">MNIST, CIFAR, IMDB</td><td style="text-align:left">none</td><td style="text-align:left">reasonable drop-in</td></tr><tr><td style="text-align:left">Yellowfin</td><td style="text-align:left">up to 3.28× fewer iterations</td><td style="text-align:left">ResNet, LSTM</td><td style="text-align:left">curvature estimation</td><td style="text-align:left">niche</td></tr><tr><td style="text-align:left">AggMo</td><td style="text-align:left">stability at high β</td><td style="text-align:left">quadratics, CIFAR</td><td style="text-align:left">K velocity buffers</td><td style="text-align:left">useful for unstable momentum</td></tr><tr><td style="text-align:left">QHAdam</td><td style="text-align:left">unified Adam/SGD interpolation</td><td style="text-align:left">CIFAR/ImageNet, WMT16, MuJoCo</td><td style="text-align:left">extra ν</td><td style="text-align:left">conceptual</td></tr><tr><td style="text-align:left">Demon</td><td style="text-align:left">more Top-1 finishes across 28 settings</td><td style="text-align:left">broad vision/LM sweep</td><td style="text-align:left">schedule tied to budget</td><td style="text-align:left">promising</td></tr><tr><td style="text-align:left">SGDP / AdamP</td><td style="text-align:left">uniform gains on 13 benchmarks</td><td style="text-align:left">ImageNet, COCO, retrieval</td><td style="text-align:left">projection cost</td><td style="text-align:left">strong for scale-invariant weights</td></tr><tr><td style="text-align:left">LAMB</td><td style="text-align:left">BERT in 76 minutes at batch 32k</td><td style="text-align:left">BERT, ResNet</td><td style="text-align:left">trust ratio tuning</td><td style="text-align:left">large-batch specialist</td></tr><tr><td style="text-align:left">Adan</td><td style="text-align:left">faster than AdamW on vision/diffusion</td><td style="text-align:left">ResNet, ConvNeXt, diffusion</td><td style="text-align:left">4× state</td><td style="text-align:left">serious alternative</td></tr><tr><td style="text-align:left">SIRFShampoo</td><td style="text-align:left">closes generalisation gap, half-precision friendly</td><td style="text-align:left">CNN/transformer benchmarks</td><td style="text-align:left">new, less mature</td><td style="text-align:left">research frontier</td></tr><tr><td style="text-align:left">Lion</td><td style="text-align:left">AdamW quality at lower memory</td><td style="text-align:left">vision, language</td><td style="text-align:left">lr/wd retuning</td><td style="text-align:left">production candidate</td></tr><tr><td style="text-align:left">Learned</td><td style="text-align:left">task-specific speedups</td><td style="text-align:left">meta-learning benchmarks</td><td style="text-align:left">training cost, fragility</td><td style="text-align:left">research</td></tr></tbody></table></div>
+<p>No row in this table is a law. The evidence for each method is a set of experiments on a particular distribution of models and data. The only way to know whether it transfers to your problem is to run a controlled comparison, with both methods tuned and the same budget.</p>
+<h2 id="12-12-how-to-choose">12.12 How to choose</h2>
+<p>A decision procedure that is more useful than a leaderboard:</p>
+<ol><li><strong>Default to AdamW.</strong> It is robust, well understood, and has the best ecosystem support. Tune the learning rate and weight decay before trying anything else.</li><li><strong>If memory is the constraint</strong>, try Lion (one momentum buffer) or 8-bit Adam. Measure the quality loss, not just the memory saving.</li><li><strong>If the model is a CNN with batch norm and you have tuning budget</strong>, try SGD with momentum or AdamP. Well-tuned SGD still competes on ImageNet-scale classification.</li><li><strong>If you train at very large batch</strong>, consider LAMB or LARS, and measure the critical batch size first.</li><li><strong>If you train a transformer at scale and can afford the state</strong>, evaluate Adan or SOAP against a well-tuned AdamW. Do not assume the paper's speedup transfers.</li><li><strong>If you have scale-invariant weights and momentum is slowing you down</strong>, try SGDP/AdamP. The projection is cheap and the motivation is specific.</li><li><strong>If you are doing research on optimizers</strong>, pick a baseline, tune it, run three seeds, and report the failures. The field has enough one-seed wins.</li></ol>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">The optimizer is rarely the bottleneck</span></div><div class="box-body"><p>A well-tuned AdamW with a good data pipeline, schedule and augmentation will beat a poorly tuned exotic optimizer every time. Before changing the update rule, check the learning-rate sweep, the warmup, the weight decay and the batch size. The largest gains in most projects come from those four knobs, not from the optimizer's name.</p></div></aside>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> Show that QHAdam with $\nu_1=\nu_2=1$ reduces to Adam, and with $\nu_1=0,\nu_2=1$ removes the first-moment momentum.</p>
+<p><strong>★ 2.</strong> For AggMo with $\beta=(0,0.9,0.99)$, compute the effective step size for a constant gradient. How does it compare with a single $\mu=0.9$?</p>
+<p><strong>★★ 3.</strong> Implement SGDP's projection and verify that it leaves the function unchanged for a scale-invariant linear layer followed by batch norm.</p>
+<p><strong>★★ 4.</strong> Derive the LAMB trust ratio for a layer with parameter norm 2 and update norm 0.01. What learning rate does it imply relative to Adam?</p>
+<p><strong>★★★ 5.</strong> Reproduce one row of the evidence table on a small benchmark. What would it take to falsify the paper's claim?</p>
+<p><strong>★★★ 6.</strong> Design a learned optimizer that is constrained to be a perturbation of AdamW. What would you learn, and how would you prevent it from overfitting the meta-training tasks?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#12-1-nadam-nesterov-inside-adam">12.1 Nadam: Nesterov inside Adam</a><a class="toc-h2" href="#12-2-yellowfin-tuning-momentum-from-curvature">12.2 Yellowfin: tuning momentum from curvature</a><a class="toc-h2" href="#12-3-aggmo-many-velocities-one-step">12.3 AggMo: many velocities, one step</a><a class="toc-h2" href="#12-4-qhadam-a-unified-interpolation">12.4 QHAdam: a unified interpolation</a><a class="toc-h2" href="#12-5-demon-decay-the-momentum">12.5 Demon: decay the momentum</a><a class="toc-h2" href="#12-6-sgdp-and-adamp-remove-the-radial-component">12.6 SGDP and AdamP: remove the radial component</a><a class="toc-h2" href="#12-7-lamb-layer-wise-trust-ratios">12.7 LAMB: layer-wise trust ratios</a><a class="toc-h2" href="#12-8-adan-nesterov-on-gradient-differences">12.8 Adan: Nesterov on gradient differences</a><a class="toc-h2" href="#12-9-sirfshampoo-remove-the-square-root">12.9 SIRFShampoo: remove the square root</a><a class="toc-h2" href="#12-10-learned-optimizers">12.10 Learned optimizers</a><a class="toc-h2" href="#12-11-the-evidence-table">12.11 The evidence table</a><a class="toc-h2" href="#12-12-how-to-choose">12.12 How to choose</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../optimization/preconditioning.html"><span class="pager-dir">← Previous</span><span class="pager-title">Preconditioning and matrix optimizers</span></a>
+        <a class="pager next" href="../optimization/scale.html"><span class="pager-dir">Next →</span><span class="pager-title">Optimization at scale</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

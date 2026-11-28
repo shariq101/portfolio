@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Census · VisionAtlas DINOv2 ViT-L/14</title>
+<meta name="description" content="Per-unit census of all 98,688 units in DINOv2 ViT-L/14: firing bands, CLS share, concentration, top stimuli and spatial maps.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="census">
+<nav data-va-nav></nav>
+<main>
+<header class="hero wrap" style="padding-bottom:28px">
+  <div class="kicker"><span class="dot"></span>E1 · E2 · the instrument</div>
+  <h1>Every unit, <em>before any story</em>.</h1>
+  <p class="sub">98,688 units. 384 head-output vectors per block; 98,304 GELU neurons. The census stores firing bands, CLS share, map concentration and eight top stimuli for every one — then lets the experiment pages earn their claims from that table.</p>
+  <div class="hero-meta"><span><b>population</b> 24 blocks × (16 heads + 4,096 neurons)</span><span><b>census</b> <span data-site-key="headline.census_images" data-digits="0"></span> discovery images</span><span><b>checkpoints</b> base + registers</span></div>
+</header>
+
+<section class="wrap" style="padding-bottom:20px">
+  <div class="kpi-row" id="census-kpis"></div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Depth profiles</div><h2>Where the units live.</h2></div><div class="aside">Heads are scored by head-output norm; neurons by GELU value. They are never pooled into one firing distribution.</div></div>
+    <div class="controls">
+      <div class="seg" id="ckpt"><button class="on" data-ck="reg">register checkpoint</button><button data-ck="base">base checkpoint</button></div>
+      <span class="count" id="curve-note"></span>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><div class="ph"><h3>Active fraction</h3><span class="cap">fraction of patch tokens above zero</span></div><div id="c-active"></div></div>
+      <div class="panel"><div class="ph"><h3>CLS share</h3><span class="cap">CLS response / mean patch response</span></div><div id="c-cls"></div></div>
+      <div class="panel"><div class="ph"><h3>Map concentration</h3><span class="cap">max / mean patch response</span></div><div id="c-conc"></div></div>
+      <div class="panel"><div class="ph"><h3>Mean head norm</h3><span class="cap">head-output norm, averaged over heads</span></div><div id="c-norm"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">The full table</div><h2>98,688 rows, no curated subset.</h2></div><div class="aside">The table streams <code>units.jsonl</code>; search and sort act on the full population once loaded. Top stimuli are the eight discovery images with the strongest patch response.</div></div>
+    <div class="progress" style="margin-bottom:10px"><i id="loadbar"></i></div>
+    <div class="controls">
+      <input id="q" type="search" placeholder="search unit id, concept…">
+      <select id="pop"><option value="">all populations</option><option value="head">heads</option><option value="neuron">neurons</option></select>
+      <select id="grade"><option value="">all grades</option><option value="3">verified</option><option value="2">supported</option><option value="1">weak</option><option value="0">quiet</option></select>
+      <select id="block"><option value="">all blocks</option></select>
+      <select id="sort"><option value="ef">sort: surrogate effect</option><option value="au">sort: detect AUC</option><option value="act">sort: activation</option><option value="ent">sort: entropy</option><option value="cs">sort: CLS share</option><option value="i">sort: id</option></select>
+      <button id="reset">reset</button>
+      <span class="count" id="count">loading…</span>
+    </div>
+    <div class="tbl-wrap"><div class="tbl-scroll"><table class="tbl" id="units-table">
+      <thead><tr><th>unit</th><th>pop</th><th class="num">block</th><th class="num">activation</th><th class="num">CLS share</th><th class="num">entropy</th><th class="num">detect</th><th class="num">effect</th><th class="num">z</th><th>grade</th><th>concept</th></tr></thead>
+      <tbody></tbody>
+    </table></div></div>
+    <div class="pager"><span id="page-info"></span><span><button id="prev">prev</button> <button id="next">next</button></span></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">E2 · stimuli</div><h2>The image that fires it.</h2></div><div class="aside">Each card is a unit, its patch map and the three strongest stimuli. The amber cell marks the fired patch in the 16×16 grid.</div></div>
+    <div class="map-gallery" id="stim-gallery"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="skicker section-head"><div><div class="eyebrow">Relation, not ranking</div><h2>Firing is not the same as writing.</h2></div><div class="aside">Activation strength and causal effect are plotted separately. A unit high on one axis can be quiet on the other; the causal page keeps the distinction.</div></div>
+    <div class="two-col">
+      <div class="panel"><div class="ph"><h3>Activation vs CLS share</h3><span class="cap">sampled units · click to inspect</span></div><div id="scatter"></div></div>
+      <div class="panel"><div class="ph"><h3>How to read the bands</h3></div>
+        <p class="small muted">Heads are scored by the norm of the 64-dimensional output of each head at each patch token. Neurons are the post-GELU scalar in the 4,096-wide MLP. A neuron's <em>activation</em> is the fraction of patch tokens where its value is positive; a head's is the fraction where its norm is above a per-block floor. CLS share is the CLS value divided by the mean patch value.</p>
+        <p class="small muted">The census is descriptive. No unit is called a detector here; that word is reserved for the held-out AUC test on the probes page.</p>
+        <div class="callout">All 98,688 rows are available as <a href="data/units.jsonl" download>units.jsonl</a>. The curated cards are <a href="data/cards.json" download>cards.json</a>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer data-va-foot></footer>
+<script src="assets/common.js"></script>
+<script src="assets/census.js"></script>
+</body>
+</html>

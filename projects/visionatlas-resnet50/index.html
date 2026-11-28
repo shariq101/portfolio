@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas · ResNet-50 Lab Atlas</title>
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><i></i>ResNet-50 Lab Atlas</a>
+<nav class="nav"><a href="index.html" class="on">Atlas</a><a href="units.html" class="">Units</a><a href="spatial.html" class="">Spatial</a><a href="causal.html" class="">Causal</a><a href="families.html" class="">Families</a><a href="head.html" class="">Head</a><a href="experiments.html" class="">Experiments</a><a href="methods.html" class="">Methods</a></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+<div class="kicker">Rung 5 · supervised convolutional · weeks 6–7</div>
+<h1>ResNet<span class="out">-50</span><br><em>Lab Atlas</em></h1>
+<p class="dek">Fourteen pre-registered experiments on a real 5,220-image corpus,
+16,168 primary units and one checkpoint. <b>Every number here came from a run</b>;
+the browser ships measurements, not animations.</p>
+<div class="hero-meta">
+<span>checkpoint resnet50-11ad3fa6.pth</span>
+<span>param sha a9f07bde2ed02d5d7d175a41a3df7dd2</span>
+<span>corpus 9f88fc5e7a71fe78</span>
+<span>2026-11-25 22:43:13</span>
+</div></div></section>
+<div class="stats">
+<div class="stat"><div class="n">5,220</div><div class="l">real images</div></div>
+<div class="stat"><div class="n">71</div><div class="l">labels · 13 masks</div></div>
+<div class="stat"><div class="n">16,168</div><div class="l">primary units</div></div>
+<div class="stat"><div class="n">510<small>exact</small></div><div class="l">ablation census</div></div>
+<div class="stat"><div class="n">15,168<small>surrogate</small></div><div class="l">all channels</div></div>
+<div class="stat"><div class="n">14</div><div class="l">experiments · 25 hypotheses</div></div>
+</div>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">01</span><h2>What the run says</h2>
+<p>Three pre-registered directions, stated before the census. Full verdicts on the experiments page.</p></div>
+<p class="lede">The architecture's central nuisance is real: a block-output channel is a sum,
+and top-k stimuli and ablations can both be inherited from the identity stream.
+<em>Bypass accounting</em> is therefore a covariate on every causal claim, not a footnote.</p>
+<div class="grid cols-3" style="margin-top:30px"><div class="card"><div class="tag"><span>E1</span>
+<span class="chip ok">supported</span></div>
+<h3 style="font-size:19px;margin-top:18px">Firing sparsity changes systematically with depth.</h3>
+<p style="margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--body)">Spearman(depth, active fraction) = -0.942 (p=1.7e-08) over 17 blocks.</p></div><div class="card"><div class="tag"><span>E2</span>
+<span class="chip ok">supported</span></div>
+<h3 style="font-size:19px;margin-top:18px">Block-output stimuli are partly inherited from the identity stream, so branch-only top-k diverges for a non-trivial share of units.</h3>
+<p style="margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--body)">82.9% of 15,168 units change their top-1 image when the branch is read instead of the post-add block output.</p></div><div class="card"><div class="tag"><span>E5</span>
+<span class="chip no">not supported</span></div>
+<h3 style="font-size:19px;margin-top:18px">Deeper units are more invariant to the augmentation battery.</h3>
+<p style="margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--body)">Spearman(stage, mean transformed/clean response) = -0.100.</p></div></div>
+<p class="note" style="margin-top:22px">The run supports <b>18</b> hypotheses, contradicts <b>4</b>,
+and reports <b>3</b> as underpowered. Nulls are kept: a census that hides them cannot be audited.</p>
+</div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">02</span><h2>The fourteen experiments</h2>
+<p>E1–E9 are the shared core adapted to ResNet-50; R1–R5 are the model-specific cards.</p></div>
+<div class="grid cols-4"><a class="card" href="experiments.html#E1">
+<div class="tag"><span>E1</span><span>15,168</span></div>
+<h3>Unit statistics and firing bands</h3><p>What are the firing distributions, spatial profiles and concept profiles of all 16,168 primary units?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#E2">
+<div class="tag"><span>E2</span><span>15,168</span></div>
+<h3>Top-k and band stimulus extraction</h3><p>Which images and spatial cells drive each unit, and does the branch tell a different story from the block output?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#E3">
+<div class="tag"><span>E3</span><span>136</span></div>
+<h3>Three-way class projection (CAM route)</h3><p>Do convolutional units detect a class, write it into the logits, or neither?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#E4">
+<div class="tag"><span>E4</span><span>136</span></div>
+<h3>Effective receptive field mapping</h3><p>How large is each unit's effective receptive field, and does the residual identity path change the depth curve?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#E5">
+<div class="tag"><span>E5</span><span>34</span></div>
+<h3>Augmentation fingerprint</h3><p>Which input transformations leave each unit's response intact, and how does invariance change with depth?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip no">not supported 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#E6">
+<div class="tag"><span>E6</span><span>136</span></div>
+<h3>Network Dissection (IoU) and image-level selectivity</h3><p>Which concepts do units align with, and how precisely do they localise them?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#E7">
+<div class="tag"><span>E7</span><span></span></div>
+<h3>Probe suite and mutual-information matrix</h3><p>How linearly decodable is the corpus label at each stage, and which channels carry the most label information?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#E8">
+<div class="tag"><span>E8</span><span>8</span></div>
+<h3>Activation maximisation with diversity and priors</h3><p>What input does a unit's branch computation actually want?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#E9">
+<div class="tag"><span>E9</span><span>510</span></div>
+<h3>Exhaustive ablation census</h3><p>Which units are causally necessary for the model's decision, and how much does ablation mode change the answer?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 2</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#R1">
+<div class="tag"><span>R1</span><span>96</span></div>
+<h3>Residual bypass accounting</h3><p>Does a block-output channel's causal effect live in the branch, the identity stream, or their interaction?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip no">not supported 1</span><span class="chip ok">supported 2</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#R2">
+<div class="tag"><span>R2</span><span>18,880</span></div>
+<h3>Bottleneck fan-in and compression mapping</h3><p>How concentrated is each 1x1 unit's input fan-in, and does compression predict polysemanticity?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 2</span><span class="chip weak">underpowered 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#R3">
+<div class="tag"><span>R3</span><span>136</span></div>
+<h3>Stage-boundary artefact census</h3><p>Do border-preferring, crop-sensitive or aliasing units concentrate at stride-2 stage entries?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 2</span><span class="chip no">not supported 1</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#R4">
+<div class="tag"><span>R4</span><span>102</span></div>
+<h3>Redundancy partners within and across blocks</h3><p>Which units rescue a partner's ablation, and is rescue more local than on InceptionV1?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 1</span><span class="chip weak">underpowered 2</span></div>
+<span class="angle">→</span></a><a class="card" href="experiments.html#R5">
+<div class="tag"><span>R5</span><span>1,000</span></div>
+<h3>Classifier head under global average pooling</h3><p>Is the head a population of clean class templates, mixtures, or subtractive/global-context units?</p>
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">supported 2</span><span class="chip no">not supported 1</span></div>
+<span class="angle">→</span></a></div>
+</div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">03</span><h2>What the architecture forced</h2>
+<p>Three protocol corrections found while instrumenting the rung.</p></div>
+<div class="grid cols-3">
+<div class="card"><div class="tag"><span>R1</span><span>intervention</span></div>
+<h3>The stock forward destroys the evidence</h3>
+<p>Torchvision adds the identity in place and applies an inplace ReLU. Both tensors needed for
+branch-vs-block ablation are gone. The patched forward keeps them and exposes four points:
+branch, identity, pre-add, post-add.</p></div>
+<div class="card"><div class="tag"><span>R4</span><span>identifiability</span></div>
+<h3>Sequential order cannot discriminate</h3>
+<p>In a frozen feed-forward net the two ablations commute exactly. Randomised order is
+order-invariant, so the card's H3 is reported as pair super-additivity and rescue share,
+not as a sequential test.</p></div>
+<div class="card"><div class="tag"><span>R5</span><span>metric</span></div>
+<h3>The margin is the wrong target</h3>
+<p>Zeroing a non-winning logit leaves the correct-class margin untouched: every head effect
+reads as zero. R5 ablates the unit's own logit and reports <code>write_share</code>.</p></div>
+</div></div></section>
+<section><div class="wrap">
+<div class="sec-head"><span class="sec-num">04</span><h2>Corpus</h2>
+<p>One composite, frozen before any unit selection.</p></div>
+<div class="two"><div>
+<p class="lede" style="font-size:19px">A real Broden-style composite: ImageNet photographs,
+47 texture categories, faces, non-faces, WikiArt paintings, synthetic graphics and text.</p>
+<div class="grid cols-2" style="margin-top:24px">
+<div class="card"><div class="tag"><span>corpus</span></div>
+<div class="big">5,220<small> images</small></div>
+<p style="margin-top:12px">art 500 · face 500 · graphics 320 · imagenet 2400 · nonface 400 · text 300 · texture 800</p></div>
+<div class="card"><div class="tag"><span>split</span></div>
+<div class="big">4,190<small> / 1,030</small></div>
+<p style="margin-top:12px">discovery / held-out. Unit selection uses discovery only; E6 and E7
+report on held-out. 620 images carry binary masks.</p></div>
+</div></div>
+<div class="note"><b>What the corpus cannot say.</b> It has 13 segmentation-mask concepts, not
+Broden's 1,197. Object concepts are therefore measured at image level only; IoU is never claimed
+for them. One checkpoint, one seed. No ImageNet-C, Waterbirds or CUB battery, so the master's
+≥150 confirmed-patch criterion is not claimed here. These limits are repeated on every page that
+depends on them.</div>
+</div></div></section>
+
+<footer><div class="wrap">
+<span>VisionAtlas · rung 5 · ResNet-50 · measured, not illustrated</span>
+<span>Every number is read from an artifact in <code>artifacts/real/</code>.</span>
+</div></footer>
+</body></html>

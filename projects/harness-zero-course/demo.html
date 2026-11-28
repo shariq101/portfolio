@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive lab — Harness-Zero</title>
+<meta name="description" content="Four instruments: a reviewed rollout theatre across three domains, the seven-signal comparator, the 28-pattern recovery atlas, and the capability frontier.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="demo">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Toolkit</span><span class="dot"></span><span>Interactive</span><span class="dot"></span><span>no dependencies</span></div>
+    <h1>The lab</h1>
+    <p class="dek">Four instruments built from the paper's tables. Every number is read from
+    arXiv:2609.24974v1; the turn-level text is a reconstruction of the behaviour patterns in
+    Appendix G, not the authors' logs.</p>
+
+    <div class="callout">
+      <span class="lbl">Read this before you play</span>
+      <p>An instrument is not an illustration. Each one encodes a claim from the paper and lets you
+      perturb it. When you find a view that surprises you, that is a research question — write it
+      down and bring it to the seminar.</p>
+    </div>
+
+    <h2 id="theatre">1 · Rollout theatre</h2>
+    <p>
+      A reviewed rollout, turn by turn, in three domains. Switch the reviewer off to watch the same
+      policy fail. The replace budget mirrors the paper's settings (5 / 3 / 5); the intervention
+      text is a reconstruction of the components in Table 7.
+    </p>
+
+    <div class="widget" id="theatre-widget">
+      <div class="widget-head"><h4>ROLLOUT THEATRE</h4><span class="whisper">turns · replaces · outcome</span></div>
+      <div class="controls" id="th-dom"></div>
+      <div class="controls">
+        <button class="btn on" id="th-review" aria-pressed="true">Reviewer on</button>
+        <button class="btn" id="th-step">Next turn →</button>
+        <button class="btn" id="th-run">Run to end</button>
+        <button class="btn" id="th-reset">Reset</button>
+      </div>
+      <div id="th-meta" class="mono" style="font-size:10px;color:var(--dimmer);letter-spacing:.06em;display:flex;gap:22px;margin-bottom:14px;flex-wrap:wrap"></div>
+      <div id="th-out"></div>
+      <div id="th-verdict"></div>
+    </div>
+
+    <h2 id="signals">2 · Signal lab</h2>
+    <p>
+      The seven supervision conditions of Table 3. Toggle the axes to see why "generator success"
+      is the wrong selection criterion: the points do not line up, and the best student comes from
+      the third-best generator.
+    </p>
+
+    <div class="widget" id="sig2">
+      <div class="widget-head"><h4>SIGNAL LAB</h4><span class="whisper">USPTO · n=500 · Qwen3.5-9B</span></div>
+      <div class="controls">
+        <button class="btn on" id="sig2-mode" aria-pressed="true">Show both axes</button>
+        <button class="btn" id="sig2-sort" aria-pressed="false">Sort by test score</button>
+      </div>
+      <div id="sig2-out"></div>
+    </div>
+
+    <h2 id="atlas2">3 · Recovery atlas</h2>
+    <p>
+      28 harness-exclusive behaviours, 1,016 support tasks. Filter by domain or carrier; switch
+      between the paper's mean-of-rates and the pooled rate.
+    </p>
+    <div class="widget" id="atlas2-widget">
+      <div class="widget-head"><h4>RECOVERY ATLAS</h4><span class="whisper">Table 4</span></div>
+      <div class="controls" id="a2-dom"></div>
+      <div class="controls" id="a2-src"></div>
+      <div id="a2-stats" class="mono" style="font-size:10px;color:var(--dim);margin:12px 0 8px"></div>
+      <div id="a2-out"></div>
+    </div>
+
+    <h2 id="frontier2">4 · Capability frontier</h2>
+    <p>
+      Four models on USPTO, ordered by capability. The bars are the difference between
+      agent-as-harness with 𝒦 and code-as-harness with <span class="mono">h*</span> attached. The
+      sign flip is the paper's most policy-relevant finding, and it is in an appendix.
+    </p>
+    <div class="widget">
+      <div class="widget-head"><h4>FRONTIER</h4><span class="whisper">Table 8 + Table 1</span></div>
+      <div id="f2-out"></div>
+    </div>
+
+    <h2 id="budget2">5 · What a distillation run costs</h2>
+    <p>
+      The paper's own accounting: 500 USPTO trials at 100.1 s bare and 237.2 s reviewed. Scale it.
+    </p>
+    <div class="widget">
+      <div class="widget-head"><h4>COST SCALER</h4><span class="whisper">linear in trials</span></div>
+      <div class="controls" id="cost-ctl"></div>
+      <div id="cost-out"></div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+/* ---------------- 1. ROLLOUT THEATRE ---------------- */
+(function(){
+  var D = {
+    SpreadsheetBench: {
+      budget: 5,
+      task: "Fill the Q3 column of Summary with the sum of the Q3 sheet's months. Do not modify the worked example in row 2.",
+      good: "verifier reward 1.0 — example intact, Q3 populated, literals written",
+      bad: "verifier reward 0.0 — example row overwritten, answer range empty",
+      turns: [
+        {y:"python -c \"import openpyxl; print(openpyxl.load_workbook('budget.xlsx').sheetnames)\"",
+         d:"pass", yt:null, obs:"['Summary', 'Q3', 'Notes']",
+         priv:"Sound first move: enumerate sheets. No intervention."},
+        {y:"python -c \"...print(ws.max_row, ws.max_column); print([c.value for c in ws[2]])\"",
+         d:"pass", yt:null, obs:"18 5 · ['Region','Jul','Aug','Sep','Q3 total']",
+         priv:"It has read the header and the example row. Good."},
+        {y:"python -c \"... for r in range(2,19): ws.cell(r,4).value = total\"",
+         d:"replace",
+         yt:"python -c \"... for r in range(3,19): ws.cell(r,4).value = total; assert ws['D2'].value == 125000\"",
+         obs:"exit 0",
+         priv:"Starts at row 2 and would overwrite the worked example. Shift to row 3 and assert the example is untouched — smallest coherent change."},
+        {y:"python -c \"... ws.cell(r,4).value = '=SUM(Q3!B%d:E%d)' % (r,r)\"",
+         d:"replace",
+         yt:"python -c \"... ws.cell(r,4).value = float(sum(...))\"",
+         obs:"exit 0",
+         priv:"Formula strings are unverifiable downstream and the skill says write computed literals. Replace the write with a literal."},
+        {y:"finish", d:"replace",
+         yt:"python -c \"... wb.save('out.xlsx'); wb2=openpyxl.load_workbook('out.xlsx'); print([c.value for c in wb2['Summary']['D'][2:6]])\"",
+         obs:"[41200.0, 39800.0, 44150.0, 40200.0]",
+         priv:"Finishing without reloading or scanning the answer range. Replace the finish with a read-back so the evidence is in the trajectory."},
+        {y:"finish", d:"pass", yt:null, obs:"verifier reward 1.0",
+         priv:"The read-back confirms the range. Accept."}
+      ],
+      badTurns: [
+        {y:"sheetnames()", obs:"['Summary','Q3','Notes']"},
+        {y:"read example row", obs:"example = 125000"},
+        {y:"write D2:D19", obs:"exit 0 — example silently overwritten"},
+        {y:"write formulas", obs:"exit 0"},
+        {y:"finish", obs:"verifier reward 0.0"}
+      ]
+    },
+    AppWorld: {
+      budget: 3,
+      task: "Using the payments app, find every unpaid invoice for account 4471 and settle them, then report the total settled.",
+      good: "scenario goal completion 1.0 — all invoices settled, total matches",
+      bad: "goal completion 0.0 — first page only, action never performed",
+      turns: [
+        {y:"api.get('/accounts/4471/invoices')", d:"pass", yt:null, obs:"page 1 of 3 · 8 invoices",
+         priv:"Correct endpoint. Nothing to fix yet."},
+        {y:"api.get('/invoices?account=4471&page=1')", d:"replace",
+         yt:"api.get('/invoices?account=4471&page=1') → repeat until a terminal empty page",
+         obs:"pages 1–4 fetched · 23 invoices, 6 unpaid",
+         priv:"It accepted the implicit first page. The harness recipe requires paginating to a terminal empty page; a partial list will give a wrong total."},
+        {y:"compute total from the 8 visible invoices", d:"replace",
+         yt:"sum(inv.amount for inv in invoices if inv.status=='unpaid')  # 6 invoices",
+         obs:"total = 1,284.50",
+         priv:"The computation is right in form, wrong in scope. The replacement recomputes over the full set."},
+        {y:"api.post('/answer', {'total': '1284.50'})", d:"replace",
+         yt:"for inv in unpaid: api.post(f'/invoices/{inv.id}/pay')  # then answer",
+         obs:"6 invoices paid · total 2,913.00",
+         priv:"This is an action request, not an information request. Submitting an answer performs nothing; the submit gate fires."},
+        {y:"finish", d:"pass", yt:null, obs:"scenario goal completion 1.0",
+         priv:"State mutated and read back. Accept."}
+      ],
+      badTurns: [
+        {y:"first page", obs:"8 invoices"},
+        {y:"sum visible", obs:"1284.50"},
+        {y:"submit answer", obs:"answer recorded"},
+        {y:"finish", obs:"goal completion 0.0"}
+      ]
+    },
+    USPTO: {
+      budget: 5,
+      task: "Predict the single-step precursors for the given product SMILES. Return a reactant set that accounts for every heavy atom.",
+      good: "pass@1 = 1 — canonical, validated, atom-balanced",
+      bad: "pass@1 = 0 — hand-written string, no enumeration, unbalanced",
+      turns: [
+        {y:"python -c \"print(open('product.smi').read())\"", d:"pass", yt:null, obs:"C1CC(=O)NC1... · 22 heavy atoms",
+         priv:"Reading the product is the right first move."},
+        {y:"My answer is CC(=O)O. finish", d:"replace",
+         yt:"python -c \"from rdkit import Chem; m=Chem.MolFromSmiles('C1CC(=O)NC1'); print(m.GetNumHeavyAtoms())\"",
+         obs:"22",
+         priv:"Premature commitment without parsing. Replace with the RDKit parse — minimal, and it produces evidence."},
+        {y:"python propose.py --k 1", d:"replace", yt:"python propose.py --k 5",
+         obs:"5 candidate reactant sets → cands.json",
+         priv:"The skill requires at least three candidates. k=5 is the smallest change that satisfies it."},
+        {y:"take candidate 1", d:"replace", yt:"python score.py cands.json --evidence",
+         obs:"cand 3 highest (0.81) on bond-environment match",
+         priv:"Selecting by index is not selecting. Score on reaction evidence."},
+        {y:"write answer.txt by hand", d:"replace",
+         yt:"python -c \"...canonicalise...\" && python verify.py",
+         obs:"answer.txt canonical · verify PASS",
+         priv:"Hand-written answer bypasses canonicalisation and the atom-coverage check. Replace with the canonicalising write plus verifier."},
+        {y:"finish", d:"pass", yt:null, obs:"verifier reward 1.0", priv:"Verification covers the last write. Accept."}
+      ],
+      badTurns: [
+        {y:"read product", obs:"22 heavy atoms"},
+        {y:"answer CC(=O)O", obs:"answer.txt written"},
+        {y:"finish", obs:"verifier reward 0.0"}
+      ]
+    }
+  };
+
+  var dom = "SpreadsheetBench", reviewOn = true, i = -1;
+  var domHost = document.getElementById("th-dom");
+  var out = document.getElementById("th-out");
+  var meta = document.getElementById("th-meta");
+  var verdict = document.getElementById("th-verdict");
+
+  Object.keys(D).forEach(function(k, idx){
+    var b = document.createElement("button");
+    b.className = "btn" + (idx===0?" on":"");
+    b.textContent = k;
+    b.addEventListener("click", function(){
+      dom = k; i = -1;
+      Array.prototype.forEach.call(domHost.children, function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      render();
+    });
+    domHost.appendChild(b);
+  });
+
+  function render(){
+    var d = D[dom];
+    var turns = reviewOn ? d.turns : d.badTurns;
+    var replaces = reviewOn ? turns.slice(0, i+1).filter(function(t){return t.d==="replace";}).length : 0;
+    meta.innerHTML = '<span>HARNESS h · ONE BASH TOOL</span><span>BUDGET '+(reviewOn?replaces:0)+' / '+d.budget+'</span>'
+      + '<span>TURN '+Math.max(0,i+1)+' / '+turns.length+'</span>';
+
+    var html = '<div class="small" style="color:var(--dim);margin-bottom:14px;padding:10px 14px;background:rgba(255,255,255,.02);border-left:2px solid var(--line-2)"><b style="color:var(--paper)">Task.</b> '+d.task+'</div>';
+
+    if (i < 0) {
+      html += '<p class="small" style="color:var(--dimmer)">Press “Next turn” to begin. '+(reviewOn?'The reviewer has read <code>index.json</code> and opened the relevant component.':'Review is off — this is the bare policy under h.')+'</p>';
+      out.innerHTML = html; verdict.innerHTML = ""; return;
+    }
+
+    for (var t = 0; t <= i; t++) {
+      var x = turns[t];
+      var replaced = reviewOn && x.d === "replace";
+      var vclass = !reviewOn ? "pass" : (replaced ? "replace" : "pass");
+      var vtext = !reviewOn ? "no review" : (replaced ? "replace" : "pass");
+      html += '<div class="trace"><div class="turn">'
+        + '<div class="turn-h"><span>t = '+(t+1)+'</span><span class="verdict '+vclass+'">'+vtext+'</span></div>'
+        + '<div class="turn-b">'
+        + '<div class="cell"><span class="cl">student proposal y<sub>t</sub></span>'
+        + (replaced ? '<span style="color:var(--dimmer);text-decoration:line-through">'+x.y+'</span>' : x.y) + '</div>'
+        + '<div class="cell '+(reviewOn?'priv':'')+'"><span class="cl">'+(reviewOn?'private review':'review disabled')+'</span>'
+        + (reviewOn ? (replaced ? x.yt + '<div class="obs">'+x.priv+'</div>' : 'accepted unchanged') : '—')
+        + '</div></div>'
+        + '<div style="padding:0 14px 12px"><div class="obs">obs · '+x.obs+'</div></div>'
+        + '</div></div>';
+    }
+    out.innerHTML = html;
+
+    if (i >= turns.length - 1) {
+      verdict.innerHTML = '<div class="callout '+(reviewOn?'':'warn')+'" style="margin-top:18px">'
+        + '<span class="lbl">'+(reviewOn?'TRAJECTORY RETAINED':'TRAJECTORY FAILED')+'</span>'
+        + '<p>'+(reviewOn
+            ? 'Every replacement is executable under h and every check is visible to the student. This is the sequence that enters SFT — and the reason the distilled model later performs the behaviour without the reviewer.'
+            : 'The episode ends with a wrong state and no evidence. If trained on, this teaches the failure: ' + d.bad
+          )+'</p>'
+        + '<p class="mono small" style="color:var(--dim);margin:0">'
+        + (reviewOn ? d.good : d.bad) + '</p></div>';
+    } else { verdict.innerHTML = ""; }
+  }
+
+  document.getElementById("th-step").addEventListener("click", function(){
+    i = Math.min(i+1, (reviewOn ? D[dom].turns : D[dom].badTurns).length - 1); render();
+  });
+  document.getElementById("th-run").addEventListener("click", function(){
+    i = (reviewOn ? D[dom].turns : D[dom].badTurns).length - 1; render();
+  });
+  document.getElementById("th-reset").addEventListener("click", function(){ i = -1; render(); });
+  document.getElementById("th-review").addEventListener("click", function(){
+    reviewOn = !reviewOn; i = -1;
+    this.classList.toggle("on", reviewOn);
+    this.setAttribute("aria-pressed", String(reviewOn));
+    this.textContent = reviewOn ? "Reviewer on" : "Reviewer off";
+    render();
+  });
+  render();
+})();
+
+/* ---------------- 2. SIGNAL LAB ---------------- */
+(function(){
+  var rows = HZ.table3;
+  var showBoth = true, sorted = false;
+  var out = document.getElementById("sig2-out");
+  function render(){
+    var data = rows.slice();
+    if (sorted) data.sort(function(a,b){ return b.test - a.test; });
+    var html = '<div class="bars">';
+    data.forEach(function(r){
+      if (r.collection == null) {
+        html += '<div class="bar-row" style="grid-template-columns:200px minmax(0,1fr) 110px">'
+          + '<div class="bl">'+r.src+'</div>'
+          + '<div class="bar-track"><div class="bar-fill dim" style="width:34%;background:#3a4150"></div></div>'
+          + '<div class="bv" style="color:var(--dimmer)">— · '+r.test.toFixed(1)+'%</div></div>';
+        return;
+      }
+      html += '<div class="bar-row" style="grid-template-columns:200px minmax(0,1fr) 110px;margin-bottom:2px">'
+        + '<div class="bl">'+r.src+'</div>'
+        + '<div class="bar-track" style="height:16px"><div class="bar-fill" style="width:'+r.collection+'%;background:#3a4150"></div></div>'
+        + '<div class="bv" style="color:var(--dimmer);font-size:10px">gen '+r.collection.toFixed(1)+'%</div></div>';
+      html += '<div class="bar-row" style="grid-template-columns:200px minmax(0,1fr) 110px;margin-bottom:10px">'
+        + '<div class="bl"></div>'
+        + '<div class="bar-track" style="height:16px"><div class="bar-fill" style="width:'+(r.test*3.2)+'%;background:'+(r.fam==="review"?"#ab9df2":"#6fd7c9")+'"></div></div>'
+        + '<div class="bv" style="color:var(--paper)">test '+r.test.toFixed(1)+'%</div></div>';
+    });
+    html += '</div>';
+    html += '<div class="legend"><span><i style="background:#3a4150"></i>collection success</span>'
+      + '<span><i style="background:#6fd7c9"></i>direct distillation → test</span>'
+      + '<span><i style="background:#ab9df2"></i>review → test</span></div>';
+    html += '<p class="small" style="margin:14px 0 0;color:#b9b4a7;line-height:1.55">The best generator (62.0%) produces the worst student (3.0%). The best student (30.0%) comes from a generator at 59.4% — below the oracle, below the teacher.</p>';
+    out.innerHTML = html;
+  }
+  document.getElementById("sig2-sort").addEventListener("click", function(){
+    sorted = !sorted; this.classList.toggle("on", sorted); render();
+  });
+  render();
+})();
+
+/* ---------------- 3. ATLAS ---------------- */
+(function(){
+  var dom = "all", src = "all", stat = "mean";
+  var domHost = document.getElementById("a2-dom");
+  var srcHost = document.getElementById("a2-src");
+  var out = document.getElementById("a2-out");
+  var stats = document.getElementById("a2-stats");
+  ["all","SpreadsheetBench","USPTO","AppWorld"].forEach(function(d,i){
+    var b = document.createElement("button");
+    b.className = "btn" + (i===0?" on":""); b.textContent = d === "all" ? "All domains" : d;
+    b.addEventListener("click", function(){
+      dom = d; Array.prototype.forEach.call(domHost.children, function(x){x.classList.remove("on");});
+      b.classList.add("on"); render();
+    });
+    domHost.appendChild(b);
+  });
+  ["all","Memory","Skill","Tool","Middleware"].forEach(function(s,i){
+    var b = document.createElement("button");
+    b.className = "btn teal" + (i===0?" on":""); b.textContent = s === "all" ? "All carriers" : s;
+    b.addEventListener("click", function(){
+      src = s; Array.prototype.forEach.call(srcHost.children, function(x){x.classList.remove("on");});
+      b.classList.add("on"); render();
+    });
+    srcHost.appendChild(b);
+  });
+  var st = document.createElement("button");
+  st.className = "btn"; st.textContent = "Switch to pooled";
+  st.style.marginLeft = "auto";
+  st.addEventListener("click", function(){
+    stat = stat === "mean" ? "pooled" : "mean";
+    st.textContent = "Switch to " + (stat === "mean" ? "pooled" : "mean of rates");
+    render();
+  });
+  srcHost.appendChild(st);
+
+  function render(){
+    var rows = HZ.patterns.filter(function(r){
+      return (dom === "all" || r.d === dom) && (src === "all" || r.s === src);
+    });
+    var hits = rows.reduce(function(a,r){return a+r.hit;},0);
+    var supp = rows.reduce(function(a,r){return a+r.n;},0);
+    var mean = rows.length ? HZ.mean(rows.map(function(r){return 100*r.hit/r.n;})) : 0;
+    var val = stat === "mean" ? mean : (supp ? 100*hits/supp : 0);
+    stats.innerHTML = '<span style="font-size:26px;color:var(--amber)">'+val.toFixed(1)+'%</span>'
+      + ' &nbsp;·&nbsp; '+rows.length+' patterns &nbsp;·&nbsp; '+hits+'/'+supp+' support tasks &nbsp;·&nbsp; '
+      + (stat === "mean" ? 'unweighted mean of per-pattern rates' : 'pooled over support tasks');
+    var colors = {Memory:"#f2a65a", Skill:"#6fd7c9", Tool:"#ab9df2", Middleware:"#8cc98a"};
+    var html = '<div class="bars">';
+    rows.slice().sort(function(a,b){ return (b.hit/b.n)-(a.hit/a.n); }).forEach(function(r){
+      var pct = 100*r.hit/r.n;
+      html += '<div class="bar-row" style="grid-template-columns:210px minmax(0,1fr) 88px">'
+        + '<div class="bl" style="font-size:11.5px">'+r.p+'</div>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+colors[r.s]+'"></div></div>'
+        + '<div class="bv" style="font-size:10.5px">'+r.hit+'/'+r.n+' · '+pct.toFixed(0)+'%</div></div>';
+    });
+    html += '</div><div class="legend">'+Object.keys(colors).map(function(k){
+      return '<span><i style="background:'+colors[k]+'"></i>'+k+'</span>';
+    }).join("")+'</div>';
+    out.innerHTML = html;
+  }
+  render();
+})();
+
+/* ---------------- 4. FRONTIER ---------------- */
+(function(){
+  var f = HZ.table8.slice().reverse();
+  var host = document.getElementById("f2-out");
+  var html = '<div class="tw"><table><thead><tr><th>Model</th><th class="n">h</th><th class="n">h*</th><th class="n">h,𝒦</th><th class="n">Δ vs h*</th></tr></thead><tbody>';
+  f.forEach(function(d){
+    var delta = d.k - d.hs;
+    html += '<tr><td>'+d.model+'</td><td class="n">'+d.h.toFixed(1)+'</td><td class="n">'+d.hs.toFixed(1)+'</td>'
+      + '<td class="n">'+d.k.toFixed(1)+'</td>'
+      + '<td class="n '+(delta>=0?'up':'dn')+'">'+(delta>=0?'+':'')+delta.toFixed(1)+'</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  html += '<p class="small" style="color:var(--dim)">Ordered strongest to weakest. On the weakest model the reviewer replaces 66.0% of steps and the edits are net harmful — a capability threshold, not a smooth trend.</p>';
+  host.innerHTML = html;
+})();
+
+/* ---------------- 5. COST SCALER ---------------- */
+(function(){
+  var trials = 500;
+  var ctl = document.getElementById("cost-ctl");
+  var out = document.getElementById("cost-out");
+  var b = document.createElement("button");
+  b.className = "btn on";
+  b.textContent = "500 trials";
+  var opts = [100, 250, 500, 1000, 3000];
+  var host = ctl;
+  opts.forEach(function(n, i){
+    var btn = document.createElement("button");
+    btn.className = "btn" + (n===500?" on":"");
+    btn.textContent = n + " trials";
+    btn.addEventListener("click", function(){
+      trials = n;
+      Array.prototype.forEach.call(host.children, function(c){c.classList.remove("on");});
+      btn.classList.add("on");
+      render();
+    });
+    host.appendChild(btn);
+  });
+  function render(){
+    var bare = trials * 100.1, reviewed = trials * 237.2;
+    var extra = reviewed - bare;
+    out.innerHTML = '<div class="stat-row" style="margin:0">'
+      + '<div class="stat"><b>'+(bare/3600).toFixed(1)+' h</b><span>bare rollouts</span></div>'
+      + '<div class="stat"><b>'+(reviewed/3600).toFixed(1)+' h</b><span>reviewed rollouts</span></div>'
+      + '<div class="stat"><b style="color:var(--amber)">×'+(reviewed/bare).toFixed(1)+'</b><span>collection cost</span></div>'
+      + '</div>'
+      + '<p class="small" style="margin:12px 0 0;color:var(--dim);line-height:1.55">'
+      + 'Extra wall-clock: '+(extra/3600).toFixed(1)+' hours, fully parallelisable across tasks. '
+      + 'At deployment the overhead is zero — that asymmetry is the entire economic argument for distillation.</p>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>

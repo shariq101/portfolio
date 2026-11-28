@@ -1,0 +1,44 @@
+<div class="ch-body">
+
+<p class="epigraph">Every circuit is a circuit for a distribution. The paraphrase gap is the cheapest measure of how narrow that distribution is.</p>
+
+<p>The last case study is about a number that almost no circuit paper reports and every circuit paper needs: how much of the circuit's effect survives when you change the surface form of the task.</p>
+
+<h2><span class="s">59.1</span> The gap</h2>
+
+<p>A circuit is discovered on a template. The template has a fixed syntax, a fixed name list, a fixed order. Paraphrases preserve the abstract task — the same logical structure, different words — and the question is whether the circuit is a circuit for the task or for the template.</p>
+
+<p>The gap is the difference in effect size between the two. It is measured by re-running necessity and sufficiency on the paraphrase set and reporting both numbers.</p>
+
+<h2><span class="s">59.2</span> What usually happens</h2>
+
+<p>Necessity degrades gracefully: ablating the main heads still hurts on paraphrases, because the algorithm is shared. Sufficiency degrades faster: the ablated model's behaviour is more off-distribution on paraphrases, so the "keep only the circuit" run produces incoherent output that the metric punishes.</p>
+
+<p>That asymmetry is informative. It says the circuit captures the algorithm but not the full input distribution the algorithm runs on — which is exactly what a mechanism claim should be expected to miss.</p>
+
+<div class="box measure">
+  <span class="blabel">Expected</span>
+  <span class="metric">necessity 70–85%, sufficiency lower</span>
+  <p>Report both. A single "the circuit explains the behaviour" number is an average over two effects that fail differently.</p>
+</div>
+
+<h2><span class="s">59.3</span> Designing the paraphrase set</h2>
+
+<p>Three axes: <b>lexical</b> (different names, same syntax), <b>syntactic</b> (different order, same roles), <b>distributional</b> (longer contexts, distractors). Move along each axis separately, so the gap can be attributed.</p>
+
+<p>The set should be generated before the circuit is discovered, not after. A set built to make the circuit look good is a demonstration, not a test.</p>
+
+<h2><span class="s">59.4</span> Why it is the cheapest honesty test</h2>
+
+<p>It requires no new instrument, no new model, and no new theory. It requires one extra evaluation set and the discipline to report two numbers instead of one. A field that adopted it would immediately know which circuits are about tasks and which are about templates.</p>
+
+<p>That is the note this book ends on: the most valuable improvements available to interpretability are not new methods. They are the measurements that make existing methods honest.</p>
+
+<h2><span class="s">59.5</span> Exercises</h2>
+<ol>
+  <li><b>Lexical.</b> Change the names. How much effect survives?</li>
+  <li><b>Syntactic.</b> Change the order. Does the circuit re-route?</li>
+  <li><b>Distractors.</b> Add irrelevant clauses. Which heads become necessary?</li>
+</ol>
+
+</div>

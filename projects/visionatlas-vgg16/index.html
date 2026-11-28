@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionAtlas — week 5: VGG-16 and the depth curve</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>VisionAtlas</h1>
+  <div class="sub">Unit-level atlas of the vision-model evolution line. Week 5: the VGG-16 rung and the depth curve, measured against AlexNet on an identical protocol.</div>
+  <nav><a href="index.html">Overview</a><a href="units.html">Unit browser</a>
+    <a href="experiments.html">Experiments</a><a href="methods.html">Methods &amp; limitations</a>
+    </nav>
+</header>
+<main>
+  <div class="strip" id="strip"></div>
+
+  <h2>What week 5 delivers</h2>
+  <p>The VGG-16 rung runs the same spine as the AlexNet rung: pinned preprocessing, per-unit
+  calibration at p99, top-20 activating crops, selectivity against object / texture / shape /
+  colour / domain concepts, an effective-receptive-field measurement, a causal battery with a
+  measured noise floor, and graded unit cards. Because AlexNet is re-run on the identical corpus
+  and preprocessing, the two per-layer curves below are directly comparable — that comparison,
+  not any single number, is the deliverable.</p>
+  <ul class="notes" id="headline"></ul>
+
+  <h2 id="download">Download the project</h2>
+  <p>The whole week-5 tree is packaged as a single archive: source (<code>src/</code>,
+  <code>scripts/</code>), this site with its data, figures and AM gallery, every result JSON under
+  <code>out/</code>, the synthetic corpus with exact masks, and a README carrying the protocol,
+  the headline numbers, the grid of per-layer results and the list of what did not survive
+  scrutiny. Unzip and open <code>site/index.html</code>.</p>
+  <p class="dl-note">The complete site is the page you are reading; the week-5 bundle is not duplicated here.
+  <span class="dl-note">(~37&nbsp;MB — covers everything except the 457&nbsp;MB of raw per-unit
+  activation dumps, which are in <code>dist/visionatlas-week5-with-activations.zip</code> in the
+  repository)</span></p>
+
+  <h2>Depth curves</h2>
+  <p>Relative depth normalises layer index by layer count, so a 5-conv net and a 13-conv net can be
+  plotted on one axis. Points are measured layers; lines are linear interpolation between them.</p>
+  <div class="grid" id="figs"></div>
+
+  <h2>Per-layer table</h2>
+  <div id="tables"></div>
+
+  <h2>What this rung is for</h2>
+  <p>VGG-16 is the depth-scaling study: a uniform 3×3 ReLU stack with no skip connections and no
+  gating, 13 conv layers and 4,224 channel units plus 8,192 FC neurons. Its scientific payload is
+  the decay curve — how selectivity, polysemanticity, effective receptive field and causal
+  necessity move with depth when architecture is held constant and only depth changes. The
+  texture-bias literature gives a prior: early-to-mid layers should carry strong texture and colour
+  selectivity, and late layers should be the polysemantic, causally-redundant ones.</p>
+
+  <h2>Companion experiments</h2>
+  <p>The VGG-16 companion document specifies nine shared-core adaptations (E1–E9) and five
+  model-specific experiments (VG1 depth-decay, VG2 ERF growth law, VG3 death census, VG4 fc6
+  flatten compression, VG5 partner rescue). Those now run on both rungs: Grad-CAM class
+  projection (E3), an ERF census with ellipse fits (E4/VG2), ten augmentations (E5), real
+  Broden dissection (E6), a linear/MLP/kNN block probe suite plus a factorial shape-vs-texture
+  cue-conflict battery (E7), activation maximisation (E8), a two-mode ablation census (E9), and
+  VG1–VG5. <a href="experiments.html">See the experiment tables →</a></p>
+
+  <h2>Honest scope</h2>
+  <p>This rung ran on CPU (no GPU in this environment): 160 px inputs instead of 224, a
+  ~4.7k-image corpus instead of 150k, sampled units for the expensive causal tests, and no
+  agentic explainer or SAE dictionary. Those are budget substitutions, not protocol changes — the
+  thresholds, the noise-floor control and the grading rule are the pinned ones. See
+  <a href="methods.html">methods</a> for the full list of what was and was not run.</p>
+</main>
+<footer>VisionAtlas · static build · all numbers generated from <code>out/depth.json</code></footer>
+<script>
+const FIGS = [
+  ["figs/depth_selectivity.png", "Fraction of units whose best concept reaches AUC ≥ 0.80, by relative depth."],
+  ["figs/depth_auc.png", "Median best-concept AUC per layer."],
+  ["figs/depth_polysemanticity.png", "Mean number of concepts per unit with AUC ≥ 0.75 — a polysemanticity proxy."],
+  ["figs/depth_causal_unit.png", "Mean |Δlogit| of a single-unit channel ablation (log scale)."],
+  ["figs/depth_causal_group.png", "Mean |Δlogit| when the whole layer is ablated."],
+  ["figs/depth_erf.png", "Effective receptive field (gradient backprop) against depth."],
+  ["figs/depth_dead.png", "Dead-unit fraction per layer."]
+];
+fetch("data/summary.json").then(r => r.json()).then(s => {
+  document.getElementById("strip").innerHTML = [
+    ["corpus", `${s.corpus.discovery} discovery / ${s.corpus.heldout} held-out`],
+    ["rungs", Object.keys(s.rungs).join(" · ")],
+    ["config", `<span class="mono">${s.config_hash}</span>`],
+    ["units", Object.entries(s.rungs).map(([k, v]) => `${k} ${v.units}`).join(" · ")],
+    ["compute", "CPU only · 128 px"]
+  ].map(([k, v]) => `<span class="chip">${k} <b>${v}</b></span>`).join("");
+  document.getElementById("headline").innerHTML = s.headline.map(h => `<li>${h}</li>`).join("");
+  document.getElementById("figs").innerHTML = FIGS.map(([src, cap]) =>
+    `<figure><img src="${src}" alt="${cap}"><figcaption>${cap}</figcaption></figure>`).join("");
+}).catch(e => console.error(e));
+
+fetch("data/depth.json").then(r => r.json()).then(d => {
+  const out = [];
+  for (const [rung, t] of Object.entries(d.rungs)) {
+    const rows = Object.entries(t.rows).map(([name, r]) => ({name, ...r}));
+    const cols = ["name","channels","dead_frac","best_auc_median","frac_auc_080",
+                  "mean_concepts_075","mean_unit_abs_dlogit","group_abs_dlogit","erf_px","rf_px"];
+    const fmt = v => v === null || v === undefined ? "–" : (typeof v === "number" ? (Math.abs(v) < 1 ? v.toFixed(3) : v.toFixed(2)) : v);
+    out.push(`<h3>${rung}</h3><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>` +
+      rows.map(r => `<tr>${cols.map(c=>`<td class="${typeof r[c]==="number"?"num":""}">${fmt(r[c])}</td>`).join("")}</tr>`).join("") +
+      `</tbody></table>`);
+  }
+  document.getElementById("tables").innerHTML = out.join("");
+});
+</script>
+</body></html>

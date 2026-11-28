@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks, data, measurement · Pixels & Gradients</title>
+<meta name="description" content="The taxonomy of vision tasks, the datasets that shaped the field, and the metrics that decide what counts as progress.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="tasks-data-metrics" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link active" href="../foundations/tasks-data-metrics.html" aria-current="page"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Foundations · chapter two</div><h1>Tasks, data, measurement</h1><p class="standfirst">The taxonomy of vision tasks, the datasets that shaped the field, and the metrics that decide what counts as progress.</p><div class="chips"><span class="chip part">Part I · Foundations</span><span class="chip">10 min read</span><span class="chip accent">1 interactive</span><span class="chip">Beginner</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>A vision task is a function signature. The input is an image (or a video, a point cloud, a pair of images); the output is a structured object — a label, a set of boxes, a mask, a depth map, a sentence. Everything else — the architecture, the loss, the metric, the benchmark — is a consequence of that signature and of the data distribution you choose to evaluate on.</p>
+<p>Most disagreements in computer vision are disagreements about the signature or the distribution, disguised as disagreements about models. "Detection is solved" usually means "detection on COCO at IoU 0.5 is saturated". "Depth estimation works" usually means "relative depth on indoor scenes looks plausible". Precision about the task and the metric is not pedantry; it is the difference between a result and a slogan.</p>
+<h2 id="2-1-the-taxonomy">2.1 The taxonomy</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Task</th><th style="text-align:left">Input</th><th style="text-align:left">Output</th><th style="text-align:left">Typical loss</th><th style="text-align:left">Headline metric</th></tr></thead><tbody><tr><td style="text-align:left">Classification</td><td style="text-align:left">image</td><td style="text-align:left">one label (or a distribution)</td><td style="text-align:left">cross-entropy</td><td style="text-align:left">top-1 / top-5 accuracy</td></tr><tr><td style="text-align:left">Multi-label</td><td style="text-align:left">image</td><td style="text-align:left">a set of labels</td><td style="text-align:left">binary cross-entropy</td><td style="text-align:left">mAP, F1</td></tr><tr><td style="text-align:left">Object detection</td><td style="text-align:left">image</td><td style="text-align:left">boxes + labels + scores</td><td style="text-align:left">classification + box regression</td><td style="text-align:left">mAP@[.5:.95]</td></tr><tr><td style="text-align:left">Semantic segmentation</td><td style="text-align:left">image</td><td style="text-align:left">a class per pixel</td><td style="text-align:left">per-pixel cross-entropy</td><td style="text-align:left">mIoU</td></tr><tr><td style="text-align:left">Instance segmentation</td><td style="text-align:left">image</td><td style="text-align:left">a mask per object</td><td style="text-align:left">mask + box + class</td><td style="text-align:left">mask mAP</td></tr><tr><td style="text-align:left">Panoptic segmentation</td><td style="text-align:left">image</td><td style="text-align:left">"stuff" + "things"</td><td style="text-align:left">semantic + instance</td><td style="text-align:left">PQ</td></tr><tr><td style="text-align:left">Depth estimation</td><td style="text-align:left">image</td><td style="text-align:left">depth per pixel</td><td style="text-align:left">scale-invariant, L1</td><td style="text-align:left">AbsRel, δ&lt;1.25</td></tr><tr><td style="text-align:left">Optical flow</td><td style="text-align:left">two images</td><td style="text-align:left">displacement per pixel</td><td style="text-align:left">endpoint error</td><td style="text-align:left">EPE</td></tr><tr><td style="text-align:left">Keypoints / pose</td><td style="text-align:left">image</td><td style="text-align:left">coordinates per joint</td><td style="text-align:left">heatmap MSE</td><td style="text-align:left">PCK, AP</td></tr><tr><td style="text-align:left">Metric learning</td><td style="text-align:left">image(s)</td><td style="text-align:left">embedding</td><td style="text-align:left">triplet / contrastive</td><td style="text-align:left">Recall@k, mAP</td></tr><tr><td style="text-align:left">Generation</td><td style="text-align:left">noise / text</td><td style="text-align:left">image</td><td style="text-align:left">diffusion / adversarial</td><td style="text-align:left">FID, CLIPScore</td></tr><tr><td style="text-align:left">Vision-language</td><td style="text-align:left">image + text</td><td style="text-align:left">text / answer</td><td style="text-align:left">token cross-entropy</td><td style="text-align:left">accuracy, CIDEr, human eval</td></tr></tbody></table></div>
+<p>The output parameterisation is a design decision with consequences. A box can be stored as $(x_1,y_1,x_2,y_2)$, $(c_x,c_y,w,h)$, or offsets from an anchor; each has different numerical behaviour near the image boundary. A mask can be a dense tensor, a polygon, or a set of coefficients; each has a different cost. A depth map can be metric, relative, or ordinal; each requires a different loss and a different evaluation.</p>
+<h3 id="detection-precisely">Detection, precisely</h3>
+<p>A detector outputs $M$ candidates, each with a box $b_i$, a class distribution $p_i$, and a score $s_i$. Evaluation matches candidates to ground-truth boxes by <strong>intersection over union</strong>:</p>
+<div class="eq">$$
+\mathrm{IoU}(A,B) = \frac{|A \cap B|}{|A \cup B|}.
+$$</div>
+<p>A candidate is a true positive if its IoU with an unmatched ground-truth box of the same class exceeds a threshold (0.5 for the classic PASCAL protocol, a sweep from 0.5 to 0.95 for COCO). Extra candidates are false positives; unmatched ground truth is a false negative.</p>
+<p>Two details separate a correct implementation from a plausible one. First, <strong>matching is greedy by score</strong>: sort all candidates, match each to the highest-IoU unmatched ground truth, and never reuse a ground truth. Second, <strong>duplicates must be suppressed</strong>, by non-maximum suppression (NMS) or by a set-based assignment (DETR). NMS is a greedy algorithm with a threshold; it is not part of the network, and it can dominate the metric in crowded scenes.</p>
+<h3 id="segmentation-precisely">Segmentation, precisely</h3>
+<p>Semantic segmentation assigns a class to every pixel; instance segmentation assigns a mask to every object; panoptic segmentation unifies both, with "things" (countable objects) and "stuff" (sky, road, grass). The metrics follow: mIoU averages per-class IoU; mask AP follows the detection protocol with mask IoU; panoptic quality is</p>
+<div class="eq">$$
+\mathrm{PQ} = \underbrace{\frac{\sum_{(p,g) \in TP} \mathrm{IoU}(p,g)}{|TP|}}_{\text{quality}} \times \underbrace{\frac{|TP|}{|TP| + \frac{1}{2}|FP| + \frac{1}{2}|FN|}}_{\text{recognition}}.
+$$</div>
+<p>The product form is deliberate: it punishes a system that segments well but misses objects, and a system that finds everything but with sloppy masks.</p>
+<h3 id="depth-precisely">Depth, precisely</h3>
+<p>Depth can be <strong>metric</strong> (meters), <strong>relative</strong> (up to an unknown scale and shift), or <strong>ordinal</strong> (which pixel is closer). Monocular metric depth is ill-posed without camera intrinsics or a learned prior; relative depth is what most self-supervised systems actually predict. Metrics reflect the contract:</p>
+<div class="eq">$$
+\mathrm{AbsRel} = \frac{1}{N}\sum_i \frac{|\hat d_i - d_i|}{d_i}, \qquad
+\delta_{1.25} = \frac{1}{N}\sum_i \mathbb{1}\left[\max\left(\frac{\hat d_i}{d_i}, \frac{d_i}{\hat d_i}\right) &lt; 1.25\right].
+$$</div>
+<p>A model can have excellent AbsRel and poor $\delta$ if its errors are concentrated on thin structures. Always report both, plus a visual overlay.</p>
+<h2 id="2-2-a-threshold-is-a-decision-not-a-property">2.2 A threshold is a decision, not a property</h2>
+<p>The metric explorer below makes the central fact of classification metrics visible: <strong>precision and recall trade off against each other</strong>, and the trade-off is a choice. A detector that reports everything as positive has recall 1 and precision equal to the base rate. A detector that reports only its most confident positive has precision 1 and recall near 0. Neither is "better" without a cost model.</p>
+<figure class="widget" data-widget="metrics" data-config="{&quot;title&quot;: &quot;Scores are continuous; metrics are decisions&quot;, &quot;hint&quot;: &quot;drag the threshold and the prevalence&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The confusion matrix is the atomic object. From it:</p>
+<div class="eq">$$
+P = \frac{TP}{TP+FP}, \qquad R = \frac{TP}{TP+FN}, \qquad F_1 = \frac{2PR}{P+R}, \qquad \mathrm{IoU} = \frac{TP}{TP+FP+FN}.
+$$</div>
+<p>Accuracy is $(TP+TN)/N$. It is the most reported and least informative of the four when classes are imbalanced. At 10% prevalence, a classifier that says "negative" always is 90% accurate and completely useless. This is not a hypothetical: fraud, disease, defects, and rare species all have base rates below 10%.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Why AP instead of a single threshold</span></div><div class="box-body"><p>Average precision integrates precision over recall, so it evaluates the <strong>ranking</strong> rather than one operating point. That is the right choice when the deployment threshold is unknown or when the cost of a false positive is not fixed. It is the wrong choice when you need a calibrated probability; AP says nothing about calibration.</p></div></aside>
+<h3 id="worked-example-ap-by-hand">Worked example: AP by hand</h3>
+<p>Suppose a class has 5 ground-truth objects and the detector returns 6 candidates, already matched at IoU 0.5:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Rank</th><th style="text-align:left">Score</th><th style="text-align:left">Outcome</th><th style="text-align:left">TP</th><th style="text-align:left">FP</th><th style="text-align:left">Precision</th><th style="text-align:left">Recall</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left">0.95</td><td style="text-align:left">TP</td><td style="text-align:left">1</td><td style="text-align:left">0</td><td style="text-align:left">1.000</td><td style="text-align:left">0.20</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">0.90</td><td style="text-align:left">FP</td><td style="text-align:left">1</td><td style="text-align:left">1</td><td style="text-align:left">0.500</td><td style="text-align:left">0.20</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">0.85</td><td style="text-align:left">TP</td><td style="text-align:left">2</td><td style="text-align:left">1</td><td style="text-align:left">0.667</td><td style="text-align:left">0.40</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left">0.70</td><td style="text-align:left">TP</td><td style="text-align:left">3</td><td style="text-align:left">1</td><td style="text-align:left">0.750</td><td style="text-align:left">0.60</td></tr><tr><td style="text-align:left">5</td><td style="text-align:left">0.60</td><td style="text-align:left">FP</td><td style="text-align:left">3</td><td style="text-align:left">2</td><td style="text-align:left">0.600</td><td style="text-align:left">0.60</td></tr><tr><td style="text-align:left">6</td><td style="text-align:left">0.50</td><td style="text-align:left">TP</td><td style="text-align:left">4</td><td style="text-align:left">2</td><td style="text-align:left">0.667</td><td style="text-align:left">0.80</td></tr></tbody></table></div>
+<p>Interpolate precision to be monotonically non-increasing from the right: at recall 0.2 the best precision to the right is 1.0; at recall 0.4 it is 0.75; at recall 0.6 it is 0.75; at recall 0.8 it is 0.667. The area under that envelope is approximately</p>
+<div class="eq">$$
+\mathrm{AP} \approx 0.2 \times 1.0 + 0.4 \times 0.75 + 0.2 \times 0.75 + 0.2 \times 0.667 \approx 0.633.
+$$</div>
+<p>COCO reports the mean of this quantity over 10 IoU thresholds and 80 classes, which is why its mAP numbers look low: an AP of 0.45 at IoU 0.5 can be 0.25 at IoU 0.95. When someone quotes "mAP", ask which protocol.</p>
+<h2 id="2-3-the-datasets-that-made-the-field">2.3 The datasets that made the field</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Dataset</th><th style="text-align:left">Year</th><th style="text-align:left">Scale</th><th style="text-align:left">Task</th><th style="text-align:left">Why it mattered</th></tr></thead><tbody><tr><td style="text-align:left">MNIST</td><td style="text-align:left">1998</td><td style="text-align:left">70k, 28×28</td><td style="text-align:left">digit classification</td><td style="text-align:left">the "hello world"; saturates at ~99.7%</td></tr><tr><td style="text-align:left">CIFAR-10/100</td><td style="text-align:left">2009</td><td style="text-align:left">60k, 32×32</td><td style="text-align:left">classification</td><td style="text-align:left">small enough to iterate, hard enough to matter</td></tr><tr><td style="text-align:left">ImageNet-1k</td><td style="text-align:left">2009</td><td style="text-align:left">1.28M train, 50k val, 1k classes</td><td style="text-align:left">classification</td><td style="text-align:left">the dataset that made deep learning unavoidable</td></tr><tr><td style="text-align:left">PASCAL VOC</td><td style="text-align:left">2005–12</td><td style="text-align:left">~11k, 20 classes</td><td style="text-align:left">detection / segmentation</td><td style="text-align:left">introduced mAP and a shared protocol</td></tr><tr><td style="text-align:left">COCO</td><td style="text-align:left">2014</td><td style="text-align:left">118k train, 5k val, 80 classes</td><td style="text-align:left">detection, segmentation, captions</td><td style="text-align:left">instance masks and a harder metric</td></tr><tr><td style="text-align:left">ADE20K</td><td style="text-align:left">2017</td><td style="text-align:left">25k, 150 classes</td><td style="text-align:left">semantic segmentation</td><td style="text-align:left">scene parsing in the wild</td></tr><tr><td style="text-align:left">Cityscapes</td><td style="text-align:left">2016</td><td style="text-align:left">5k fine, 19 classes</td><td style="text-align:left">urban segmentation</td><td style="text-align:left">high-resolution, temporally consistent</td></tr><tr><td style="text-align:left">KITTI</td><td style="text-align:left">2012</td><td style="text-align:left">7.5k frames</td><td style="text-align:left">detection, depth, flow</td><td style="text-align:left">the autonomous-driving benchmark</td></tr><tr><td style="text-align:left">NYUv2</td><td style="text-align:left">2012</td><td style="text-align:left">1,449 RGB-D</td><td style="text-align:left">indoor depth</td><td style="text-align:left">the standard indoor depth set</td></tr><tr><td style="text-align:left">LAION-5B</td><td style="text-align:left">2022</td><td style="text-align:left">5.85B pairs</td><td style="text-align:left">image-text pretraining</td><td style="text-align:left">scale for CLIP-style models, with open provenance problems</td></tr></tbody></table></div>
+<p>Three things about this table matter more than the numbers.</p>
+<p><strong>Scale changed the algorithm.</strong> ImageNet's 1.28 million images made it possible for a generic convolutional network to beat hand-designed features. COCO's instance masks made segmentation a detection problem. LAION's billions of pairs made contrastive vision-language pretraining viable. In each case, the dataset did not just measure progress; it changed which methods were worth trying.</p>
+<p><strong>Provenance is part of the dataset.</strong> ImageNet images are scraped from the web with non-commercial research terms; COCO images come from Flickr with varying licences; LAION indexes links, and the underlying images can disappear or be removed. A model trained on a dataset inherits its biases, its licence constraints, and its takedown requests. Industrial use requires a licence audit, not just a download script.</p>
+<p><strong>Benchmarks saturate, and then they distort.</strong> ImageNet top-5 error fell from 26.2% (2011) to 15.3% (AlexNet, 2012) to 3.57% (ResNet, 2015), below the often-quoted human estimate of ~5.1%. Once a benchmark saturates, remaining gains are often noise, test-set tuning, or contamination. The productive move is to change the distribution — WILDS, ImageNet-C, COCO-C, adversarial sets — not to squeeze another decimal.</p>
+<h2 id="2-4-splits-leakage-and-the-illusion-of-generalisation">2.4 Splits, leakage, and the illusion of generalisation</h2>
+<p>A random split estimates performance on the same distribution. It does not estimate performance on a new hospital, a new city, a new camera, or a new decade. The gap between those two questions is where most deployed failures live.</p>
+<p>Four kinds of leakage are common enough to check explicitly:</p>
+<ul><li><strong>Duplicate and near-duplicate images.</strong> Scraped datasets contain exact and resized duplicates. A random split puts the same scene in train and test, inflating accuracy by several points. Hash images, then cluster perceptual hashes, then split by cluster.</li><li><strong>Subject or site leakage.</strong> In medical imaging, multiple images per patient; in agriculture, multiple frames per field; in video, adjacent frames. Split by patient/site/video, never by image.</li><li><strong>Temporal leakage.</strong> Predicting the future with a model trained on the future. Split by time, and respect the deployment horizon.</li><li><strong>Pretraining contamination.</strong> A model pretrained on a corpus that contains the test set has seen the answers. This is increasingly likely with web-scale data and increasingly hard to detect. Report the possibility; do not assume its absence.</li></ul>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">The test set is a resource you spend</span></div><div class="box-body"><p>Every time you look at test performance and change a decision, you leak a little information. Ten looks are fine; ten thousand is training on the test set with extra steps. Use a validation set for iteration, a test set for the final number, and a fresh held-out set for the number you actually believe.</p></div></aside>
+<h2 id="2-5-metrics-beyond-accuracy">2.5 Metrics beyond accuracy</h2>
+<p><strong>Calibration.</strong> A model is calibrated if, among predictions with confidence 0.8, 80% are correct. Expected calibration error bins predictions and averages the gap:</p>
+<div class="eq">$$
+\mathrm{ECE} = \sum_{b=1}^{B} \frac{n_b}{N} \left| \mathrm{acc}(b) - \mathrm{conf}(b) \right|.
+$$</div>
+<p>Modern deep networks are often overconfident; temperature scaling on a validation set is a one-parameter fix that frequently halves ECE. If a system makes decisions — triage, autonomous braking, content moderation — calibration matters more than top-1 accuracy.</p>
+<p><strong>Selective prediction.</strong> A model can abstain. The risk–coverage curve plots error among accepted predictions against the fraction accepted. This is the right frame for "human in the loop": choose the coverage at which the residual error is acceptable, and route the rest to a human.</p>
+<p><strong>Retrieval.</strong> Recall@k is the fraction of queries whose correct match is in the top $k$; mAP averages precision over the ranked list. These metrics are dominated by the embedding, not the classifier, and are the natural evaluation for metric learning.</p>
+<p><strong>Generation.</strong> FID compares the mean and covariance of Inception features for real and generated images; lower is better, but it rewards ImageNet-like texture and is sensitive to preprocessing. CLIPScore measures image-text alignment; it can be gamed by text that describes the wrong image confidently. Neither replaces a human study, and neither measures whether the generator respects a compositional constraint like "a red cube left of a blue sphere".</p>
+<aside class="box box-frontier"><div class="box-label">Research frontier<span class="box-title">Evaluation is the next frontier</span></div><div class="box-body"><p>The field is moving from static leaderboards to <strong>behavioural</strong> evaluation: slice-based reports, adversarial and dynamic test sets, counterfactual probes, and causal interventions. The open problem is building an evaluation that predicts deployment behaviour before deployment. If you want a research direction with immediate industrial value, this is it — and it is mostly careful experimental design, not a new architecture.</p></div></aside>
+<h2 id="2-6-code-iou-and-ap-without-a-library">2.6 Code: IoU and AP without a library</h2>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+def iou(box_a, box_b):
+    &quot;&quot;&quot;box = [x1, y1, x2, y2].&quot;&quot;&quot;
+    x1 = max(box_a[0], box_b[0]); y1 = max(box_a[1], box_b[1])
+    x2 = min(box_a[2], box_b[2]); y2 = min(box_a[3], box_b[3])
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    area_a = max(0.0, box_a[2] - box_a[0]) * max(0.0, box_a[3] - box_a[1])
+    area_b = max(0.0, box_b[2] - box_b[0]) * max(0.0, box_b[3] - box_b[1])
+    return inter / max(1e-9, area_a + area_b - inter)
+
+def average_precision(scores, is_tp, n_pos):
+    &quot;&quot;&quot;scores: [N], is_tp: [N] bool, n_pos: number of ground-truth objects.&quot;&quot;&quot;
+    order = np.argsort(-np.asarray(scores))
+    tp = np.asarray(is_tp, dtype=np.float64)[order]
+    ctp = np.cumsum(tp)
+    cfp = np.cumsum(1 - tp)
+    precision = ctp / np.maximum(1, ctp + cfp)
+    recall = ctp / max(1, n_pos)
+    # precision envelope: max precision at any recall &gt;= r
+    mrec = np.concatenate([[0.0], recall, [1.0]])
+    mpre = np.concatenate([[0.0], precision, [0.0]])
+    for i in range(len(mpre) - 2, -1, -1):
+        mpre[i] = max(mpre[i], mpre[i + 1])
+    idx = np.where(mrec[1:] != mrec[:-1])[0]
+    return float(np.sum((mrec[idx + 1] - mrec[idx]) * mpre[idx + 1]))
+
+scores = [0.95, 0.90, 0.85, 0.70, 0.60, 0.50]
+is_tp  = [True, False, True, True, False, True]
+print(round(average_precision(scores, is_tp, 5), 3))   # 0.633</code></pre></div>
+<p>Run it: the number matches the hand calculation above. That is the standard you should hold your own evaluation code to — if you cannot reproduce a small case by hand, you cannot trust the large one.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> Compute IoU for boxes $[0,0,10,10]$ and $[5,5,15,15]$. Then for $[0,0,10,10]$ and $[10,0,20,10]$. What does the second case reveal about IoU as a loss?</p>
+<p><strong>★ 2.</strong> A classifier has precision 0.4 and recall 0.8. Compute F1. If the prevalence is 2%, what accuracy would an all-negative classifier achieve?</p>
+<p><strong>★★ 3.</strong> Derive the precision–recall curve for the six detections in the worked example, and verify the AP by the trapezoid rule. Why does the 101-point interpolation give a slightly different number?</p>
+<p><strong>★★ 4.</strong> Design a split protocol for a dataset of 10,000 retinal images from 500 patients across 3 hospitals, where the deployment site is a fourth hospital. What do you hold out, and what do you report?</p>
+<p><strong>★★★ 5.</strong> FID is computed with Inception features pretrained on ImageNet. Construct two image sets that have low FID but are visually very different. What does this imply about using FID as a primary metric?</p>
+<p><strong>★★★ 6.</strong> A paper reports 85.1 ± 0.2 mIoU over three seeds, beating the previous 84.7 ± 0.4. Is the improvement significant? What additional information would you need, and how would you test it?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#2-1-the-taxonomy">2.1 The taxonomy</a><a class="toc-h3" href="#detection-precisely">Detection, precisely</a><a class="toc-h3" href="#segmentation-precisely">Segmentation, precisely</a><a class="toc-h3" href="#depth-precisely">Depth, precisely</a><a class="toc-h2" href="#2-2-a-threshold-is-a-decision-not-a-property">2.2 A threshold is a decision, not a property</a><a class="toc-h3" href="#worked-example-ap-by-hand">Worked example: AP by hand</a><a class="toc-h2" href="#2-3-the-datasets-that-made-the-field">2.3 The datasets that made the field</a><a class="toc-h2" href="#2-4-splits-leakage-and-the-illusion-of-generalisation">2.4 Splits, leakage, and the illusion of generalisation</a><a class="toc-h2" href="#2-5-metrics-beyond-accuracy">2.5 Metrics beyond accuracy</a><a class="toc-h2" href="#2-6-code-iou-and-ap-without-a-library">2.6 Code: IoU and AP without a library</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../foundations/what-is-vision.html"><span class="pager-dir">← Previous</span><span class="pager-title">What a pixel promises</span></a>
+        <a class="pager next" href="../foundations/learning.html"><span class="pager-dir">Next →</span><span class="pager-title">Learning from examples</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

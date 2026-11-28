@@ -1,0 +1,189 @@
+<section class="chapter" id="ch11" data-toc="Many Learners, One Gradient">
+  <div class="chapter-head">
+    <div class="chnum">11</div>
+    <p class="kicker">Part III · The Machine</p>
+    <h1>Many Learners, One Gradient</h1>
+    <p class="dek">A cooperative team is not a collection of optimisers. It is one optimiser with many
+      histories, or it is a collection of agents fighting over a single scalar. The difference is the
+      objective.</p>
+    <p class="meta">Dec-POMDPs · shared policy · credit schemes · <b>Laboratory 11: The Shared Prize</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Mira</span><span class="say">We both received the same grade. Who
+        studied?</span></p>
+      <p><span class="who echo">Echo</span><span class="say">We did. That is what “same grade”
+        means.</span></p>
+      <p><span class="who">Mira</span><span class="say">But one of us did nothing.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Then the grade is a poor teacher. It
+        rewards the team, not the studying.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">And yet the team is what
+        succeeded.</span></p>
+      <p><span class="who">Mira</span><span class="say">So the question is not who deserves the
+        credit. It is what kind of comparison makes the team better next time.</span></p>
+    </div>
+
+    <p class="dropcap">The paper formalises its setting as a <b>decentralised partially observable
+      Markov decision process</b> (Dec-POMDP): a tuple
+      ⟨ℐ, 𝒮, {𝒜<sub><i>i</i></sub>}, <i>P</i>, {Ω<sub><i>i</i></sub>}, <i>O</i>, <i>R</i>,
+      <i>H</i>⟩. Here ℐ = {1, …, <i>N</i>} is the set of agents; <i>s</i> ∈ 𝒮 collects the agents'
+      private task states, histories, message queues, and remaining budgets; <i>a</i><sub><i>i</i></sub>
+      is agent <i>i</i>'s generated text, including tool calls and messages; <i>P</i> updates
+      histories, budgets, private task states, and message queues; Ω<sub><i>i</i></sub> contains the
+      agent's private task input, tool responses, notifications, and the messages it reads; and the
+      reward <i>R</i> is shared by every agent. The horizon is finite because each agent may generate
+      at most <i>L</i> tokens.</p>
+
+    <p>Two features of this formalisation do most of the work. The first is that the state is
+      <em>not</em> the concatenation of the agents' observations; it is the whole distributed
+      situation, including who has said what to whom. The second is that the action space is
+      generated text. A Dec-POMDP with a finite action set can be solved by dynamic programming in
+      principle; a Dec-POMDP whose actions are token sequences cannot. The policy must be a learned
+      function of the history, and the learning must be a policy gradient.</p>
+
+    <h2><span class="sn">11.1</span>One policy, one gradient</h2>
+
+    <p>Let every agent share the policy <i>π</i><sub>θ</sub>. Agent <i>i</i> acts on its own history
+      <i>h</i><sub><i>i</i></sub>. The team's objective is</p>
+    <span class="eq"><i>J</i>(θ) <span class="op">=</span>
+      𝔼<sub>τ</sub>[ <i>R</i>(τ) ],</span>
+    <p>where τ now contains every agent's actions, and the expectation is over the joint policy
+      ∏<sub><i>i</i></sub> <i>π</i><sub>θ</sub>(·|<i>h</i><sub><i>i</i></sub>). The score-function
+      identity gives</p>
+    <span class="eq">∇<i>J</i> <span class="op">=</span>
+      𝔼[ ∑<sub><i>i</i></sub> ∑<sub><i>t</i></sub>
+      ∇log <i>π</i><sub>θ</sub>(<i>a</i><sub><i>i</i>,<i>t</i></sub>|<i>h</i><sub><i>i</i>,<i>t</i></sub>)
+      <i>A</i> ],</span>
+    <p>where <i>A</i> is any advantage whose baseline does not depend on the action being scored.
+      The structure is identical to Chapter 10. What is new is the inner sum: every agent's tokens
+      receive a gradient, and the only thing that ties them together is the scalar <i>A</i>.</p>
+
+    <p>This is the point at which multi-agent RL usually introduces machinery. A <b>centralised
+      critic</b> estimates the team value from the joint state and gives each agent a per-agent
+      advantage. <b>Difference rewards</b> ask what the team would have earned without agent
+      <i>i</i>. <b>Counterfactual baselines</b> replace the absent agent with a default action.
+      <b>Value factorisation</b> decomposes the team value into per-agent terms. All of these are
+      attempts to answer the question “how much did this agent contribute?” and all of them require
+      something the team does not have for free: a simulator that can remove an agent, a model of the
+      others' policies, or an architectural assumption about how values combine.</p>
+
+    <p>The paper's choice is to refuse the question. It uses the shared reward and a
+      <b>team-relative advantage</b>: sample several independent teams on the same problem, normalise
+      their team rewards, and give every token of a team the same advantage. The comparison is
+      between teams, not agents. No critic, no counterfactual, no factorisation. The cost is
+      resolution: the method cannot tell which agent in a successful team was responsible. The bet is
+      that the behaviour that distinguishes successful teams from failed ones is usually a
+      <em>team-level</em> behaviour — a protocol, a division of labour, a timing — and that this is
+      the behaviour worth reinforcing.</p>
+
+    <table class="book-table">
+      <caption>Table 11.1 · Four ways to assign credit in a cooperative team</caption>
+      <thead><tr><th>Scheme</th><th>What it compares</th><th>What it needs</th><th>Failure mode</th></tr></thead>
+      <tbody>
+        <tr><td>Independent PPO, shared reward</td><td>Each agent's return to its own baseline</td><td>Per-agent value functions</td><td>High variance; free-riding noise</td></tr>
+        <tr><td>Difference reward</td><td>Team with agent <i>i</i> vs team without</td><td>A removable-agent simulator</td><td>Counterfactual may be unrealistic</td></tr>
+        <tr><td>Centralised critic</td><td>Joint state value vs per-agent action</td><td>A critic over joint observations</td><td>Critic mismatch; non-stationarity</td></tr>
+        <tr><td>Team-relative (s³)</td><td>This team vs other teams on the same problem</td><td>Several independent team samples</td><td>Coarse; silent if all teams tie</td></tr>
+      </tbody>
+    </table>
+
+    <h2><span class="sn">11.2</span>Why the team is the right unit</h2>
+
+    <p>There is a statistical argument and a conceptual one. The statistical argument is that the
+      team-level comparison controls for problem difficulty. Two teams facing the same problem differ
+      in their coordination, not in their problem; the difference in their rewards is therefore
+      informative about coordination. A per-agent advantage computed within a single team cannot
+      control for the problem in the same way, because the problem is constant across the agents and
+      the only variation is their actions. The team comparison supplies the variation that the
+      within-team comparison lacks.</p>
+
+    <p>The conceptual argument is that the object being learned is a <em>protocol</em>, and a protocol
+      is a property of the team. “Broadcast once, early, and read” is not an action any single agent
+      can be credited for; it is a pattern that emerges when all agents follow it. Rewarding the team
+      for the pattern is the natural level of description. Rewarding an agent for its individual
+      tokens would require the pattern to be decomposable into per-agent contributions, which is
+      exactly what a protocol is not.</p>
+
+    <p>The cost is visible in the paper's ablations. The individual-reward swarm still communicates
+      and still learns, but it learns a different protocol: read before sending, ask without giving,
+      and eventually go silent. The team-relative swarm learns the opposite. Both are rational
+      responses to their objectives. The difference is not intelligence; it is what the objective
+      makes visible.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>“Any organization can arise from this setting, including a single leader that collects
+        results and directs the others” (§1). The method does not impose a structure; it trains a
+        shared policy with a shared reward and a team-relative advantage. The negative result is as
+        important as the positive one: no roles are prescribed, and the organization that appears is
+        the one the reward selects.</p>
+    </div>
+
+    <h2><span class="sn">11.3</span>The gradient is not the whole story</h2>
+
+    <p>A policy gradient tells the policy which way to move, not how far. In a language-model swarm,
+      the step size interacts with the token budget, the sampling temperature, the clipping of the
+      importance ratio, and the staleness of the rollouts. The paper uses a constant learning rate
+      (5×10<sup>−7</sup> for aggregation, 2.5×10<sup>−7</sup> for exploration), no warm-up, gradient
+      clipping at norm 1.0, and a maximum policy lag of four updates. These are not decorative
+      details. A stale rollout is a gradient computed for a policy that no longer exists; the
+      importance ratio corrects the mismatch, but only up to a point. The harness decides how much
+      of the gradient is signal and how much is archaeology.</p>
+
+    <p>There is also a budget interaction that is easy to miss. The team reward subtracts a cost
+      proportional to the tokens the team generated, but only when the team succeeds. A failing team
+      pays no token cost, so a policy cannot learn to fail cheaply; it can only learn to succeed
+      cheaply. This is a deliberate choice, and it shapes the protocol: messages are worth sending
+      when they raise the chance of success, and worth trimming when they do not. The cost is not a
+      penalty on communication as such. It is a price on the whole team's breath.</p>
+
+    <h2><span class="sn">11.4</span>Exercises</h2>
+    <ol class="exlist">
+      <li>Write the Dec-POMDP tuple for two agents in the two-number task. What is 𝒮? What is
+        Ω<sub><i>i</i></sub>?<span class="ans">D · 𝒮 includes both private numbers, both histories,
+        both inboxes, and both budgets; Ω<sub><i>i</i></sub> is agent i's own number, tool outputs,
+        and messages it has read.</span></li>
+      <li class="c">Implement independent Q-learning for the switch-and-goal game in Laboratory 11
+        with a shared reward and with an individual reward. Compare the fraction of episodes in which
+        the switch is pressed.<span class="ans">C · shared reward should produce more switch presses
+        once the team discovers the joint strategy; individual reward should leave the switch cold.</span></li>
+      <li class="j">The team-relative advantage cannot tell which agent was responsible. Give a task
+        where that ambiguity would be costly, and one where it would not matter.<span class="ans">J ·
+        no answer; consider a task with a single expert and a task with a redundant protocol.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="shared" id="lab11">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 11</span>
+      <h3>The Shared Prize</h3>
+      <p class="lab-sub">A switch, a door, and two learners. One agent must hold the switch while the
+        other reaches the goal. Pay one of them, or pay the team.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">two agents · tabular q-learning</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> Under the shared reward, the agent at the switch is reinforced by a
+        success it did not personally achieve. That is the point: the gradient reaches it through the
+        team. Under the individual reward, the switch agent gets nothing for holding the door, so it
+        learns to wander; the goal agent's policy is fine and the team still fails.
+        <span class="protocol">Protocol: train 600 episodes under each reward. Record the success
+        rate in the last 100 and the fraction of steps the switch is held. Then set the shared reward
+        and lower ε to 0.02: does the learned protocol survive without exploration?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 11</p>
+      <p>Two players: a Keeper and a Runner. The Keeper may stand on a marked square; while standing
+        there, the Runner may pass through a door to the prize. The Keeper earns nothing for standing;
+        the Runner earns 1 for reaching the prize.</p>
+      <p>Play ten rounds with (a) the prize shared equally, (b) the prize kept only by the Runner.
+        Record how often the Keeper stands on the square. Which payment made the team succeed, and
+        which made the Keeper rational?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

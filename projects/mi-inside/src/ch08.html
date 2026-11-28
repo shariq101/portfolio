@@ -1,0 +1,158 @@
+<div class="ch-body">
+
+<p class="epigraph">If meaning is a direction, then arithmetic on meanings is arithmetic on vectors, and an intervention is a projection.</p>
+
+<p>This is the first of the survey's four hypotheses, and the most consequential. Steering vectors, concept erasure, probe-based monitors and much of the dictionary literature assume it. The hypothesis is stated in Section 5.1; this chapter separates its weak and strong forms, gives the evidence on both sides, and explains why "linear representation" and "linear readout" are not the same claim — a distinction that decides whether half the safety applications are valid.</p>
+
+<div class="para" id="p8-1">
+  <div class="src">
+    <p class="pn">¶ 8.1 · The hypothesis</p>
+    <p class="quote">A concept can be effectively represented by a feature corresponding to a linear direction φ in activation space R<sup>d</sup>. Linearity implies that adding or subtracting this direction, or a scalar multiple of it, can correspondingly influence model behaviour, while the projection φ<sup>⊤</sup>h(x) approximately measures the strength of the feature.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three claims are bundled. <b>Existence</b>: there is a direction <span class="term">φ</span> associated with the concept. <b>Measurement</b>: <span class="term">φ<sup>⊤</sup>h</span> tracks the concept's intensity. <b>Control</b>: adding <span class="term">αφ</span> changes the behaviour in the way the concept would. Existence is weak, measurement is stronger, control is strongest — and most papers establish the second while claiming the third.</p>
+      <p>Control is the one that matters for safety. A monitor needs measurement; an intervention needs control. They are different properties of the same direction and can come apart.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The hypothesis has an old pedigree: word-vector arithmetic ("king − man + woman ≈ queen") is its most famous informal demonstration. The modern version is about contextual activations rather than static embeddings, which is a much stronger setting: the direction must be stable across contexts, positions and layers.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That every concept is linear, or that the direction you find is the model's. A direction can measure a concept without being how the model computes it — the linear readout could be a coincidence of the probe dataset. This is the identification problem, and it is Chapter 8.5.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-2">
+  <div class="src">
+    <p class="pn">¶ 8.2 · Strong and weak forms</p>
+    <p class="quote">Under a strong version, all concepts are best represented by linear features... Under a weaker version, only some concepts admit such linear representations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The strong form is a claim about the <em>geometry of the representation space</em>: every concept corresponds to a direction, and activations decompose additively, <span class="term">h ≈ Σ α<sub>i</sub>φ<sub>i</sub></span>. The weak form is a claim about a subset. Almost all the evidence supports the weak form; most of the rhetoric assumes the strong one.</p>
+      <p>The strong form also has a hidden assumption: that the decomposition is unique. Additive decompositions are not unique without a sparsity or independence condition — the same vector has many representations as a sum of directions.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is where superposition enters as a <em>justification</em> for linearity rather than a contradiction of it. If features are sparse, the network can pack many directions into few dimensions, and the packing is approximately linear because interference is small. Linearity and superposition are two halves of one story (Chapter 9).</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That non-linear representations are rare. Modular addition uses a Fourier basis: the model is linear <em>in that basis</em> and highly non-linear in the token basis. Whether a representation "is linear" depends on the coordinates you choose, which is a point the strong form tends to obscure.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-3">
+  <div class="src">
+    <p class="pn">¶ 8.3 · Why linearity is the tractable bet</p>
+    <p class="quote">This linearity makes mechanistic analysis tractable because we can use simple methods to identify, measure, and manipulate these features in the activation space, such as scaling them and adding them back to model activations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Linear objects have three properties nothing else has. They can be <b>estimated</b> from second-order statistics (a direction is a vector, and a vector needs only enough data to average). They can be <b>measured</b> by a dot product. And they can be <b>manipulated</b> by addition, which composes with the residual stream exactly.</p>
+      <p>That last point is architectural: because the stream is additive, adding <span class="term">αφ</span> is a legal intervention that looks like something a component could have written. Non-linear interventions do not have this property, which is why steering is easy and manifold editing is not.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The tractability is not neutral. It selects for concepts that happen to be linear, and it selects against the ones that are not. A field that only has linear instruments will produce a literature in which everything looks linear — the methodological version of the drunkard's search.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That tractability is evidence. "We can measure it" is not "it is there". The hypothesis must be tested against non-linear alternatives, and the tests are harder than the linear methods that motivate them.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-4">
+  <div class="src">
+    <p class="pn">¶ 8.4 · The evidence for</p>
+    <p class="quote">Models sometimes encode human-interpretable concepts as linear directions or low-dimensional manifolds in the activation space.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three independent lines converge. <b>Probing</b>: linear classifiers reach high accuracy on syntactic and semantic properties, which means a hyperplane separates them. <b>Steering</b>: adding a mean-difference direction changes generation in the expected way, which means the direction is read by the model. <b>Erasure</b>: projecting out a direction removes a concept while preserving other behaviour, which means the concept occupies a subspace that can be removed without destroying the rest.</p>
+      <p>Convergence matters because each line uses different data and a different intervention. A artefact of one method is unlikely to reproduce in the other two.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Arditi et al.'s refusal direction is the cleanest safety-relevant case: a single direction in the residual stream, found by difference-in-means between harmful and harmless prompts, whose ablation removes refusal across many prompts and whose addition induces it. That is a rung-3 result on a real model, and it is why the hypothesis is taken seriously.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the direction is the representation rather than a handle on it. Arditi et al. are explicit that other structures may also encode refusal. The result establishes a causal lever, not an exhaustive account — and the distinction is exactly the survey's caveat in 4.3.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-5">
+  <div class="src">
+    <p class="pn">¶ 8.5 · The evidence against, and the identification problem</p>
+    <p class="quote">A given concept may have many possible internal representations... successfully identifying a linear direction does not imply that this direction uniquely or exhaustively captures how the concept is represented.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Suppose the concept is encoded on a curve <span class="term">γ(t)</span> in activation space. A linear probe can still separate two regions of the curve, and a difference-in-means can still produce a direction that points from one cluster to another. Both will "work" for binary classification and fail to capture the continuous structure.</p>
+      <p>So the evidence for linearity is systematically weaker than it appears: linear methods succeed on curved representations whenever the task is binary and the data is clustered. You need a <em>dose-response</em> test — does <span class="term">φ<sup>⊤</sup>h</span> track the concept's intensity continuously? — to distinguish the two.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Marks &amp; Tegmark found that SAE features and probe directions are not the same objects even when they detect the same concept, which is a concrete instance of the identification problem. The model can have a linear <em>readout</em> of a concept without the concept being a linear <em>feature</em> in the dictionary sense.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the hypothesis is false. It establishes that the standard evidence does not discriminate between linear and curved encodings, and that a stronger test is needed. Lab 7 runs the dose-response version.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-6">
+  <div class="src">
+    <p class="pn">¶ 8.6 · Readout versus representation</p>
+    <p class="quote">Many approaches operationalise features as approximately linear or linearised components of internal representations, for example linear probes and dictionary-learning methods.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two distinct linearity claims. <b>Linear readout</b>: there exists a hyperplane that decodes the concept from the representation — a statement about discriminability. <b>Linear representation</b>: the concept's intensity is a coordinate along a fixed direction, and the model's computation uses that coordinate — a statement about the code.</p>
+      <p>Readout is implied by representation, not the reverse. Every representational scheme with a separating hyperplane has a linear readout; almost none of them is a linear code. Conflating the two inflates the evidence for the hypothesis by a large factor.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This distinction is the technical core of the probing critique (Chapter 26) and of the SAE critique (Chapter 15). A probe with high accuracy establishes readout; an SAE that reconstructs establishes a sparse code, not necessarily the model's. Neither alone establishes representation in the strong sense.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That readout is useless. It is exactly what a monitor needs. The error is in the inference from monitoring to mechanism, and it is the error the survey warns about throughout.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-7">
+  <div class="src">
+    <p class="pn">¶ 8.7 · What linearity buys safety</p>
+    <p class="quote">Representation engineering extends the probing paradigm from observation to intervention, enabling targeted steering of model behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If concepts are directions, then three operations become cheap. <b>Detect</b>: project the stream onto a direction and threshold. <b>Remove</b>: project the direction out — a rank-one edit that provably destroys the linear information while leaving the orthogonal complement untouched. <b>Steer</b>: add a multiple of the direction, with a dose-response curve.</p>
+      <p>Each operation has a precise failure mode: detection misses nonlinear encodings; removal can be circumvented by a redundant encoding; steering can push the model off-distribution and degrade unrelated behaviour.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>LEACE and PISCES make the removal operation principled: erase the concept while minimising damage to other linear information, with a guarantee for the linear case. That guarantee is exactly as strong as the linearity assumption — no stronger, and the papers say so.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That erasure is robust. A model can re-encode an erased concept in a different direction after fine-tuning, and Lab 28 tests three attacks. The linear guarantee is a guarantee about the intervention, not about the adversary.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box caveat">
+  <span class="blabel">The version of the hypothesis worth defending</span>
+  <p>Some concepts, in some layers, are approximately linearly encoded, and the approximation is good enough that linear interventions have predictable local effects. That is a weaker claim than the field's rhetoric and much stronger than "linear methods sometimes work". It is also the only version the evidence supports.</p>
+</div>
+
+<h2><span class="s">8.8</span> How to test it properly</h2>
+
+<p>Four tests, in increasing strength. <b>Separation</b>: a linear classifier beats chance on held-out data. <b>Dose-response</b>: the projection tracks graded concept intensity, not just a binary label. <b>Intervention</b>: adding the direction shifts behaviour monotonically with dose, and removing it shifts it back. <b>Specificity</b>: an orthogonal direction with matched probe accuracy does not produce the same effect. Most papers run the first and claim the third; Lab 7 runs all four.</p>
+
+<h2><span class="s">8.9</span> Exercises</h2>
+<ol>
+  <li><b>Curve versus line.</b> Construct a 2-D representation where a concept lies on a circle. Show that a linear probe achieves perfect binary accuracy and that the projection is non-monotonic in the concept's intensity.</li>
+  <li><b>Readout ≠ representation.</b> Build a 3-bit code on a 2-D plane (eight points). How many binary concepts have a linear readout? How many have a linear representation?</li>
+  <li><b>Dose-response.</b> Take a steering vector and sweep the coefficient from −5 to +5. Plot target behaviour, an off-target behaviour and perplexity on one axis. Where does the curve stop being monotonic?</li>
+  <li><b>Specificity control.</b> Find an orthogonal direction with the same probe accuracy as your concept direction. Does it steer?</li>
+  <li><b>Basis dependence.</b> Explain why modular addition is linear in the Fourier basis. Does that count as evidence for the linear representation hypothesis?</li>
+</ol>
+
+</div>

@@ -1,0 +1,43 @@
+<div class="ch-body">
+
+<p class="epigraph">Finding the circuit that produces a bias tells you where it comes from. It does not tell you what to do about it.</p>
+
+<p>Bias is the application where mechanistic interpretability is most often promised and least often delivered. This case study looks at gender bias in pronoun resolution, where a circuit has been located, and asks what the localisation actually buys.</p>
+
+<h2><span class="s">66.1</span> The behaviour</h2>
+
+<p>Given "the nurse said that the doctor had finished <i>his</i> shift", a model resolves the pronoun to the doctor; swap the professions and the resolution follows the stereotype. The behaviour is measurable as a logit difference between the two candidate antecedents.</p>
+
+<p>The measurement is clean, which makes the case a good testbed: the behaviour is a number, not a judgement.</p>
+
+<h2><span class="s">66.2</span> The circuit</h2>
+
+<p>The stereotype is carried by a small set of heads and MLP directions that encode the association between a profession and a gender. Ablating them moves the logit difference toward parity, and the effect is specific: fluency and other coreference behaviour are largely preserved.</p>
+
+<p>That is a genuine R3 result, and it is more than most fairness interventions can claim, because it comes with a mechanism rather than a correlation.</p>
+
+<h2><span class="s">66.3</span> What it does not buy</h2>
+
+<p><b>Generality.</b> Ablating the direction for one stereotype does not remove the others; the associations are many and partially independent. <b>Stability.</b> Fine-tuning restores the bias, as in every erasure result. <b>Normativity.</b> The circuit tells you where the association lives, not whether removing it is the right intervention — the stereotype is also in the data, and the model is reflecting it.</p>
+
+<p>The last point is the important one. Interpretability can locate a behaviour; it cannot adjudicate the value judgement about what the behaviour should be.</p>
+
+<div class="box warn">
+  <span class="blabel">The honest claim</span>
+  <p>"We can reduce this measured disparity by intervening on this circuit, with these side effects and this restoration risk" is a claim interpretability can support. "We have removed the bias" is not.</p>
+</div>
+
+<h2><span class="s">66.4</span> Why the case is worth teaching</h2>
+
+<p>It separates three questions that are usually conflated: where is the behaviour (mechanism), how do you change it (intervention), and should you (ethics). The first is empirical, the second is engineering, the third is not interpretability's to answer.</p>
+
+<p>Most disappointments in applied interpretability come from expecting the first two to settle the third. They do not, and a field that says so is more useful than one that does not.</p>
+
+<h2><span class="s">66.5</span> Exercises</h2>
+<ol>
+  <li><b>Measure.</b> Quantify the stereotype effect as a logit difference.</li>
+  <li><b>Localise.</b> Ablate candidate directions. Does the effect move toward parity?</li>
+  <li><b>Restore.</b> Fine-tune on benign data. Does the bias return?</li>
+</ol>
+
+</div>

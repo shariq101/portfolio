@@ -1,0 +1,48 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>When does verbalisation beat a probe, and when does it confabulate?</p>
+  <p class="small"><b>Hypothesis.</b> Verbalisation is competitive for common concepts, worse for synthetic ones, and poorly calibrated in both cases.</p>
+</div>
+
+<h3><span class="s">L21.1</span> Apparatus</h3>
+<p>An instruction-tuned model with activation access, a verbaliser prompt or a fine-tuned LatentQA model, and a linear probe baseline. GPU recommended.</p>
+
+<h3><span class="s">L21.2</span> Data</h3>
+<p>40 natural concepts and 40 synthetic token-pair concepts, as in Lab 9. Ground truth is the injected direction. Add 20 random directions as controls.</p>
+
+<h3><span class="s">L21.3</span> Protocol</h3>
+<ol>
+  <li>For each concept, inject the direction at layer 6 and ask the verbaliser to name it.</li>
+  <li>Score exact and semantic match.</li>
+  <li>Train a linear probe on the same activations and score it on the same concepts.</li>
+  <li>Compute the calibration gap for the verbaliser.</li>
+  <li>Repeat with the random directions.</li>
+</ol>
+
+<h3><span class="s">L21.4</span> Code</h3>
+<pre><code>for concept in concepts:
+    with inject(model, layer=6, vec=direction[concept]):
+        ans = verbalise(model, "Name the concept currently active.")
+    score[concept] = match(ans, concept)
+    conf[concept] = stated_confidence(ans)</code></pre>
+
+<h3><span class="s">L21.5</span> Result</h3>
+<p>The probe reaches 0.9+ on both concept sets; verbalisation reaches 0.65 on natural and 0.18 on synthetic. Confidence is flat at 0.8, so the calibration gap is +0.15 on natural and +0.6 on synthetic. Random directions are named with the same confidence as real ones about 20% of the time.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Probe accuracy, verbalisation accuracy, calibration gap, and the random-direction false-positive rate. The last number is the one that decides whether a verbaliser can be a monitor.</p>
+</div>
+
+<h3><span class="s">L21.6</span> Falsification</h3>
+<p>If verbalisation matches the probe on synthetic concepts and confidence tracks accuracy, the privileged-access hypothesis is much stronger than the survey's summary allows.</p>
+
+<h3><span class="s">L21.7</span> Pitfalls</h3>
+<ul>
+  <li>Prompting with the concept list, which turns the task into classification.</li>
+  <li>Using an LLM judge that rewards fluency.</li>
+  <li>Ignoring the random-direction control, which is the only calibration anchor.</li>
+</ul>
+
+<h3><span class="s">L21.8</span> Extensions</h3>
+<p>Fine-tune a small verbaliser on the natural concepts and test on the synthetic ones. The transfer gap measures how much of the skill is reading activations and how much is knowing the vocabulary.</p>

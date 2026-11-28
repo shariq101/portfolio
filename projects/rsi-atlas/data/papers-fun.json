@@ -1,0 +1,58 @@
+{
+  "papers": [
+    {
+      "id": "alphadev2023",
+      "era": "era4",
+      "year": 2023,
+      "title": "Faster Sorting Algorithms Discovered Using Deep Reinforcement Learning (AlphaDev)",
+      "authors": "Daniel J. Mankowitz, Andrea Michi, et al. (Google DeepMind)",
+      "venue": "Nature 618: 257–263",
+      "kind": "paper",
+      "tags": ["RL discovery", "algorithms"],
+      "link": {"label": "DOI 10.1038/s41586-023-06004-9", "url": "https://doi.org/10.1038/s41586-023-06004-9"},
+      "quote": null,
+      "central": "Deep RL rediscovers and improves fundamental algorithms: framed as a single-player “assembly game”, AlphaDev found sorting routines ~70% faster for short sequences and ~1.7% for long — improvements merged into Libc++, used trillions of times daily. The point for RSI: machine-discovered algorithms feeding the machine-execution substrate that later self-improving systems run on.",
+      "mechanism": [
+        "Reframe algorithm writing as a game (instruction by instruction).",
+        "AlphaZero-style RL with a correctness-preserving reward.",
+        "Stochastic superpositions + footprint refinement to break local minima.",
+        "Verified, then shipped into the LLVM standard library."
+      ],
+      "contribution": "Demonstrated that learned optimization can beat decades of human algorithm tuning in the exact substrate (code) that recursive self-improvers later rewrite — a concrete instance of AI improving the infrastructure AI depends on.",
+      "limitation": "Domain-limited (assembly-level routines with exact verification); does not generalize without the game framing.",
+      "metrics": [{"k": "short-sequence sort", "v": "~70% faster; merged into Libc++"}],
+      "video": null,
+      "extraLinks": [],
+      "anim": "none",
+      "lineage": ["alphazero2017"],
+      "sig": 2
+    },
+    {
+      "id": "funsearch2024",
+      "era": "era5",
+      "year": 2024,
+      "title": "Mathematical Discoveries from Program Search with Large Language Models (FunSearch)",
+      "authors": "Bernardino Romera-Paredes, Mohammadamin Barekatain, et al. (Google DeepMind)",
+      "venue": "Nature 625: 468–475",
+      "kind": "paper",
+      "tags": ["LLM evolution", "program search", "math discovery"],
+      "link": {"label": "DOI 10.1038/s41586-023-06924-6", "url": "https://doi.org/10.1038/s41586-023-06924-6"},
+      "quote": null,
+      "central": "The template AlphaEvolve scales: an LLM proposes programs, an automatic evaluator scores them, an island-model database evolves the best — and the loop produced genuinely new mathematics: improved lower bounds for the cap set problem (N=512) and a better online bin-packing heuristic. FunSearch works by evolution, not by the LLM “knowing” the answer — the LLM is the mutation operator; the machine-checkable evaluator is the selector.",
+      "mechanism": [
+        "Specify a program skeleton with an evolvable core function.",
+        "LLM generates candidate programs completing the skeleton.",
+        "Automatic evaluation (fast, objective); invalid programs discarded.",
+        "Island population evolves best programs; human reads out the discovered mathematics."
+      ],
+      "contribution": "First Nature-published proof that the LLM+evaluator+evolution loop yields new knowledge rather than recombination. Established the design rule that DGM/AIDE²/AlphaEvolve all follow: put the improvement signal in machine-checkable evaluation, use the LLM for variation. Its success on “hard math” is also the cleanest existing argument that self-improvement gains come from search structure, not from model knowledge alone.",
+      "limitation": "Needs an automatic evaluator — capping it to math/code; the evaluator is designed by humans, so the loop's “novelty” is bounded by the spec.",
+      "metrics": [{"k": "cap set", "v": "new lower bound at N=512; first improvement in years"}],
+      "video": null,
+      "extraLinks": [{"label": "Code (google-deepmind/funsearch)", "url": "https://github.com/google-deepmind/funsearch"}],
+      "anim": "godel",
+      "lineage": ["alphazero2017", "poet2019"],
+      "sig": 3
+    }
+  ]
+}

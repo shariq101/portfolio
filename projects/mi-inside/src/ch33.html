@@ -1,0 +1,76 @@
+<div class="ch-body">
+
+<p class="epigraph">Given a safety question, a model, a budget and a deadline, which method family do you hire?</p>
+
+<p>This chapter turns the survey's decision framework into a procedure. It is deliberately unglamorous: a table of questions, a cost column, and a rule for what to do when the cheapest sufficient instrument is not available.</p>
+
+<div class="para" id="p33-1">
+  <div class="src">
+    <p class="pn">¶ 33.1 · Start from the claim</p>
+    <p class="quote">The choice of orientation depends on multiple factors, such as intended downstream use cases and available computational and human resources.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Write the claim in the form "X causes Y on distribution D", or "X is absent", or "model A differs from B in Z". Each form has a minimum evidence standard: causal claims need interventions, absence claims need structural arguments, diff claims need matched comparisons.</p>
+      <p>Method selection is then a matching problem between the claim's form and the instrument's evidence type. Most wasted interpretability work is a mismatch between the two.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey's decision framework is organised around this match; the six orientations are the columns, and the claim forms are the rows.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p33-2">
+  <div class="src">
+    <p class="pn">¶ 33.2 · Cost and latency</p>
+    <p class="quote">Mechanistic methods are computationally intensive and complement lighter-weight approaches rather than replacing them.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four cost axes: compute, engineering, human expertise, and calendar time. A behavioural suite costs hours; an SAE costs GPU-days; a circuit paper costs months. The decision rule is to buy the cheapest instrument that can support the claim at the required confidence, then spend the remainder on the control that would falsify it.</p>
+      <p>Latency matters for deployment: a monitor that needs a backward pass is not an inference-time monitor.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p33-3">
+  <div class="src">
+    <p class="pn">¶ 33.3 · The table</p>
+    <p class="quote">Choosing an orientation: a decision framework based on goals, assumptions and resources.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Read down the claim column, across to the cheapest instrument, then check the confidence column. If the instrument's best rung is below the claim's requirement, the claim is not supportable with the budget and should be rewritten.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The table is a starting point, not an oracle. Its value is that it makes the mismatch visible before the compute is spent.</p>
+    </div>
+  </div>
+</div>
+
+<table>
+  <thead><tr><th>Claim</th><th>Cheapest sufficient instrument</th><th>Best rung</th><th>Typical cost</th></tr></thead>
+  <tbody>
+    <tr><td>“Behaves safely on D”</td><td>Behavioural suite</td><td>R1</td><td>hours</td></tr>
+    <tr><td>“Represents X”</td><td>Probe / lens</td><td>R1</td><td>hours–days</td></tr>
+    <tr><td>“Uses X”</td><td>Amnesic probe / patching</td><td>R2–R3</td><td>days</td></tr>
+    <tr><td>“Computes X with this circuit”</td><td>ACDC + ablation controls</td><td>R3</td><td>weeks</td></tr>
+    <tr><td>“The abstraction is correct”</td><td>IIA on a counterfactual set</td><td>R4</td><td>weeks</td></tr>
+    <tr><td>“Cannot do X”</td><td>Structural mechanism analysis</td><td>R5</td><td>months</td></tr>
+    <tr><td>“Safe under threat model T”</td><td>None established</td><td>—</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<div class="box warn">
+  <span class="blabel">The one-row warning</span>
+  <p>The last row is empty on purpose. No interpretability method in the survey supports a safety guarantee under a specified threat model at frontier scale. The decision framework's most useful output is telling you when the answer is "we cannot support this claim yet".</p>
+</div>
+
+<h2><span class="s">33.4</span> Exercises</h2>
+<ol>
+  <li><b>Claim rewriting.</b> Take three over-strong claims and rewrite them to the rung their evidence supports.</li>
+  <li><b>Budget.</b> Given one GPU-week, which claim would you attack and with what?</li>
+  <li><b>Latency.</b> Design a monitor that runs at inference time. What does it give up relative to a post-hoc analysis?</li>
+</ol>
+
+</div>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detection: what counts as correct · Pixels & Gradients</title>
+<meta name="description" content="Boxes, IoU, precision and recall, the precision–recall curve and AP, then the Viola–Jones detector — AdaBoost, Haar features, integral images, the sliding window and the cascade — and non-maximum suppression.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="object-detection" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link active" href="../detection/object-detection.html" aria-current="page"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Detection · chapter twenty-six</div><h1>Detection: what counts as correct</h1><p class="standfirst">Boxes, IoU, precision and recall, the precision–recall curve and AP, then the Viola–Jones detector — AdaBoost, Haar features, integral images, the sliding window and the cascade — and non-maximum suppression.</p><div class="chips"><span class="chip part">Part VI · Detection</span><span class="chip">27 min read</span><span class="chip accent">2 interactives</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>A classifier answers one question about a whole image. A detector answers a variable number of questions about parts of it: <em>what is here, and where</em>. That change of output type is small to state and awkward to learn, because the model must decide how many answers to give, where each one starts and ends, and how confident it is — and because "correct" is no longer a yes or no.</p>
+<p>This chapter is about the part of detection that survives every architecture: the definition of a correct detection, the metric built on it, and the classical pipeline that made detection real-time. The metric comes first because it determines what a detector is trained and tuned to do. Then the Viola–Jones detector, which is still the cleanest complete detection system ever published: a boosted ensemble of rectangular features, computed in constant time from an integral image, arranged in a cascade so that almost all of the image is rejected by almost none of the work.</p>
+<p>The modern detector — anchors, region proposals, focal loss, transformers — is the subject of the next lecture. Everything in this chapter is the vocabulary that lecture assumes.</p>
+<h2 id="26-1-what-a-detector-must-output">26.1 What a detector must output</h2>
+<p>The input is an RGB image of width $W$ and height $H$. The output is a set of objects. For each object $o_j$:</p>
+<ul><li>a category $c_j \in \{1,\dots,C\}$ from a fixed list, as in classification;</li><li>a bounding box $BB_j = (x_j, y_j, w_j, h_j)$, with $x_j, w_j \in [0, W-1]$ and $y_j, h_j \in [0, H-1]$;</li><li>optionally a confidence $\rho_j$ — optional in the definition, always present in practice.</li></ul>
+<p>Three things make this harder than classification, and each one has a consequence for the rest of the chapter.</p>
+<p><strong>The output has variable length.</strong> One image may contain zero objects or fifty. A fixed-size output layer cannot represent that directly; a detector either emits a fixed, large set of candidates and lets post-processing remove most of them, or predicts a set with a learned stopping rule (DETR and its descendants).</p>
+<p><strong>The output mixes categorical and spatial information.</strong> The class is discrete; the box is continuous. A single loss rarely serves both well, and the two error types are not interchangeable: a detector that finds the right object with a sloppy box and one that finds a background patch with a perfect box are both wrong, but not equally.</p>
+<p><strong>The input resolution is higher than in classification.</strong> A 224×224 crop is enough to say "dog". It is not enough to localise a dog's paws in a 1920×1080 photograph. Detection therefore runs at higher resolution, and its cost is paid per pixel, not per image.</p>
+<h3 id="why-not-slide-a-classifier">Why not slide a classifier?</h3>
+<p>The obvious baseline is a classifier applied to every window. Take a $k\times k$ patch, classify it as object or background, move the window one pixel, repeat. This is a <strong>sliding-window detector</strong>, and it is exactly what Viola–Jones does. Its problem is arithmetic: at $640\times480$ with a $24\times24$ window there are</p>
+<div class="eq">$$
+(640-24+1)(480-24+1) = 617 \times 457 = 281{,}969
+$$</div>
+<p>positions. One classifier evaluation per position, at several scales, is expensive before any feature has been computed. The classical pipeline is a sequence of answers to that cost: cheap features, computed in constant time, selected by boosting, and ordered into a cascade so that most windows cost almost nothing.</p>
+<h2 id="26-2-the-datasets-that-define-the-task">26.2 The datasets that define the task</h2>
+<p>Detection's three historical benchmarks differ in exactly the ways that matter: how many classes, how crowded the scenes, and what "object" means.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Dataset</th><th style="text-align:right">Classes</th><th style="text-align:left">Scale</th><th style="text-align:left">What it fixed in the field</th></tr></thead><tbody><tr><td style="text-align:left">PASCAL VOC</td><td style="text-align:right">20</td><td style="text-align:left">11,540 trainval images, 27,450 objects</td><td style="text-align:left">the mAP protocol, the 0.5 IoU convention, a shared train/val split</td></tr><tr><td style="text-align:left">COCO</td><td style="text-align:right">80</td><td style="text-align:left">118k train, 5k val images</td><td style="text-align:left">crowded scenes, small objects, the IoU sweep from 0.5 to 0.95</td></tr><tr><td style="text-align:left">KITTI</td><td style="text-align:right">3</td><td style="text-align:left">7,481 train, 7,581 test images, 80k objects</td><td style="text-align:left">automotive detection: cars, pedestrians, cyclists; occlusion and truncation labels</td></tr></tbody></table></div>
+<p>VOC's twenty classes are everyday categories — person, car, dog, chair — chosen so that a system could plausibly be trained on a few thousand images. Its protocol is the one this chapter derives: match at IoU 0.5, compute AP per class, average.</p>
+<p>COCO was built to be harder in the ways VOC was easy. Its images contain more objects per image, more small objects, and more clutter. Its metric does not pick one IoU threshold; it averages AP over ten thresholds, which rewards localisation rather than mere classification. A detector can score well on VOC and poorly on COCO without any contradiction: the datasets are asking different questions.</p>
+<p>KITTI is the reminder that detection is deployed under constraints. Its three classes, its stereo and LiDAR sensors, and its occlusion/truncation annotations come from driving. The benchmark's split and its emphasis on difficult, partially visible objects shaped the automotive literature.</p>
+<h2 id="26-3-intersection-over-union">26.3 Intersection over union</h2>
+<p>A detection is not required to reproduce the ground-truth box exactly. It is required to overlap it <em>enough</em>. The measure of enough is the <strong>intersection over union</strong>, also called the Jaccard index:</p>
+<div class="eq">$$
+\mathrm{IoU}(BB_i, BB_j) = \frac{\text{area of intersection}}{\text{area of union}} = \frac{|BB_i \cap BB_j|}{|BB_i| + |BB_j| - |BB_i \cap BB_j|}.
+$$</div>
+<p>The subtraction in the denominator is inclusion–exclusion: adding the two areas counts the intersection twice.</p>
+<p>For axis-aligned boxes stored as corners $(x_1,y_1,x_2,y_2)$, the whole computation is four comparisons:</p>
+<div class="eq">$$
+x_{\cap} = \max(0, \min(x_2, x_2&#x27;) - \max(x_1, x_1&#x27;)), \qquad
+y_{\cap} = \max(0, \min(y_2, y_2&#x27;) - \max(y_1, y_1&#x27;)),
+$$</div>
+<div class="eq">$$
+|BB \cap BB&#x27;| = x_{\cap}\, y_{\cap}.
+$$</div>
+<p>The $\max(0,\cdot)$ is not decoration. Without it, disjoint boxes produce a negative "intersection" and a negative IoU, and a detector could be rewarded for being confidently wrong in the opposite direction. The same formula, written in centre–size form, is a common source of silent bugs: $(c_x,c_y,w,h)$ must be converted to corners before the min and max, or the clamp lands in the wrong place.</p>
+<p><strong>A worked number.</strong> Let $A=(20,30,80,110)$ and $B=(25,35,75,100)$. The intersection is $50\times65=3{,}250$; $|A|=60\times80=4{,}800$ and $|B|=50\times65=3{,}250$; the union is $4{,}800+3{,}250-3{,}250=4{,}800$; so $\mathrm{IoU}=3{,}250/4{,}800=0.677$.</p>
+<p>The deck's three readings are a useful calibration: 0.55 is a partial overlap, 0.75 a good one, 0.90 a near-perfect one. These are not universal grades. A small object can lose most of its IoU to a one-pixel shift, while a large object barely notices the same shift. IoU is scale-sensitive in a way that flatters big boxes, which is one reason COCO reports AP separately for small, medium and large objects.</p>
+<h3 id="what-iou-does-not-measure">What IoU does not measure</h3>
+<p>IoU treats every pixel inside the box as equally important. It has no notion of <em>which</em> part of the object is covered: a box covering the left 70% of a car and one covering the right 70% can have the same IoU and different failure modes. It is also undefined when both boxes are empty, and degenerate (zero-area) boxes need an explicit guard.</p>
+<p>For masks, the same formula applies with areas replaced by pixel counts, and the same caveats hold. For rotated boxes, the intersection is a polygon and the closed form is longer; the definition does not change.</p>
+<h2 id="26-4-true-positives-false-positives-and-two-thresholds">26.4 True positives, false positives, and two thresholds</h2>
+<p>Given a set of detections, a detection $BB_i$ is a <strong>true positive</strong> if there exists a ground-truth box $BB_j^{GT}$ of the same class with</p>
+<div class="eq">$$
+\mathrm{IoU}(BB_i, BB_j^{GT}) &gt; \rho_{\mathrm{IoU}},
+$$</div>
+<p>and it is a <strong>false positive</strong> otherwise. Unmatched ground truth is a <strong>false negative</strong>. This definition hides three decisions that must be made explicitly in code.</p>
+<p><strong>The IoU threshold is a choice.</strong> At $\rho_{\mathrm{IoU}}=0.5$, a loose box counts. At $0.9$, only a precise one does. The same detector can look excellent at one threshold and mediocre at the other, and neither number is wrong. This is why COCO averages over thresholds instead of choosing.</p>
+<p><strong>Matching must be one-to-one and greedy by score.</strong> Sort detections by descending confidence. For each, find the highest-IoU <em>still unmatched</em> ground truth of the same class. If it exceeds the threshold, mark the pair and remove that ground truth from the pool. Without the "still unmatched" rule, two boxes on the same car both count as true positives and recall can exceed one. The rule is what turns the second box into a duplicate.</p>
+<p><strong>The class must match.</strong> A confident box around a dog labelled "cat" is a false positive for cat and, if no cat is present, contributes nothing to dog recall. Multi-class detection makes the matching class-conditional; the arithmetic is otherwise identical.</p>
+<h2 id="26-5-precision-and-recall">26.5 Precision and recall</h2>
+<p>Two requirements pull in opposite directions:</p>
+<ul><li>detect every object of interest — high recall, $\mathrm{Re} = TP / \#GT$;</li><li>do not detect objects that are not there — high precision, $\mathrm{Pr} = TP / \#\text{detections}$.</li></ul>
+<p>Each is trivial alone. Return every patch in the image: recall 1, precision near 0 (the deck's 182,000 faces on one photograph). Return nothing: precision undefined or 1 by convention, recall 0. Return the two boxes you are sure about, one of them right: recall 1 on a two-object image, precision 0.5.</p>
+<p>Neither number is a property of the detector in isolation. Both depend on the confidence threshold $\rho_{\min}$ applied after the network. Raising $\rho_{\min}$ removes detections from the tail: precision rises because weak false positives disappear, recall falls because weak true positives disappear too. The deck's five-detection example makes the arithmetic concrete: at $\rho_{\min}=0.85$, one detection survives, $TP=1$, $FP=0$, so recall $=1/3$ and precision $=1$; at $\rho_{\min}=0.5$, all five survive with $TP=3$, $FP=2$, so recall $=1$ and precision $=0.6$.</p>
+<p>That is the whole tension, and it is why a single precision or recall number is not a result. The pair is a result — or better, the curve traced by every possible threshold.</p>
+<h2 id="26-6-the-precision-recall-curve-and-average-precision">26.6 The precision–recall curve and average precision</h2>
+<p>Sweep the confidence threshold from $+\infty$ down to zero and record $(Re, Pr)$ at each step. The detections are already sorted by score, so this is a walk through the prefixes of one ranked list. Each prefix adds one detection, which is either a true positive (recall increases, precision moves up or down) or a false positive (recall unchanged, precision falls).</p>
+<p>The result is the <strong>precision–recall curve</strong>. It starts at $(0,1)$ — no detections, perfect precision by convention — and ends at $(1, \text{precision at full recall})$. A perfect detector would reach $(1,1)$; the deck calls that point Utopia for a reason.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Why AP and not accuracy</span></div><div class="box-body"><p>Accuracy needs true negatives, and a detector has an astronomically large number of them: every background patch it correctly ignored. Counting them makes accuracy look like 99.999% for any detector that returns few boxes. AP ignores true negatives entirely. It asks only how well the detector ranks its own candidates, which is the question that survives a change of deployment threshold.</p></div></aside>
+<p><strong>Average precision</strong> summarises the curve as its area. The definition sounds unambiguous and is not; the field has used at least three conventions.</p>
+<p><em>All-point interpolation</em> (VOC2010+, and the usual meaning in modern code): make precision monotonically non-increasing from the right, then sum rectangles,</p>
+<div class="eq">$$
+\mathrm{AP} = \sum_n (R_n - R_{n-1})\, P_{\text{interp}}(R_n), \qquad
+P_{\text{interp}}(R) = \max_{\tilde R \ge R} P(\tilde R).
+$$</div>
+<p><em>Eleven-point interpolation</em> (the original VOC): sample recall at $0, 0.1, \dots, 1.0$ and average the interpolated precision.</p>
+<p><em>Trapezoidal integration of the drawn polyline</em>: the area under the curve as plotted, which is what many figures — including the one in this lecture — actually shade.</p>
+<p>The deck's five detections are enough to see the difference. Sorted by score: TP, FP, TP, FP, TP, against three ground truth boxes.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">Rank</th><th style="text-align:right">Score</th><th style="text-align:left">Outcome</th><th style="text-align:right">TP</th><th style="text-align:right">FP</th><th style="text-align:right">Precision</th><th style="text-align:right">Recall</th></tr></thead><tbody><tr><td style="text-align:right">1</td><td style="text-align:right">0.90</td><td style="text-align:left">TP (GT1)</td><td style="text-align:right">1</td><td style="text-align:right">0</td><td style="text-align:right">1.000</td><td style="text-align:right">0.333</td></tr><tr><td style="text-align:right">2</td><td style="text-align:right">0.81</td><td style="text-align:left">FP (background)</td><td style="text-align:right">1</td><td style="text-align:right">1</td><td style="text-align:right">0.500</td><td style="text-align:right">0.333</td></tr><tr><td style="text-align:right">3</td><td style="text-align:right">0.74</td><td style="text-align:left">TP (GT3)</td><td style="text-align:right">2</td><td style="text-align:right">1</td><td style="text-align:right">0.667</td><td style="text-align:right">0.667</td></tr><tr><td style="text-align:right">4</td><td style="text-align:right">0.70</td><td style="text-align:left">FP (second box on GT3)</td><td style="text-align:right">2</td><td style="text-align:right">2</td><td style="text-align:right">0.500</td><td style="text-align:right">0.667</td></tr><tr><td style="text-align:right">5</td><td style="text-align:right">0.55</td><td style="text-align:left">TP (GT2)</td><td style="text-align:right">3</td><td style="text-align:right">2</td><td style="text-align:right">0.600</td><td style="text-align:right">1.000</td></tr></tbody></table></div>
+<p>The all-point convention gives</p>
+<div class="eq">$$
+\mathrm{AP} = \tfrac13(1) + \tfrac13(0.667) + \tfrac13(0.6) = 0.756,
+$$</div>
+<p>because the precision envelope after rank 1 is 1, after rank 3 it is 0.667, and after rank 5 it is 0.6. Trapezoidal integration of the polyline through the same points gives $0.333 + 0.194 + 0.183 = 0.711$. The slide prints $0.713$; the difference is rounding in the drawing, not a different detector. This is worth internalising: <strong>quote the convention with the number</strong>, because a 0.04 gap between two papers can be exactly this.</p>
+<figure class="widget" data-widget="detector" data-config="{&quot;title&quot;: &quot;Two thresholds decide what the detector got right&quot;, &quot;hint&quot;: &quot;a fixed toy scene · drag ρ_min and ρ_IoU&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The instrument uses one fixed scene and five declarations: three ground-truth boxes and five detections with scores. Nothing is measured from a trained network, and nothing needs to be — the metric is arithmetic on boxes, and the arithmetic is exact. Move $\rho_{\min}$ and watch the operating point walk along the curve. Move $\rho_{\mathrm{IoU}}$ and watch the curve itself change shape: at 0.9 the loose box on the car stops being a true positive, recall collapses, and AP falls with it. Hover a box to see its IoU against each ground truth. The shaded area is the drawn polyline; the all-point number is a few hundredths higher.</p>
+<h2 id="26-7-mean-average-precision-and-what-it-hides">26.7 Mean average precision, and what it hides</h2>
+<p>With $C$ classes, AP is computed per class and averaged:</p>
+<div class="eq">$$
+\mathrm{mAP} = \frac{1}{C}\sum_{c=1}^{C} \mathrm{AP}_c.
+$$</div>
+<p>PASCAL VOC ranks detectors this way at a single IoU threshold. COCO changes two things. It averages AP over ten IoU thresholds,</p>
+<div class="eq">$$
+\mathrm{AP}_{\text{COCO}} = \frac{1}{10}\sum_{\rho \in \{0.5,0.55,\dots,0.95\}} \mathrm{AP}(\rho),
+$$</div>
+<p>and then averages over classes. Averaging over IoU rewards localisation directly: a detector that classifies well but localises loosely keeps its score at 0.5 and loses it at 0.9.</p>
+<p>The mean is convenient and it hides a lot. A single mAP can conceal:</p>
+<ul><li><strong>Class imbalance.</strong> AP is averaged with equal weight, so a rare class with 12 instances contributes as much as a common one with 12,000 — and has far noisier AP.</li><li><strong>Size.</strong> COCO's small/medium/large breakdown exists because detectors are much worse on small objects, and the aggregate number can mask that.</li><li><strong>Error type.</strong> COCO's analysis separates classification error, localisation error, duplicate detections, background false positives and missed ground truth. Two detectors with the same mAP can fail for opposite reasons.</li><li><strong>The cap on detections.</strong> COCO evaluates a maximum number of detections per image (100). Recall cannot exceed what the cap allows; a detector that would find the 101st object is not rewarded for it.</li><li><strong>Calibration.</strong> AP is a ranking metric. A detector with excellent AP can have confidence scores that mean nothing as probabilities, which matters the moment the score is used to decide whether to act.</li></ul>
+<p>So mAP is a summary, not a specification. The useful report is mAP with its protocol, plus per-class AP, the size breakdown, and at least one figure that shows where the errors are.</p>
+<h2 id="26-8-viola-jones-the-first-detector-that-ran-in-real-time">26.8 Viola–Jones: the first detector that ran in real time</h2>
+<p>The 2001 Viola–Jones face detector is one of the first applications of machine learning to vision that became a commercial product, and it is still the clearest example of co-designing a model with its evaluation cost. It has three innovations, and each solves a different part of the sliding-window bill:</p>
+<ol><li><strong>AdaBoost</strong> selects a small ensemble of simple features from a very large pool.</li><li><strong>Integral images</strong> compute any rectangular feature in constant time, independent of its size.</li><li><strong>A cascade</strong> rejects most background windows with a few features, so the average window is cheap.</li></ol>
+<p>None of the three is a deep network. The system is fast because it refuses to do work on windows that are obviously not faces, and because the work it does do is four array lookups.</p>
+<h2 id="26-9-boosting-and-what-adaboost-actually-does">26.9 Boosting, and what AdaBoost actually does</h2>
+<p>A <strong>weak learner</strong> is a classifier barely better than chance — in a balanced binary problem, accuracy a little above 50%. <strong>Boosting</strong> builds a strong learner as a weighted sum of weak ones, training them sequentially and reweighting the examples so that later learners concentrate on what earlier ones got wrong.</p>
+<p>The weak learner in the deck's example is a <strong>decision stump</strong>: a threshold on one feature. Spam is predicted from $x_1$ = number of URLs and $x_2$ = number of capitalised words. A stump is a one-level decision tree, and it is weak by construction.</p>
+<p><strong>AdaBoost, in the form the lecture uses.</strong> Given $N$ labelled examples $(x_i, y_i)$ with $y_i \in \{-1,+1\}$:</p>
+<ol><li>Initialise weights $w_i = 1/N$.</li><li>For $j = 1,\dots,M$: a. Fit the weak learner $WL_j$ to the weighted data. b. Compute its weighted error $\varepsilon_j = \sum_{i:\,WL_j(x_i)\ne y_i} w_i$. c. Set $\beta_j = (1-\varepsilon_j)/\varepsilon_j$. d. Multiply the weight of every misclassified example by $\beta_j$. e. Renormalise the weights to sum to one.</li><li>The strong classifier is $SL(x) = \sum_j \ln\beta_j\, WL_j(x)$, thresholded at zero.</li></ol>
+<p><strong>Why the update is what it is.</strong> Suppose a learner has weighted error $\varepsilon$. Before the update, the correctly classified examples carry mass $1-\varepsilon$ and the errors carry $\varepsilon$. Multiplying the errors by $\beta=(1-\varepsilon)/\varepsilon$ gives them mass $\varepsilon\cdot(1-\varepsilon)/\varepsilon = 1-\varepsilon$. The two groups now have equal mass, and renormalising by $2(1-\varepsilon)$ makes each exactly $1/2$. So the next learner faces a problem in which the previous learner is uninformative — it cannot do better than chance on the reweighted set — and must find a different split. That is the mechanism by which boosting makes progress: it removes the easy structure and forces the next learner onto the residual.</p>
+<p><strong>Why the weight in the final vote is $\ln\beta$.</strong> The vote should be large for an accurate learner and small for a barely-better-than-chance one. $\ln\beta = \ln((1-\varepsilon)/\varepsilon)$ has exactly that shape: it is positive for $\varepsilon&lt;1/2$, zero at chance, and diverges as $\varepsilon\to0$. The textbook form is $\alpha_j = \tfrac12\ln((1-\varepsilon_j)/\varepsilon_j)$; the lecture's $\ln\beta$ is twice that. The factor of two rescales every vote equally and cannot change the sign of the sum, so the two classifiers are identical. It is a convention, not a discrepancy in the method — but it explains why the numbers in the slide's $d(x)$ look twice as large as a textbook's.</p>
+<p><strong>The spam example, with weights.</strong> Eight examples, initial weight $1/8$ each.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Round</th><th style="text-align:left">Learner</th><th style="text-align:right">Weighted error</th><th style="text-align:right">$\beta$</th><th style="text-align:left">Effect on weights</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left">$x_1&gt;3$</td><td style="text-align:right">$2/8=1/4$</td><td style="text-align:right">3</td><td style="text-align:left">two errors become $3/8$; renormalise by $12/8$: errors $3/12$, rest $1/12$</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">$x_1&gt;10$</td><td style="text-align:right">$1/12+1/12=1/6$</td><td style="text-align:right">5</td><td style="text-align:left">two errors become $5/12$; sum $20/12$: weights $5/20$, $3/20$, $1/20$</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">$x_2&gt;20$</td><td style="text-align:right">$1/20+1/20+3/20=1/4$</td><td style="text-align:right">3</td><td style="text-align:left">errors grow by 3 again</td></tr></tbody></table></div>
+<p>The final classifier is</p>
+<div class="eq">$$
+d(x) = \ln 3\; WL_1(x) + \ln 5\; WL_2(x) + \ln 3\; WL_3(x),
+$$</div>
+<p>with $\ln 3 \approx 1.099$ and $\ln 5 \approx 1.609$. The middle learner, the most accurate, gets the largest vote.</p>
+<p><strong>The guarantee.</strong> AdaBoost's training error is bounded by</p>
+<div class="eq">$$
+\frac{1}{N}\sum_i \mathbf{1}\left[y_i \sum_j \alpha_j WL_j(x_i) \le 0\right]
+\;\le\; \prod_{j=1}^{M} 2\sqrt{\varepsilon_j(1-\varepsilon_j)}.
+$$</div>
+<p>Each factor is at most 1, and strictly less when $\varepsilon_j&lt;1/2$, so the bound decreases geometrically with the number of rounds — even though the weak learners are fitted to a changing distribution and the final classifier is never trained directly. For the spam example the bound is</p>
+<div class="eq">$$
+2\sqrt{\tfrac14\cdot\tfrac34}\;\cdot\;2\sqrt{\tfrac16\cdot\tfrac56}\;\cdot\;2\sqrt{\tfrac14\cdot\tfrac34}
+= 0.866 \times 0.745 \times 0.866 = 0.559.
+$$</div>
+<p>That is an upper bound on the training error, not the error itself; the actual ensemble does better on these eight points. The bound is the reason boosting was taken seriously: it says a sequence of weak rules can be strong, and it says so with an inequality rather than a hope.</p>
+<p><strong>The cost.</strong> The bound is about training error. AdaBoost minimises exponential loss, $\sum_i e^{-y_i f(x_i)}$, which punishes confident mistakes exponentially. With label noise, a mislabelled point keeps acquiring weight and the ensemble spends rounds fitting it. This is why boosting's practical reputation is "excellent on clean tabular data, fragile on noisy labels" — and why the feature-selection role it plays in Viola–Jones, where the labels are patches and the pool is huge, is a better fit than noisy end-to-end classification.</p>
+<h2 id="26-10-haar-like-features">26.10 Haar-like features</h2>
+<p>The weak learners for faces are not stumps on scalar features someone designed. They are <strong>rectangular filters</strong> applied at a fixed position inside a $24\times24$ patch: two, three or four adjacent rectangles, each with a sign, whose summed intensities are combined:</p>
+<div class="eq">$$
+WL_j(x) = \begin{cases} +1 &amp; \text{if } s_j\, f_j(x) \ge s_j\, \rho_j \\ -1 &amp; \text{otherwise,}\end{cases}
+$$</div>
+<p>where $s_j \in \{-1,+1\}$ chooses the direction of the inequality and $\rho_j$ is the threshold. A two-rectangle feature compares the sum of a bright half against a dark half; a three-rectangle feature compares the middle against the two sides; a four-rectangle feature compares a checkerboard. These are crude edge, line and centre-surround detectors — and at 24×24, they are enough to describe eyes, noses and the light–dark structure of a face.</p>
+<p>The pool is large. Counting every size and position of every rectangle type in a $24\times24$ window gives:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Type</th><th style="text-align:right">Count</th></tr></thead><tbody><tr><td style="text-align:left">two rectangles (horizontal + vertical)</td><td style="text-align:right">86,400</td></tr><tr><td style="text-align:left">three rectangles (horizontal + vertical)</td><td style="text-align:right">55,200</td></tr><tr><td style="text-align:left">four rectangles (2×2)</td><td style="text-align:right">20,736</td></tr><tr><td style="text-align:left"><strong>total</strong></td><td style="text-align:right"><strong>162,336</strong></td></tr></tbody></table></div>
+<p>The deck says "over 160K", which is right. The count matters because evaluating all of them at every window is exactly the cost the next two sections remove: AdaBoost selects a few hundred from the pool, and integral images make each one cheap.</p>
+<h3 id="why-rectangular-features-at-all">Why rectangular features at all</h3>
+<p>They are a hardware-era design, and they still teach the right lesson. A feature that can be computed from four array lookups is a feature whose cost is known before the data arrives. A convolution with a learned kernel has the same asymptotic cost per position, but its constant is larger and its size is fixed at training time. Viola–Jones chose a feature family small enough to enumerate and cheap enough to evaluate, and spent its modelling budget on <em>selection</em> rather than on representation. Modern detectors invert the trade — learn the representation, then compress it — but the design question is the same.</p>
+<h2 id="26-11-integral-images">26.11 Integral images</h2>
+<p>To evaluate 162,336 features per window by summing pixels would be hopeless: a two-rectangle feature on a $24\times24$ patch costs hundreds of additions, times 282,000 windows, times every scale.</p>
+<p>The <strong>integral image</strong>, or summed-area table, removes the per-feature dependence on area:</p>
+<div class="eq">$$
+II(i,j) = \sum_{i&#x27;\le i}\sum_{j&#x27;\le j} I(i&#x27;,j&#x27;).
+$$</div>
+<p>It is computed in one pass with the recursion</p>
+<div class="eq">$$
+II(i,j) = II(i,j-1) + II(i-1,j) - II(i-1,j-1) + I(i,j),
+$$</div>
+<p>which is inclusion–exclusion again: the two partial sums double-count the rectangle above-left, so it is subtracted once. With a zero border, every entry is defined.</p>
+<p>The payoff is the rectangle-sum identity. For a rectangle with corners $(x_1,y_1)$ and $(x_2,y_2)$,</p>
+<div class="eq">$$
+\sum_{x=x_1}^{x_2}\sum_{y=y_1}^{y_2} I(x,y)
+= II(x_2,y_2) - II(x_1-1,y_2) - II(x_2,y_1-1) + II(x_1-1,y_1-1).
+$$</div>
+<p>Read the four terms as corners of a table: the bottom-right value minus the two strips above and to the left, plus the corner counted twice. Four lookups, one subtraction each, independent of the rectangle's size. A two-rectangle feature needs six lookups (the two rectangle sums share an edge), a three-rectangle feature eight, a four-rectangle feature nine — the deck's counts, and the reason a 24×24 feature and a 240×240 feature cost the same.</p>
+<figure class="widget" data-widget="integral" data-config="{&quot;title&quot;: &quot;A rectangle sum from four numbers&quot;, &quot;hint&quot;: &quot;drag on the image to choose the rectangle&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The instrument shows a 6×6 image, its integral image, and the four lookups for the rectangle you drag. Compare the "pixel sum" in the readout with the four-term expression: they agree, and the expression does not get longer when the rectangle grows. That is the entire trick.</p>
+<h3 id="a-note-on-the-recursion-s-cost">A note on the recursion's cost</h3>
+<p>Building $II$ is $O(HW)$ and is done once per image, not once per window. At every scale, the same table serves every feature at every position. This is why Viola–Jones scales the <em>detector</em> rather than the image: scaling a window changes which entries of the table are read, not how many operations the read costs. Resampling the image at each scale would destroy the table's reusability and add interpolation artefacts to the features.</p>
+<h2 id="26-12-multi-scale-sliding-window">26.12 Multi-scale sliding window</h2>
+<p>Faces are not 24×24 pixels in a photograph. The detector is defined on a 24×24 patch, so it is applied at a range of window sizes: 24×24, 30×30, 36×36, 45×45, and so on, with the rectangles scaled to match. The ratio is about 1.25 per step; covering a 480-pixel dimension from 24 to 480 takes about fourteen scales.</p>
+<p>At each scale, every position is evaluated. The count is</p>
+<div class="eq">$$
+(W - k + 1)(H - k + 1)
+$$</div>
+<p>for a $k\times k$ window. At $k=24$ and $640\times480$ that is 281,969 windows; at larger windows it falls, so the total across scales is a few times that.</p>
+<p>The cost per window is where the cascade enters. A full classifier of 200 features at 10 operations per feature is 2,000 operations; times 282,000 windows is $5.6\times10^8$ operations for one scale, and several billion across the pyramid. That is arithmetic on stated assumptions, not a measurement — but the order of magnitude is the point, and it is why the next section exists.</p>
+<h2 id="26-13-the-cascade">26.13 The cascade</h2>
+<p>Most windows in a photograph are obviously not faces: sky, road, wall, clothing. A classifier that spends its full budget on them is wasting almost all of its work. The cascade exploits the asymmetry: it is acceptable to spend a little on every window if almost every window is rejected by that little.</p>
+<p>The cascade is a sequence of stages. Stage $t$ is a strong classifier made of a few dozen features, with its threshold tuned on a validation set so that it rejects background aggressively while keeping <strong>all</strong> faces — the stage's recall is set near 1 by construction, and its false-positive rate is allowed to be mediocre. A window that fails any stage is discarded immediately; only survivors reach the next stage, which has more features and is more selective.</p>
+<p>The arithmetic of the design is multiplicative. If each of $S$ stages has detection rate $d$ and false-positive rate $f$, the cascade has</p>
+<div class="eq">$$
+D = d^{S}, \qquad F = f^{S}.
+$$</div>
+<p>With $d=0.99$ and $f=0.5$ — a stage that keeps 99% of faces and half of the backgrounds — ten stages give $D=0.904$ and $F=0.00098$: about 90% recall against roughly one false positive per thousand windows. Twenty stages give $D=0.818$ and $F\approx10^{-6}$, which is usually too much recall to give up.</p>
+<p>The expected number of features evaluated per window is</p>
+<div class="eq">$$
+\mathbb{E}[\text{features}] = f_1 + f_2\,p_1 + f_3\,p_1p_2 + \cdots,
+$$</div>
+<p>where $f_t$ is the feature count of stage $t$ and $p_t$ its pass rate. With stages of 2, 10, 30, 60 and 100 features and a 50% pass rate, the expectation is 28 features — not 202. That factor of seven is the cascade's entire value, and it comes from the fact that most windows die in the first two features.</p>
+<p>Two consequences follow, and both are design rules rather than implementation details:</p>
+<ul><li><strong>Recall is fixed first, precision accumulates.</strong> Each stage threshold is chosen to lose almost no positives, because a face lost at stage 1 can never be recovered. The cascade trades precision per stage for recall overall.</li><li><strong>The ordering is by cost-effectiveness, not by accuracy.</strong> Early stages must be cheap and must reject a lot. Later stages can afford to be expensive because few windows reach them.</li></ul>
+<p>The cascade is also the first place where detection's evaluation and its architecture are visibly the same object. The metric says false positives are cheap to fix by thresholding; the cascade says put the cheapest threshold first. Modern detectors do not use a hand-built cascade, but the same idea survives as a two-stage proposal/classification pipeline and as the score threshold in deployment.</p>
+<h2 id="26-14-non-maximum-suppression">26.14 Non-maximum suppression</h2>
+<p>A sliding-window detector, and most modern detectors, produce several boxes around one object: neighbouring windows fire, and their scores differ slightly. The output must be one detection per object, so the boxes are merged or pruned. The standard method is <strong>non-maximum suppression</strong>:</p>
+<ol><li>Sort the boxes by descending confidence.</li><li>Take the highest-scoring box, keep it, and remove every remaining box whose IoU with it exceeds a threshold (0.5 in the deck).</li><li>Repeat with the next surviving box until none remain.</li></ol>
+<p>NMS is greedy, class-wise in practice, and outside the network: it has no parameters that are learned, and its threshold is a hyperparameter. That makes it easy to forget and easy to mis-tune. Raise the threshold and duplicates survive; lower it and genuinely crowded objects — two people embracing, a row of parked cars — are deleted as duplicates. The threshold that is right for a sparse benchmark can be wrong for a crowd.</p>
+<p><strong>The limitation is structural.</strong> NMS assumes that high overlap implies duplication. In crowded scenes that assumption fails: a legitimate object can overlap a higher-scoring neighbour by more than 0.5 and be removed, which shows up as a recall loss that no amount of training fixes. <strong>Soft-NMS</strong> replaces the hard deletion with a score decay: instead of removing a box that overlaps, multiply its score by a decreasing function of the overlap (linear, $1-\mathrm{IoU}$, or Gaussian, $e^{-\mathrm{IoU}^2/\sigma}$). Boxes survive to be re-ranked rather than disappearing. It is, as the paper's title says, close to a one-line change, and it is a good example of a post-processing rule encoding an assumption that can be replaced.</p>
+<p>Modern set-based detectors (DETR) remove NMS entirely by predicting a set and training a one-to-one matching; others keep it. Either way, the question NMS answers — "which of these overlapping boxes is the object?" — does not disappear.</p>
+<h2 id="26-15-implementation">26.15 Implementation</h2>
+<p>The metric is short enough to write from the definition. This is the whole of IoU, greedy matching and AP, in NumPy:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+def iou(a, b):
+    # boxes are (x1, y1, x2, y2)
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2]-a[0])*(a[3]-a[1]) + (b[2]-b[0])*(b[3]-b[1]) - inter
+    return inter / union if union &gt; 0 else 0.0
+
+def match(dets, gts, rho_iou=0.5):
+    # dets: (score, x1, y1, x2, y2), sorted by score here
+    order = sorted(dets, key=lambda d: -d[0])
+    used, tp = set(), []
+    for score, *box in order:
+        best, best_iou = None, 0.0
+        for j, gt in enumerate(gts):
+            if j in used:
+                continue
+            v = iou(box, gt)
+            if v &gt; best_iou:
+                best, best_iou = j, v
+        hit = best_iou &gt; rho_iou
+        if hit:
+            used.add(best)
+        tp.append((score, hit))
+    return tp
+
+def average_precision(flags, n_gt):
+    # flags: (score, is_tp) in descending score order
+    tp = fp = 0
+    recalls, precisions = [0.0], [1.0]
+    for _, hit in flags:
+        tp += hit
+        fp += not hit
+        recalls.append(tp / n_gt)
+        precisions.append(tp / (tp + fp))
+    # all-point interpolation
+    for i in range(len(precisions) - 2, -1, -1):
+        precisions[i] = max(precisions[i], precisions[i + 1])
+    ap = 0.0
+    for i in range(1, len(recalls)):
+        ap += (recalls[i] - recalls[i-1]) * precisions[i]
+    return ap</code></pre></div>
+<p>Three implementation traps are worth stating, because each one produces a plausible but wrong number:</p>
+<ul><li><strong>Sort once, in one place.</strong> If matching sorts by score but AP iterates a differently sorted list, the curve is not the detector's curve.</li><li><strong>Do not reset the matched set per class by accident.</strong> Matching is class-conditional: each class has its own ground truth pool, its own ranking, and its own AP.</li><li><strong>Clamp the intersection.</strong> A missing `max(0, …)` gives negative areas on disjoint boxes and inflates AP in a way that is hard to see.</li></ul>
+<p>NMS is equally short:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>def nms(boxes, scores, thresh=0.5):
+    order = np.argsort(scores)[::-1]
+    keep = []
+    while len(order):
+        i = order[0]
+        keep.append(i)
+        rest = order[1:]
+        overlaps = np.array([iou(boxes[i], boxes[j]) for j in rest])
+        order = rest[overlaps &lt;= thresh]
+    return keep</code></pre></div>
+<p>And the integral image, which is four lines:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>def integral(img):
+    ii = np.zeros((img.shape[0] + 1, img.shape[1] + 1))
+    ii[1:, 1:] = img.cumsum(0).cumsum(1)
+    return ii
+
+def rect_sum(ii, x1, y1, x2, y2):
+    return ii[y2+1, x2+1] - ii[y1, x2+1] - ii[y2+1, x1] + ii[y1, x1]</code></pre></div>
+<p>`cumsum` twice is the recursion vectorised: a cumulative sum along one axis, then along the other, gives the summed-area table. The zero-padded first row and column remove the boundary cases.</p>
+<h2 id="26-16-what-this-deck-sets-up">26.16 What this deck sets up</h2>
+<p>The classical pipeline is complete: features, selection, fast evaluation, a cascade for cost, NMS for output. What it does not have is a learned representation. The features are fixed rectangles; the classifier is an ensemble of stumps; the box is whatever window happened to fire.</p>
+<p>The next lecture replaces each of those. Region proposals replace the exhaustive window; convolutional features replace the rectangles; a regression head replaces the window's implicit box; a classification loss and a box loss replace the boosted ensemble; and the matching problem of §26.4 becomes a training-time assignment problem rather than only an evaluation rule. The metric, however, does not change. IoU, the precision–recall curve, AP and NMS survive every one of those replacements, which is why they are worth deriving before the architectures arrive.</p>
+<aside class="box box-frontier"><div class="box-label">Research frontier<span class="box-title">The parts that are still open</span></div><div class="box-body"><p>Detection's settled parts are the metric and the post-processing vocabulary. Its open parts are the ones this chapter's toy scene cannot show: how to assign predictions to ground truth during training when both are sets (Hungarian matching versus anchors versus hand rules), how to handle objects whose boxes overlap more than any NMS threshold allows, how to calibrate confidence so that a score of 0.8 means the same thing across classes and datasets, and how to evaluate open-vocabulary detectors, where the class list is not fixed in advance. Each is an active research question, not a detail.</p></div></aside>
+<h2 id="26-17-exercises">26.17 Exercises</h2>
+<p><strong>★ 1.</strong> Compute the IoU of $A=(10,10,50,60)$ and $B=(30,20,70,70)$ by hand. Then compute it for $A'=(10,10,20,20)$ and $B'=(15,15,25,25)$. Which pair is "more correct", and why is the answer not determined by IoU alone?</p>
+<p><strong>★ 2.</strong> A detector returns three boxes on an image with two ground-truth objects, with scores 0.9, 0.8, 0.7. The first matches GT1 at IoU 0.8, the second matches GT1 at IoU 0.7, the third matches GT2 at IoU 0.6. At $\rho_{\mathrm{IoU}}=0.5$, list TP, FP and FN, and compute precision and recall at $\rho_{\min}=0.75$.</p>
+<p><strong>★★ 3.</strong> Using the five-detection table of §26.6, compute AP by the eleven-point method and compare with 0.756 and 0.711. Which convention is closest to the slide's 0.713, and what does that tell you about reading a single AP number?</p>
+<p><strong>★★ 4.</strong> Derive the AdaBoost identity that the reweighted error of the round's learner is exactly $1/2$. Then show that $\alpha_j=\tfrac12\ln((1-\varepsilon_j)/\varepsilon_j)$ and the lecture's $\ln\beta_j$ produce the same sign for every input.</p>
+<p><strong>★★ 5.</strong> Evaluate the bound $\prod_j 2\sqrt{\varepsilon_j(1-\varepsilon_j)}$ for a run with errors $0.4, 0.3, 0.2$. How many rounds at a constant $\varepsilon=0.4$ are needed before the bound falls below 0.1?</p>
+<p><strong>★★ 6.</strong> Count the two-rectangle Haar features in a $24\times24$ window yourself, stating the ranges of the width and height loops, and check the total of 86,400. Why is the three-rectangle total smaller despite there being three rectangles?</p>
+<p><strong>★★ 7.</strong> A cascade has five stages, each with detection rate 0.995 and false-positive rate 0.4. Compute the overall detection and false-positive rates. If the first stage has 2 features and the rest have 50, 100, 200 and 400, compute the expected features per window under a 40% pass rate.</p>
+<p><strong>★★★ 8.</strong> Implement `iou`, `match` and `average_precision` from §26.15 and verify them against the numbers in this chapter. Then generate 1,000 random detections around 100 ground-truth boxes and compare AP at IoU 0.5 and 0.75. Explain the gap.</p>
+<p><strong>★★★ 9.</strong> Implement soft-NMS with the linear and Gaussian decays. Construct a scene with three heavily overlapping objects and show a case where hard NMS loses a true positive and soft-NMS keeps it. What does the result depend on that a benchmark does not measure?</p>
+<p><strong>★★★ 10.</strong> Build a cascade on a fixed feature pool by greedily choosing, at each stage, the threshold that maximises rejection subject to a recall floor on a validation set. Plot expected features per window against overall false-positive rate. Where does the greedy choice stop being optimal?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#26-1-what-a-detector-must-output">26.1 What a detector must output</a><a class="toc-h3" href="#why-not-slide-a-classifier">Why not slide a classifier?</a><a class="toc-h2" href="#26-2-the-datasets-that-define-the-task">26.2 The datasets that define the task</a><a class="toc-h2" href="#26-3-intersection-over-union">26.3 Intersection over union</a><a class="toc-h3" href="#what-iou-does-not-measure">What IoU does not measure</a><a class="toc-h2" href="#26-4-true-positives-false-positives-and-two-thresholds">26.4 True positives, false positives, and two thresholds</a><a class="toc-h2" href="#26-5-precision-and-recall">26.5 Precision and recall</a><a class="toc-h2" href="#26-6-the-precision-recall-curve-and-average-precision">26.6 The precision–recall curve and average precision</a><a class="toc-h2" href="#26-7-mean-average-precision-and-what-it-hides">26.7 Mean average precision, and what it hides</a><a class="toc-h2" href="#26-8-viola-jones-the-first-detector-that-ran-in-real-time">26.8 Viola–Jones: the first detector that ran in real time</a><a class="toc-h2" href="#26-9-boosting-and-what-adaboost-actually-does">26.9 Boosting, and what AdaBoost actually does</a><a class="toc-h2" href="#26-10-haar-like-features">26.10 Haar-like features</a><a class="toc-h3" href="#why-rectangular-features-at-all">Why rectangular features at all</a><a class="toc-h2" href="#26-11-integral-images">26.11 Integral images</a><a class="toc-h3" href="#a-note-on-the-recursion-s-cost">A note on the recursion's cost</a><a class="toc-h2" href="#26-12-multi-scale-sliding-window">26.12 Multi-scale sliding window</a><a class="toc-h2" href="#26-13-the-cascade">26.13 The cascade</a><a class="toc-h2" href="#26-14-non-maximum-suppression">26.14 Non-maximum suppression</a><a class="toc-h2" href="#26-15-implementation">26.15 Implementation</a><a class="toc-h2" href="#26-16-what-this-deck-sets-up">26.16 What this deck sets up</a><a class="toc-h2" href="#26-17-exercises">26.17 Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../transformers/design-recipe.html"><span class="pager-dir">← Previous</span><span class="pager-title">The transformer design recipe</span></a>
+        <a class="pager next" href="../playbook.html"><span class="pager-dir">Next →</span><span class="pager-title">The practitioner&#x27;s playbook</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

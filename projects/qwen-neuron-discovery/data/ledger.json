@@ -1,0 +1,2711 @@
+{
+  "stage": "S9",
+  "experiments": [
+    "E9.1"
+  ],
+  "source": {
+    "digest": "d34688332f440b440e2b15c7ae15dd459477a9389e37efdd3c5d44cf6627b2e6",
+    "files": 35,
+    "method": "sha256 over sorted nq/, kaggle/, experiments/ sources (path + bytes)"
+  },
+  "dof": {
+    "n": 14,
+    "digest": "d04c27fb8a1470111140fdf527efdf3ad79078478adb7c1515513c70812ac5c9",
+    "field": "experiments/frame.json#/dof"
+  },
+  "schema": [
+    "run_id",
+    "component",
+    "code_commit",
+    "corpus_hash",
+    "model_hash",
+    "dtype_device",
+    "seed",
+    "dof",
+    "n",
+    "metrics_ci",
+    "artifacts",
+    "timestamp",
+    "status"
+  ],
+  "runs": [
+    {
+      "run_id": "S1-4460aea473",
+      "session": 1,
+      "slug": "S1",
+      "label": "Cards + probes",
+      "root": "results/run1/results3b",
+      "profile": "first",
+      "profile_note": "Session 1: cards + probes only. Reduced from v2 (1200 prompts / 240 token prompts / 60 per label) to fit one T4 session; the reduction is recorded in stage_status.json.",
+      "minutes": 66.2,
+      "started": "2026-11-23T16:49:58",
+      "finished": "2026-11-23T17:56:11",
+      "failed_stage": null,
+      "stages": [
+        {
+          "stage": "cards",
+          "exit": 0,
+          "seconds": 3299.5,
+          "args": [
+            "--n-prompts",
+            "400",
+            "--n-token-prompts",
+            "80",
+            "--token-layers",
+            "6,18,30"
+          ]
+        },
+        {
+          "stage": "probes",
+          "exit": 0,
+          "seconds": 673.3,
+          "args": [
+            "--n-per-label",
+            "40"
+          ]
+        }
+      ],
+      "notes": [
+        "Stage 4 trains an SAE on the down_proj input; the v2 transcoder is designed, not implemented.",
+        "The explainer is the local checkpoint (self-explanation) unless NQ_EXPLAIN_BACKEND is changed.",
+        "Sample sizes are requested ceilings; kept/dropped counts are in battery.json and the summaries."
+      ],
+      "fields": {
+        "run_id": {
+          "value": "S1-4460aea473",
+          "status": "recorded",
+          "note": "derived from this run's status, manifest, timings and artifact hashes"
+        },
+        "component": {
+          "value": "cards, probes",
+          "status": "recorded",
+          "note": "stage names from stage_status.json"
+        },
+        "code_commit": {
+          "value": "d34688332f440b44",
+          "status": "partial",
+          "note": "the workspace is not a git repository; this is a digest of the 35 source files, not a commit"
+        },
+        "corpus_hash": {
+          "value": null,
+          "status": "missing",
+          "note": "no manifest was exported by this run"
+        },
+        "model_hash": {
+          "value": null,
+          "status": "missing",
+          "note": "no run recorded a weights/config/tokenizer digest; the checkpoint id is known but the exact files are not pinned"
+        },
+        "dtype_device": {
+          "value": null,
+          "status": "missing",
+          "note": "no manifest was exported by this run"
+        },
+        "seed": {
+          "value": null,
+          "status": "missing",
+          "note": "manifest.json"
+        },
+        "dof": {
+          "value": "14 entries, frame digest d04c27fb8a147011",
+          "status": "partial",
+          "note": "the frozen table is pinned programme-wide; no run artifact copies it"
+        },
+        "n": {
+          "value": {
+            "n-prompts": "400",
+            "n-token-prompts": "80",
+            "token-layers": "6,18,30",
+            "seconds": 3299.5,
+            "n-per-label": "40",
+            "artifact_files": 120,
+            "probe_labels": 12
+          },
+          "status": "recorded",
+          "note": "requested sizes from stage_status args plus counts read from the artifacts"
+        },
+        "metrics_ci": {
+          "value": "no interval on the layer shares: the probe matrix is descriptive and the corpus is the unit's ceiling",
+          "status": "partial",
+          "note": "see value"
+        },
+        "artifacts": {
+          "value": {
+            "count": 120,
+            "bytes": 113050743
+          },
+          "status": "recorded",
+          "note": "every file hashed in this record's artifact list"
+        },
+        "timestamp": {
+          "value": {
+            "started": "2026-11-23T16:49:58",
+            "finished": "2026-11-23T17:56:11"
+          },
+          "status": "recorded",
+          "note": "stage_status.json"
+        },
+        "status": {
+          "value": "complete",
+          "status": "recorded",
+          "note": "failed_stage=None"
+        }
+      },
+      "coverage": {
+        "recorded": 6,
+        "partial": 3,
+        "missing": 4,
+        "total": 13,
+        "fully_recorded_share": 0.4615
+      },
+      "artifact_bytes": 113050743,
+      "experiments": [
+        "E1.1",
+        "E2.1",
+        "E2.2",
+        "E2.3"
+      ],
+      "artifacts": [
+        {
+          "path": "results/run1/results3b/stage_status.json",
+          "bytes": 1620,
+          "sha256": "9384dde700431d99d5a5955efdf988eed42088e35c1b783b368e34140abbe5fb",
+          "group": "."
+        },
+        {
+          "path": "results/run1/results3b/cards/index.json",
+          "bytes": 421,
+          "sha256": "5fd59be94e0e8777408351c311b9055bcbf0e3acfe821d271e15c69725ba1c11",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/input_L00.npz",
+          "bytes": 683436,
+          "sha256": "263bc3ec65666c68aaa2ac01d5df26026ca03f7a59bb6425fa8cbe9a3ec5f9fe",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/input_L01.npz",
+          "bytes": 484651,
+          "sha256": "3a023573c01d2e94dae155feec3de6d8f5e2fa2be5947a30390a0c47dd2b67dc",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/input_L02.npz",
+          "bytes": 576162,
+          "sha256": "4cabbe4cca86974f9b41e5f59651f7c463b1b61ae00a47f4aacdc7f56c8c6f43",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/input_L03.npz",
+          "bytes": 584425,
+          "sha256": "9560c8967f8dff9bcf9c5aedddb8b96efed4db1d045569339a24307102b814fa",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/input_L04.npz",
+          "bytes": 589743,
+          "sha256": "680128ee1c3d4637de015dda0e54a0b75b39d2a474da2fc68be3ebb0a83eaef3",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/input_L05.npz",
+          "bytes": 655864,
+          "sha256": "ca0a611ee4b7a2c167340bed40fa48e4d45e4aa407b338e3498fe8b266d1814b",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/input_L06.npz",
+          "bytes": 658226,
+          "sha256": "cc7ce5b95a1b78f2418dd9490ab73c1c7c855d6ebb892373933d09ba33fa946e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/input_L07.npz",
+          "bytes": 655291,
+          "sha256": "e5b4f6047a1ecf23b57da26760d35dead0471c0d9c81d27a2a9dd2af09d21910",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L00.npz",
+          "bytes": 1083297,
+          "sha256": "a7649002f7f9edd5c7ee6455f710d6ea251d21ede541198f77c707b2adbc59bd",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L01.npz",
+          "bytes": 826629,
+          "sha256": "6948a52adc9fbcfbc79aad308fa4c3f9a4aa33c58b0ab32be5c56331eaee5117",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L02.npz",
+          "bytes": 949153,
+          "sha256": "0a51b0006237c1c658b4d7ef261efa08dbcc02939daf149c1c02ad4e87688804",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L03.npz",
+          "bytes": 987934,
+          "sha256": "63c94ae9deafffd9195b6927f797f0357fa3fb90b35b4d879faea8e1baacaf45",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L04.npz",
+          "bytes": 988948,
+          "sha256": "6f51ec17d6e27fbae038178c885c9b59a6ae79a14a4c4d5803704d8f695225ce",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L05.npz",
+          "bytes": 1089461,
+          "sha256": "eef542059a1eccc0e839270632853f3640d220316b3b2061f3d365b64f2a6da6",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L06.npz",
+          "bytes": 1069832,
+          "sha256": "c113f31d81f1cbc015d24d0554290b0d8102941d77d1f9a6fae0c309b6abfa1c",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L07.npz",
+          "bytes": 1062483,
+          "sha256": "31f101156a11fff3ab9d9eae433bda5e48d31689297ae69efafb512b668cc987",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L08.npz",
+          "bytes": 1091374,
+          "sha256": "9641920809966185c605a58333780a2d68d2cdb1740189fa87a216ec93ef7931",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L09.npz",
+          "bytes": 1093345,
+          "sha256": "236cf29f5b2872c5aa4e17f0fdc715cca1cf2a906275f923313632b5ea4aab8e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L10.npz",
+          "bytes": 1092884,
+          "sha256": "43443d957877fbc51f007d5b0adbcefe19571d5ef11e94d32cec3b4de55581ae",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L11.npz",
+          "bytes": 1091857,
+          "sha256": "7c18fd7b6defc523bf413695f9a6611e646fe620ac56d4b69f9f2a0d0ac83eba",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L12.npz",
+          "bytes": 1093110,
+          "sha256": "cf072fcc38479dea69a37771572041770ce772df425bc03c5044961d79711fd0",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L13.npz",
+          "bytes": 1091301,
+          "sha256": "87d3c5e7e812500d23099410468581ee42c18bd3fa47c89f371a5e0882a8a759",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L14.npz",
+          "bytes": 1091378,
+          "sha256": "d30135f99c6f2c17b8296a081b15285faa5a4588515f3a0321e3dd1496fd792f",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L15.npz",
+          "bytes": 1092396,
+          "sha256": "f857b27c952cfe6f6ac3f494f11a76748d3ae1ab5c1840c6ea9b42fa9116c6e7",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L16.npz",
+          "bytes": 1091694,
+          "sha256": "a1e6f3df9506b78e0070ccb03e75badf7ba085251e11c260ee8b38d2837b6afb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L17.npz",
+          "bytes": 1091608,
+          "sha256": "068169dacb8cce37cc1d7ca5e64b4773ba69aa1141b33c97d54c06abadd1e04e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L18.npz",
+          "bytes": 1091708,
+          "sha256": "da9bd84748f38f18b95b392eb16eeb6b76939022ea77b12ce582a3a9867a30f4",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L19.npz",
+          "bytes": 1093009,
+          "sha256": "c38567dc55d8cf838a5dc4f401689ac88eb2649676d702b0a7454717795cde79",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L20.npz",
+          "bytes": 1095367,
+          "sha256": "52d48d32ee13bbbe750570f5251abd94969de16bf091cf17ebec4634c3604bec",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L21.npz",
+          "bytes": 1092918,
+          "sha256": "73defa0f4588df7262f6876105205b2ed81e7bf0f59a7f0dd8d0ec7ccd602555",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L22.npz",
+          "bytes": 1097608,
+          "sha256": "aa3f30d40dce7b405a4920ef35a38f5ba9c3df2f6434ac218b63615bcf8a002c",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L23.npz",
+          "bytes": 1099178,
+          "sha256": "55191586e1101c7d982f1e93f33b42b2e58e5df75ad148bdaa4e017b1b0ae70e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L24.npz",
+          "bytes": 1097095,
+          "sha256": "49a4bd411d5cc7ef92edab5f43f1b63cca7b252e6995e6498c8b83fbfc820ff4",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L25.npz",
+          "bytes": 1099252,
+          "sha256": "73c037e9655be50f278b1f0a8c610401b7edf54adfd90fe7a4a16d498ee78ff0",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L26.npz",
+          "bytes": 1104746,
+          "sha256": "3cdf0ba3014bd5a5a24d07383b5baf710f80e5f38516f94fc4f8ed996197ce1c",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L27.npz",
+          "bytes": 1104934,
+          "sha256": "e20c4fde5337f6eb4a11233af48c39cdd346ffa5dec4a45350f94b0bd5be34a2",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L28.npz",
+          "bytes": 1108278,
+          "sha256": "97f9ee578485d09b4172cdfba1c10faefe05c611069e4ad1ceeec92fe03f21b7",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L29.npz",
+          "bytes": 1109865,
+          "sha256": "e571b07301f2df2fcee64614b982406a74c9f26b3e420c06a27ec1eb87974bde",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L30.npz",
+          "bytes": 1111226,
+          "sha256": "ee83115a8ecda74046bf0bd7afe34778a3ff66b676ff981864f236c0b8b8c856",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L31.npz",
+          "bytes": 1113303,
+          "sha256": "d4d89f10c3c15da7924101424eead7451a072fea7a968ece50d1b948e870be88",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L32.npz",
+          "bytes": 1111930,
+          "sha256": "730f604ec3a44b4f8d5fb25e7c783def6b63c5fa9d38d45b671c4ef42bf88d2a",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L33.npz",
+          "bytes": 1107800,
+          "sha256": "5724e5c547f2b4b38467d1c71b979d991dac9db0fc27f0e9c94f0ac02e5c9810",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L34.npz",
+          "bytes": 1107192,
+          "sha256": "995d09fc221ada37310ef923f6e51f1d4654535579729a0e9ea8454aafdf125d",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/lens_L35.npz",
+          "bytes": 1109109,
+          "sha256": "f02536a91c23e4a4604c46e29a867b90c5694074fe1f93070516b104fe7f2474",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L00.npz",
+          "bytes": 667789,
+          "sha256": "39ee13aa41e44555d464e31db59c19dcf8e8d82356dc84d990888c2182aab558",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L01.npz",
+          "bytes": 536952,
+          "sha256": "51322fb5b6cca22b7d39d452f20594ed718fc1c70434dd5582acd39ea87753d7",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L02.npz",
+          "bytes": 704323,
+          "sha256": "e5460ca2215b66c89f05c1a2077696740ad1e2a6a2056d9d7d59ea344a81c174",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L03.npz",
+          "bytes": 700823,
+          "sha256": "76b7f17802f6cb29b9bb9e1fd772be431c7c1879005a9d6e1e67d72ef14b1caa",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L04.npz",
+          "bytes": 692151,
+          "sha256": "f5deb1abecfc2a9fd5b90dae2aa11c6d94eb6bcee06a78a840e529cca9ac5407",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L05.npz",
+          "bytes": 674136,
+          "sha256": "16b20aa0079fff98a05ee19ee0ee1a5e7d2043b275403f545fba9563e581d017",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L06.npz",
+          "bytes": 678331,
+          "sha256": "21d1353d12c1394f962534b3e42c342085d75d1036d6bdd5c6342dad9c41e8d1",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L07.npz",
+          "bytes": 693381,
+          "sha256": "3205c5ec419f35dbb99beb1141afdc80a9ed8b5f8485b36a2d5b545799903edb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L08.npz",
+          "bytes": 685358,
+          "sha256": "20f29b3b34a437c6ed1fcd12097f2ea8876b32ff4d25855f1b7c151d613122e0",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L09.npz",
+          "bytes": 687762,
+          "sha256": "70c490c3a186b4dfe0e3d7bb0c5725b77deb92dc64a3009fac783001e3b2b1cf",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L10.npz",
+          "bytes": 693618,
+          "sha256": "8465a8c462b565307b53e88c969962bae9d583c375c8c2dbf67bbb266962c3a3",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L11.npz",
+          "bytes": 693862,
+          "sha256": "6c1d03c9aa4e5cd56e6f41b3dae050a97753a328bea1493129f4b7f8c6a63397",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L12.npz",
+          "bytes": 694235,
+          "sha256": "4c6ea3fdc4ef20b3acc810bec02e5e71c5274034579ce847eee02fb1b9767473",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L13.npz",
+          "bytes": 691865,
+          "sha256": "521329eca52c69f7d03002caa9da7a239038ad31d0e601d88ab1b4b35b5824d5",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L14.npz",
+          "bytes": 691483,
+          "sha256": "b1227bc2de9e8a9d936af1f2b941440c8c8d786dff30521eb51dce4f0125caac",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L15.npz",
+          "bytes": 691719,
+          "sha256": "d4dbbe6fa075d298585e695c33d95c6db496d39634cd8e499b1dd950dc20ca22",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L16.npz",
+          "bytes": 691544,
+          "sha256": "08aec678a51d1cab49fd6a5c39512fd3ad8d60fbc2e7b459404f270753382d65",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L17.npz",
+          "bytes": 692053,
+          "sha256": "faa97119b2989c25685ca346b0cfe87975f56f8038ef51fc5bcb5bcd28fa0fdb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L18.npz",
+          "bytes": 692438,
+          "sha256": "611b7b7671b8234cff7a7af0462e0ab37448b440e23f0280f91621d54055e607",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L19.npz",
+          "bytes": 691178,
+          "sha256": "0f004e0a53e0f06e5884d60c31fc8cf72859636dd03d4eb1d74f36222ab078e8",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L20.npz",
+          "bytes": 691691,
+          "sha256": "9e6d5b88e3e959545d2b69417e49f502f967e714a5a47a6947859a31a7962f3e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L21.npz",
+          "bytes": 690416,
+          "sha256": "2cf412521cb53c2128ae142728cf3d44a5b90dcb2d2fef6385e209029512f2f4",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L22.npz",
+          "bytes": 691603,
+          "sha256": "d3b6c7247a0959d2335d5b660debed7cc3accbf6a80026145f22d4d5e1a14043",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L23.npz",
+          "bytes": 694231,
+          "sha256": "d5a8e9215e9287b589ec318a6cd94164360d65ebb06a054e31c24342cafb097f",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L24.npz",
+          "bytes": 695187,
+          "sha256": "3d349c7165df1a833874aa25d1c29cd452e7a71425ca40be33168f778171bf41",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L25.npz",
+          "bytes": 695285,
+          "sha256": "f6cf583cbf0dd5f5e5d67ccc72526afe1cceb3a0e7336159fe0b810e056063dc",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L26.npz",
+          "bytes": 695899,
+          "sha256": "e38898d18b2e87fce855351df6da8e7ddfbc68faeb7862e90035ab02b4d65a15",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L27.npz",
+          "bytes": 694858,
+          "sha256": "e7f29227b4c710e7b937f3abbc6d4526bd1ccb7b48163f1caf7b527e94d795ea",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L28.npz",
+          "bytes": 693880,
+          "sha256": "2afc554d9647cba1bb6cefe88779e8fe6f214ffaa67d2e4df52ae6893c985173",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L29.npz",
+          "bytes": 693729,
+          "sha256": "d1c6fdd22d6330015f9bbf0849827e7c4aa643c13a52f8cee261b6e3bf04dea5",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L30.npz",
+          "bytes": 696400,
+          "sha256": "e812123e594ed415c8f7439682f3e7676d0f7a76858225afe4bb7c8f2f18ae5b",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L31.npz",
+          "bytes": 692732,
+          "sha256": "9730c709f433721e128176d8cd4a18adf239effc16b459b54ad60524759af6e5",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L32.npz",
+          "bytes": 689039,
+          "sha256": "c866e3eb6d60f94267f125687d1695767290294d251938a6f9096f77c18926cb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L33.npz",
+          "bytes": 688655,
+          "sha256": "1bcbe1b1974873211fbce64f3b2eea7e25025dff9e2bf3b5813d1cf142cd5e94",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L34.npz",
+          "bytes": 688497,
+          "sha256": "d9b0081a7ef80dd169ab1dc2d07ca8e30c6e61cc6874a5646bdafb9f6a40e703",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/stats_L35.npz",
+          "bytes": 697336,
+          "sha256": "6836d78bd8847e6362aacc35164a5ba44504e150dba9ab4ccb5df17db6ada802",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/cards/write_norms.npz",
+          "bytes": 1328238,
+          "sha256": "3948be47d9ec94b9c75e8a1ada705196ae8b0e1fb210f8d7eb76d7e7115c07bb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L00.npz",
+          "bytes": 1190978,
+          "sha256": "ea9eb1c9d595ddd47eefb1fc26c886c62701feb96f7f5eab863362e4b6b3ba7a",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L01.npz",
+          "bytes": 1124525,
+          "sha256": "8619ba1014f758db0b0e73a42b0976355137314ce98bea78c715d900b5cf68c6",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L02.npz",
+          "bytes": 1204747,
+          "sha256": "bca4c81c44827da040bf31376d5a49cd20fccfb1d4a6eb12293b0986ddca9320",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L03.npz",
+          "bytes": 1209099,
+          "sha256": "b7fdd7913d13abfd2c6f18fca5547ca9af3d331326cb80a21d1d7e115a744485",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L04.npz",
+          "bytes": 1208037,
+          "sha256": "6e2448cadceb63b20a0cc133f72be014d6c97420b0dea8b2745e8fa871b15b5d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L05.npz",
+          "bytes": 1210262,
+          "sha256": "2619ba1daba7f405b7c42dc6684a1084c9c1406e5803517f6c35952484190335",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L06.npz",
+          "bytes": 1200534,
+          "sha256": "f2081e411e8fcb02a3346e0c6395a48b8892cd1e9da13757b0ad282ea80a51ef",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L07.npz",
+          "bytes": 1198334,
+          "sha256": "a6762f288e86f86aeb5318f94d08c8e83513605d4a453c4c7d6f5824c0f88cf7",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L08.npz",
+          "bytes": 1204102,
+          "sha256": "9f6210f579d9a66568c4b45c9fdf4b59dbb8532fbcee0e20833912fe2d88006a",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L09.npz",
+          "bytes": 1205276,
+          "sha256": "8b2b70c696010e2d5ca397d4376e68da507bf12e276d2fd562d2e282d9be923e",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L10.npz",
+          "bytes": 1205504,
+          "sha256": "2f116fad41ca29a8a7b26deb0daa3cba7f8ce88fabde96869476aec61657020d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L11.npz",
+          "bytes": 1206449,
+          "sha256": "45f986aeca7dc5054dbce3325a9dd837041c6147bb16554648d7fdc7ced399cd",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L12.npz",
+          "bytes": 1206773,
+          "sha256": "faa742090b8956c8620b938f1de3ca82c489832bec68f468ce74e1d8dae65ce7",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L13.npz",
+          "bytes": 1203875,
+          "sha256": "a7156a409fb108bac4fda8c15862768b04d2ca90e47c5ea419d7cab5140e7cfd",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L14.npz",
+          "bytes": 1203402,
+          "sha256": "db4a0c032bc3f60404aac1f666542c1161196fed55ce8ff1d358c65a32a7c8b0",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L15.npz",
+          "bytes": 1200321,
+          "sha256": "64e782b99c95a45f2646aa4952983e03bc004d5f683c17a940f5805aac91e217",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L16.npz",
+          "bytes": 1198434,
+          "sha256": "11a4564979d413f584c9fefcb9fa607613daea5d18e7dfa67e4cb258b5a0d571",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L17.npz",
+          "bytes": 1198716,
+          "sha256": "aea71403d51254b0e58c11f1c9a34e6a0d849a29235e90bcfe1d281acc7fd35a",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L18.npz",
+          "bytes": 1196751,
+          "sha256": "92628205845d1949b8625e357e8ede9de785df7dbfec15fad7d5483acf65dba7",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L19.npz",
+          "bytes": 1195160,
+          "sha256": "e44bd88efc8f0bfcc8a08dc4d0a5f68fd21515fbf2f8f503bc5d1b07c488750a",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L20.npz",
+          "bytes": 1197262,
+          "sha256": "5b9d5fc4444425d76ec8f023684796784170b5451e42f3416f971f5e97654e2d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L21.npz",
+          "bytes": 1198266,
+          "sha256": "344cadd0da27f194cb954ca98228c7d0de958f3ee37f18565ee8b5bda72641b0",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L22.npz",
+          "bytes": 1196949,
+          "sha256": "051efc745786b9ae86818f5a9c0b53ab5b09c18befc7ae35d14245bb729c7502",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L23.npz",
+          "bytes": 1199586,
+          "sha256": "5e628cb37386e1532b10df28b93ffdbc6778f15addb1c0a48a099060743eb034",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L24.npz",
+          "bytes": 1202577,
+          "sha256": "5700cd1a5fbebc51db7c79b8702b5327ff72f6e50347cafba637e653543a5a25",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L25.npz",
+          "bytes": 1203406,
+          "sha256": "b78063005b5599104cd0326c42ccf49f5d7a1fac68b948ad3627bc737f85565d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L26.npz",
+          "bytes": 1204191,
+          "sha256": "cb0bfe7c3000554b7634326f7ee676165aeb23e1bda934cd9240533c58a6a1a1",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L27.npz",
+          "bytes": 1206585,
+          "sha256": "fb02a55404a030caa3a472cc9ada2f573c87aec10c835800709c93e2b41650a0",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L28.npz",
+          "bytes": 1206314,
+          "sha256": "0cdac9d71195d838d01363b3048629d8263bf5bdd829056d7cceaccdb1a6eb27",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L29.npz",
+          "bytes": 1208183,
+          "sha256": "77fb94d5447d20e59b67c8b366caf61fdb316acbd0dcef68b9e9637d63777efc",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L30.npz",
+          "bytes": 1209209,
+          "sha256": "5d56bf1783b15ff394fc172c7ce30ef603a515458114cb721f2f830084e53ab9",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L31.npz",
+          "bytes": 1210520,
+          "sha256": "c7e8083ac54f051a3810469198bf234abbd9c4fb53b7a594735c0f09c6fd7d8b",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L32.npz",
+          "bytes": 1210383,
+          "sha256": "3d4225fdecd00d5f365bb7612fe88e14b0d660c45a10ca722d5a6489ccb8775d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L33.npz",
+          "bytes": 1208166,
+          "sha256": "6110bc0136bfacce89e5c00cafad60e78a01752aad437f47f0f7aeecd3effff5",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L34.npz",
+          "bytes": 1209388,
+          "sha256": "e70ccac0f42496f16004c7adc2a52a77d7ae640f7395752e7935f06f11e84599",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/probes_L35.npz",
+          "bytes": 1211410,
+          "sha256": "1eb0a3a927dda38bf7c97e095772d84cdde6af5aa5a7f7973bc19718119291c2",
+          "group": "probes"
+        },
+        {
+          "path": "results/run1/results3b/probes/summary.json",
+          "bytes": 11351,
+          "sha256": "e01d44a84820eab59dc556052464b0740c0a5ae7273ad3058577d7d63f0b06fd",
+          "group": "probes"
+        }
+      ],
+      "manifest": {
+        "model": null,
+        "dtype": null,
+        "device": null,
+        "corpus_sha": null,
+        "corpus_n": null,
+        "seed": null
+      }
+    },
+    {
+      "run_id": "S2-b276abb1eb",
+      "session": 2,
+      "slug": "S2",
+      "label": "Attribution, patching, groups",
+      "root": "results/run2/attrib",
+      "profile": "attrib",
+      "profile_note": "Session 2: attribution patching, real patching and 2-/5-way group ablation on the 500-pair battery, resuming from session 1's cards and probes.",
+      "minutes": 11.0,
+      "started": "2026-11-23T18:36:12",
+      "finished": "2026-11-23T18:47:10",
+      "failed_stage": null,
+      "stages": [
+        {
+          "stage": "attrib",
+          "exit": 0,
+          "seconds": 658.8,
+          "args": [
+            "--battery-n",
+            "500",
+            "--n-pairs",
+            "150",
+            "--n-patch",
+            "150",
+            "--patch-pairs",
+            "12",
+            "--group-pairs",
+            "12"
+          ]
+        }
+      ],
+      "notes": [
+        "Stage 4 trains an SAE on the down_proj input; the v2 transcoder is designed, not implemented.",
+        "The explainer is the local checkpoint (self-explanation) unless NQ_EXPLAIN_BACKEND is changed.",
+        "Sample sizes are requested ceilings; kept/dropped counts are in battery.json and the summaries."
+      ],
+      "fields": {
+        "run_id": {
+          "value": "S2-b276abb1eb",
+          "status": "recorded",
+          "note": "derived from this run's status, manifest, timings and artifact hashes"
+        },
+        "component": {
+          "value": "attrib",
+          "status": "recorded",
+          "note": "stage names from stage_status.json"
+        },
+        "code_commit": {
+          "value": "d34688332f440b44",
+          "status": "partial",
+          "note": "the workspace is not a git repository; this is a digest of the 35 source files, not a commit"
+        },
+        "corpus_hash": {
+          "value": "d36041ef017b1f4a",
+          "status": "recorded",
+          "note": "token-stream hash from manifest.json"
+        },
+        "model_hash": {
+          "value": null,
+          "status": "missing",
+          "note": "no run recorded a weights/config/tokenizer digest; the checkpoint id is known but the exact files are not pinned"
+        },
+        "dtype_device": {
+          "value": "float16 / cuda",
+          "status": "recorded",
+          "note": "manifest.json"
+        },
+        "seed": {
+          "value": 20261123,
+          "status": "recorded",
+          "note": "manifest.json"
+        },
+        "dof": {
+          "value": "14 entries, frame digest d04c27fb8a147011",
+          "status": "partial",
+          "note": "the frozen table is pinned programme-wide; no run artifact copies it"
+        },
+        "n": {
+          "value": {
+            "battery-n": "500",
+            "n-pairs": "150",
+            "n-patch": "150",
+            "patch-pairs": "12",
+            "group-pairs": "12",
+            "seconds": 658.8
+          },
+          "status": "recorded",
+          "note": "requested sizes from stage_status args plus counts read from the artifacts"
+        },
+        "metrics_ci": {
+          "value": "group effects carry bootstrap lo/hi; the rho median has no interval",
+          "status": "partial",
+          "note": "see value"
+        },
+        "artifacts": {
+          "value": {
+            "count": 17,
+            "bytes": 8564772
+          },
+          "status": "recorded",
+          "note": "every file hashed in this record's artifact list"
+        },
+        "timestamp": {
+          "value": {
+            "started": "2026-11-23T18:36:12",
+            "finished": "2026-11-23T18:47:10"
+          },
+          "status": "recorded",
+          "note": "stage_status.json"
+        },
+        "status": {
+          "value": "complete",
+          "status": "recorded",
+          "note": "failed_stage=None"
+        }
+      },
+      "coverage": {
+        "recorded": 9,
+        "partial": 3,
+        "missing": 1,
+        "total": 13,
+        "fully_recorded_share": 0.6923
+      },
+      "artifact_bytes": 8564772,
+      "experiments": [
+        "E3.1",
+        "E3.2",
+        "E3.4",
+        "E3.5"
+      ],
+      "artifacts": [
+        {
+          "path": "results/run2/attrib/attr_antonym.npz",
+          "bytes": 674585,
+          "sha256": "64e06d4214e95b642defc7ebeb4c8d7276f3f84de827badbfdd6102a37e67f93",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_arith.npz",
+          "bytes": 590667,
+          "sha256": "fdf0ef8189d1b1d0a8e6546e8de0c06902e3c1eef2e4430415b8c3ac005b8081",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_bracket.npz",
+          "bytes": 688804,
+          "sha256": "3cabd9276cd16c1666876fec37609cf98b18acf0164df4c343c506a50b495554",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_capital.npz",
+          "bytes": 655559,
+          "sha256": "2cc69f12940f4ade2d249156c56075c950d5b6496a42509604d51ae6562320f8",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_code_indent.npz",
+          "bytes": 713576,
+          "sha256": "a19eff957a0bc2acb4d560d1ce438a82eb29e6586253dd3717f6e13ca88d7568",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_compare.npz",
+          "bytes": 658402,
+          "sha256": "51fa2f11f6bafeec09a727cf528ba4d9dddb7156c7f85a4d375784f7885c8d9b",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_ioi.npz",
+          "bytes": 665520,
+          "sha256": "4fdfff4b5603ad9f37c5d7b2e8588c1df8a9bbf2f17cd3e61221f3d0c66670d1",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_langid.npz",
+          "bytes": 675701,
+          "sha256": "f265d478dbde131c834eac8af8ce8197e4bd097e0c49d963066150bdcb9c8839",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_lm.npz",
+          "bytes": 682289,
+          "sha256": "1751a813468d6b38d2517fc8636e925fa5706162be79f6877e48a03d66745da8",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_sentiment.npz",
+          "bytes": 692023,
+          "sha256": "44264a1d7b4f42948989434b6fe72622338a9773e357a6ce96ae7f99395214ff",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/attr_sva.npz",
+          "bytes": 641427,
+          "sha256": "64644e7754c5193e03110bf3e2421a19e541cffaba0c6362bb1c707e7908f2ae",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/battery.json",
+          "bytes": 717684,
+          "sha256": "2142f17495e4377cbd38b0523688b90a213ea2c3449d71cab40a40743f3bb16b",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/battery_counts.json",
+          "bytes": 174,
+          "sha256": "8ccff5c7a4026e776a1cc18b6a04b638e0f7df567a9139e35562917ea54a167f",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/manifest.json",
+          "bytes": 1817,
+          "sha256": "c3ebabc92518021f872eb37b793b5e7753fad33c0e26b0856012fc81c7a1fb89",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/stage_status.json",
+          "bytes": 1517,
+          "sha256": "55be8182a7eaf939c727872e7db3bdd48ffcb436bd20963165e8770f4a9dfcda",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/summary.json",
+          "bytes": 504989,
+          "sha256": "c352ffacfb0c2ebc5db470351dd2814bc4e100b1c58a8d3143e5968699d4e207",
+          "group": "."
+        },
+        {
+          "path": "results/run2/attrib/timings.json",
+          "bytes": 38,
+          "sha256": "2462fe7caad9bacecb39575620b6b1bf43046ece98fc593bc2100ed9c80fb2ed",
+          "group": "."
+        }
+      ],
+      "manifest": {
+        "model": "Qwen/Qwen2.5-3B",
+        "dtype": "float16",
+        "device": "cuda",
+        "corpus_sha": "d36041ef017b1f4a",
+        "corpus_n": 1152,
+        "seed": 20261123
+      }
+    },
+    {
+      "run_id": "S3-e2823a8ac8",
+      "session": 3,
+      "slug": "S3",
+      "label": "Dictionary, descriptions, causal, evaluate",
+      "root": "results/run3/results3b",
+      "profile": "dict3",
+      "profile_note": "Session 3c: descriptions and the evaluate gate only. Session 3b's explain export was lost to a flat-copy name collision (every stage's summary.json landed on the same file) and evaluate never ran, so this run redoes those two stages over the same bundle; the SAE (3a) and causal (3b) results are already in results3b/ and are skipped by their markers.",
+      "minutes": 8.0,
+      "started": "2026-11-24T22:16:32",
+      "finished": "2026-11-24T22:23:26",
+      "failed_stage": null,
+      "stages": [
+        {
+          "stage": "explain",
+          "exit": 0,
+          "seconds": 409.4,
+          "args": [
+            "--explain-neurons",
+            "110",
+            "--explain-backend",
+            "local"
+          ]
+        },
+        {
+          "stage": "evaluate",
+          "exit": 0,
+          "seconds": 4.1,
+          "args": []
+        }
+      ],
+      "notes": [
+        "Stage 4 trains an SAE on the down_proj input; the v2 transcoder is designed, not implemented.",
+        "The explainer is the local checkpoint (self-explanation) unless NQ_EXPLAIN_BACKEND is changed.",
+        "Stage 5 reads cards/topk_L*.npz when it exists; session 1 omitted that artifact from its export, so the 3B card is built from the logit lens plus a live heldout capture (recorded as card_source).",
+        "Sample sizes are requested ceilings; kept/dropped counts are in battery.json and the summaries."
+      ],
+      "fields": {
+        "run_id": {
+          "value": "S3-e2823a8ac8",
+          "status": "recorded",
+          "note": "derived from this run's status, manifest, timings and artifact hashes"
+        },
+        "component": {
+          "value": "explain, evaluate",
+          "status": "recorded",
+          "note": "stage names from stage_status.json"
+        },
+        "code_commit": {
+          "value": "d34688332f440b44",
+          "status": "partial",
+          "note": "the workspace is not a git repository; this is a digest of the 35 source files, not a commit"
+        },
+        "corpus_hash": {
+          "value": "d36041ef017b1f4a",
+          "status": "recorded",
+          "note": "token-stream hash from manifest.json"
+        },
+        "model_hash": {
+          "value": null,
+          "status": "missing",
+          "note": "no run recorded a weights/config/tokenizer digest; the checkpoint id is known but the exact files are not pinned"
+        },
+        "dtype_device": {
+          "value": "float16 / cuda",
+          "status": "recorded",
+          "note": "manifest.json"
+        },
+        "seed": {
+          "value": 20261123,
+          "status": "recorded",
+          "note": "manifest.json"
+        },
+        "dof": {
+          "value": "14 entries, frame digest d04c27fb8a147011",
+          "status": "partial",
+          "note": "the frozen table is pinned programme-wide; no run artifact copies it"
+        },
+        "n": {
+          "value": {
+            "explain-neurons": "110",
+            "explain-backend": "local",
+            "seconds": 409.4
+          },
+          "status": "recorded",
+          "note": "requested sizes from stage_status args plus counts read from the artifacts"
+        },
+        "metrics_ci": {
+          "value": "the verified share has a Wilson interval in the generated results; SAE and description scores are point estimates",
+          "status": "partial",
+          "note": "see value"
+        },
+        "artifacts": {
+          "value": {
+            "count": 145,
+            "bytes": 123070371
+          },
+          "status": "recorded",
+          "note": "every file hashed in this record's artifact list"
+        },
+        "timestamp": {
+          "value": {
+            "started": "2026-11-24T22:16:32",
+            "finished": "2026-11-24T22:23:26"
+          },
+          "status": "recorded",
+          "note": "stage_status.json"
+        },
+        "status": {
+          "value": "complete",
+          "status": "recorded",
+          "note": "failed_stage=None"
+        }
+      },
+      "coverage": {
+        "recorded": 9,
+        "partial": 3,
+        "missing": 1,
+        "total": 13,
+        "fully_recorded_share": 0.6923
+      },
+      "artifact_bytes": 123070371,
+      "experiments": [
+        "E4.1",
+        "E4.2",
+        "E5.1",
+        "E5.2",
+        "E6.1",
+        "E6.2"
+      ],
+      "artifacts": [
+        {
+          "path": "results/run3/results3b/manifest.json",
+          "bytes": 1815,
+          "sha256": "f4d838b9fa2dc16c2cd6865b7d2ade8d1072344287d31c4b1a51817c158cb3ca",
+          "group": "."
+        },
+        {
+          "path": "results/run3/results3b/stage_status.json",
+          "bytes": 1925,
+          "sha256": "8d548500beabd5e7252dc97701134cb577e9c737880221014b35d96dd8fa0eac",
+          "group": "."
+        },
+        {
+          "path": "results/run3/results3b/summary.json",
+          "bytes": 596290,
+          "sha256": "c069baf2c0c397c2896ae63f8297deb3c6dbbadc4bfdb6a8fb696375b5927a78",
+          "group": "."
+        },
+        {
+          "path": "results/run3/results3b/timings.json",
+          "bytes": 58,
+          "sha256": "a446673e42d00d1a76c479b082768ca8c5e705c7d4fa8008843fd6ba6cc5d4d3",
+          "group": "."
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_antonym.npz",
+          "bytes": 674585,
+          "sha256": "64e06d4214e95b642defc7ebeb4c8d7276f3f84de827badbfdd6102a37e67f93",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_arith.npz",
+          "bytes": 590667,
+          "sha256": "fdf0ef8189d1b1d0a8e6546e8de0c06902e3c1eef2e4430415b8c3ac005b8081",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_bracket.npz",
+          "bytes": 688804,
+          "sha256": "3cabd9276cd16c1666876fec37609cf98b18acf0164df4c343c506a50b495554",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_capital.npz",
+          "bytes": 655559,
+          "sha256": "2cc69f12940f4ade2d249156c56075c950d5b6496a42509604d51ae6562320f8",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_code_indent.npz",
+          "bytes": 713576,
+          "sha256": "a19eff957a0bc2acb4d560d1ce438a82eb29e6586253dd3717f6e13ca88d7568",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_compare.npz",
+          "bytes": 658402,
+          "sha256": "51fa2f11f6bafeec09a727cf528ba4d9dddb7156c7f85a4d375784f7885c8d9b",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_ioi.npz",
+          "bytes": 665520,
+          "sha256": "4fdfff4b5603ad9f37c5d7b2e8588c1df8a9bbf2f17cd3e61221f3d0c66670d1",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_langid.npz",
+          "bytes": 675701,
+          "sha256": "f265d478dbde131c834eac8af8ce8197e4bd097e0c49d963066150bdcb9c8839",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_lm.npz",
+          "bytes": 682289,
+          "sha256": "1751a813468d6b38d2517fc8636e925fa5706162be79f6877e48a03d66745da8",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_sentiment.npz",
+          "bytes": 692023,
+          "sha256": "44264a1d7b4f42948989434b6fe72622338a9773e357a6ce96ae7f99395214ff",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/attr_sva.npz",
+          "bytes": 641427,
+          "sha256": "64644e7754c5193e03110bf3e2421a19e541cffaba0c6362bb1c707e7908f2ae",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/battery.json",
+          "bytes": 717684,
+          "sha256": "2142f17495e4377cbd38b0523688b90a213ea2c3449d71cab40a40743f3bb16b",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/battery_counts.json",
+          "bytes": 174,
+          "sha256": "8ccff5c7a4026e776a1cc18b6a04b638e0f7df567a9139e35562917ea54a167f",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/manifest.json",
+          "bytes": 1817,
+          "sha256": "c3ebabc92518021f872eb37b793b5e7753fad33c0e26b0856012fc81c7a1fb89",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/stage_status.json",
+          "bytes": 1517,
+          "sha256": "55be8182a7eaf939c727872e7db3bdd48ffcb436bd20963165e8770f4a9dfcda",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/summary.json",
+          "bytes": 504989,
+          "sha256": "c352ffacfb0c2ebc5db470351dd2814bc4e100b1c58a8d3143e5968699d4e207",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/attrib/timings.json",
+          "bytes": 38,
+          "sha256": "2462fe7caad9bacecb39575620b6b1bf43046ece98fc593bc2100ed9c80fb2ed",
+          "group": "attrib"
+        },
+        {
+          "path": "results/run3/results3b/cards/index.json",
+          "bytes": 421,
+          "sha256": "5fd59be94e0e8777408351c311b9055bcbf0e3acfe821d271e15c69725ba1c11",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/input_L00.npz",
+          "bytes": 683436,
+          "sha256": "263bc3ec65666c68aaa2ac01d5df26026ca03f7a59bb6425fa8cbe9a3ec5f9fe",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/input_L01.npz",
+          "bytes": 484651,
+          "sha256": "3a023573c01d2e94dae155feec3de6d8f5e2fa2be5947a30390a0c47dd2b67dc",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/input_L02.npz",
+          "bytes": 576162,
+          "sha256": "4cabbe4cca86974f9b41e5f59651f7c463b1b61ae00a47f4aacdc7f56c8c6f43",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/input_L03.npz",
+          "bytes": 584425,
+          "sha256": "9560c8967f8dff9bcf9c5aedddb8b96efed4db1d045569339a24307102b814fa",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/input_L04.npz",
+          "bytes": 589743,
+          "sha256": "680128ee1c3d4637de015dda0e54a0b75b39d2a474da2fc68be3ebb0a83eaef3",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/input_L05.npz",
+          "bytes": 655864,
+          "sha256": "ca0a611ee4b7a2c167340bed40fa48e4d45e4aa407b338e3498fe8b266d1814b",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/input_L06.npz",
+          "bytes": 658226,
+          "sha256": "cc7ce5b95a1b78f2418dd9490ab73c1c7c855d6ebb892373933d09ba33fa946e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/input_L07.npz",
+          "bytes": 655291,
+          "sha256": "e5b4f6047a1ecf23b57da26760d35dead0471c0d9c81d27a2a9dd2af09d21910",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L00.npz",
+          "bytes": 1083297,
+          "sha256": "a7649002f7f9edd5c7ee6455f710d6ea251d21ede541198f77c707b2adbc59bd",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L01.npz",
+          "bytes": 826629,
+          "sha256": "6948a52adc9fbcfbc79aad308fa4c3f9a4aa33c58b0ab32be5c56331eaee5117",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L02.npz",
+          "bytes": 949153,
+          "sha256": "0a51b0006237c1c658b4d7ef261efa08dbcc02939daf149c1c02ad4e87688804",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L03.npz",
+          "bytes": 987934,
+          "sha256": "63c94ae9deafffd9195b6927f797f0357fa3fb90b35b4d879faea8e1baacaf45",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L04.npz",
+          "bytes": 988948,
+          "sha256": "6f51ec17d6e27fbae038178c885c9b59a6ae79a14a4c4d5803704d8f695225ce",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L05.npz",
+          "bytes": 1089461,
+          "sha256": "eef542059a1eccc0e839270632853f3640d220316b3b2061f3d365b64f2a6da6",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L06.npz",
+          "bytes": 1069832,
+          "sha256": "c113f31d81f1cbc015d24d0554290b0d8102941d77d1f9a6fae0c309b6abfa1c",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L07.npz",
+          "bytes": 1062483,
+          "sha256": "31f101156a11fff3ab9d9eae433bda5e48d31689297ae69efafb512b668cc987",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L08.npz",
+          "bytes": 1091374,
+          "sha256": "9641920809966185c605a58333780a2d68d2cdb1740189fa87a216ec93ef7931",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L09.npz",
+          "bytes": 1093345,
+          "sha256": "236cf29f5b2872c5aa4e17f0fdc715cca1cf2a906275f923313632b5ea4aab8e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L10.npz",
+          "bytes": 1092884,
+          "sha256": "43443d957877fbc51f007d5b0adbcefe19571d5ef11e94d32cec3b4de55581ae",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L11.npz",
+          "bytes": 1091857,
+          "sha256": "7c18fd7b6defc523bf413695f9a6611e646fe620ac56d4b69f9f2a0d0ac83eba",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L12.npz",
+          "bytes": 1093110,
+          "sha256": "cf072fcc38479dea69a37771572041770ce772df425bc03c5044961d79711fd0",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L13.npz",
+          "bytes": 1091301,
+          "sha256": "87d3c5e7e812500d23099410468581ee42c18bd3fa47c89f371a5e0882a8a759",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L14.npz",
+          "bytes": 1091378,
+          "sha256": "d30135f99c6f2c17b8296a081b15285faa5a4588515f3a0321e3dd1496fd792f",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L15.npz",
+          "bytes": 1092396,
+          "sha256": "f857b27c952cfe6f6ac3f494f11a76748d3ae1ab5c1840c6ea9b42fa9116c6e7",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L16.npz",
+          "bytes": 1091694,
+          "sha256": "a1e6f3df9506b78e0070ccb03e75badf7ba085251e11c260ee8b38d2837b6afb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L17.npz",
+          "bytes": 1091608,
+          "sha256": "068169dacb8cce37cc1d7ca5e64b4773ba69aa1141b33c97d54c06abadd1e04e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L18.npz",
+          "bytes": 1091708,
+          "sha256": "da9bd84748f38f18b95b392eb16eeb6b76939022ea77b12ce582a3a9867a30f4",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L19.npz",
+          "bytes": 1093009,
+          "sha256": "c38567dc55d8cf838a5dc4f401689ac88eb2649676d702b0a7454717795cde79",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L20.npz",
+          "bytes": 1095367,
+          "sha256": "52d48d32ee13bbbe750570f5251abd94969de16bf091cf17ebec4634c3604bec",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L21.npz",
+          "bytes": 1092918,
+          "sha256": "73defa0f4588df7262f6876105205b2ed81e7bf0f59a7f0dd8d0ec7ccd602555",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L22.npz",
+          "bytes": 1097608,
+          "sha256": "aa3f30d40dce7b405a4920ef35a38f5ba9c3df2f6434ac218b63615bcf8a002c",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L23.npz",
+          "bytes": 1099178,
+          "sha256": "55191586e1101c7d982f1e93f33b42b2e58e5df75ad148bdaa4e017b1b0ae70e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L24.npz",
+          "bytes": 1097095,
+          "sha256": "49a4bd411d5cc7ef92edab5f43f1b63cca7b252e6995e6498c8b83fbfc820ff4",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L25.npz",
+          "bytes": 1099252,
+          "sha256": "73c037e9655be50f278b1f0a8c610401b7edf54adfd90fe7a4a16d498ee78ff0",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L26.npz",
+          "bytes": 1104746,
+          "sha256": "3cdf0ba3014bd5a5a24d07383b5baf710f80e5f38516f94fc4f8ed996197ce1c",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L27.npz",
+          "bytes": 1104934,
+          "sha256": "e20c4fde5337f6eb4a11233af48c39cdd346ffa5dec4a45350f94b0bd5be34a2",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L28.npz",
+          "bytes": 1108278,
+          "sha256": "97f9ee578485d09b4172cdfba1c10faefe05c611069e4ad1ceeec92fe03f21b7",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L29.npz",
+          "bytes": 1109865,
+          "sha256": "e571b07301f2df2fcee64614b982406a74c9f26b3e420c06a27ec1eb87974bde",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L30.npz",
+          "bytes": 1111226,
+          "sha256": "ee83115a8ecda74046bf0bd7afe34778a3ff66b676ff981864f236c0b8b8c856",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L31.npz",
+          "bytes": 1113303,
+          "sha256": "d4d89f10c3c15da7924101424eead7451a072fea7a968ece50d1b948e870be88",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L32.npz",
+          "bytes": 1111930,
+          "sha256": "730f604ec3a44b4f8d5fb25e7c783def6b63c5fa9d38d45b671c4ef42bf88d2a",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L33.npz",
+          "bytes": 1107800,
+          "sha256": "5724e5c547f2b4b38467d1c71b979d991dac9db0fc27f0e9c94f0ac02e5c9810",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L34.npz",
+          "bytes": 1107192,
+          "sha256": "995d09fc221ada37310ef923f6e51f1d4654535579729a0e9ea8454aafdf125d",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/lens_L35.npz",
+          "bytes": 1109109,
+          "sha256": "f02536a91c23e4a4604c46e29a867b90c5694074fe1f93070516b104fe7f2474",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L00.npz",
+          "bytes": 667789,
+          "sha256": "39ee13aa41e44555d464e31db59c19dcf8e8d82356dc84d990888c2182aab558",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L01.npz",
+          "bytes": 536952,
+          "sha256": "51322fb5b6cca22b7d39d452f20594ed718fc1c70434dd5582acd39ea87753d7",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L02.npz",
+          "bytes": 704323,
+          "sha256": "e5460ca2215b66c89f05c1a2077696740ad1e2a6a2056d9d7d59ea344a81c174",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L03.npz",
+          "bytes": 700823,
+          "sha256": "76b7f17802f6cb29b9bb9e1fd772be431c7c1879005a9d6e1e67d72ef14b1caa",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L04.npz",
+          "bytes": 692151,
+          "sha256": "f5deb1abecfc2a9fd5b90dae2aa11c6d94eb6bcee06a78a840e529cca9ac5407",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L05.npz",
+          "bytes": 674136,
+          "sha256": "16b20aa0079fff98a05ee19ee0ee1a5e7d2043b275403f545fba9563e581d017",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L06.npz",
+          "bytes": 678331,
+          "sha256": "21d1353d12c1394f962534b3e42c342085d75d1036d6bdd5c6342dad9c41e8d1",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L07.npz",
+          "bytes": 693381,
+          "sha256": "3205c5ec419f35dbb99beb1141afdc80a9ed8b5f8485b36a2d5b545799903edb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L08.npz",
+          "bytes": 685358,
+          "sha256": "20f29b3b34a437c6ed1fcd12097f2ea8876b32ff4d25855f1b7c151d613122e0",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L09.npz",
+          "bytes": 687762,
+          "sha256": "70c490c3a186b4dfe0e3d7bb0c5725b77deb92dc64a3009fac783001e3b2b1cf",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L10.npz",
+          "bytes": 693618,
+          "sha256": "8465a8c462b565307b53e88c969962bae9d583c375c8c2dbf67bbb266962c3a3",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L11.npz",
+          "bytes": 693862,
+          "sha256": "6c1d03c9aa4e5cd56e6f41b3dae050a97753a328bea1493129f4b7f8c6a63397",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L12.npz",
+          "bytes": 694235,
+          "sha256": "4c6ea3fdc4ef20b3acc810bec02e5e71c5274034579ce847eee02fb1b9767473",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L13.npz",
+          "bytes": 691865,
+          "sha256": "521329eca52c69f7d03002caa9da7a239038ad31d0e601d88ab1b4b35b5824d5",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L14.npz",
+          "bytes": 691483,
+          "sha256": "b1227bc2de9e8a9d936af1f2b941440c8c8d786dff30521eb51dce4f0125caac",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L15.npz",
+          "bytes": 691719,
+          "sha256": "d4dbbe6fa075d298585e695c33d95c6db496d39634cd8e499b1dd950dc20ca22",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L16.npz",
+          "bytes": 691544,
+          "sha256": "08aec678a51d1cab49fd6a5c39512fd3ad8d60fbc2e7b459404f270753382d65",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L17.npz",
+          "bytes": 692053,
+          "sha256": "faa97119b2989c25685ca346b0cfe87975f56f8038ef51fc5bcb5bcd28fa0fdb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L18.npz",
+          "bytes": 692438,
+          "sha256": "611b7b7671b8234cff7a7af0462e0ab37448b440e23f0280f91621d54055e607",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L19.npz",
+          "bytes": 691178,
+          "sha256": "0f004e0a53e0f06e5884d60c31fc8cf72859636dd03d4eb1d74f36222ab078e8",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L20.npz",
+          "bytes": 691691,
+          "sha256": "9e6d5b88e3e959545d2b69417e49f502f967e714a5a47a6947859a31a7962f3e",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L21.npz",
+          "bytes": 690416,
+          "sha256": "2cf412521cb53c2128ae142728cf3d44a5b90dcb2d2fef6385e209029512f2f4",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L22.npz",
+          "bytes": 691603,
+          "sha256": "d3b6c7247a0959d2335d5b660debed7cc3accbf6a80026145f22d4d5e1a14043",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L23.npz",
+          "bytes": 694231,
+          "sha256": "d5a8e9215e9287b589ec318a6cd94164360d65ebb06a054e31c24342cafb097f",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L24.npz",
+          "bytes": 695187,
+          "sha256": "3d349c7165df1a833874aa25d1c29cd452e7a71425ca40be33168f778171bf41",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L25.npz",
+          "bytes": 695285,
+          "sha256": "f6cf583cbf0dd5f5e5d67ccc72526afe1cceb3a0e7336159fe0b810e056063dc",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L26.npz",
+          "bytes": 695899,
+          "sha256": "e38898d18b2e87fce855351df6da8e7ddfbc68faeb7862e90035ab02b4d65a15",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L27.npz",
+          "bytes": 694858,
+          "sha256": "e7f29227b4c710e7b937f3abbc6d4526bd1ccb7b48163f1caf7b527e94d795ea",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L28.npz",
+          "bytes": 693880,
+          "sha256": "2afc554d9647cba1bb6cefe88779e8fe6f214ffaa67d2e4df52ae6893c985173",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L29.npz",
+          "bytes": 693729,
+          "sha256": "d1c6fdd22d6330015f9bbf0849827e7c4aa643c13a52f8cee261b6e3bf04dea5",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L30.npz",
+          "bytes": 696400,
+          "sha256": "e812123e594ed415c8f7439682f3e7676d0f7a76858225afe4bb7c8f2f18ae5b",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L31.npz",
+          "bytes": 692732,
+          "sha256": "9730c709f433721e128176d8cd4a18adf239effc16b459b54ad60524759af6e5",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L32.npz",
+          "bytes": 689039,
+          "sha256": "c866e3eb6d60f94267f125687d1695767290294d251938a6f9096f77c18926cb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L33.npz",
+          "bytes": 688655,
+          "sha256": "1bcbe1b1974873211fbce64f3b2eea7e25025dff9e2bf3b5813d1cf142cd5e94",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L34.npz",
+          "bytes": 688497,
+          "sha256": "d9b0081a7ef80dd169ab1dc2d07ca8e30c6e61cc6874a5646bdafb9f6a40e703",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/stats_L35.npz",
+          "bytes": 697336,
+          "sha256": "6836d78bd8847e6362aacc35164a5ba44504e150dba9ab4ccb5df17db6ada802",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/cards/write_norms.npz",
+          "bytes": 1328238,
+          "sha256": "3948be47d9ec94b9c75e8a1ada705196ae8b0e1fb210f8d7eb76d7e7115c07bb",
+          "group": "cards"
+        },
+        {
+          "path": "results/run3/results3b/causal/summary.json",
+          "bytes": 82944,
+          "sha256": "ebded320e9ca2562260e045b1ac7878d772558588fdee4574cebade015728154",
+          "group": "causal"
+        },
+        {
+          "path": "results/run3/results3b/explain/summary.json",
+          "bytes": 86721,
+          "sha256": "a8851b3e639168e83e9b2d381552d521f35f49ecf71f8abebeebf5c80d58a138",
+          "group": "explain"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L00.npz",
+          "bytes": 1190978,
+          "sha256": "ea9eb1c9d595ddd47eefb1fc26c886c62701feb96f7f5eab863362e4b6b3ba7a",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L01.npz",
+          "bytes": 1124525,
+          "sha256": "8619ba1014f758db0b0e73a42b0976355137314ce98bea78c715d900b5cf68c6",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L02.npz",
+          "bytes": 1204747,
+          "sha256": "bca4c81c44827da040bf31376d5a49cd20fccfb1d4a6eb12293b0986ddca9320",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L03.npz",
+          "bytes": 1209099,
+          "sha256": "b7fdd7913d13abfd2c6f18fca5547ca9af3d331326cb80a21d1d7e115a744485",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L04.npz",
+          "bytes": 1208037,
+          "sha256": "6e2448cadceb63b20a0cc133f72be014d6c97420b0dea8b2745e8fa871b15b5d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L05.npz",
+          "bytes": 1210262,
+          "sha256": "2619ba1daba7f405b7c42dc6684a1084c9c1406e5803517f6c35952484190335",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L06.npz",
+          "bytes": 1200534,
+          "sha256": "f2081e411e8fcb02a3346e0c6395a48b8892cd1e9da13757b0ad282ea80a51ef",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L07.npz",
+          "bytes": 1198334,
+          "sha256": "a6762f288e86f86aeb5318f94d08c8e83513605d4a453c4c7d6f5824c0f88cf7",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L08.npz",
+          "bytes": 1204102,
+          "sha256": "9f6210f579d9a66568c4b45c9fdf4b59dbb8532fbcee0e20833912fe2d88006a",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L09.npz",
+          "bytes": 1205276,
+          "sha256": "8b2b70c696010e2d5ca397d4376e68da507bf12e276d2fd562d2e282d9be923e",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L10.npz",
+          "bytes": 1205504,
+          "sha256": "2f116fad41ca29a8a7b26deb0daa3cba7f8ce88fabde96869476aec61657020d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L11.npz",
+          "bytes": 1206449,
+          "sha256": "45f986aeca7dc5054dbce3325a9dd837041c6147bb16554648d7fdc7ced399cd",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L12.npz",
+          "bytes": 1206773,
+          "sha256": "faa742090b8956c8620b938f1de3ca82c489832bec68f468ce74e1d8dae65ce7",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L13.npz",
+          "bytes": 1203875,
+          "sha256": "a7156a409fb108bac4fda8c15862768b04d2ca90e47c5ea419d7cab5140e7cfd",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L14.npz",
+          "bytes": 1203402,
+          "sha256": "db4a0c032bc3f60404aac1f666542c1161196fed55ce8ff1d358c65a32a7c8b0",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L15.npz",
+          "bytes": 1200321,
+          "sha256": "64e782b99c95a45f2646aa4952983e03bc004d5f683c17a940f5805aac91e217",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L16.npz",
+          "bytes": 1198434,
+          "sha256": "11a4564979d413f584c9fefcb9fa607613daea5d18e7dfa67e4cb258b5a0d571",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L17.npz",
+          "bytes": 1198716,
+          "sha256": "aea71403d51254b0e58c11f1c9a34e6a0d849a29235e90bcfe1d281acc7fd35a",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L18.npz",
+          "bytes": 1196751,
+          "sha256": "92628205845d1949b8625e357e8ede9de785df7dbfec15fad7d5483acf65dba7",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L19.npz",
+          "bytes": 1195160,
+          "sha256": "e44bd88efc8f0bfcc8a08dc4d0a5f68fd21515fbf2f8f503bc5d1b07c488750a",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L20.npz",
+          "bytes": 1197262,
+          "sha256": "5b9d5fc4444425d76ec8f023684796784170b5451e42f3416f971f5e97654e2d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L21.npz",
+          "bytes": 1198266,
+          "sha256": "344cadd0da27f194cb954ca98228c7d0de958f3ee37f18565ee8b5bda72641b0",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L22.npz",
+          "bytes": 1196949,
+          "sha256": "051efc745786b9ae86818f5a9c0b53ab5b09c18befc7ae35d14245bb729c7502",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L23.npz",
+          "bytes": 1199586,
+          "sha256": "5e628cb37386e1532b10df28b93ffdbc6778f15addb1c0a48a099060743eb034",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L24.npz",
+          "bytes": 1202577,
+          "sha256": "5700cd1a5fbebc51db7c79b8702b5327ff72f6e50347cafba637e653543a5a25",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L25.npz",
+          "bytes": 1203406,
+          "sha256": "b78063005b5599104cd0326c42ccf49f5d7a1fac68b948ad3627bc737f85565d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L26.npz",
+          "bytes": 1204191,
+          "sha256": "cb0bfe7c3000554b7634326f7ee676165aeb23e1bda934cd9240533c58a6a1a1",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L27.npz",
+          "bytes": 1206585,
+          "sha256": "fb02a55404a030caa3a472cc9ada2f573c87aec10c835800709c93e2b41650a0",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L28.npz",
+          "bytes": 1206314,
+          "sha256": "0cdac9d71195d838d01363b3048629d8263bf5bdd829056d7cceaccdb1a6eb27",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L29.npz",
+          "bytes": 1208183,
+          "sha256": "77fb94d5447d20e59b67c8b366caf61fdb316acbd0dcef68b9e9637d63777efc",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L30.npz",
+          "bytes": 1209209,
+          "sha256": "5d56bf1783b15ff394fc172c7ce30ef603a515458114cb721f2f830084e53ab9",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L31.npz",
+          "bytes": 1210520,
+          "sha256": "c7e8083ac54f051a3810469198bf234abbd9c4fb53b7a594735c0f09c6fd7d8b",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L32.npz",
+          "bytes": 1210383,
+          "sha256": "3d4225fdecd00d5f365bb7612fe88e14b0d660c45a10ca722d5a6489ccb8775d",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L33.npz",
+          "bytes": 1208166,
+          "sha256": "6110bc0136bfacce89e5c00cafad60e78a01752aad437f47f0f7aeecd3effff5",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L34.npz",
+          "bytes": 1209388,
+          "sha256": "e70ccac0f42496f16004c7adc2a52a77d7ae640f7395752e7935f06f11e84599",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/probes_L35.npz",
+          "bytes": 1211410,
+          "sha256": "1eb0a3a927dda38bf7c97e095772d84cdde6af5aa5a7f7973bc19718119291c2",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/probes/summary.json",
+          "bytes": 11351,
+          "sha256": "e01d44a84820eab59dc556052464b0740c0a5ae7273ad3058577d7d63f0b06fd",
+          "group": "probes"
+        },
+        {
+          "path": "results/run3/results3b/sae/spectrum_L04.npz",
+          "bytes": 307283,
+          "sha256": "2b2c568d300421af22838011b7a33dff970b752104eb3a07585bb97270d1bf7d",
+          "group": "sae"
+        },
+        {
+          "path": "results/run3/results3b/sae/spectrum_L12.npz",
+          "bytes": 378421,
+          "sha256": "a456af358810121a686c7fed2d9509c08612c9533b83f299f8af0cef381c3b41",
+          "group": "sae"
+        },
+        {
+          "path": "results/run3/results3b/sae/summary.json",
+          "bytes": 1019,
+          "sha256": "857e8f26d1bd7f2f03a3b377797d1dc822ccbd0821641eb283ebef61fae7d09c",
+          "group": "sae"
+        }
+      ],
+      "manifest": {
+        "model": "Qwen/Qwen2.5-3B",
+        "dtype": "float16",
+        "device": "cuda",
+        "corpus_sha": "d36041ef017b1f4a",
+        "corpus_n": 1152,
+        "seed": 20261123
+      }
+    },
+    {
+      "run_id": "S4-7f80209947",
+      "session": 4,
+      "slug": "S4",
+      "label": "Base vs Instruct (E7.1)",
+      "root": "results/run4",
+      "profile": "diff",
+      "profile_note": "Session 4: E7.1 base-instruct neuron diff. One corpus pass per checkpoint (512 prompts, maxlen 128), paired per neuron, split-half stable and permutation-null filtered, with the norm-gain control and the eight battery tasks. E7.2 crosscoder and refusal rows are out of scope for this run and are recorded as not run.",
+      "minutes": 4.7,
+      "started": "2026-11-25T12:53:48",
+      "finished": "2026-11-25T12:58:31",
+      "failed_stage": null,
+      "stages": [
+        {
+          "stage": "diff",
+          "exit": 0,
+          "seconds": 282.4,
+          "args": [
+            "--diff-model",
+            "Qwen/Qwen2.5-3B-Instruct",
+            "--diff-prompts",
+            "1100"
+          ]
+        }
+      ],
+      "notes": [
+        "Stage diff is E7.1 only: the paired crosscoder (E7.2) and the refusal rows are declared not run inside diff/activation_diff.json rather than reported as nulls.",
+        "Stage 4 trains an SAE on the down_proj input; the v2 transcoder is designed, not implemented.",
+        "The explainer is the local checkpoint (self-explanation) unless NQ_EXPLAIN_BACKEND is changed.",
+        "Stage 5 reads cards/topk_L*.npz when it exists; session 1 omitted that artifact from its export, so the 3B card is built from the logit lens plus a live heldout capture (recorded as card_source).",
+        "Sample sizes are requested ceilings; kept/dropped counts are in battery.json and the summaries."
+      ],
+      "fields": {
+        "run_id": {
+          "value": "S4-7f80209947",
+          "status": "recorded",
+          "note": "derived from this run's status, manifest, timings and artifact hashes"
+        },
+        "component": {
+          "value": "diff",
+          "status": "recorded",
+          "note": "stage names from stage_status.json"
+        },
+        "code_commit": {
+          "value": "d34688332f440b44",
+          "status": "partial",
+          "note": "the workspace is not a git repository; this is a digest of the 35 source files, not a commit"
+        },
+        "corpus_hash": {
+          "value": "d36041ef017b1f4a",
+          "status": "recorded",
+          "note": "token-stream hash from manifest.json"
+        },
+        "model_hash": {
+          "value": null,
+          "status": "missing",
+          "note": "no run recorded a weights/config/tokenizer digest; the checkpoint id is known but the exact files are not pinned"
+        },
+        "dtype_device": {
+          "value": "float16 / device not recorded",
+          "status": "partial",
+          "note": "manifest.json"
+        },
+        "seed": {
+          "value": 20261123,
+          "status": "recorded",
+          "note": "manifest.json"
+        },
+        "dof": {
+          "value": "14 entries, frame digest d04c27fb8a147011",
+          "status": "partial",
+          "note": "the frozen table is pinned programme-wide; no run artifact copies it"
+        },
+        "n": {
+          "value": {
+            "diff-model": "Qwen/Qwen2.5-3B-Instruct",
+            "diff-prompts": "1100",
+            "seconds": 282.4,
+            "prompts": 1100,
+            "tokens": 36959,
+            "diff_neurons": 96405
+          },
+          "status": "recorded",
+          "note": "requested sizes from stage_status args plus counts read from the artifacts"
+        },
+        "metrics_ci": {
+          "value": "a paired sign-flip null and split-half stability, but no CI on the density effect itself",
+          "status": "partial",
+          "note": "see value"
+        },
+        "artifacts": {
+          "value": {
+            "count": 9,
+            "bytes": 393813
+          },
+          "status": "recorded",
+          "note": "every file hashed in this record's artifact list"
+        },
+        "timestamp": {
+          "value": {
+            "started": "2026-11-25T12:53:48",
+            "finished": "2026-11-25T12:58:31"
+          },
+          "status": "recorded",
+          "note": "stage_status.json"
+        },
+        "status": {
+          "value": "complete",
+          "status": "recorded",
+          "note": "failed_stage=None"
+        }
+      },
+      "coverage": {
+        "recorded": 8,
+        "partial": 4,
+        "missing": 1,
+        "total": 13,
+        "fully_recorded_share": 0.6154
+      },
+      "artifact_bytes": 393813,
+      "experiments": [
+        "E7.1"
+      ],
+      "artifacts": [
+        {
+          "path": "results/run4/battery.json",
+          "bytes": 208935,
+          "sha256": "82e1331d9106fd68deb8207f54042ca372522e5b283578b1ffde18b40ea16110",
+          "group": "."
+        },
+        {
+          "path": "results/run4/battery_counts.json",
+          "bytes": 174,
+          "sha256": "8ccff5c7a4026e776a1cc18b6a04b638e0f7df567a9139e35562917ea54a167f",
+          "group": "."
+        },
+        {
+          "path": "results/run4/index.json",
+          "bytes": 421,
+          "sha256": "5fd59be94e0e8777408351c311b9055bcbf0e3acfe821d271e15c69725ba1c11",
+          "group": "."
+        },
+        {
+          "path": "results/run4/manifest.json",
+          "bytes": 1881,
+          "sha256": "3cd17ef1cbe9e63cbd599685c9b7e7cdf7d435d3cdfb9aaea324124109964546",
+          "group": "."
+        },
+        {
+          "path": "results/run4/stage_status.json",
+          "bytes": 1969,
+          "sha256": "4bf34ad512f75398f8cd8c42170e3310a4794a2a30774871f4f1d02212fa2b1e",
+          "group": "."
+        },
+        {
+          "path": "results/run4/summary.json",
+          "bytes": 82944,
+          "sha256": "ebded320e9ca2562260e045b1ac7878d772558588fdee4574cebade015728154",
+          "group": "."
+        },
+        {
+          "path": "results/run4/timings.json",
+          "bytes": 19,
+          "sha256": "eda745cd337393f972533c17b199cb2d5a63e8d5ea72dd400f5fce0f6a0e150f",
+          "group": "."
+        },
+        {
+          "path": "results/run4/diff/activation_diff.json",
+          "bytes": 80224,
+          "sha256": "d241d633d1303a33b7af475934181d1144d2025041fd6074ab7f648cea8ec587",
+          "group": "diff"
+        },
+        {
+          "path": "results/run4/diff/diff_layers.json",
+          "bytes": 17246,
+          "sha256": "42e7c9682d7b0f855e8d94f15530bb916fd56224cc98dccb23c0a858790b288a",
+          "group": "diff"
+        }
+      ],
+      "manifest": {
+        "model": "Qwen/Qwen2.5-3B",
+        "dtype": "float16",
+        "device": null,
+        "corpus_sha": "d36041ef017b1f4a",
+        "corpus_n": 1152,
+        "seed": 20261123
+      }
+    },
+    {
+      "run_id": "S5-289a6631d4",
+      "session": 5,
+      "slug": "S5",
+      "label": "Utility (E8.1-E8.3)",
+      "root": "results/run5",
+      "profile": "utility",
+      "profile_note": "Session 5: S8 utility (E8.1 steering, E8.2 unlearning, E8.3 pruning). Runs on the base checkpoint with session 1-3 artifacts restored from the bundle: verified neurons for steering, attribution matrices for the prune score, cards' write norms. The SAE-feature arm and post-prune recovery fine-tuning are declared not run inside utility/*.json.",
+      "minutes": 3.1,
+      "started": "2026-11-25T13:42:47",
+      "finished": "2026-11-25T13:45:46",
+      "failed_stage": null,
+      "stages": [
+        {
+          "stage": "utility",
+          "exit": 0,
+          "seconds": 178.9,
+          "args": [
+            "--n-steer",
+            "5"
+          ]
+        }
+      ],
+      "notes": [
+        "Stage diff is E7.1 only: the paired crosscoder (E7.2) and the refusal rows are declared not run inside diff/activation_diff.json rather than reported as nulls.",
+        "Stage utility is E8.1-E8.3 on the base checkpoint; the SAE-feature arm of E8.2 and post-prune recovery fine-tuning are declared not run inside utility/*.json.",
+        "Stage 4 trains an SAE on the down_proj input; the v2 transcoder is designed, not implemented.",
+        "The explainer is the local checkpoint (self-explanation) unless NQ_EXPLAIN_BACKEND is changed.",
+        "Stage 5 reads cards/topk_L*.npz when it exists; session 1 omitted that artifact from its export, so the 3B card is built from the logit lens plus a live heldout capture (recorded as card_source).",
+        "Sample sizes are requested ceilings; kept/dropped counts are in battery.json and the summaries."
+      ],
+      "fields": {
+        "run_id": {
+          "value": "S5-289a6631d4",
+          "status": "recorded",
+          "note": "derived from this run's status, manifest, timings and artifact hashes"
+        },
+        "component": {
+          "value": "utility",
+          "status": "recorded",
+          "note": "stage names from stage_status.json"
+        },
+        "code_commit": {
+          "value": "d34688332f440b44",
+          "status": "partial",
+          "note": "the workspace is not a git repository; this is a digest of the 35 source files, not a commit"
+        },
+        "corpus_hash": {
+          "value": "d36041ef017b1f4a",
+          "status": "recorded",
+          "note": "token-stream hash from manifest.json"
+        },
+        "model_hash": {
+          "value": null,
+          "status": "missing",
+          "note": "no run recorded a weights/config/tokenizer digest; the checkpoint id is known but the exact files are not pinned"
+        },
+        "dtype_device": {
+          "value": "float16 / cuda",
+          "status": "recorded",
+          "note": "manifest.json"
+        },
+        "seed": {
+          "value": 20261123,
+          "status": "recorded",
+          "note": "manifest.json"
+        },
+        "dof": {
+          "value": "14 entries, frame digest d04c27fb8a147011",
+          "status": "partial",
+          "note": "the frozen table is pinned programme-wide; no run artifact copies it"
+        },
+        "n": {
+          "value": {
+            "n-steer": "5",
+            "seconds": 178.9,
+            "steering_neurons": 5,
+            "prune_rate": 0.3,
+            "pruned_neurons": 118872
+          },
+          "status": "recorded",
+          "note": "requested sizes from stage_status args plus counts read from the artifacts"
+        },
+        "metrics_ci": {
+          "value": "steering curves carry lo/hi; the pruning gap is a single split and its CI is explicitly not reported",
+          "status": "partial",
+          "note": "see value"
+        },
+        "artifacts": {
+          "value": {
+            "count": 7,
+            "bytes": 59537
+          },
+          "status": "recorded",
+          "note": "every file hashed in this record's artifact list"
+        },
+        "timestamp": {
+          "value": {
+            "started": "2026-11-25T13:42:47",
+            "finished": "2026-11-25T13:45:46"
+          },
+          "status": "recorded",
+          "note": "stage_status.json"
+        },
+        "status": {
+          "value": "complete",
+          "status": "recorded",
+          "note": "failed_stage=None"
+        }
+      },
+      "coverage": {
+        "recorded": 9,
+        "partial": 3,
+        "missing": 1,
+        "total": 13,
+        "fully_recorded_share": 0.6923
+      },
+      "artifact_bytes": 59537,
+      "experiments": [
+        "E8.1",
+        "E8.2",
+        "E8.3"
+      ],
+      "artifacts": [
+        {
+          "path": "results/run5/manifest.json",
+          "bytes": 1879,
+          "sha256": "4621d797b72a22a81ca7fa2a755545aa6767fc7ace97c8cf4f4ef7c8191fb164",
+          "group": "."
+        },
+        {
+          "path": "results/run5/stage_status.json",
+          "bytes": 2100,
+          "sha256": "53c94cbcdaab77d4c127877f2e38f3a265d05f91107cf70b9618e82aadca7742",
+          "group": "."
+        },
+        {
+          "path": "results/run5/timings.json",
+          "bytes": 38,
+          "sha256": "5273eef204f82bf4c8f4527697412cc42ef0ed96e11c8822386223997d949e50",
+          "group": "."
+        },
+        {
+          "path": "results/run5/utility/pruning.json",
+          "bytes": 1456,
+          "sha256": "f5ee76e869f646e45ba69cc21307109bab92355cf7b23bec11a5653762e9f9f0",
+          "group": "utility"
+        },
+        {
+          "path": "results/run5/utility/steering.json",
+          "bytes": 22429,
+          "sha256": "200f65846d8633cfe09cc0430f223d8061e78963f0e0b18a2671c4c4ad5fe815",
+          "group": "utility"
+        },
+        {
+          "path": "results/run5/utility/summary.json",
+          "bytes": 28844,
+          "sha256": "c8cab0124e5ec4a5f4b935428b6db3b870923bb7d6087a4e5c8a7c47c6343c7d",
+          "group": "utility"
+        },
+        {
+          "path": "results/run5/utility/unlearn.json",
+          "bytes": 2791,
+          "sha256": "4b91fa2435ab23cbb2fb14fa0ce8a029a9b9646480b9b9ac91dc69c9096a9635",
+          "group": "utility"
+        }
+      ],
+      "manifest": {
+        "model": "Qwen/Qwen2.5-3B",
+        "dtype": "float16",
+        "device": "cuda",
+        "corpus_sha": "d36041ef017b1f4a",
+        "corpus_n": 1152,
+        "seed": 20261123
+      }
+    }
+  ],
+  "headlines": {
+    "rows": [
+      {
+        "session": 1,
+        "label": "probe examples per label",
+        "displayed": 40,
+        "artifact_value": 40.0,
+        "artifact": "results/run1/results3b/probes/summary.json",
+        "pointer": "/n_per_label",
+        "op": "identity",
+        "decimals": 0,
+        "ok": true
+      },
+      {
+        "session": 1,
+        "label": "median replicated-label share",
+        "displayed": 0.6680141715116279,
+        "artifact_value": 0.6680141715116279,
+        "artifact": "results/run1/results3b/probes/summary.json",
+        "pointer": "/layers",
+        "op": "layer_share",
+        "decimals": 4,
+        "ok": true
+      },
+      {
+        "session": 2,
+        "label": "median attribution/patching rho",
+        "displayed": 0.705491,
+        "artifact_value": 0.7054916141067598,
+        "artifact": "results/run2/attrib/summary.json",
+        "pointer": "/patching",
+        "op": "median",
+        "decimals": 4,
+        "ok": true
+      },
+      {
+        "session": 2,
+        "label": "pairs in the battery",
+        "displayed": 150,
+        "artifact_value": 150.0,
+        "artifact": "results/run2/attrib/summary.json",
+        "pointer": "/n_pairs",
+        "op": "identity",
+        "decimals": 0,
+        "ok": true
+      },
+      {
+        "session": 3,
+        "label": "causal verifications passed",
+        "displayed": 60,
+        "artifact_value": 60.0,
+        "artifact": "results/run3/results3b/causal/summary.json",
+        "pointer": "/verified",
+        "op": "identity",
+        "decimals": 0,
+        "ok": true
+      },
+      {
+        "session": 3,
+        "label": "SAE FVE at L4",
+        "displayed": 0.951171,
+        "artifact_value": 0.9511712517899703,
+        "artifact": "results/run3/results3b/sae/summary.json",
+        "pointer": "/layers/4/fve",
+        "op": "identity",
+        "decimals": 4,
+        "ok": true
+      },
+      {
+        "session": 3,
+        "label": "description score, median rho",
+        "displayed": -0.0502468,
+        "artifact_value": -0.05024681607952285,
+        "artifact": "results/run3/results3b/explain/summary.json",
+        "pointer": "/median_rho",
+        "op": "identity",
+        "decimals": 4,
+        "ok": true
+      },
+      {
+        "session": 3,
+        "label": "H1 label coverage (evaluate)",
+        "displayed": 0.8489028181524547,
+        "artifact_value": 0.8489028181524547,
+        "artifact": "results/run3/results3b/summary.json",
+        "pointer": "/coverage_overall",
+        "op": "identity",
+        "decimals": 4,
+        "ok": true
+      },
+      {
+        "session": 4,
+        "label": "diff neurons",
+        "displayed": 96405,
+        "artifact_value": 96405.0,
+        "artifact": "results/run4/diff/activation_diff.json",
+        "pointer": "/n_diff_neurons",
+        "op": "identity",
+        "decimals": 0,
+        "ok": true
+      },
+      {
+        "session": 4,
+        "label": "share of all neurons",
+        "displayed": 0.24327,
+        "artifact_value": 0.2432700460271318,
+        "artifact": "results/run4/diff/activation_diff.json",
+        "pointer": "/frac_diff_neurons",
+        "op": "identity",
+        "decimals": 5,
+        "ok": true
+      },
+      {
+        "session": 4,
+        "label": "share not explained by gain",
+        "displayed": 0.270722,
+        "artifact_value": 0.27072247290078316,
+        "artifact": "results/run4/diff/activation_diff.json",
+        "pointer": "/frac_not_gain_explained",
+        "op": "identity",
+        "decimals": 5,
+        "ok": true
+      },
+      {
+        "session": 4,
+        "label": "paired corpus tokens",
+        "displayed": 36959,
+        "artifact_value": 36959.0,
+        "artifact": "results/run4/diff/activation_diff.json",
+        "pointer": "/tokens_corpus",
+        "op": "identity",
+        "decimals": 0,
+        "ok": true
+      },
+      {
+        "session": 5,
+        "label": "steering arms beating random",
+        "displayed": 4,
+        "artifact_value": 4.0,
+        "artifact": "results/run5/utility/steering.json",
+        "pointer": "/n_beats_random",
+        "op": "identity",
+        "decimals": 0,
+        "ok": true
+      },
+      {
+        "session": 5,
+        "label": "unlearning suppression",
+        "displayed": 0.00612187,
+        "artifact_value": 0.00612187385559082,
+        "artifact": "results/run5/utility/unlearn.json",
+        "pointer": "/arms/top5_attribution/suppression",
+        "op": "identity",
+        "decimals": 4,
+        "ok": true
+      },
+      {
+        "session": 5,
+        "label": "score-arm loss delta (%)",
+        "displayed": 44.5979,
+        "artifact_value": 44.597861708785715,
+        "artifact": "results/run5/utility/pruning.json",
+        "pointer": "/arms/score/delta_pct",
+        "op": "identity",
+        "decimals": 2,
+        "ok": true
+      }
+    ],
+    "missing": [],
+    "verified": 15,
+    "total": 15,
+    "share": 1.0
+  },
+  "totals": {
+    "runs": 5,
+    "artifacts": 298,
+    "artifact_bytes": 245139236,
+    "fields_recorded": 41,
+    "fields_total": 65,
+    "headline_verified": 15,
+    "headline_total": 15
+  },
+  "collisions": {},
+  "caveats": [
+    "model_hash is missing for every run: the checkpoint id is recorded, the exact weights are not.",
+    "corpus_hash and seed are missing for S1 because that run exported no manifest.json.",
+    "dtype_device is partial for S4 because the manifest recorded dtype but left device null.",
+    "code_commit is a source digest, not a commit: the workspace is not a git repository.",
+    "the DOF table is pinned once in experiments/frame.json and referenced, not copied per run.",
+    "metrics_ci is partial everywhere: some published numbers are point estimates and are marked as such on their pages.",
+    "a verified headline number is traceable, not necessarily reproducible: the same bytes plus the same weights would be needed to regenerate it."
+  ],
+  "audit_command": "../.venv/bin/python experiments/provenance.py"
+}

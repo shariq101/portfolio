@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule — Neuron Function Atlas</title>
+<meta name="description" content="Five weeks on one T4: what runs when, what was overbooked, and what gets cut first.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="schedule">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 23 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">pilot · 0.5B</span>
+      <p>Target <code>Qwen/Qwen2.5-3B</code>. Instruct weights only for refusal rows and model diffing.</p>
+      <p>One T4. One seed. Degrees of freedom frozen before stage 1.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">04 · schedule</p>
+      <h1>Five weeks, one T4, and an honest account of what does not fit.</h1>
+      <p class="lede">Every expensive stage consumes the previous stage's triage. The order is the method: cards before probes, probes before attribution, attribution before dictionaries, dictionaries before descriptions, descriptions before clamps.</p>
+
+      <h2>Week map</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>work</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th><th>W5</th></tr></thead>
+          <tbody>
+            <tr><td>Corpus, calibration, DOF freeze</td><td><span class="chip signal">run</span></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>GPT-2 harness proof</td><td><span class="chip ember">blocker</span></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>Cards, all 36 layers</td><td><span class="chip signal">run</span></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>Probes, nulls, triage to ~5k</td><td><span class="chip signal">run</span></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>Battery, attribution, patching, groups, heads</td><td></td><td><span class="chip signal">run</span></td><td></td><td></td><td></td></tr>
+            <tr><td>Transcoders (2 layers × 50M tokens)</td><td></td><td></td><td><span class="chip signal">run</span></td><td><span class="chip plain">spill</span></td><td></td></tr>
+            <tr><td>Descriptions and agentic loop</td><td></td><td></td><td></td><td><span class="chip signal">run</span></td><td></td></tr>
+            <tr><td>Clamp sweep and grading</td><td></td><td></td><td></td><td><span class="chip signal">run</span></td><td><span class="chip plain">spill</span></td></tr>
+            <tr><td>Base↔Instruct diff and crosscoder</td><td></td><td></td><td></td><td><span class="chip plain">if time</span></td><td><span class="chip signal">run</span></td></tr>
+            <tr><td>Utility: steer, unlearn, prune</td><td></td><td></td><td></td><td></td><td><span class="chip signal">run</span></td></tr>
+            <tr><td>Release: atlas, cards, dictionary, ledger</td><td></td><td></td><td></td><td></td><td><span class="chip olive">output</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">“Spill” means the stage has a second week of slack by design. A stage with no spill either fits comfortably or is a blocker that must not be rushed.</p>
+
+      <h2>Day-level notes</h2>
+      <div class="gantt">
+        <div class="gantt-row"><div class="when">Day 1</div><div class="what"><h4>Frame</h4><p>Corpus mix, hash, 2M-token calibration, quantiles. Freeze the fourteen DOF. No neuron is looked at before this is done.</p></div></div>
+        <div class="gantt-row"><div class="when">Day 2</div><div class="what"><h4>Harness proof</h4><p>GPT-2 small induction and IOI recovery, patch identity, layer wipe. A failure here stops the programme; it is not a caveat to write later.</p></div></div>
+        <div class="gantt-row"><div class="when">Days 3–5</div><div class="what"><h4>Cards, in two halves</h4><p>Layers 0–17 first so probes can start; 18–35 in the background. Co-activation teams after the full pass, because they need the whole firing matrix.</p></div></div>
+        <div class="gantt-row"><div class="when">Days 6–7</div><div class="what"><h4>Selectivity and triage</h4><p>Twenty probes, permutation null, bias-corrected MI, out-of-domain, PII, circular. The triage list is frozen before any attribution is seen.</p></div></div>
+        <div class="gantt-row"><div class="when">Week 2</div><div class="what"><h4>The causal battery</h4><p>Battery build and clean filter, attribution with a permuted floor, position policy, 150-per-task confirmation, groups, fingerprints, key→value, heads. H3 and H4 are decided here and cannot be revisited by choosing a different subset.</p></div></div>
+        <div class="gantt-row"><div class="when">Week 3</div><div class="what"><h4>Dictionaries</h4><p>Two transcoders at 32k width and 50M tokens. Gates, absorption, links. The choice of two-versus-four layers is frozen at stage 0.</p></div></div>
+        <div class="gantt-row"><div class="when">Week 4</div><div class="what"><h4>Description and verification</h4><p>Five hundred agentic descriptions first, the rest one-shot; clamp sweep batched by dose; grades; blind audit; base↔instruct diff if the week allows.</p></div></div>
+        <div class="gantt-row"><div class="when">Week 5</div><div class="what"><h4>Utility and release</h4><p>Steering, unlearning one fact, pruning 30%. Then publish only what passed its gate, in the same place as what did not.</p></div></div>
+      </div>
+
+      <h2>What was overbooked in v1, and the fix</h2>
+      <div class="grid">
+        <div class="cell"><span class="idx">problem 1</span><h3>Four transcoder layers in two weeks</h3><p>At 50–100M tokens each on one T4, that is four to eight layer-days before gates. v2 freezes either two layers at 50M tokens or four at 25M — scaling tokens down before width, as the review itself recommends.</p></div>
+        <div class="cell"><span class="idx">problem 2</span><h3>2,000 agentic descriptions in one week</h3><p>The loop is API-bound, but the clamp sweep is GPU-bound. v2 describes 500 agentically first, the rest one-shot, and batches clamps by dose. If the week overruns, the grade is reported on the subset that finished, with the attempted count.</p></div>
+        <div class="cell"><span class="idx">problem 3</span><h3>No time for the harness test</h3><p>The pilot proved this is not optional: without a known circuit, a tiny effect and a broken patch path look identical. One full day, before any battery run.</p></div>
+      </div>
+
+      <h2>Contingency rules, in order</h2>
+      <p>Stated before the run so that a cut is a decision rather than an omission.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>if</th><th>then</th><th>never</th></tr></thead>
+          <tbody>
+            <tr><td>Transcoder training overruns</td><td>Cut to two layers at 25M tokens and report the reduced token budget with the gates.</td><td>Shrink the width to 8k and call it the same experiment.</td></tr>
+            <tr><td>Clamp sweep overruns</td><td>Grade a random 500 of the 2,000, report the attempted count and the sampling rule.</td><td>Grade only the neurons that already look good.</td></tr>
+            <tr><td>Patching stays noisy</td><td>Keep the negative result and cap task claims at weak.</td><td>Switch to zero ablation to manufacture a larger effect.</td></tr>
+            <tr><td>Week 5 is short</td><td>Cut the utility demonstration; publish the verified atlas.</td><td>Cut the group controls or the provenance ledger.</td></tr>
+            <tr><td>Only one dictionary layer fits</td><td>Run layer 12 and say so.</td><td>Report a depth trend from one depth.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box olive">
+        <div class="h">The ordering principle</div>
+        <p>Cheap evidence filters expensive evidence. A neuron reaches a clamp sweep only if it has a card, a domain row, a task fingerprint and a written description. That is why the funnel can afford 396,288 cards and only 2,000 clamps.</p>
+      </div>
+
+      <footer class="pfoot">
+        <span>Five weeks · 132–181 T4 hours · one seed</span>
+        <span><a href="pipeline.html">Stage budgets and gates →</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

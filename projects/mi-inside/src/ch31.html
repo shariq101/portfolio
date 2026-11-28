@@ -1,0 +1,83 @@
+<div class="ch-body">
+
+<p class="epigraph">Pragmatic, ambitious, developmental, causal-historical, introspective, automated. These are contracts, not tribes.</p>
+
+<p>The survey's Section 12 organises the field into six research orientations. This chapter reconstructs each as a contract — what it promises, what it assumes, what it costs, and what would count as failure — and shows why the choice between them is a choice about the safety question you are trying to answer.</p>
+
+<div class="para" id="p31-1">
+  <div class="src">
+    <p class="pn">¶ 31.1 · Pragmatic</p>
+    <p class="quote">Pragmatic interpretability prioritises immediate safety interventions — steering, monitoring, concept erasure — without requiring complete mechanistic understanding.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Contract: produce a lever that works on a timescale of weeks, with a local causal test and no claim about completeness. Assumption: a direction or feature that works on the evaluated distribution is enough for the deployment decision.</p>
+      <p>Failure mode: the lever works on the benchmark and breaks under distribution shift, or the adversary routes around it.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is where most deployed interpretability lives, and it is the orientation with the clearest near-term value. Its weakness is that its claims are local, and safety cases need claims that survive deployment.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p31-2">
+  <div class="src">
+    <p class="pn">¶ 31.2 · Ambitious</p>
+    <p class="quote">Ambitious interpretability advocates complete causal understanding of model computation, even where this requires substantial resources.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Contract: a full mechanistic account, at the granularity where behaviour is predictable. Assumption: such an account exists and is compact enough to be humanly graspable.</p>
+      <p>Failure mode: the account is complete for a toy and never scales; or it scales and is unreadable; or it is readable and wrong.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The strongest results — modular addition, induction, IOI — are ambitious results at small scale. The gap to frontier models is the orientation's central open problem, and Chapter 37 treats it as a possible limit rather than a delay.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p31-3">
+  <div class="src">
+    <p class="pn">¶ 31.3 · Developmental</p>
+    <p class="quote">Developmental interpretability characterises how models learn, using training dynamics to anticipate capabilities before deployment.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Contract: a progress measure that leads the loss, and a mechanistic account of formation. Assumption: capabilities form through identifiable transitions rather than continuously.</p>
+      <p>Failure mode: the measure is model-specific and does not forecast; or the transition is an artefact of the metric.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The value is early warning: if you can see a capability forming, you can evaluate before deployment. The cost is that you must instrument training, which labs are reluctant to do at scale.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p31-4">
+  <div class="src">
+    <p class="pn">¶ 31.4 · Causal-historical, introspective, automated</p>
+    <p class="quote">Interpretability across time, introspective interpretability, and automated interpretability each address a different bottleneck.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p><b>Causal-historical</b>: explain a behaviour by its causes, including the data and training decisions that produced it (Chapter 29). <b>Introspective</b>: use the model as its own interpreter (Chapter 10). <b>Automated</b>: scale discovery with agents (Chapter 32).</p>
+      <p>Each buys a bottleneck — provenance, cost, throughput — and each inherits a failure: attribution is noisy, introspection confabulates, automation is confidently wrong at scale.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The orientations are complementary in practice: an automated agent using introspective reports to generate hypotheses, verified by causal interventions, with provenance from data attribution. The survey's point is that the combination should be deliberate.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">How to read an orientation claim</span>
+  <p>Ask three questions. What does it promise to deliver? What does it assume about the model? What would count as failure? A paper that does not answer all three is not making an orientation claim; it is making a method claim and borrowing the orientation's prestige.</p>
+</div>
+
+<h2><span class="s">31.5</span> Exercises</h2>
+<ol>
+  <li><b>Contract audit.</b> Take one paper from each orientation and write its contract in three sentences.</li>
+  <li><b>Failure.</b> For each orientation, construct the result that would falsify it.</li>
+  <li><b>Combination.</b> Design a safety evaluation that uses three orientations. What does each contribute?</li>
+</ol>
+
+</div>

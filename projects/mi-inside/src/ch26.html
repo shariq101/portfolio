@@ -1,0 +1,94 @@
+<div class="ch-body">
+
+<p class="epigraph">A probe can decode a property the model never uses. That single fact invalidates most causal language in the probing literature.</p>
+
+<p>Probing is the oldest representation-analysis tool and the most misunderstood. This chapter gives the methodology, the three critiques that matter (capacity, selectivity, causality), and the cases where probing is exactly the right instrument.</p>
+
+<div class="para" id="p26-1">
+  <div class="src">
+    <p class="pn">¶ 26.1 · The method</p>
+    <p class="quote">A probe trains a lightweight classifier on frozen activations to predict a property.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Fix the model, collect <span class="term">(h<sub>ℓ</sub>(x), y)</span>, fit <span class="term">g</span> to predict <span class="term">y</span> from <span class="term">h</span>. Accuracy estimates how much information about <span class="term">y</span> is linearly accessible at layer <span class="term">ℓ</span>. The probe is a new readout; it does not exist in the model.</p>
+      <p>That last sentence is the whole critique in miniature. A probe adds a classifier; the model's own computation may never compute <span class="term">y</span>.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The methodology was developed for linguistic structure — tense, number, tree depth — where the labels are well defined and the question "is this information present?" is meaningful. It migrated to safety, where the question is usually "does the model use this?", and the migration lost the distinction.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p26-2">
+  <div class="src">
+    <p class="pn">¶ 26.2 · Capacity</p>
+    <p class="quote">Concerns of probe complexity: a sufficiently expressive probe can memorise the dataset, so high accuracy may reflect the probe rather than the representation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Probe accuracy is a function of probe capacity. A linear probe on 1,000 examples has a limited hypothesis class; an MLP probe can fit noise. The comparison across layers is only meaningful if capacity is held fixed, and the comparison to chance must account for the label distribution.</p>
+      <p>Minimum-description-length probing formalises the fix: choose the probe that compresses the labels best, penalising capacity explicitly.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Selectivity (Hewitt &amp; Liang) is the control-task version: a good probe should do well on the target and poorly on a randomised control task. Without it, a probe that learns the label distribution looks like a representation finding.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p26-3">
+  <div class="src">
+    <p class="pn">¶ 26.3 · Causality</p>
+    <p class="quote">Probing alone generally does not provide actionable mechanistic understanding; amnesic probing incorporates causal considerations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Amnesic probing removes the information a probe relies on — by projecting out the probe direction or by iterative nullspace projection — and measures whether the model's behaviour changes. If behaviour is unchanged, the information was present but unused.</p>
+      <p>This is the correct operationalisation of "does the model use it?", and it is a causal intervention, not a probe.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In my reproduction (Lab 22), a linear probe for an irrelevant feature reaches 99.7% accuracy while projecting out its direction leaves task accuracy at 70.9% versus 70.5% before. The information is perfectly decodable and causally inert.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p26-4">
+  <div class="src">
+    <p class="pn">¶ 26.4 · Where probing is right</p>
+    <p class="quote">Probing remains valuable for auditing or detection even though it cannot support causal claims.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Detection needs a signal, not a mechanism. A probe that flags a backdoor at 99% AUROC is useful even if it tells you nothing about how the backdoor works. The error is only in the inference from detection to explanation.</p>
+      <p>So the appropriate use is monitoring, triage and localisation — with the explicit caveat that a positive result is a reason to investigate, not a diagnosis.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the same logic as a medical screening test: high sensitivity is valuable, and it is not a diagnosis. The survey's safety applications use probes this way.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 22</span>
+  <span class="metric">99.7% decodable, 0.4 points of causal effect</span>
+  <p>Probe accuracy for an unused feature: 0.997. Task accuracy after ablating the probe direction: 0.709, against 0.705 before. The probe is a near-perfect detector and a useless lever, and both facts are true at once.</p>
+</div>
+
+<h2><span class="s">26.5</span> A checklist for reading a probe paper</h2>
+<ol>
+  <li>Is the probe capacity fixed and reported?</li>
+  <li>Is there a selectivity control task?</li>
+  <li>Is there a causal test, or only accuracy?</li>
+  <li>Is the label defined independently of the probe?</li>
+  <li>Does the paper distinguish detection from use?</li>
+</ol>
+
+<h2><span class="s">26.6</span> Exercises</h2>
+<ol>
+  <li><b>Capacity sweep.</b> Probe the same property with linear, 2-layer and 5-layer probes. How does accuracy change with capacity?</li>
+  <li><b>Selectivity.</b> Run a control task with shuffled labels. What accuracy does the probe reach?</li>
+  <li><b>Amnesic.</b> Project out the probe direction and measure behaviour. Is the effect zero?</li>
+  <li><b>Label leakage.</b> Construct labels from a feature that is present only in the probe's training split. What happens?</li>
+</ol>
+
+</div>

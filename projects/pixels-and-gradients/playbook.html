@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The practitioner's playbook · Pixels & Gradients</title>
+<meta name="description" content="Recipes for CNNs, ViTs, detection and LLMs; how to debug a run; how to ablate; how to ship.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/course.css?v=1795361184">
+<link rel="stylesheet" href="assets/theme.css?v=1795361184">
+</head>
+<body data-slug="playbook" data-root="">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="syllabus.html">Syllabus</a>
+      <a href="foundations/what-is-vision.html">Foundations</a>
+      <a href="optimization/landscape.html">Optimizers</a>
+      <a href="architectures/convolution.html">Architectures</a>
+      <a href="labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link active" href="playbook.html" aria-current="page"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="sources.html">Source map</a>
+      <a href="glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Practice · chapter twenty-seven</div><h1>The practitioner&#x27;s playbook</h1><p class="standfirst">Recipes for CNNs, ViTs, detection and LLMs; how to debug a run; how to ablate; how to ship.</p><div class="chips"><span class="chip part">Part VII · Practice</span><span class="chip">9 min read</span><span class="chip accent">2 interactives</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>The previous chapters explained why the machinery works. This one is about using it under deadline, with a budget, on a problem where the data is imperfect and the metric is contested. It is deliberately opinionated. Where the evidence is thin, it says so.</p>
+<p>The organising principle: <strong>change one thing at a time, measure it honestly, and write down what you expected before you ran it.</strong> Most of the value of a good engineer is not in knowing the latest optimizer; it is in refusing to fool themselves.</p>
+<h2 id="26-1-choosing-the-optimizer">26.1 Choosing the optimizer</h2>
+<p>A decision table, not a law:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Situation</th><th style="text-align:left">Start with</th><th style="text-align:left">Why</th><th style="text-align:left">First thing to tune</th></tr></thead><tbody><tr><td style="text-align:left">CNN from scratch, small/medium data</td><td style="text-align:left">SGD + momentum, cosine</td><td style="text-align:left">strong vision prior, good generalisation, low memory</td><td style="text-align:left">lr, then wd</td></tr><tr><td style="text-align:left">ViT / transformer fine-tune</td><td style="text-align:left">AdamW, warmup + cosine</td><td style="text-align:left">robust to scale, standard for pretrained backbones</td><td style="text-align:left">lr, then wd</td></tr><tr><td style="text-align:left">Diffusion</td><td style="text-align:left">AdamW + EMA</td><td style="text-align:left">stable, standard in the literature</td><td style="text-align:left">lr, EMA decay</td></tr><tr><td style="text-align:left">LLM pretraining</td><td style="text-align:left">AdamW, β₂ 0.95, clip 1.0</td><td style="text-align:left">the de facto standard</td><td style="text-align:left">lr, warmup, wd</td></tr><tr><td style="text-align:left">Very large batch</td><td style="text-align:left">LAMB / LARS</td><td style="text-align:left">layer-wise trust ratio</td><td style="text-align:left">trust coefficient</td></tr><tr><td style="text-align:left">Memory-bound</td><td style="text-align:left">8-bit Adam / Adafactor / LoRA</td><td style="text-align:left">state size dominates</td><td style="text-align:left">rank / quantisation block</td></tr><tr><td style="text-align:left">Research on the optimizer itself</td><td style="text-align:left">AdamW baseline, tuned</td><td style="text-align:left">the baseline everyone will ask for</td><td style="text-align:left">everything, with seeds</td></tr></tbody></table></div>
+<p>If you are unsure, AdamW at `lr=3e-4`, `wd=0.05`, cosine with 5% warmup, batch as large as fits, is a defensible starting point for a transformer. For a CNN from scratch, SGD at `lr=0.1`, momentum 0.9, `wd=5e-4`, batch 128, cosine, is a defensible starting point. Neither is optimal; both are close enough to iterate.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">The first 30 minutes</span></div><div class="box-body"><p>Before tuning anything, run three checks: (1) overfit 8 examples to near-zero loss; (2) verify the validation metric on a random-weight model is near chance; (3) confirm the input pipeline produces the same tensor twice for the same index. These catch the majority of "the model doesn't learn" bugs before you spend a GPU-day on hyperparameters.</p></div></aside>
+<h2 id="26-2-recipes">26.2 Recipes</h2>
+<p>These are starting configurations, not state of the art. The numbers assume a standard implementation and a single machine; scale the batch and learning rate together.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Task</th><th style="text-align:left">Model</th><th style="text-align:left">Optimizer</th><th style="text-align:left">lr</th><th style="text-align:left">wd</th><th style="text-align:left">Schedule</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left">CIFAR-10 from scratch</td><td style="text-align:left">ResNet-18</td><td style="text-align:left">SGD, μ 0.9</td><td style="text-align:left">0.1</td><td style="text-align:left">5e-4</td><td style="text-align:left">cosine, 200 ep</td><td style="text-align:left">crop + flip + cutout</td></tr><tr><td style="text-align:left">ImageNet fine-tune</td><td style="text-align:left">ViT-B/16</td><td style="text-align:left">AdamW</td><td style="text-align:left">1e-4</td><td style="text-align:left">0.05</td><td style="text-align:left">cosine, 10–20 ep</td><td style="text-align:left">5% warmup, layer-wise lr decay optional</td></tr><tr><td style="text-align:left">Object detection</td><td style="text-align:left">Faster R-CNN / RetinaNet</td><td style="text-align:left">SGD, μ 0.9</td><td style="text-align:left">0.02</td><td style="text-align:left">1e-4</td><td style="text-align:left">multistep</td><td style="text-align:left">16 images/GPU, long warmup</td></tr><tr><td style="text-align:left">Detection (set-based)</td><td style="text-align:left">DETR / Deformable DETR</td><td style="text-align:left">AdamW</td><td style="text-align:left">1e-4</td><td style="text-align:left">1e-4</td><td style="text-align:left">cosine / step</td><td style="text-align:left">100–300 ep, strong aug</td></tr><tr><td style="text-align:left">Semantic segmentation</td><td style="text-align:left">SegFormer / DeepLabV3+</td><td style="text-align:left">AdamW</td><td style="text-align:left">6e-5</td><td style="text-align:left">1e-2</td><td style="text-align:left">poly</td><td style="text-align:left">160k iters, crop 512</td></tr><tr><td style="text-align:left">Diffusion</td><td style="text-align:left">UNet / DiT</td><td style="text-align:left">AdamW</td><td style="text-align:left">1e-4</td><td style="text-align:left">1e-2</td><td style="text-align:left">constant + decay</td><td style="text-align:left">EMA 0.9999</td></tr><tr><td style="text-align:left">LLM pretraining</td><td style="text-align:left">decoder transformer</td><td style="text-align:left">AdamW, β₂ 0.95</td><td style="text-align:left">3e-4</td><td style="text-align:left">0.1</td><td style="text-align:left">cosine / WSD</td><td style="text-align:left">clip 1.0, warmup 1–2%</td></tr><tr><td style="text-align:left">LoRA fine-tune</td><td style="text-align:left">any backbone</td><td style="text-align:left">AdamW</td><td style="text-align:left">2e-4</td><td style="text-align:left">0.01</td><td style="text-align:left">cosine</td><td style="text-align:left">rank 8–64, 1–3 epochs</td></tr><tr><td style="text-align:left">Metric learning</td><td style="text-align:left">ResNet / ViT</td><td style="text-align:left">AdamW</td><td style="text-align:left">1e-4</td><td style="text-align:left">0.05</td><td style="text-align:left">cosine</td><td style="text-align:left">PK sampler, large batch</td></tr></tbody></table></div>
+<p>The "notes" column is where the real work is. Detection needs anchor tuning or set-based matching; segmentation needs crop size and ignore labels; diffusion needs EMA and a noise schedule; LLMs need sequence length and parallelism. The optimizer is a small part of the recipe; the data pipeline and the schedule are the big parts.</p>
+<h2 id="26-3-choosing-a-backbone">26.3 Choosing a backbone</h2>
+<p>Architecture choice is a budget choice. Start with the deployment constraint, not with the newest block:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Constraint</th><th style="text-align:left">Defensible start</th><th style="text-align:left">Why</th></tr></thead><tbody><tr><td style="text-align:left">Server GPU, accuracy first</td><td style="text-align:left">pretrained ConvNeXt or ViT</td><td style="text-align:left">strong modern recipes and transfer</td></tr><tr><td style="text-align:left">Strong CNN baseline</td><td style="text-align:left">ResNet-50 / ResNet-101</td><td style="text-align:left">mature, cheap, easy to diagnose</td></tr><tr><td style="text-align:left">Phone or edge latency</td><td style="text-align:left">MobileNetV3 / EfficientNet-B0</td><td style="text-align:left">depthwise blocks and compound scaling</td></tr><tr><td style="text-align:left">Detection or segmentation</td><td style="text-align:left">pretrained ResNet / ConvNeXt / Swin backbone</td><td style="text-align:left">multi-scale features and mature tooling</td></tr><tr><td style="text-align:left">Small labelled dataset</td><td style="text-align:left">pretrained backbone, frozen or LoRA</td><td style="text-align:left">transfer beats architecture search</td></tr><tr><td style="text-align:left">From scratch, small data</td><td style="text-align:left">ResNet-18 / ResNet-34</td><td style="text-align:left">residual optimisation is forgiving</td></tr></tbody></table></div>
+<p>Two rules prevent most architecture mistakes. First, <strong>match the budget before comparing accuracy</strong>: parameter counts can hide a 10× MAC difference, and MACs can hide a 3× latency difference. Use the accounting in Chapter 14 and measure on the target hardware. Second, <strong>change one axis at a time</strong>: depth, width, resolution, kernel size or cardinality. A new block that also doubles the training schedule has not been tested as a block; it has been tested as a budget increase.</p>
+<p>For a new problem, the order is usually: reproduce a pretrained baseline, tune the input resolution and augmentation, then try a stronger backbone, then try a new block. The block is rarely the first thing worth changing.</p>
+<h2 id="26-4-schedules-and-why-warmup-keeps-appearing">26.4 Schedules, and why warmup keeps appearing</h2>
+<p>Warmup is a response to an instability: at initialisation, the gradient can be large and the adaptive moments are still near zero, so the first steps are unusually aggressive. A short linear warmup lets the moments catch up and the features form before the full learning rate is applied.</p>
+<figure class="widget" data-widget="schedule" data-config="{&quot;title&quot;: &quot;Learning-rate schedules, and what warmup buys&quot;, &quot;hint&quot;: &quot;compare cosine, one-cycle and WSD&quot;, &quot;shape&quot;: &quot;cosine&quot;, &quot;warmup&quot;: 0.05, &quot;peak&quot;: 0.001}"><div class="widget-loading">loading instrument…</div></figure>
+<p>Three schedule families cover most needs:</p>
+<ul><li><strong>Cosine decay</strong> to a small final rate. Simple, robust, the default for vision and transformers.</li><li><strong>One-cycle</strong> with a warmup to a peak and a cosine decay. Often faster in the low-epoch regime; sensitive to the peak.</li><li><strong>Warmup–stable–decay (WSD).</strong> Constant for most of training, then decay at the end. Convenient when training is resumed or extended; the stable phase makes checkpoint selection easier.</li></ul>
+<p>The integral of the schedule is the total distance the parameters can travel. Two schedules with the same peak can differ by 2–5× in integral; that difference is often larger than the difference between optimizers.</p>
+<h2 id="26-5-debugging">26.5 Debugging</h2>
+<p>The loss curve is a vital sign, not a diagnosis. The chart below pairs common shapes with causes and first actions.</p>
+<figure class="widget" data-widget="diagnose" data-config="{&quot;title&quot;: &quot;Read the loss curve&quot;, &quot;hint&quot;: &quot;click a curve&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<p>A more complete triage table:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Symptom</th><th style="text-align:left">Likely cause</th><th style="text-align:left">First check</th><th style="text-align:left">Fix</th></tr></thead><tbody><tr><td style="text-align:left">Loss becomes NaN</td><td style="text-align:left">lr too high, fp16 overflow, corrupt batch</td><td style="text-align:left">grad norm, loss scale</td><td style="text-align:left">lower lr, bf16, clip, inspect data</td></tr><tr><td style="text-align:left">Loss flat from step 0</td><td style="text-align:left">lr too low, dead init, label bug</td><td style="text-align:left">overfit 8 samples</td><td style="text-align:left">raise lr, re-init, check labels</td></tr><tr><td style="text-align:left">Train ↓, val ↑</td><td style="text-align:left">overfitting</td><td style="text-align:left">gap size</td><td style="text-align:left">aug, wd, early stop, more data</td></tr><tr><td style="text-align:left">Both plateau high</td><td style="text-align:left">underfitting or bug</td><td style="text-align:left">capacity, labels</td><td style="text-align:left">bigger model, fix pipeline</td></tr><tr><td style="text-align:left">Val better than train</td><td style="text-align:left">dropout/BN in train mode, heavy aug</td><td style="text-align:left">`model.training`</td><td style="text-align:left">call `eval()`, check aug</td></tr><tr><td style="text-align:left">Accuracy at chance</td><td style="text-align:left">label mapping, frozen layers, lr 0</td><td style="text-align:left">predictions histogram</td><td style="text-align:left">fix mapping, unfreeze</td></tr><tr><td style="text-align:left">Loss spikes</td><td style="text-align:left">outlier batch, attention logits</td><td style="text-align:left">per-step grad norm</td><td style="text-align:left">clip, warmup, QK-norm, skip batch</td></tr><tr><td style="text-align:left">OOM</td><td style="text-align:left">activations dominate</td><td style="text-align:left">memory profile</td><td style="text-align:left">smaller batch, checkpointing, accumulation</td></tr><tr><td style="text-align:left">Slow throughput</td><td style="text-align:left">data loader, sync, small batch</td><td style="text-align:left">profiler</td><td style="text-align:left">workers, pinned memory, larger batch</td></tr></tbody></table></div>
+<p>Three diagnostics are worth instrumenting permanently:</p>
+<p><strong>Gradient norm per step.</strong> A sudden spike precedes most divergence. Clip at a norm you have measured, not a number you copied.</p>
+<p><strong>Update-to-weight ratio.</strong> For each layer, $\|\Delta \theta\|/\|\theta\|$. If it is above $10^{-2}$, the layer is changing fast; if it is below $10^{-5}$, it is frozen. This catches learning-rate and normalisation problems that the loss hides.</p>
+<p><strong>Activation statistics.</strong> Mean, variance, and fraction of zeros per layer. Dead ReLUs, saturated tanh, and exploding activations are visible here before they reach the loss.</p>
+<h2 id="26-6-hyperparameter-search">26.6 Hyperparameter search</h2>
+<p>A search is an experiment with a budget. Define it before you start.</p>
+<ol><li><strong>Space.</strong> Log-uniform for lr and wd, categorical for optimizer and augmentation, linear for batch size. Ranges should bracket the plausible optimum, not be "reasonable".</li><li><strong>Budget.</strong> Fix wall-clock or GPU-hours, not epochs, when comparing methods with different costs.</li><li><strong>Scheduler.</strong> Random search is a strong baseline. Successive halving (ASHA) allocates more budget to promising trials; it is the best default when runs are expensive.</li><li><strong>Objective.</strong> Validation metric at the end of the budget. If you early-stop, report both the best and the final.</li><li><strong>Seeds.</strong> At least three for the final comparison. The best trial of a random search is optimistically biased; report the median of the top-k as well.</li></ol>
+<p>Do not tune on the test set. Do not tune the baseline less than the method. Do not compare a method at its best hyperparameters to a baseline at its default.</p>
+<h2 id="26-7-ablations-and-reporting">26.7 Ablations and reporting</h2>
+<p>An ablation is a causal claim. Write it as one.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Row</th><th style="text-align:left">Change</th><th style="text-align:left">Val mIoU</th><th style="text-align:left">Δ</th><th style="text-align:left">What it tests</th></tr></thead><tbody><tr><td style="text-align:left">Baseline</td><td style="text-align:left">—</td><td style="text-align:left">78.4 ± 0.3</td><td style="text-align:left">—</td><td style="text-align:left">reference</td></tr><tr><td style="text-align:left">+ component A</td><td style="text-align:left">add A</td><td style="text-align:left">80.1 ± 0.2</td><td style="text-align:left">+1.7</td><td style="text-align:left">A helps</td></tr><tr><td style="text-align:left">+ A, no B</td><td style="text-align:left">add A, remove B</td><td style="text-align:left">77.9 ± 0.4</td><td style="text-align:left">−0.5</td><td style="text-align:left">B is necessary for A</td></tr><tr><td style="text-align:left">A at 2× compute</td><td style="text-align:left">add A, double steps</td><td style="text-align:left">80.6 ± 0.2</td><td style="text-align:left">+2.2</td><td style="text-align:left">is the gain just compute?</td></tr></tbody></table></div>
+<p>The fourth row is the one most papers omit. If a component adds compute, a compute-matched comparison is mandatory. If a component adds parameters, a parameter-matched comparison is mandatory. Otherwise the ablation measures the budget, not the idea.</p>
+<p>Report: the exact command, the config, the seed, the hardware, the wall-clock, the metric with a confidence interval, and the failure cases. A reader should be able to reproduce the table without emailing you.</p>
+<h2 id="26-8-deployment">26.8 Deployment</h2>
+<p>A model in a notebook is a hypothesis. A model in production is a system with a data contract, a latency budget, and a failure mode.</p>
+<p><strong>Evaluation before shipping.</strong> Slice the test set by the conditions that matter: camera, site, time of day, demographic group, object size. Aggregate accuracy hides the slice that will page you at 3 a.m. Report calibration and a risk–coverage curve if the system can abstain.</p>
+<p><strong>Monitoring.</strong> Log input statistics (brightness, resolution, embedding norm), prediction distribution, confidence distribution, abstention rate, and human override rate. A shift in the input distribution often precedes a drop in accuracy by days. Set alerts on the distributions, not only on the labels — labels arrive late.</p>
+<p><strong>Drift and retraining.</strong> Define triggers: a statistically significant drop on a labelled audit set, a shift in the embedding distribution, or the appearance of a new class. Retraining is a project, not a button; version the data, the code, and the weights together.</p>
+<p><strong>Efficiency.</strong> Inference cost is dominated by resolution, batch size, and model width. Quantisation (PTQ then QAT), distillation, pruning, and smaller input sizes are the levers. Measure latency at p50 and p99 on the target hardware, not on your laptop.</p>
+<p><strong>Documentation.</strong> A model card with intended use, training data, evaluation slices, known failure modes, and licence constraints. This is increasingly a regulatory requirement, and it is also the fastest way to onboard the next engineer.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">The deployment gap</span></div><div class="box-body"><p>A model that is 95% accurate on a curated benchmark can be 70% accurate on a new camera with different white balance. The gap is not a model bug; it is a distribution bug. The fix is usually data (collect the new condition, label it, fine-tune) rather than architecture. Budget for it.</p></div></aside>
+<h2 id="26-9-the-checklist">26.9 The checklist</h2>
+<p>Before training:</p>
+<ul><li>[ ] The dataset has a provenance note, a licence, and a split protocol.</li><li>[ ] Duplicates and near-duplicates are removed across splits.</li><li>[ ] The label mapping is tested on a known example.</li><li>[ ] The input pipeline is deterministic for a fixed index.</li><li>[ ] A random-weight model scores near chance on the metric.</li><li>[ ] Eight examples can be overfit to near-zero loss.</li><li>[ ] The baseline is tuned on the same budget.</li></ul>
+<p>Before shipping:</p>
+<ul><li>[ ] Evaluation on held-out slices, not just the aggregate.</li><li>[ ] Calibration and selective-prediction behaviour measured.</li><li>[ ] Latency p50/p99 measured on target hardware.</li><li>[ ] Failure modes documented, with examples.</li><li>[ ] Monitoring and rollback plan in place.</li><li>[ ] Model card and licence audit complete.</li></ul>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> Take the CNN recipe and remove one component at a time (augmentation, label smoothing, cosine, weight decay). Which removal hurts most? Which is redundant?</p>
+<p><strong>★ 2.</strong> Your validation loss is lower than your training loss. List three explanations and the check that would distinguish them.</p>
+<p><strong>★★ 3.</strong> Design an ASHA search for learning rate and weight decay with a 24 GPU-hour budget. How many trials at each rung, and what do you report?</p>
+<p><strong>★★ 4.</strong> A model is 2 points better on the aggregate test set but 5 points worse on the smallest objects. Do you ship it? What additional experiment would you run?</p>
+<p><strong>★★★ 5.</strong> Write the ablation table for a paper that adds a new attention block and also doubles the training steps. What rows are mandatory, and what would falsify the claim?</p>
+<p><strong>★★★ 6.</strong> Design a monitoring system for a deployed detector that can detect a new camera model before accuracy drops. What signals would you use, and how would you set thresholds?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#26-1-choosing-the-optimizer">26.1 Choosing the optimizer</a><a class="toc-h2" href="#26-2-recipes">26.2 Recipes</a><a class="toc-h2" href="#26-3-choosing-a-backbone">26.3 Choosing a backbone</a><a class="toc-h2" href="#26-4-schedules-and-why-warmup-keeps-appearing">26.4 Schedules, and why warmup keeps appearing</a><a class="toc-h2" href="#26-5-debugging">26.5 Debugging</a><a class="toc-h2" href="#26-6-hyperparameter-search">26.6 Hyperparameter search</a><a class="toc-h2" href="#26-7-ablations-and-reporting">26.7 Ablations and reporting</a><a class="toc-h2" href="#26-8-deployment">26.8 Deployment</a><a class="toc-h2" href="#26-9-the-checklist">26.9 The checklist</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="detection/object-detection.html"><span class="pager-dir">← Previous</span><span class="pager-title">Detection: what counts as correct</span></a>
+        <a class="pager next" href="labs.html"><span class="pager-dir">Next →</span><span class="pager-title">The laboratory</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="syllabus.html">Syllabus</a>
+      <a href="foundations/what-is-vision.html">Foundations</a>
+      <a href="optimization/landscape.html">Optimization</a>
+      <a href="architectures/convolution.html">Architectures</a>
+      <a href="labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="glossary.html">Glossary</a>
+      <a href="sources.html">Source map</a>
+      <a href="history.html">History</a>
+      <a href="playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/js/optim.js?v=1795361184"></script>
+<script defer src="assets/js/widgets.js?v=1795361184"></script>
+<script defer src="assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="assets/js/transformers.js?v=1795361184"></script>
+<script defer src="assets/js/detection.js?v=1795361184"></script>
+<script defer src="assets/js/mlp.js?v=1795361184"></script>
+<script defer src="assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

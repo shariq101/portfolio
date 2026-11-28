@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness-Zero — a course on distilling agent harnesses into weights</title>
+<meta name="description" content="A fourteen-week undergraduate-to-research course on agent harnesses, harness optimization, supervised fine-tuning, and harness distillation, built around Harness-Zero (arXiv:2609.24974).">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="index">
+<div id="progress"></div>
+
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <p class="kicker">A 14-week course · foundations → the paper → the frontier</p>
+      <h1>The scaffolding was<br>never the <em>point.</em></h1>
+      <p class="dek">
+        An agent is a model plus a harness. The harness is where most of the performance
+        lives — and where it is lost the moment you deploy. This course is about the
+        attempt to move those gains <em>into the weights</em>, and about everything an
+        undergraduate needs to know to judge that attempt honestly.
+      </p>
+      <p class="small muted" style="max-width:60ch;margin-top:20px">
+        Built around <em>Harness-Zero: Harness Distillation via Agent-as-Harness</em>
+        (Ye, Lu, Dong, Su, Song — arXiv:2609.24974, September 2026), read paragraph by
+        paragraph, with every table reproduced and re-derived.
+      </p>
+      <div class="hero-stat">
+        <div><b>6</b><span>weeks of foundations</span></div>
+        <div><b>4</b><span>weeks inside the paper</span></div>
+        <div><b>4</b><span>weeks on what came after</span></div>
+        <div><b>28</b><span>behaviours to track</span></div>
+      </div>
+    </div>
+
+    <div class="hero-fig">
+      <svg viewBox="0 0 440 420" role="img" aria-label="Diagram: a student policy proposes a response; a harnessing agent with a private reference harness K passes or replaces it; the accepted response executes through the target harness h; only accepted responses enter the student's trajectory, and SFT moves the induced behaviour into weights.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#726e65"/>
+          </marker>
+          <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#f2a65a"/>
+          </marker>
+        </defs>
+
+        <text x="0" y="12" font-family="ui-monospace,Menlo,monospace" font-size="9" letter-spacing="1.4" fill="#726e65">THE LOOP AT TRAINING TIME</text>
+
+        <!-- student -->
+        <rect x="0" y="34" width="150" height="62" rx="4" fill="#161922" stroke="#323847"/>
+        <text x="14" y="56" font-family="ui-monospace,monospace" font-size="9" fill="#726e65" letter-spacing="1">STUDENT  πS</text>
+        <text x="14" y="75" font-family="-apple-system,Helvetica,sans-serif" font-size="11.5" fill="#ece8de">Qwen3.5-9B, frozen</text>
+        <text x="14" y="89" font-family="ui-monospace,monospace" font-size="8.5" fill="#a5a093">under h</text>
+
+        <!-- proposal -->
+        <line x1="150" y1="65" x2="194" y2="65" stroke="#726e65" stroke-width="1" marker-end="url(#ar)"/>
+        <text x="154" y="58" font-family="ui-monospace,monospace" font-size="8.5" fill="#a5a093">yₜ</text>
+
+        <!-- reviewer -->
+        <rect x="196" y="34" width="152" height="62" rx="4" fill="rgba(171,157,242,.08)" stroke="rgba(171,157,242,.5)"/>
+        <text x="210" y="56" font-family="ui-monospace,monospace" font-size="9" fill="#ab9df2" letter-spacing="1">HARNESSING AGENT</text>
+        <text x="210" y="75" font-family="-apple-system,Helvetica,sans-serif" font-size="11.5" fill="#ece8de">pass or replace</text>
+        <text x="210" y="89" font-family="ui-monospace,monospace" font-size="8.5" fill="#8f86c4">πH · private history</text>
+
+        <!-- accepted -->
+        <line x1="272" y1="96" x2="272" y2="146" stroke="#f2a65a" stroke-width="1.4" marker-end="url(#arA)"/>
+        <text x="280" y="124" font-family="ui-monospace,monospace" font-size="8.5" fill="#f2a65a">ỹₜ only</text>
+
+        <!-- harness -->
+        <rect x="196" y="148" width="152" height="54" rx="4" fill="#111319" stroke="#323847"/>
+        <text x="210" y="169" font-family="ui-monospace,monospace" font-size="9" fill="#726e65" letter-spacing="1">TARGET  h</text>
+        <text x="210" y="187" font-family="-apple-system,Helvetica,sans-serif" font-size="11.5" fill="#ece8de">one Bash tool</text>
+
+        <!-- env -->
+        <line x1="348" y1="175" x2="388" y2="175" stroke="#726e65" stroke-width="1" marker-end="url(#ar)"/>
+        <rect x="390" y="148" width="50" height="54" rx="4" fill="#111319" stroke="#323847"/>
+        <text x="402" y="170" font-family="ui-monospace,monospace" font-size="8.5" fill="#a5a093">ENV</text>
+        <text x="400" y="186" font-family="ui-monospace,monospace" font-size="8.5" fill="#726e65">sandbox</text>
+
+        <!-- K -->
+        <rect x="196" y="262" width="152" height="58" rx="4" fill="rgba(171,157,242,.05)" stroke="rgba(171,157,242,.3)" stroke-dasharray="3 3"/>
+        <text x="210" y="283" font-family="ui-monospace,monospace" font-size="9" fill="#ab9df2" letter-spacing="1">𝒦  reference harness</text>
+        <text x="210" y="299" font-family="ui-monospace,monospace" font-size="8.5" fill="#8f86c4">read-only /components</text>
+        <text x="210" y="312" font-family="ui-monospace,monospace" font-size="8" fill="#6f6b62">8 / 6 / 13 components</text>
+        <path d="M348 62 H368 V291 H350" stroke="rgba(171,157,242,.45)" stroke-width="1" fill="none" stroke-dasharray="3 3" marker-end="url(#ar)"/>
+
+        <!-- observation back -->
+        <path d="M415 202 V330 H40 V96" stroke="#6fd7c9" stroke-width="1" fill="none" marker-end="url(#ar)"/>
+        <text x="150" y="344" font-family="ui-monospace,monospace" font-size="8.5" fill="#6fd7c9">observation ⊕ context  cₜ₊₁</text>
+
+        <!-- rejected -->
+        <path d="M196 80 H176 V104" stroke="#e2786d" stroke-width="1" stroke-dasharray="2 3" fill="none"/>
+        <text x="96" y="120" font-family="ui-monospace,monospace" font-size="7.5" fill="#e2786d">rejected yₜ + review: private</text>
+
+        <!-- sft -->
+        <line x1="200" y1="330" x2="200" y2="374" stroke="#f2a65a" stroke-width="1" marker-end="url(#arA)"/>
+        <rect x="0" y="374" width="348" height="38" rx="4" fill="rgba(242,166,90,.07)" stroke="rgba(242,166,90,.4)"/>
+        <text x="14" y="398" font-family="ui-monospace,monospace" font-size="9" fill="#f2a65a" letter-spacing=".8">SFT ON REVIEWED TRAJECTORIES → BEHAVIOUR IN θ</text>
+      </svg>
+      <p class="figcap">The whole idea in one figure. Guidance lives outside the model at
+      training time, inside the model at deployment. The student never sees the review.</p>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+
+    <h2 id="headline">The result the course has to explain</h2>
+    <p class="lede">
+      A 9-billion-parameter model, running under a harness with exactly one tool, beats
+      itself running under a harness that took three rounds of automated evolution to build.
+      And it does so after the evolved harness has been thrown away.
+    </p>
+
+    <div class="stat-row">
+      <div class="stat"><b><span data-count="23.3">23.3</span>%</b><span>base model · minimal harness</span></div>
+      <div class="stat"><b><span data-count="41.7">41.7</span>%</b><span>base model · evolved harness attached</span></div>
+      <div class="stat"><b><span data-count="44.3" style="color:var(--amber)">44.3</span>%</b><span>distilled model · minimal harness only</span></div>
+    </div>
+    <p class="small dimmer" style="margin-top:-14px">
+      Macro-average over SpreadsheetBench Verified, AppWorld and USPTO Retrosynthesis.
+      Table 2 of the paper. The third number is the one that should make you suspicious,
+      curious, or both — the course is about earning the right to trust it.
+    </p>
+
+    <h2 id="why">Why this paper rewards slow reading</h2>
+    <p>
+      Most agent papers add something: a new tool, a new prompt scaffold, a new routing
+      layer. This one subtracts. It argues that the scaffolding you spent months evolving
+      is a <em>teaching aid</em>, not a permanent organ, and that its lessons can be
+      compiled into a 9B model's weights.
+    </p>
+    <p>
+      That claim is easy to state and very hard to test. Two harnesses with different
+      action spaces produce trajectories that cannot be mixed. A teacher's demonstrations
+      teach style, not procedure. An oracle answer can lift collection success to 98.6%
+      and still leave the distilled student at 15%. Almost every number in the paper is
+      a negative result about a plausible alternative, which is what makes it worth a
+      semester rather than an afternoon.
+    </p>
+
+    <div class="callout gold">
+      <span class="lbl">The claim, in one sentence</span>
+      <p>A domain-optimised harness can be used as <em>training-time guidance</em> — reviewed,
+      corrected, and executed through a minimal target harness — so that the behaviour it
+      induces survives in the weights after the harness is removed.</p>
+    </div>
+
+    <h2 id="structure">Four parts, one argument</h2>
+    <div class="grid2">
+      <a class="card" href="w01-agent-loop.html">
+        <span class="tag">Part I · Weeks 1–6</span>
+        <h3>Building blocks, with the corners left sharp</h3>
+        <p>The agent loop as a policy under a harness. Action spaces. Context, memory and
+        skills. Automated harness optimisation. SFT mechanics — loss masking, LoRA, data
+        filtering. Distillation and privileged guidance.</p>
+        <p class="dimmer">Each week ends with a knife-edge panel: where the method is strong,
+        where it quietly fails, and the specific repair.</p>
+      </a>
+      <a class="card" href="paper-framing.html">
+        <span class="tag">Part II · Weeks 7–10</span>
+        <h3>The paper, paragraph by paragraph</h3>
+        <p>Every paragraph of the abstract, introduction, method and results, with a gloss
+        that says what work the paragraph is doing and what it is <em>not</em> claiming.
+        All four tables reproduced, with the arithmetic checked in public.</p>
+        <p class="dimmer">You will be asked to find the sentence where the strongest claim
+        is actually made, and the sentence that limits it.</p>
+      </a>
+      <a class="card" href="w11-lineage.html">
+        <span class="tag">Part III · Weeks 11–14</span>
+        <h3>What the field did next</h3>
+        <p>The lineage from code-as-harness to harness foundries and co-evolution; the
+        papers this one is arguing with; the shortcomings nobody has fixed; and how to
+        apply the recipe to a model that did not exist when the paper was written.</p>
+        <p class="dimmer">Ends with a capstone: your own distillation pipeline, defended
+        against a reviewer who has read the appendices.</p>
+      </a>
+      <a class="card" href="demo.html">
+        <span class="tag">Toolkit</span>
+        <h3>Instruments, not illustrations</h3>
+        <p>A rollout replayer that shows each pass and replace decision, a signal
+        comparator for the seven ablation conditions, a recovery atlas over all 28
+        behaviours, and a capability-frontier explorer.</p>
+        <p class="dimmer">Every number in every instrument is read from the paper's tables.</p>
+      </a>
+    </div>
+
+    <h2 id="how">How to take this course</h2>
+    <p>
+      Each week has four parts, in this order: <strong>read</strong> (the listed sections,
+      before the lecture), <strong>work the example</strong> (a small calculation or trace
+      you do by hand), <strong>argue</strong> (ponder questions — you submit written answers),
+      and <strong>build</strong> (a lab that produces a number). The coding problem set each
+      week is deliberately one week ahead of the lecture that answers it. That lag is the
+      pedagogy: you are meant to get it slightly wrong first.
+    </p>
+    <div class="grid3">
+      <div class="card"><span class="tag">Prerequisite</span><h3>Just enough</h3>
+        <p>Linear algebra, probability, Python, and one course that touched neural networks.
+        We rebuild attention, tokenisation and SFT from scratch in Week 5 — no prior
+        transformer course assumed.</p></div>
+      <div class="card"><span class="tag">Weekly load</span><h3>≈ 9 hours</h3>
+        <p>3h lecture, 2h reading, 2h lab, 2h problem set. Labs run on CPU for the first
+        six weeks; the capstone assumes one rented GPU-hour, not a cluster.</p></div>
+      <div class="card"><span class="tag">Assessment</span><h3>Numbers you defend</h3>
+        <p>Six labs (30%), four paper annotations (20%), problem sets (15%), a
+        replication proposal (15%), capstone (20%). No exam. Everything is marked on
+        whether the claim matches the evidence.</p></div>
+    </div>
+
+    <h2 id="reading">Start here</h2>
+    <ul class="reading">
+      <li><span class="rk">00</span><span class="rt"><b><a href="syllabus.html">The syllabus</a></b>
+        Fourteen weeks, readings, deliverables, and the marking rubric.<span>10 min</span></span></li>
+      <li><span class="rk">01</span><span class="rt"><b><a href="w01-agent-loop.html">Week 1 — Agents, policies, harnesses</a></b>
+        What exactly is the thing we are trying to distil?<span>lecture + lab</span></span></li>
+      <li><span class="rk">02</span><span class="rt"><b><a href="demo.html">The interactive lab</a></b>
+        Replay a reviewed rollout, compare the seven supervision signals, browse the recovery atlas.<span>explore</span></span></li>
+      <li><span class="rk">03</span><span class="rt"><b><a href="references.html">References</a></b>
+        The paper, its 30-odd neighbours, and what to read in which order.<span>map</span></span></li>
+    </ul>
+
+    <div class="callout warn" style="margin-top:40px">
+      <span class="lbl">A note on numbers</span>
+      <p>Every experimental figure on this site is transcribed from arXiv:2609.24974v1 and
+      the arithmetic is shown. Where a number is a teaching illustration rather than a
+      reported result, it is labelled <em>illustrative</em>. The interactive instruments
+      replay the paper's aggregate statistics; they do not contain the authors' raw
+      trajectories, which are not public.</p>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+</body>
+</html>

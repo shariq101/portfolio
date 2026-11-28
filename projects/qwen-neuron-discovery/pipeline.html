@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline and gates — Neuron Function Atlas</title>
+<meta name="description" content="The ten-stage cascade: what enters each stage, what it must produce, and the gate that can stop the run.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="pipeline">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 23 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">pilot · 0.5B</span>
+      <p>Target <code>Qwen/Qwen2.5-3B</code>. Instruct weights only for refusal rows and model diffing.</p>
+      <p>One T4. One seed. Degrees of freedom frozen before stage 1.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">01 · pipeline</p>
+      <h1>Ten stages, each with a gate that can stop the run.</h1>
+      <p class="lede">The cascade is a triage: every stage consumes the previous stage's filter, so compute is spent on neurons that already have evidence. The gates are the part worth arguing about.</p>
+
+      <h2>The cascade at a glance</h2>
+      <p>Figures are the planned target populations for the 3B run, not results. The last three rows are outputs, not budgets: the number that survives verification is what the programme is trying to measure.</p>
+      <div class="funnel">
+        <div class="step"><span class="n">396,288</span><span class="lab">neurons carded in S1 — every unit, no sampling</span><span class="note">target · all</span></div>
+        <div class="step" style="margin-left:4%"><span class="n">~5,000</span><span class="lab">survive triage: high attribution, high domain contrast, or method disagreement</span><span class="note">target · 1.3%</span></div>
+        <div class="step" style="margin-left:10%"><span class="n">2,000</span><span class="lab">get an agentic description with a revision budget</span><span class="note">target · 0.5%</span></div>
+        <div class="step" style="margin-left:16%"><span class="n">2,000</span><span class="lab">enter the clamp dose–response and are graded</span><span class="note">target · all described</span></div>
+        <div class="step" style="margin-left:22%"><span class="n">?</span><span class="lab">pass the verified bar — the number the programme exists to report</span><span class="note">output</span></div>
+        <div class="step" style="margin-left:28%"><span class="n">5</span><span class="lab">carry a utility demonstration: steer, unlearn, prune</span><span class="note">output</span></div>
+      </div>
+
+      <div class="note-box ember">
+        <div class="h">The rule that makes the funnel honest</div>
+        <p>The remaining 391,000 neurons are not discarded silently. They get the cheap card, a domain row and a one-shot description where one is affordable, and they stay in the atlas marked <em>unverified</em>. A triage is a statement about compute, not a claim that the rest do nothing.</p>
+      </div>
+
+      <h2>Stage by stage</h2>
+
+      <section>
+        <h3>S0 · Frame — is the instrument fixed?</h3>
+        <p><strong>In.</strong> Checkpoint, corpus sources, compute budget. <strong>Out.</strong> Pinned DOF table, corpus hash, calibration quantiles, a known-circuit smoke test. <strong>Gate.</strong> The GPT-2 harness must recover a published circuit: patch identity under 1e-3, layer-wipe KL over 1e-3, and the expected induction effect. If it does not, the battery numbers are not evidence and are not reported.</p>
+        <p class="small"><a href="experiments.html#E0.1">E0.1</a> · <a href="experiments.html#E0.2">E0.2</a> · <a href="experiments.html#E0.3">E0.3</a> · <a href="experiments.html#E0.4">E0.4</a> · <a href="experiments.html#E0.5">E0.5</a> — the last one is the blocker.</p>
+      </section>
+
+      <section>
+        <h3>S1 · Cards — what makes it fire?</h3>
+        <p><strong>In.</strong> A 3M-token stream, 32 × 512 batches. <strong>Out.</strong> One record per neuron: statistics, signed histogram, top-20 plus quantile bands and negative tail, per-domain firing density, position profile, logit lens, input side, downstream links, and a co-activation team assignment.</p>
+        <p><strong>Gate.</strong> 99% of neurons have at least five de-duplicated examples. Sparse neurons stay sparse and are labelled so; nothing is padded. A card with fewer than five unique 8-gram windows is marked thin and cannot feed the explainer without review.</p>
+        <p class="small"><a href="experiments.html#E1.1">E1.1</a> · <a href="experiments.html#E1.2">E1.2</a> · <a href="experiments.html#E1.3">E1.3</a> · <a href="experiments.html#E1.4">E1.4</a> · <a href="experiments.html#E1.5">E1.5</a></p>
+      </section>
+
+      <section>
+        <h3>S2 · Selectivity — and does it survive a new carrier?</h3>
+        <p><strong>In.</strong> Twenty probe sets of 2,000 examples, plus the token-level sample. <strong>Out.</strong> A 396k × 20 AUC matrix, BH-significant associations, held-out replication at a lower bar, MI with finite-sample bias correction, out-of-domain transfer, PII and circular-feature probes.</p>
+        <p><strong>Gate.</strong> The label-permutation null must be at most 0.55 and the replication ratio above 1. A label that loses more than 0.15 AUC out of domain is called corpus-specific and cannot be used in a general description.</p>
+        <p class="small"><a href="experiments.html#E2.1">E2.1</a> · <a href="experiments.html#E2.2">E2.2</a> · <a href="experiments.html#E2.3">E2.3</a> · <a href="experiments.html#E2.4">E2.4</a> · <a href="experiments.html#E2.5">E2.5</a> · <a href="experiments.html#E2.6">E2.6</a> · <a href="experiments.html#E2.7">E2.7</a></p>
+      </section>
+
+      <section>
+        <h3>S3 · Attribution — how much does behaviour change?</h3>
+        <p><strong>In.</strong> A battery with explicit n and a clean-run filter; a gradient pass that fixes the patch position per task. <strong>Out.</strong> Per-task attribution with a permuted-activation noise floor, a 200-neuron shortlist, confirmatory patching on 150, group ablations on 30, task fingerprints, a key→value check and a head control.</p>
+        <p><strong>Gate.</strong> ρ ≥ 0.5 between attribution and exact patching on the shortlist, and exact patching at least 3× a size-matched random control. If either fails, the shortlist is not evidence and every downstream task claim is capped at <em>weak</em>.</p>
+        <p class="small"><a href="experiments.html#E3.1">E3.1</a> · <a href="experiments.html#E3.2">E3.2</a> · <a href="experiments.html#E3.3">E3.3</a> · <a href="experiments.html#E3.4">E3.4</a> · <a href="experiments.html#E3.5">E3.5</a> · <a href="experiments.html#E3.6">E3.6</a> · <a href="experiments.html#E3.7">E3.7</a> · <a href="experiments.html#E3.8">E3.8</a></p>
+      </section>
+
+      <section>
+        <h3>S4 · Dictionary — can a neuron be split into parts the model uses?</h3>
+        <p><strong>In.</strong> Transcoders on layers 4, 12, 20 and 28; width 32k; TopK 32. <strong>Out.</strong> A feature suite, reconstruction gates, an absorption estimate, and feature↔neuron links by decoder cosine and activation correlation.</p>
+        <p><strong>Gate.</strong> FVE ≥ 85%, L0 in 20–40, dead features under 5%, and spliced KL at most 10% of the whole-MLP ablation effect. A layer that reconstructs beautifully but changes the model's distribution when spliced has failed, whatever its FVE.</p>
+        <div class="note-box">
+          <div class="h">Reconciled with the one T4</div>
+          <p>The plan named four depths at 50–100M tokens each. That does not fit the schedule. The register fixes the choice at stage 0: <strong>two layers at 50M tokens</strong> or <strong>four at 25M</strong>. The token budget is reduced before the width, because a thin token budget is how a dictionary becomes pretty and untrustworthy.</p>
+        </div>
+        <p class="small"><a href="experiments.html#E4.1">E4.1</a> · <a href="experiments.html#E4.2">E4.2</a> · <a href="experiments.html#E4.3">E4.3</a> · <a href="experiments.html#E4.4">E4.4</a> · <a href="experiments.html#E4.5">E4.5</a></p>
+      </section>
+
+      <section>
+        <h3>S5 · Description — can another family write a checkable claim?</h3>
+        <p><strong>In.</strong> The card, with per-token activations, histogram, domain profile, lens extremes, fingerprint row and top features. <strong>Out.</strong> A description with a required predicted direction, a simulation ρ on unseen sequences, a detection AUC against matched negatives, a fuzzing accuracy, and weighted sub-functions.</p>
+        <p><strong>Gate.</strong> The explainer must beat the random, shuffled-neuron, top-3-only and lexical baselines on the same prompts. The simulator never sees the examples the description was written from; negatives are matched on token frequency, length and case, or the score is partly a language-model prior.</p>
+        <p class="small"><a href="experiments.html#E5.1">E5.1</a> · <a href="experiments.html#E5.2">E5.2</a> · <a href="experiments.html#E5.3">E5.3</a> · <a href="experiments.html#E5.4">E5.4</a> · <a href="experiments.html#E5.5">E5.5</a></p>
+      </section>
+
+      <section>
+        <h3>S6 · Verification — does the prediction survive a dose?</h3>
+        <p><strong>In.</strong> Twenty generated positives, twenty matched negatives, four clamp doses (p90, p99, p99.9, 1.5× p99.9), three ablation modes. <strong>Out.</strong> A dose–response curve, a sign test, a numeric grade, a per-layer grade distribution and a blind audit sample.</p>
+        <p><strong>Gate.</strong> A description is <em>verified</em> only if detection AUC ≥ 0.85, simulation ρ ≥ 0.5, and the causal sign is confirmed on at least two independent tests with a paired bootstrap CI excluding zero. One dose is not a test; a sweep is.</p>
+        <p class="small"><a href="experiments.html#E6.1">E6.1</a> · <a href="experiments.html#E6.2">E6.2</a> · <a href="experiments.html#E6.3">E6.3</a></p>
+      </section>
+
+      <section>
+        <h3>S7 · Diffing — what did fine-tuning add?</h3>
+        <p><strong>In.</strong> Base and Instruct weights, the same corpus and hooks. <strong>Out.</strong> A per-neuron activation-difference map with a permutation null, a base↔instruct crosscoder at two depths, and refusal-specific rows that exist only for the instruct model.</p>
+        <p><strong>Gate.</strong> A diff neuron must be stable across corpus halves, survive the null, and not be explainable by a layer-norm gain change alone. A “repurposed” feature must change its top examples, not only its norm.</p>
+        <p class="small"><a href="experiments.html#E7.1">E7.1</a> · <a href="experiments.html#E7.2">E7.2</a></p>
+      </section>
+
+      <section>
+        <h3>S8 · Utility — is it function or correlation?</h3>
+        <p><strong>In.</strong> Verified cards and the dictionary. <strong>Out.</strong> One steering demonstration, one minimal-side-effect unlearning of a fact, one 30% prune at under 2% loss delta — each against a norm-matched random control.</p>
+        <p><strong>Gate.</strong> No utility claim without the matched control and a CI excluding zero. The pruning claim in particular requires the card-ranked arm to beat random pruning at the same rate.</p>
+        <p class="small"><a href="experiments.html#E8.1">E8.1</a> · <a href="experiments.html#E8.2">E8.2</a> · <a href="experiments.html#E8.3">E8.3</a></p>
+      </section>
+
+      <section>
+        <h3>S9 · Release — can it be regenerated?</h3>
+        <p><strong>In.</strong> Every artifact. <strong>Out.</strong> The atlas, the cards, the dictionary with its gates and absorption estimate, the protocol, and an append-only ledger. <strong>Gate.</strong> Every headline number carries a run id, commit, corpus hash, DOF snapshot, n and CI method. A number without provenance is not published.</p>
+        <p class="small"><a href="experiments.html#E9.1">E9.1</a> · <a href="experiments.html#E9.2">E9.2</a></p>
+      </section>
+
+      <h2>Compute budget, one T4</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>stage</th><th>work</th><th class="num">T4 hours</th><th>dominant cost</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">S0</td><td>Corpus, 2M-token calibration, GPT-2 smoke test</td><td class="num">4–6</td><td>calibration pass + known-circuit proof</td></tr>
+            <tr><td class="mono">S1</td><td>3M tokens, all 36 layers, hooks and top-k</td><td class="num">4–6</td><td>1.8e16 FLOPs forward</td></tr>
+            <tr><td class="mono">S2</td><td>40k probe prompts + token MI</td><td class="num">2–3</td><td>forward-only AUC matrix</td></tr>
+            <tr><td class="mono">S3</td><td>3.6k pairs, attribution, 150×8 patching, groups, heads</td><td class="num">12–16</td><td>backward passes and patching</td></tr>
+            <tr><td class="mono">S4</td><td>Two transcoders at 32k width, 50M tokens</td><td class="num">72–96</td><td>training; the schedule's centre of gravity</td></tr>
+            <tr><td class="mono">S5</td><td>Descriptions and revision traces</td><td class="num">0</td><td>hosted API, not GPU</td></tr>
+            <tr><td class="mono">S6</td><td>2,000 × 40 prompts × 4 doses × 3 modes</td><td class="num">8–12</td><td>short forwards, batched by dose</td></tr>
+            <tr><td class="mono">S7</td><td>One extra card pass + two crosscoders</td><td class="num">20–28</td><td>paired activations</td></tr>
+            <tr><td class="mono">S8</td><td>Steering, unlearning, pruning evaluation</td><td class="num">10–14</td><td>evaluation passes</td></tr>
+            <tr class="total"><td class="mono">total</td><td>Five weeks at roughly 30–35 GPU-hours per week</td><td class="num">132–181</td><td>leave headroom for re-runs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">These are planning figures derived from the measured pilot throughput, not a benchmark. The schedule page states which stage gets cut first if the budget overruns.</p>
+
+      <footer class="pfoot">
+        <span>Neuron Function Atlas · protocol v2</span>
+        <span><a href="experiments.html">The 45 experiments behind these stages →</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

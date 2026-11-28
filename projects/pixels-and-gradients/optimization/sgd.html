@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stochastic gradient descent · Pixels & Gradients</title>
+<meta name="description" content="The mini-batch algorithm, unbiased gradients, noise and batch size, learning-rate selection, and the production training loop.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="sgd" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link active" href="../optimization/sgd.html" aria-current="page"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Optimization · chapter five</div><h1>Stochastic gradient descent</h1><p class="standfirst">The mini-batch algorithm, unbiased gradients, noise and batch size, learning-rate selection, and the production training loop.</p><div class="chips"><span class="chip part">Part II · Optimization</span><span class="chip">7 min read</span><span class="chip accent">1 interactive</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>Stochastic gradient descent is the algorithm that made deep learning practical. It is also the algorithm everyone thinks they understand and few can state precisely. The idea is simple: instead of computing the gradient of the loss over the entire dataset, compute it over a mini-batch, and use that estimate to take a step. The consequences — noise, batch-size laws, generalisation effects — are not simple at all.</p>
+<p>This chapter separates the algorithm from its folklore. We will derive what the mini-batch gradient estimates, quantify how wrong it is, and then use that to choose batch size and learning rate deliberately rather than by copying a recipe.</p>
+<h2 id="5-1-the-algorithm">5.1 The algorithm</h2>
+<p>The lecture states it as a nested loop. Here it is with the shapes made explicit.</p>
+<div class="eq">$$
+\begin{aligned}
+&amp;\text{initialise } \theta_0 \\
+&amp;\text{for epoch } e = 0, \dots, E-1: \\
+&amp;\quad \text{shuffle } D_{\text{train}} \\
+&amp;\quad \text{for } u = 0, \dots, U-1: \\
+&amp;\qquad X^{(u)} = \{x_{Bu}, \dots, x_{Bu+B-1}\} \\
+&amp;\qquad \hat Y^{(u)} = f(X^{(u)}; \theta_{eU+u}) \\
+&amp;\qquad L^{(u)} = \frac{1}{B}\sum_{i \in \text{batch}} \ell(\hat y_i, y_i) \\
+&amp;\qquad g^{(u)} = \nabla_\theta L^{(u)} \\
+&amp;\qquad \theta_{eU+u+1} = \theta_{eU+u} - \eta\, g^{(u)}
+\end{aligned}
+$$</div>
+<p>$B=1$ recovers online SGD; $B=N$ recovers batch gradient descent. Every modern training loop is this, plus bookkeeping.</p>
+<p>The step count matters. With $N$ examples, batch size $B$, and drop-last, one epoch is $\lfloor N/B \rfloor$ steps. A 200-epoch CIFAR run at $B=128$ is $200 \times 391 = 78{,}200$ updates. A paper that reports "trained for 100k steps" and one that reports "trained for 200 epochs" are not comparable unless you know $N$ and $B$. When reproducing, convert everything to steps.</p>
+<h2 id="5-2-the-gradient-is-unbiased-the-noise-is-not-free">5.2 The gradient is unbiased; the noise is not free</h2>
+<p>Let $g_i = \nabla_\theta \ell(f_\theta(x_i), y_i)$ be the gradient on one example. The mini-batch gradient is</p>
+<div class="eq">$$
+g_B = \frac{1}{B}\sum_{i \in \mathcal{B}} g_i.
+$$</div>
+<p>If the batch is sampled uniformly, $\mathbb{E}[g_B] = \nabla L(\theta)$: the estimate is unbiased. Its covariance is</p>
+<div class="eq">$$
+\mathrm{Cov}(g_B) = \frac{1}{B}\,\mathrm{Cov}(g_i),
+$$</div>
+<p>so each component's standard deviation shrinks as $1/\sqrt{B}$. Quadrupling the batch halves the noise; the compute quadruples. This is the first place where a "free lunch" is visibly absent.</p>
+<p>Unbiasedness is about the mean, not the trajectory. The optimizer follows a noisy path, and the noise interacts with curvature: in a steep direction, a noisy gradient can push the parameters across the valley; in a flat direction, it can push them out of a plateau. Noise is not merely an approximation error. It is part of the algorithm's dynamics.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Noise has a regularising effect</span></div><div class="box-body"><p>Smith et al. (2020) show that the generalisation benefit of small batches is tied to gradient noise: for a fixed learning rate, smaller batches inject more noise, and that noise can act like a regulariser. This does not mean "always use small batches" — it means the batch size and learning rate are coupled to generalisation, not just to throughput. If you change one, re-tune the other.</p></div></aside>
+<h2 id="5-3-batch-size-learning-rate-and-the-scaling-laws">5.3 Batch size, learning rate, and the scaling laws</h2>
+<p>A larger batch gives a better gradient estimate. What should happen to the learning rate?</p>
+<p><strong>Linear scaling.</strong> If the gradient noise falls as $1/B$, the parameter update can grow proportionally while keeping the same signal-to-noise ratio. The heuristic is</p>
+<div class="eq">$$
+\eta = \eta_{\text{base}} \cdot \frac{B}{B_{\text{base}}},
+$$</div>
+<p>with warmup for the first few epochs. Goyal et al. (2017) used this to train ResNet-50 on ImageNet with batch 8,192 and a correspondingly larger learning rate. The rule is a heuristic, not a theorem; it holds in the regime where the gradient is roughly constant over the steps in question.</p>
+<p><strong>Square-root scaling.</strong> An alternative motivated by Adam's update normalisation is $\eta \propto \sqrt{B}$. It is more conservative and often used for adaptive methods.</p>
+<p><strong>Critical batch size.</strong> There is a point beyond which more batch buys little. A useful quantity is the <strong>gradient noise scale</strong></p>
+<div class="eq">$$
+B_{\text{simple}} \approx \frac{\mathrm{tr}(\Sigma)}{|g|^2},
+$$</div>
+<p>where $\Sigma$ is the per-example gradient covariance and $g$ the full gradient. For $B \ll B_{\text{simple}}$, noise dominates and increasing $B$ helps almost linearly. For $B \gg B_{\text{simple}}$, the gradient is already accurate and the extra examples are wasted. The critical batch size grows during training as the gradient shrinks, which is why very large batches are easier early and harder late.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">Warmup is not optional at large batch</span></div><div class="box-body"><p>With a large batch and a large learning rate, the first steps are taken before the network has any useful features. The gradient is large and poorly conditioned; the update can destroy the initialisation. Linear warmup over the first 1–5% of steps is the standard fix. It is also why "we used the same learning rate as the small-batch baseline" is a red flag in a large-batch paper.</p></div></aside>
+<h2 id="5-4-choosing-a-learning-rate">5.4 Choosing a learning rate</h2>
+<p>The learning rate is the single most consequential hyperparameter. Three methods, in increasing order of rigour:</p>
+<p><strong>Grid or random search.</strong> Sample $\log \eta$ uniformly over a range such as $[10^{-5}, 10^{-1}]$. Random search beats a grid when only a few hyperparameters matter, because it explores more distinct values per axis.</p>
+<p><strong>The range test.</strong> Increase $\eta$ exponentially over a few hundred steps, from very small to very large, and plot the loss. The loss decreases, reaches a minimum, then diverges. A good choice is one to two orders of magnitude below the minimum, or at the point of steepest descent. This is a diagnostic, not a guarantee: the loss landscape changes as training proceeds.</p>
+<p><strong>Schedule-aware tuning.</strong> If you use cosine decay, tune the peak; the final learning rate is usually near zero. If you use a constant rate, tune the constant. Do not tune the peak with a constant schedule and then switch to cosine without re-checking.</p>
+<figure class="widget" data-widget="landscape" data-config="{&quot;title&quot;: &quot;Noise, batch size, and the path SGD takes&quot;, &quot;hint&quot;: &quot;raise the noise · then raise the batch&quot;, &quot;objective&quot;: &quot;canyon&quot;, &quot;condition&quot;: true, &quot;optimizers&quot;: [&quot;sgd&quot;], &quot;lr&quot;: 0.006, &quot;start&quot;: [2, 9], &quot;noiseCtrl&quot;: true, &quot;batchCtrl&quot;: true, &quot;momentumCtrl&quot;: false, &quot;steps&quot;: 700, &quot;draggable&quot;: true}"><div class="widget-loading">loading instrument…</div></figure>
+<p>At high noise the path wanders; increasing the batch by 4× halves the wander, but does not change the underlying canyon. This is the distinction between <strong>variance</strong> (which a batch can fix) and <strong>bias/conditioning</strong> (which it cannot). A better gradient estimate does not make an ill-conditioned problem well-conditioned; it only makes the estimate less noisy.</p>
+<h2 id="5-5-sgd-in-a-non-convex-world">5.5 SGD in a non-convex world</h2>
+<p>Three effects are worth knowing.</p>
+<p><strong>Saddles and plateaus.</strong> Noise pushes the parameters off exact saddles. In a plateau, the gradient is small and the steps are small; a larger learning rate or momentum is needed to cross it. This is one reason a schedule that decays too early can stall.</p>
+<p><strong>Implicit bias.</strong> Among the many minima that fit the data, SGD tends to find particular ones. For linear models, it converges to the minimum-norm solution; for deep networks, the bias is less understood but clearly depends on the parameterisation and the noise. This is a feature, not a bug: the implicit preference is part of why overparameterised networks generalise.</p>
+<p><strong>Generalisation gap.</strong> Very large batches can generalise slightly worse than small ones at the same number of epochs, even when matched for accuracy. The effect is real but often small, and it can be reduced with longer training, more data, or a different optimizer. It is not a reason to avoid large batches; it is a reason to validate.</p>
+<h2 id="5-6-the-production-loop">5.6 The production loop</h2>
+<p>The canonical PyTorch loop, with the details that matter:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>model.train()
+for epoch in range(epochs):
+    for x, y in train_loader:
+        x = x.to(device, non_blocking=True)
+        y = y.to(device, non_blocking=True)
+
+        optimizer.zero_grad(set_to_none=True)   # clears .grad
+        logits = model(x)                        # forward
+        loss = criterion(logits, y)              # scalar
+        loss.backward()                          # accumulates gradients
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        optimizer.step()                         # update
+
+        if scheduler_is_per_step:
+            scheduler.step()
+
+    model.eval()
+    with torch.no_grad():
+        validate(model, val_loader)
+    model.train()
+    if scheduler_is_per_epoch:
+        scheduler.step()</code></pre></div>
+<p>Five bugs account for most silent failures:</p>
+<ol><li><strong>Forgetting `zero_grad`.</strong> Gradients accumulate across iterations; the effective learning rate grows without bound.</li><li><strong>Stepping the scheduler at the wrong frequency.</strong> A per-step scheduler stepped per epoch finishes at the wrong learning rate, or vice versa.</li><li><strong>Leaving the model in train mode during validation.</strong> Batch-norm statistics and dropout are wrong; the validation number is meaningless.</li><li><strong>Computing the loss with the wrong reduction.</strong> `reduction='sum'` instead of `'mean'` scales the gradient by the batch size.</li><li><strong>Calling `loss.item()` inside the graph.</strong> It detaches, which is fine for logging but fatal if you use it in a computation.</li></ol>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Gradient accumulation is a batch-size illusion</span></div><div class="box-body"><p>If memory limits you to $B=32$ but you want the optimisation behaviour of $B=128$, accumulate gradients over four micro-batches before stepping. The gradient is mathematically identical (up to batch-norm statistics) and the memory is that of 32. The catch: batch-norm layers see 32 examples, not 128, so the normalisation differs. For transformers and layer-norm models, accumulation is exact; for CNNs with batch norm, it is an approximation.</p></div></aside>
+<h2 id="5-7-does-sgd-still-matter">5.7 Does SGD still matter?</h2>
+<p>Adam-family optimizers dominate transformers, diffusion models and most new architectures. SGD with momentum still dominates many convolutional vision recipes, especially when training from scratch on moderate datasets. The reasons are partly empirical (a well-tuned SGD generalises well on ImageNet-scale classification) and partly economic (SGD uses less memory, which allows larger batches or models).</p>
+<p>The honest position: on a new problem, start with AdamW because it is robust to scale and needs less tuning; try SGD with momentum when you have a mature recipe, a convolutional architecture, and a budget for tuning. The difference is usually a point or two, not an order of magnitude — and a badly tuned AdamW is worse than a well-tuned SGD.</p>
+<h2 id="5-8-the-frontier">5.8 The frontier</h2>
+<p><strong>Distributed SGD.</strong> Data-parallel training computes gradients on many workers and averages them. The effective batch is the sum; communication is the bottleneck. Gradient compression, asynchronous updates, and local SGD trade bandwidth for convergence.</p>
+<p><strong>Large-batch training.</strong> The linear scaling rule, LARS/LAMB, and critical-batch-size theory are attempts to make huge batches as sample-efficient as small ones. The open question is how far the analogy to small-batch training extends.</p>
+<p><strong>Learning-rate transfer.</strong> Can a learning rate tuned on a small model predict the best rate for a large one? μP (Tensor Programs V) gives a parameterisation under which the optimal learning rate is roughly constant across width; it has become a practical tool for scaling. The theory is partial, and the empirical wins are real.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> A dataset has 50,000 examples; batch size 64. How many steps per epoch? How many steps for 30 epochs?</p>
+<p><strong>★ 2.</strong> Show that $\mathbb{E}[g_B] = \nabla L$ for uniform sampling without replacement. Where does the proof use uniformity?</p>
+<p><strong>★★ 3.</strong> You double the batch size and the learning rate. What happens to the update variance per step? To the number of steps per epoch? To the total compute per epoch?</p>
+<p><strong>★★ 4.</strong> Implement SGD for linear regression on a synthetic dataset with noise. Plot the loss for $B=1, 16, 256$ at the same learning rate. Explain the difference in the first 100 steps.</p>
+<p><strong>★★★ 5.</strong> Derive the critical batch size for a quadratic loss with gradient noise covariance $\sigma^2 I$ and Hessian $H$. How does it depend on the current gradient norm?</p>
+<p><strong>★★★ 6.</strong> Design an experiment to test whether the generalisation gap at batch 4,096 is due to the batch size or to the reduced number of optimisation steps. What would you hold constant?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#5-1-the-algorithm">5.1 The algorithm</a><a class="toc-h2" href="#5-2-the-gradient-is-unbiased-the-noise-is-not-free">5.2 The gradient is unbiased; the noise is not free</a><a class="toc-h2" href="#5-3-batch-size-learning-rate-and-the-scaling-laws">5.3 Batch size, learning rate, and the scaling laws</a><a class="toc-h2" href="#5-4-choosing-a-learning-rate">5.4 Choosing a learning rate</a><a class="toc-h2" href="#5-5-sgd-in-a-non-convex-world">5.5 SGD in a non-convex world</a><a class="toc-h2" href="#5-6-the-production-loop">5.6 The production loop</a><a class="toc-h2" href="#5-7-does-sgd-still-matter">5.7 Does SGD still matter?</a><a class="toc-h2" href="#5-8-the-frontier">5.8 The frontier</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../optimization/landscape.html"><span class="pager-dir">← Previous</span><span class="pager-title">The landscape</span></a>
+        <a class="pager next" href="../optimization/momentum.html"><span class="pager-dir">Next →</span><span class="pager-title">Momentum and acceleration</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

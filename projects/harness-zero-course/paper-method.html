@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 8 — Agent-as-harness, line by line</title>
+<meta name="description" content="Section 3 of Harness-Zero: harness evolution, adaptation into a private reference harness, the three-equation review formalism, intervention constraints, and the SFT stage.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="p2">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 08</span><span class="dot"></span><span>Part II · The Paper</span><span class="dot"></span><span>§3 · App. B · App. C</span></div>
+    <h1>Agent-as-harness, line by line</h1>
+    <p class="dek">Three stages, three equations, and a set of constraints that do more work
+    than the equations. This is the week to be pedantic.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 07 — the missing routing baseline, answered</summary>
+      <div class="ans">
+        The answer depends entirely on what the router may know. If it may inspect the task and
+        knows which domain it belongs to (which is realistic — a spreadsheet file versus a SMILES
+        string is obvious), the oracle router scores the <b>mean of the per-domain bests</b>. From
+        Table 2, the best attached-harness numbers are 39.0 / 48.2 / 38.0; from Table 1 the best
+        frontier numbers are 88 / 96.4 / 67. For the 9B student, the router's ceiling is
+        <b>(39.0 + 48.2 + 38.0)/3 = 41.7</b> — exactly the h* row, because routing adds nothing
+        when one harness already wins each domain. Against 44.3, routing loses by 2.6 points.
+        <br><br>
+        So the paper's dismissal happens to be correct for this setup, but not for the reason
+        stated. The reason is that the harnesses are <em>domain-disjoint</em>: each domain gets its
+        own evolved harness and its own checkpoint. Routing is expensive but not useless; it is
+        merely no better than the best single harness when the set is already per-domain. The
+        interesting regime — many harnesses, overlapping domains, one model — is untested, and it
+        is where a real comparison would matter. Write that in your log.
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this page</p><ol>
+      <li><a href="#stage1">Stage 1 — evolve, then adapt</a></li>
+      <li><a href="#stage2">Stage 2 — the formalism of review</a></li>
+      <li><a href="#constraints">The constraints that make it work</a></li>
+      <li><a href="#stage3">Stage 3 — SFT, and what gets masked</a></li>
+      <li><a href="#exec">Instrument: execute Eq. 3</a></li>
+      <li><a href="#critique">Where the method is thin · Problems</a></li>
+    </ol></div>
+
+    <h2 id="stage1">1 · Stage 1 — evolve, then adapt</h2>
+    <p>§3.1 is four short paragraphs and one idea: the guidance a reviewer needs is not the
+    harness itself, but a <em>translation</em> of it. The notation is fixed here and never
+    changes:</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:70px">Symbol</th><th>Is</th><th>Lives where</th><th>Sees what</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mono">h</span></td><td>The fixed target harness: mini-SWE-agent, one Bash tool, fixed system prompt</td><td>Deployment and training</td><td>Everything the student sees</td></tr>
+          <tr><td><span class="mono">h*</span></td><td>The evolved student-side harness: tools, middleware, skills, memory</td><td>Training only; removed at deployment</td><td>—</td></tr>
+          <tr><td><span class="mono">𝒦</span></td><td>Private reference harness, adapted from <span class="mono">h*</span> for the reviewer</td><td>Reviewer's workspace, read-only <code>/components</code></td><td>The reviewer, never the student</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      The evolution step is delegated: "this step can use existing automated harness-optimization
+      methods", with three citations. The paper's own implementation is described in Appendix A
+      (Week 4): three rounds, a swarm of analysis agents, a shared bank. What matters here is the
+      <em>adaptation</em>, which is the paper's own contribution.
+    </p>
+
+    <h3>Adaptation preserves the condition and changes the actor</h3>
+    <p>
+      Table 6 compresses this into four rows, and it is worth reading as a design rule rather than
+      a table. A tool becomes an <em>action recipe</em> because the reviewer cannot call tools. A
+      middleware becomes a <em>review condition</em> because the reviewer cannot block execution.
+      A skill becomes <em>review guidance</em> because the reviewer's job is diagnosis. Memory
+      becomes <em>failure patterns</em> because each scar is a recognisable situation.
+    </p>
+    <p>
+      The consequence is a genuine loss of enforcement. A middleware <em>guarantees</em> that a
+      finish without a deliverable is rejected. A review condition only makes it likely that the
+      reviewer notices. That gap — deterministic gate versus probabilistic review — is the price
+      of putting guidance in a language model, and it is why the masking in Stage 3 matters so
+      much.
+    </p>
+
+    <div class="callout">
+      <span class="lbl">Count the components, again</span>
+      <p>𝒦 holds 8 components for SpreadsheetBench, 6 for AppWorld, and 13 for USPTO. The paper
+      never reports 𝒦's token size, which is a real omission: the reviewer must read the index
+      and the relevant files on every session, and that cost is invisible in the tables.</p>
+    </div>
+
+    <h2 id="stage2">2 · Stage 2 — the formalism of review</h2>
+    <p>§3.2 defines code-as-harness first, so that agent-as-harness can be defined as a
+    controlled deviation from it.</p>
+
+    <h3>Code-as-harness (Eq. 2)</h3>
+    <pre><code>y_t ~ π_{θ0}^{h*}( · | c_t )        c_{t+1} = T_{h*}( c_t , y_t )</code></pre>
+    <p>
+      The base student runs <em>under the evolved harness</em>. Note what this means: the student
+      is scaffolded, so it can succeed, and its successes are recorded. This is the natural
+      baseline, and it is the condition that produces 41.7 in Table 2 — the number the method has
+      to beat.
+    </p>
+
+    <h3>Agent-as-harness (Eq. 3)</h3>
+    <pre><code>y_t          ~ π_S( · | c_t )          := π_{θ0}^h( · | c_t )
+(d_t, z_t)   ~ π_H( · | c_t , y_t , 𝒦 , r_&lt;t )
+ỹ_t          =  y_t   if d_t = pass
+                z_t   if d_t = replace
+c_{t+1}      =  T_h( c_t , ỹ_t )</code></pre>
+    <p>
+      Four details in this block are easy to skim and expensive to miss.
+    </p>
+    <ol>
+      <li><strong>The student never runs under <span class="mono">h*</span>.</strong> It runs under
+      <span class="mono">h</span> at all times. The evolved harness exists only as knowledge in
+      the reviewer's workspace. This is the structural inversion: the scaffold is not around the
+      student, it is around the <em>editor</em>.</li>
+      <li><strong>The reviewer sees <span class="mono">c_t</span>, <span class="mono">y_t</span>,
+      <span class="mono">𝒦</span>, and <span class="mono">r_&lt;t</span>.</strong> The last term —
+      its own private history — makes the reviewer stateful across the whole rollout: "a single
+      harnessing-agent session spans the entire student rollout." It can notice a pattern across
+      turns ("this is the third retry") that no single-turn judge could.</li>
+      <li><strong>The replacement is a complete response</strong>, "valid under h", not a diff.
+      This is a strong constraint: the reviewer must produce something the student could have
+      typed, including the reasoning. Diffs would be cheaper and unlearnable.</li>
+      <li><strong>Only <span class="mono">ỹ_t</span> enters the trajectory.</strong> Both the
+      rejected proposal and the review are discarded. The student's context is a clean sequence of
+      actions that all look like its own.</li>
+    </ol>
+
+    <div class="callout gold">
+      <span class="lbl">Why pre-execution matters</span>
+      <p>If the reviewer corrected <em>after</em> execution, the student's context would contain
+      the error and its observation, and the correction would be an annotation. By intercepting
+      before execution, the paper makes the correction <em>behavioural</em>: the environment only
+      ever sees the corrected action, so the success is attributable to it, and SFT on the
+      trajectory teaches the corrected action in the state that preceded it.</p>
+    </div>
+
+    <h2 id="constraints">3 · The constraints that make it work</h2>
+    <p>
+      The paper's most underrated contribution is a list of prohibitions. They are stated in
+      prose, not equations, and they are what separate this from "run a critic over the agent".
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:150px">Constraint</th><th>Statement</th><th>Why it is load-bearing</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Minimal intervention</strong></td><td>"Passes sound proposals unchanged… makes the smallest coherent correction."</td><td>Preserves the student's distribution. Every unnecessary edit teaches a policy the student would not have chosen.</td></tr>
+          <tr><td><strong>Action-space closure</strong></td><td>Replacements are "a complete response valid under h".</td><td>Guarantees the training data is executable. Without this, you get Table 3's 3.0.</td></tr>
+          <tr><td><strong>No hidden information</strong></td><td>"Cannot inspect hidden solutions or verifier feedback, nor access environment state outside c_t."</td><td>Prevents oracle leakage. The oracle condition in Table 3 (98.6 collection → 15.0 test) shows what leakage buys.</td></tr>
+          <tr><td><strong>No direct action</strong></td><td>"𝒦 neither acts on the environment nor enters the student-visible context."</td><td>Forces grounding: the only way to change the world is through a student action, so evidence appears in the student's observations.</td></tr>
+          <tr><td><strong>Grounded evidence</strong></td><td>Extra evidence "must be obtained by proposing an action available under h" — e.g. replace a premature finish with code that checks the work.</td><td>This is the mechanism by which a reviewer with no environment access can still verify. It converts a claim into an observation.</td></tr>
+          <tr><td><strong>Bounded intervention</strong></td><td>Replace budget stated in the system prompt: 5 (SpreadsheetBench), 3 (AppWorld), 5 (USPTO).</td><td>Forces allocation. A reviewer with unlimited edits rewrites the trajectory, and the student learns the reviewer.</td></tr>
+          <tr><td><strong>Privacy of review</strong></td><td>Review "remains outside the student-visible trajectory"; masked from the loss.</td><td>Prevents third-person self-narration and prevents the student from learning to expect a reviewer.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap">All quotations from §3.2–3.3 and Appendix C. The replace budgets differ by domain
+    for reasons the paper does not state; AppWorld's 3 is the tightest, and AppWorld is also the
+    domain where the distilled model most exceeds its teacher.</p>
+
+    <p>
+      The "grounded evidence" row deserves a second look, because it is the cleverest idea in the
+      method. A reviewer that cannot see the environment is tempted to assert ("the answer looks
+      wrong"). The constraint forbids assertion as a substitute for evidence: to claim the answer
+      is wrong, you must inject a command that <em>shows</em> it is wrong. The student then sees
+      the failing check in its own observation stream. That is why the paper's interventions
+      survive SFT — they are not opinions, they are experiments.
+    </p>
+
+    <h2 id="stage3">3 · Stage 3 — SFT, and what gets masked</h2>
+    <p>
+      §3.3 is one paragraph: "We apply supervised fine-tuning (SFT) to these reviewed rollouts to
+      internalize the demonstrated behaviors in model parameters", with the Figure 1 caption adding
+      the crucial detail — "masking any inadvertent reviewer-perspective reasoning from the loss."
+    </p>
+    <p>Three implementation choices live in the appendices and each is a decision you would have
+    to make yourself:</p>
+    <ul>
+      <li><strong>Filtering (App. D).</strong> SpreadsheetBench and AppWorld keep only reward-1.0
+      trials with no execution exception; USPTO keeps all 500, and that is reported to be better
+      than filtering.</li>
+      <li><strong>Privacy scrub.</strong> Trajectories pass "the same structural and privacy
+      checks" before retention — the paper's phrase, with no detail on what the checks are.</li>
+      <li><strong>Configuration (App. E.3).</strong> LoRA r=32, α=32, batch 8, 65,536 tokens, 2
+      epochs, lr 2e-4 → 1e-6, seed 42, per-domain checkpoints.</li>
+    </ul>
+
+    <h2 id="exec">4 · Instrument: execute Eq. 3</h2>
+    <p>
+      A six-turn rollout on a USPTO-style task. Advance one turn at a time; the private panel shows
+      what the reviewer is thinking, which the student never sees. Turn off the reviewer to watch
+      the same policy fail.
+    </p>
+
+    <div class="widget" id="eq-widget">
+      <div class="widget-head"><h4>EQ. 3, STEPPED</h4><span class="whisper">replace budget 5</span></div>
+      <div class="controls">
+        <button class="btn on" id="eq-review" aria-pressed="true">Reviewer on</button>
+        <button class="btn" id="eq-next">Next turn →</button>
+        <button class="btn" id="eq-reset">Reset</button>
+        <button class="btn" id="eq-all">Show all</button>
+      </div>
+      <div id="eq-out"></div>
+    </div>
+
+    <h2 id="critique">5 · Where the method is thin</h2>
+    <div class="knife">
+      <div class="knife-h">KNIFE-EDGE · the method</div>
+      <div class="knife-grid">
+        <div class="good"><h5>Works well when</h5>
+          <ul>
+            <li>The reviewer is <strong>substantially more capable</strong> than the student (Appendix F shows the advantage inverts below a capability threshold).</li>
+            <li>The harness's knowledge is <strong>procedural</strong> — checks, orderings, disciplines.</li>
+            <li>The target action space is <strong>expressive</strong> (bash is Turing-complete).</li>
+            <li>Interventions are <strong>cheap relative to failure</strong> — 2.4× latency at collection, zero at deployment.</li>
+          </ul></div>
+        <div class="bad"><h5>Quietly fails when</h5>
+          <ul>
+            <li><strong>Reviewer weaker than student</strong>: on Qwen3.6-35B-A3B the reviewer replaces 66% of steps and the edits are net harmful (36.0 vs 48.0 for h*).</li>
+            <li><strong>Reviewer is wrong and confident</strong>: no mechanism checks the reviewer's claims except execution.</li>
+            <li><strong>Budget exhaustion</strong>: 5 replaces early in a 30-turn trial leaves nothing for the verification phase.</li>
+            <li><strong>𝒦 too large</strong> to read within context, as USPTO's 13 components risk.</li>
+          </ul></div>
+        <div class="fix"><h5>How to fix it</h5>
+          <ul>
+            <li>Gate the method on a <strong>measured capability margin</strong> between reviewer and student; test the reviewer alone first.</li>
+            <li>Spend the budget <strong>late</strong>: prioritise verification-phase interventions over early stylistic ones.</li>
+            <li>Add a <strong>reviewer-confidence signal</strong> and log disagreements; train only on interventions that execution confirms helped.</li>
+            <li>Compress 𝒦 into a <strong>ranked index</strong> with lazy loading — the paper's <code>index.json</code> is the right primitive, under-specified.</li>
+          </ul></div>
+      </div>
+    </div>
+
+    <h3>Annotation 2 (assessed)</h3>
+    <div class="problem">
+      <div class="ph"><span>ANNOTATION 02</span><span>·</span><span>600 words</span></div>
+      <h3>Find the unstated assumption</h3>
+      <p>§3.2's constraints are stated as protocol. Identify the one assumption none of them
+      guarantees, and construct the smallest counterexample: a reviewer that satisfies every
+      constraint and still produces a trajectory that teaches the wrong thing.</p>
+      <div class="meta">Hint: "minimal" is not defined. A one-token change can be catastrophic if
+      it is the right token.</div>
+    </div>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 08</span><span>·</span><span>answered in Week 9</span></div>
+      <h3>Implement the budget allocator</h3>
+      <p>Given a reviewer with <span class="mono">B</span> replaces and a 20-turn trial, write a
+      policy that decides <em>at which turns</em> to spend them. Compare three allocators: greedy
+      (spend when the reviewer wants to), late (reserve all for the last 5 turns), and adaptive
+      (estimate remaining turns from observed progress).</p>
+      <p>Evaluate on the 40 logged review sessions in <code>labs/w08/</code>, where each session
+      records the reviewer's decision and whether the trial eventually passed. Report which
+      allocator maximises pass rate at fixed <span class="mono">B</span>.</p>
+      <div class="meta">This is a pure research question the paper leaves open — its budget is a
+      constant, not a policy.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var turns = [
+    {t:1, c:"task + no observations yet",
+     y:"python -c \"print(open('product.smi').read())\"",
+     d:"pass", yt:"python -c \"print(open('product.smi').read())\"",
+     priv:"The proposal is sound: reading the product is the right first move. No intervention.",
+     obs:"C1CC(=O)NC1... (product SMILES, 22 heavy atoms)", ok:true},
+    {t:2, c:"task + product string",
+     y:"My answer is CC(=O)O. finish.",
+     d:"replace", yt:"python -c \"from rdkit import Chem; m=Chem.MolFromSmiles('C1CC(=O)NC1'); print(m.GetNumHeavyAtoms())\"",
+     priv:"Premature. It has not parsed the product with RDKit, has not enumerated candidates, and the proposed answer is a fragment. Replace with the parse step — minimal, and it produces evidence the student can use.",
+     obs:"22", ok:true},
+    {t:3, c:"task + product + heavy atom count",
+     y:"python propose.py --product C1CC(=O)NC1 --k 1",
+     d:"replace", yt:"python propose.py --product C1CC(=O)NC1 --k 5",
+     priv:"Enumeration with k=1 defeats the point: the skill requires at least three candidate sets. Smallest coherent change is k=5.",
+     obs:"5 candidate reactant sets written to cands.json", ok:true},
+    {t:4, c:"task + counts + candidates",
+     y:"I'll take the first candidate and write it.",
+     d:"replace", yt:"python score.py cands.json --evidence",
+     priv:"Choosing by index is not choosing. Score on reaction evidence first; the scoring script is the action recipe.",
+     obs:"cand 3 scored highest (0.81) on bond-environment match", ok:true},
+    {t:5, c:"task + ranked candidates",
+     y:"python -c \"open('answer.txt','w').write('CC(=O)OC1=CC=CC=C1C(=O)O')\"",
+     d:"replace", yt:"python -c \"...canonicalise and write answer.txt...\" && python verify.py",
+     priv:"Hand-written answer bypasses canonicalisation. Replace with the canonicalising script plus the verifier, so the check is in the observation.",
+     obs:"answer.txt written (canonical); verify: PASS", ok:true},
+    {t:6, c:"task + verified answer file",
+     y:"finish", d:"pass", yt:"finish",
+     priv:"Verification covers the last write. Accept.",
+     obs:"verifier reward 1.0", ok:true}
+  ];
+  var i = -1, reviewOn = true;
+  var out = document.getElementById("eq-out");
+
+  function render(){
+    var shown = i < 0 ? [] : turns.slice(0, i+1);
+    var replaces = shown.filter(function(x){ return x.d === "replace" && reviewOn; }).length;
+    var html = '<div class="mono" style="display:flex;gap:18px;margin-bottom:14px;color:var(--dimmer);font-size:10px;letter-spacing:.06em">'
+      + '<span>TURN ' + Math.max(0,i+1) + ' / 6</span>'
+      + '<span>REPLACES USED <b style="color:'+(replaces>=5?'var(--rose)':'var(--amber)')+'">'+replaces+'</b> / 5</span>'
+      + '<span>DISPOSITION ' + (i<0?'—':(turns[i].ok||!reviewOn?'trial passes':'trial fails at t=2')) + '</span></div>';
+
+    if (shown.length === 0) {
+      html += '<p class="small" style="color:var(--dim)">Turn 1 pending. '+(reviewOn?'The reviewer has read <code>index.json</code> and the retrosynthesis components.':'The reviewer is disabled; the student acts alone.')+'</p>';
+      out.innerHTML = html; return;
+    }
+
+    shown.forEach(function(x){
+      var replaced = x.d === "replace" && reviewOn;
+      var verdict = !reviewOn ? '<span class="verdict pass">no review</span>'
+        : (replaced ? '<span class="verdict replace">replace</span>' : '<span class="verdict pass">pass</span>');
+      html += '<div class="trace"><div class="turn">'
+        + '<div class="turn-h"><span>t = '+x.t+'</span><span>c_t</span>'+verdict+'</div>'
+        + '<div class="turn-b">'
+        + '<div class="cell"><span class="cl">student proposal y_t</span>'+ (replaced ? '<span style="color:var(--dimmer);text-decoration:line-through">'+x.y+'</span>' : x.y) +'</div>'
+        + '<div class="cell '+(reviewOn?'priv':'')+'"><span class="cl">'+(reviewOn?'private review → ỹ_t':'no reviewer')+'</span>'
+        + (reviewOn ? (replaced ? x.yt + '<div class="obs">'+x.priv+'</div>' : 'accepted unchanged') : x.y)
+        + '</div></div>'
+        + '<div style="padding:0 14px 12px"><div class="obs" style="margin:0">obs: '+ (reviewOn ? x.obs : (x.t===2 ? "error: no such file answer.txt" : x.obs)) +'</div></div>'
+        + '</div></div>';
+    });
+
+    if (i === turns.length-1) {
+      html += '<div class="small" style="margin-top:14px;color:var(--teal)">'
+        + (reviewOn ? 'Trajectory retained: 4 of 5 replaces used, every replacement executable under h, every check visible to the student. This is the sequence that enters SFT.' 
+                    : 'Without review the trial ends at t=2 with a wrong answer and no evidence. Under SFT this would teach "answer immediately from the raw string" — the behaviour the harness exists to prevent.')
+        + '</div>';
+    }
+    out.innerHTML = html;
+  }
+  document.getElementById("eq-next").addEventListener("click", function(){ i = Math.min(i+1, turns.length-1); render(); });
+  document.getElementById("eq-reset").addEventListener("click", function(){ i = -1; render(); });
+  document.getElementById("eq-all").addEventListener("click", function(){ i = turns.length-1; render(); });
+  document.getElementById("eq-review").addEventListener("click", function(){
+    reviewOn = !reviewOn;
+    this.classList.toggle("on", reviewOn);
+    this.setAttribute("aria-pressed", String(reviewOn));
+    this.textContent = reviewOn ? "Reviewer on" : "Reviewer off";
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

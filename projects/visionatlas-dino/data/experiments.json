@@ -1,0 +1,493 @@
+{
+ "experiments": [
+  {
+   "id": "E1",
+   "title": "Unit statistics and firing bands",
+   "scope": "98,688 units",
+   "question": "What are the firing distributions, spatial profiles and CLS shares of the full census?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "Patch-token firing becomes sparser with depth.",
+     "status": "not supported",
+     "evidence": "Spearman(depth, active fraction) = -0.412",
+     "n": 24
+    },
+    {
+     "id": "H2",
+     "text": "The CLS token's share of a neuron's response grows with depth.",
+     "status": "not supported",
+     "evidence": "Spearman(depth, mean CLS share) = -0.203",
+     "n": 24
+    },
+    {
+     "id": "H3",
+     "text": "Patch maps become more concentrated with depth.",
+     "status": "not supported",
+     "evidence": "Spearman(depth, max/mean concentration) = 0.147",
+     "n": 24
+    }
+   ],
+   "verdict": "The census is the instrument; its trends are read by depth, never pooled across heads and neurons.",
+   "viz": [
+    "census.html"
+   ],
+   "limits": "One corpus, one checkpoint. Heads use head-output norms, neurons use GELU values."
+  },
+  {
+   "id": "E2",
+   "title": "Top-k and band stimulus extraction",
+   "scope": "98,688 units \u00d7 8 stimuli",
+   "question": "Which images and spatial cells drive each unit, and are the top stimuli class-consistent?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "A non-trivial share of units has class-consistent top-k stimuli.",
+     "status": "not supported",
+     "evidence": "13.4% of units have top-8 label entropy < 0.5",
+     "n": 98688
+    }
+   ],
+   "verdict": "Top-k is the gallery surface; the site marks the fired patch on every stimulus.",
+   "viz": [
+    "census.html",
+    "spatial.html"
+   ],
+   "limits": "Top-k is over the 600-image discovery census, not ImageNet."
+  },
+  {
+   "id": "E3",
+   "title": "Probe-routed detect / write",
+   "scope": "all units; exact write sample",
+   "question": "Does a unit detect its class on held-out images, write it into the frozen probe, or neither?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "Detect units (one-vs-rest AUC > 0.75) are a measurable population.",
+     "status": "supported",
+     "evidence": "18.5% of units exceed AUC 0.75 on 120 held-out photos",
+     "n": 98688
+    },
+    {
+     "id": "H2",
+     "text": "Probe write effects concentrate in late blocks.",
+     "status": "not supported",
+     "evidence": "Spearman(block, surrogate effect) = -0.258",
+     "n": 24
+    }
+   ],
+   "verdict": "Detect and write are different instruments: a unit can carry class information without moving the probe margin.",
+   "viz": [
+    "probes.html",
+    "causal.html"
+   ],
+   "limits": "Quadrants use detect AUC > 0.75 and a surrogate margin drop > 0.02."
+  },
+  {
+   "id": "E4",
+   "title": "Attention reach and feature decay",
+   "scope": "384 heads; 24 blocks",
+   "question": "How far does attention travel, and how fast does a patch token stop matching its neighbours?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "Attention reach increases with depth.",
+     "status": "not supported",
+     "evidence": "Spearman(depth, mean reach) = -0.093",
+     "n": 24
+    },
+    {
+     "id": "H2",
+     "text": "The feature-decay length increases with depth.",
+     "status": "not supported",
+     "evidence": "Spearman(depth, d50) = -0.732",
+     "n": 24
+    }
+   ],
+   "verdict": "Attention reach and feature decay are kept as two curves; neither is called a receptive field.",
+   "viz": [
+    "probes.html"
+   ],
+   "limits": "Chebyshev distance in the 16\u00d716 patch grid; no pixel-space ERF claim."
+  },
+  {
+   "id": "E5",
+   "title": "Augmentation fingerprint",
+   "scope": "240 units \u00d7 10 transforms",
+   "question": "Which transforms survive in feature space, and does unit-level invariance track it?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "Feature-space invariance increases with depth.",
+     "status": "not supported",
+     "evidence": "Spearman(depth, mean cosine) = -0.974",
+     "n": 24
+    },
+    {
+     "id": "H2",
+     "text": "Horizontal flip is more equivariant than photometric transforms.",
+     "status": "supported",
+     "evidence": "hflip 0.997 vs photometric mean 0.947",
+     "n": 40
+    }
+   ],
+   "verdict": "Invariance is measured twice: on the CLS feature and on a sampled unit map.",
+   "viz": [
+    "probes.html"
+   ],
+   "limits": "PIL-free transforms on already-normalised tensors; no JPEG claim in this battery."
+  },
+  {
+   "id": "E6",
+   "title": "Network Dissection (Broden IoU)",
+   "scope": "42 concepts, 480 units",
+   "question": "Which Broden concepts do the patch maps localise, and does the 16\u00d716 grid survive the test?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "Colour/material concepts localise better than object/part concepts at 16\u00d716.",
+     "status": "not supported",
+     "evidence": "mean best IoU colour/material 0.085 vs object/part 0.113",
+     "n": 480
+    }
+   ],
+   "verdict": "IoU is reported on the upsampled 112 grid and on the native 16\u00d716 grid; the native number is the control.",
+   "viz": [
+    "probes.html"
+   ],
+   "limits": "42 Broden concepts, not 1,197. The native/upsampled ratio is 0.94."
+  },
+  {
+   "id": "E7",
+   "title": "Probe suite and MI matrix",
+   "scope": "five tasks \u00d7 24 blocks",
+   "question": "How decodable is the corpus label from frozen features, and how does kNN compare with a linear read-out?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "Photo-10 probe accuracy rises from the first block and saturates late.",
+     "status": "supported",
+     "evidence": "linear 0.358 \u2192 1.000 (best block 22)",
+     "n": 600
+    },
+    {
+     "id": "H2",
+     "text": "kNN tracks the linear probe within 5 points.",
+     "status": "not supported",
+     "evidence": "mean gap 0.073",
+     "n": 24
+    }
+   ],
+   "verdict": "The probe is a versioned instrument, not part of the model. Its best block is named on every badge.",
+   "viz": [
+    "probes.html"
+   ],
+   "limits": "Ridge read-out; one corpus; no probe-leakage audit beyond the held-out split."
+  },
+  {
+   "id": "E8",
+   "title": "Activation maximisation with priors",
+   "scope": "24 stimuli",
+   "question": "What input does a unit want when optimised in pixel space, and do priors cost activation?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "TV/blur priors keep target activation within 20% of the unregularised control.",
+     "status": "supported",
+     "evidence": "mean activation with 13.55 vs without 15.49",
+     "n": 24
+    }
+   ],
+   "verdict": "Unconditioned pixel optimisation only; there is no text bridge on this rung.",
+   "viz": [
+    "census.html"
+   ],
+   "limits": "Twelve units, 80 steps, one seed. Images are optimised, not sampled from the model."
+  },
+  {
+   "id": "E9",
+   "title": "Ablation census",
+   "scope": "864 exact + 98,688 surrogate",
+   "question": "Which units are causally read by the frozen photo probe, and does the first-order surrogate rank them correctly?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "The surrogate correlates with the exact ablation sample.",
+     "status": "not supported",
+     "evidence": "Spearman = 0.473 on n = 864",
+     "n": 864
+    },
+    {
+     "id": "H2",
+     "text": "Heads have larger mean absolute effects than neurons.",
+     "status": "supported",
+     "evidence": "mean |exact effect| heads 0.0034 vs neurons 0.0002",
+     "n": 864
+    }
+   ],
+   "verdict": "The exact sample is the ground truth; the surrogate is a ranking instrument with a printed calibration.",
+   "viz": [
+    "causal.html"
+   ],
+   "limits": "Exact effects are on six held-out photos and one probe; no claim about the model's behaviour outside the probe."
+  },
+  {
+   "id": "D1",
+   "title": "Register anatomy",
+   "scope": "both checkpoints",
+   "question": "What do the four register tokens do, what replaces them in the base checkpoint, and is the attention cleaner?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "Base produces more image-dependent high-norm patch outliers than the register checkpoint.",
+     "status": "supported",
+     "evidence": "mean outliers/image base 1.04 vs reg 0.00",
+     "n": 192
+    },
+    {
+     "id": "H2",
+     "text": "Zeroing the registers moves the probe more than zeroing four random patches.",
+     "status": "supported",
+     "evidence": "register \u0394margin +1.0429 vs random \u0394+0.0036",
+     "n": 24
+    },
+    {
+     "id": "H3",
+     "text": "The register checkpoint has fewer single-token sink heads.",
+     "status": "supported",
+     "evidence": "sink-head share base 0.432 vs reg 0.237",
+     "n": 96
+    }
+   ],
+   "verdict": "The phenomenon moves from literature import to a measured home-ground fact; the token schema is revised on evidence.",
+   "viz": [
+    "tokens.html",
+    "causal.html"
+   ],
+   "limits": "Register tokens are zeroed at the input boundary; the checkpoint pair differs only by the four tokens in the published recipe."
+  },
+  {
+   "id": "D2",
+   "title": "Three-way objective diffing",
+   "scope": "supervised / contrastive / self-supervised",
+   "question": "Holding architecture near-fixed, what does the training signal alone change at unit level?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "A shared block profile survives the objective change (CLIP vs DINOv2, shape-matched).",
+     "status": "not supported",
+     "evidence": "mean profile correlation = 0.351 across the 5 non-empty statistics (neuron_active 0.848, neuron_mean 0.658, head_entropy 0.232, head_cls_mass 0.271, head_sink -0.254)",
+     "n": 96
+    },
+    {
+     "id": "H2",
+     "text": "Objective-private role structure is visible in the role distributions.",
+     "status": "underpowered",
+     "evidence": "role clustering collapsed on two all-NaN feature columns in v7 (head_local, neuron_entropy); instrument fixed, DINOv2 roles recomputed on cached activations, cross-model JS needs one re-run",
+     "n": 1440
+    }
+   ],
+   "verdict": "A role-structure map, not unit orthology. The limit is stated on the card.",
+   "viz": [
+    "crossrung.html"
+   ],
+   "limits": "No cross-model unit matching; ViT-B/16 is block-matched, not shape-matched."
+  },
+  {
+   "id": "D3",
+   "title": "Correspondence units",
+   "scope": "5184 units \u00d7 40 images",
+   "question": "Which units carry part-level matching across instances?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "A measurable roster has cross-instance map consistency beyond the smoothed baseline.",
+     "status": "supported",
+     "evidence": "same \u2212 different correlation = 0.006; smoothed same-class 0.043",
+     "n": 5184
+    },
+    {
+     "id": "H2",
+     "text": "The correspondence roster peaks in the middle-to-late blocks.",
+     "status": "not supported",
+     "evidence": "peak block = 23",
+     "n": 24
+    },
+    {
+     "id": "H3",
+     "text": "Ablating the roster degrades dense correspondence more than the global probe.",
+     "status": "not supported",
+     "evidence": "dense distance 0.2496 \u2192 0.2423; probe 1.000 \u2192 1.000",
+     "n": 40
+    }
+   ],
+   "verdict": "The roster is screened under a frozen battery; the ablation dissociation is the causal test.",
+   "viz": [
+    "spatial.html"
+   ],
+   "limits": "Same-class instances are not part-annotated; the battery measures consistency, not semantic part identity."
+  },
+  {
+   "id": "D4",
+   "title": "Copy-detection units",
+   "scope": "5184 units \u00d7 108 images",
+   "question": "Which units implement near-duplicate patch matching, and are they distinct from correspondence units?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "A match population exists with a positive duplicate-minus-negative margin.",
+     "status": "supported",
+     "evidence": "duplicate 0.650 \u2212 negative 0.024",
+     "n": 5184
+    },
+    {
+     "id": "H2",
+     "text": "The match roster is largely distinct from the correspondence roster.",
+     "status": "supported",
+     "evidence": "Jaccard = 0.074 (11 shared of 80)",
+     "n": 80
+    },
+    {
+     "id": "H3",
+     "text": "Ablating the match roster hurts retrieval more than classification.",
+     "status": "supported",
+     "evidence": "retrieval 0.646 \u2192 0.415",
+     "n": 40
+    }
+   ],
+   "verdict": "Near-duplicate batteries are texture benchmarks unless the negatives are semantic; the hard-negative design is the experiment.",
+   "viz": [
+    "spatial.html"
+   ],
+   "limits": "Four hand-built transforms; no real copy-detection dataset."
+  },
+  {
+   "id": "D5",
+   "title": "High-norm patch information",
+   "scope": "0 outlier / 0 control patches",
+   "question": "What do the high-norm outlier patches know beyond the register tokens' global summary?",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "text": "Outlier patches carry more global (domain) information than matched-norm controls.",
+     "status": "underpowered",
+     "evidence": "no D5",
+     "n": 0
+    },
+    {
+     "id": "H2",
+     "text": "Their local (photo-class) information is not higher than matched controls.",
+     "status": "underpowered",
+     "evidence": "no D5",
+     "n": 0
+    },
+    {
+     "id": "H3",
+     "text": "Zeroing outlier patches moves the probe more than zeroing random patches.",
+     "status": "underpowered",
+     "evidence": "no functional read",
+     "n": 24
+    }
+   ],
+   "verdict": "Exclusion rules should account for outliers, not silently drop them.",
+   "viz": [
+    "tokens.html"
+   ],
+   "limits": "Global properties are domain proxies (photo/texture/face/graphics/text), not scene annotations."
+  }
+ ],
+ "counts": {
+  "supported": 12,
+  "not_supported": 14,
+  "underpowered": 4,
+  "not_answered": 0
+ },
+ "n_experiments": 14,
+ "n_hypotheses": 30,
+ "corpus": {
+  "n": 1090,
+  "by_domain": {
+   "photo": 600,
+   "texture": 230,
+   "face": 120,
+   "graphics": 80,
+   "text": 60
+  },
+  "by_split": {
+   "discovery": 873,
+   "heldout": 217
+  },
+  "by_label": {
+   "face": 120,
+   "cassette": 60,
+   "tench": 60,
+   "chainsaw": 60,
+   "church": 60,
+   "parachute": 60,
+   "gas pump": 60,
+   "springer": 60,
+   "golf ball": 60,
+   "garbage truck": 60,
+   "french horn": 60,
+   "text": 60,
+   "circle": 16,
+   "square": 16,
+   "triangle": 16,
+   "star": 16,
+   "mixed": 16,
+   "perforated": 5,
+   "freckled": 5,
+   "stratified": 5,
+   "cracked": 5,
+   "waffled": 5,
+   "porous": 5,
+   "bumpy": 5,
+   "bubbly": 5,
+   "fibrous": 5,
+   "striped": 5,
+   "lacelike": 5,
+   "dotted": 5,
+   "meshed": 5,
+   "crosshatched": 5,
+   "flecked": 5,
+   "chequered": 5,
+   "lined": 5,
+   "smeared": 5,
+   "blotchy": 5,
+   "frilly": 5,
+   "pleated": 5,
+   "spiralled": 5,
+   "stained": 5,
+   "marbled": 5,
+   "zigzagged": 5,
+   "interlaced": 5,
+   "sprinkled": 5,
+   "swirly": 5,
+   "veined": 5,
+   "polka-dotted": 5,
+   "honeycombed": 5,
+   "cobwebbed": 5,
+   "banded": 5,
+   "braided": 5,
+   "pitted": 5,
+   "knitted": 5,
+   "matted": 5,
+   "paisley": 5,
+   "grooved": 5,
+   "potholed": 5,
+   "studded": 5,
+   "scaly": 5,
+   "crystalline": 5,
+   "woven": 5,
+   "grid": 5,
+   "gauzy": 5
+  },
+  "manifest_sha256": "dde71cb7cde2acef2488537763eaaff68e85813158491246e975b1cc37985141",
+  "sources": [
+   "photo: https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-160.tgz",
+   "texture: https://www.robots.ox.ac.uk/~vgg/data/dtd/download/dtd-r1.0.1.tar.gz",
+   "face: https://ndownloader.figshare.com/files/5976018"
+  ],
+  "missing": []
+ }
+}

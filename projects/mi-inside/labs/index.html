@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labs · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet labs-page" id="main">
+<header class="part-head"><p class="eyebrow">The apparatus</p><h1>Labs</h1>
+<p class="lede">Twenty-eight experiments that produce the numbers this book cites. Each lab states a question, a hypothesis, the apparatus, the protocol, the result, and the condition under which the result would be wrong.</p>
+<p class="part-blurb">Everything runs on a free Kaggle notebook (two CPU cores, 16 GB RAM, 30 GPU-hours a week) or a single consumer GPU. Where a public dataset is needed, the lab gives the Kaggle search and the exact columns; where the phenomenon is synthetic, the lab generates its data so the result is reproducible without a download.</p></header>
+<ul class="lab-grid"><li class="lab-card"><a href="lab01.html"><p class="eyebrow">Lab 01</p><h3>The safety case audit</h3><p class="q">What evidence does a safety claim actually rest on?</p><p class="small">Take a published safety claim, decompose it into behavioural and mechanistic evidence, and score each link in the chain. You will discover that most claims are single-instrument.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab02.html"><p class="eyebrow">Lab 02</p><h3>A backdoor you can see, and one you cannot</h3><p class="q">When does behavioural evaluation fail to detect a hidden objective?</p><p class="small">Train two conditionally-behaving classifiers on the same data: one triggered by a feature you can inspect, one by a feature that is only visible in the weights. Compare what black-box probes find.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab03.html"><p class="eyebrow">Lab 03</p><h3>Two models, one behaviour</h3><p class="q">Can identical accuracy hide different mechanisms?</p><p class="small">Train a small transformer and a bag-of-embeddings model to equal accuracy on a synthetic grammar. Then ablate, patch and shift the distribution until the difference in mechanism becomes visible.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab04.html"><p class="eyebrow">Lab 04</p><h3>The polysemantic neuron</h3><p class="q">How much of a neuron&#x27;s variance is one concept?</p><p class="small">Collect neuron activations from a small LM on a labelled corpus, fit a mixture, and measure how many distinct inputs drive each unit. Report the distribution, not a cherry-picked example.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab05.html"><p class="eyebrow">Lab 05</p><h3>Attention as a lookup table</h3><p class="q">How close is a real head to its QK/OV description?</p><p class="small">Extract QK and OV for every head, predict attention from the bilinear form, and measure the residual. Then predict the head&#x27;s effect on the logits from OV alone.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab06.html"><p class="eyebrow">Lab 06</p><h3>A circuit you can break</h3><p class="q">Does removing a subgraph remove the behaviour?</p><p class="small">Find the two heads that implement induction in a one-layer attention-only model, ablate them, and measure the drop against a random-head control of the same size.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab07.html"><p class="eyebrow">Lab 07</p><h3>Directions that mean something</h3><p class="q">Is a concept linearly separable, and is the direction causal?</p><p class="small">Fit a probe for a binary concept, extract its normal vector, add it to activations, and measure both classification and generation. Then test whether an orthogonal direction with the same probe accuracy has the same effect.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab08.html"><p class="eyebrow">Lab 08</p><h3>Superposition in 2D</h3><p class="q">When does a toy model pack more features than dimensions?</p><p class="small">Reproduce the toy model of superposition: d=2 or 5, n=5 to 50 features, sweep sparsity, and plot the geometry. Count how many features the model represents at each level of sparsity.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab09.html"><p class="eyebrow">Lab 09</p><h3>Can it tell you what it knows?</h3><p class="q">How calibrated is a model&#x27;s self-report about its own activations?</p><p class="small">Inject a known concept into a residual stream, ask the model to name it, and compare confidence with accuracy. Include a control injection that is present but not decodable.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab10.html"><p class="eyebrow">Lab 10</p><h3>Do features transfer?</h3><p class="q">How much of a feature found in one model exists in another?</p><p class="small">Train the same architecture on two corpora, find a feature in each, and measure cross-model correlation. Separate convergence due to data from convergence due to architecture.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab11.html"><p class="eyebrow">Lab 11</p><h3>Train a dictionary</h3><p class="q">What does an SAE recover, and at what cost?</p><p class="small">Train SAEs at several widths and sparsities on one layer of a small LM. Plot reconstruction against L0, count dead features, and inspect the features that survive every seed.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab12.html"><p class="eyebrow">Lab 12</p><h3>The baseline moved</h3><p class="q">Do SAE variants improve dictionaries, or improve metrics?</p><p class="small">Train ReLU, Gated, Top-k and JumpReLU dictionaries at matched L0. Evaluate each on reconstruction, downstream probe transfer and seed stability. Report where the ranking changes with the metric.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab13.html"><p class="eyebrow">Lab 13</p><h3>Absorption, by hand</h3><p class="q">How often does a specific feature hide inside a general one?</p><p class="small">Construct a corpus with a known hierarchical feature, train dictionaries at several sparsities, and measure when the specific feature stops firing on its own.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab14.html"><p class="eyebrow">Lab 14</p><h3>Transcoders versus SAEs</h3><p class="q">Which unit is better for circuit work?</p><p class="small">Train an SAE and a transcoder on the same MLP. Compare reconstruction, feature interpretability and the fraction of the computation a downstream circuit can explain.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab15.html"><p class="eyebrow">Lab 15</p><h3>Induction, through a dictionary</h3><p class="q">Does a dictionary find the induction mechanism?</p><p class="small">Train a two-layer model on a copy task, find induction heads by behaviour, then ask whether SAE features and transcoder features recover the same story.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab16.html"><p class="eyebrow">Lab 16</p><h3>Prune the graph</h3><p class="q">How small a subgraph preserves the behaviour?</p><p class="small">Implement ACDC and EAP on a small transformer for a synthetic task. Compare the circuits they find and score both by sufficiency and comprehensiveness.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab17.html"><p class="eyebrow">Lab 17</p><h3>Rebuild the model, then read it</h3><p class="q">How faithful is a replacement model?</p><p class="small">Train a cross-layer transcoder on a small model, replace the MLPs, and measure top-1 agreement, KL divergence and attention fidelity across layers. Then trace one prompt.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab18.html"><p class="eyebrow">Lab 18</p><h3>Four ways to verify a circuit</h3><p class="q">Do necessity, sufficiency and abstraction agree?</p><p class="small">Take one circuit and run four verifications: mean ablation, zero ablation, activation patching and interchange-intervention accuracy. Report the disagreements.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab19.html"><p class="eyebrow">Lab 19</p><h3>Score a claim</h3><p class="q">Can the five-dimension protocol separate good claims from bad?</p><p class="small">Apply the survey&#x27;s evaluation protocol to three published circuit claims. Score each dimension, including the ones the paper does not report, and see whether the ranking matches your intuition.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab20.html"><p class="eyebrow">Lab 20</p><h3>The lens that lies early</h3><p class="q">Where does the logit lens become trustworthy?</p><p class="small">Track top-1 agreement between each layer&#x27;s decoded guess and the final output across depth and task. Fit a tuned lens and compare where the two disagree.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab21.html"><p class="eyebrow">Lab 21</p><h3>Ask the model about its own state</h3><p class="q">When does verbalisation beat a probe, and when does it confabulate?</p><p class="small">Run Patchscopes and a linear probe on the same activations. Include randomised-label controls and measure hallucination rate.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab22.html"><p class="eyebrow">Lab 22</p><h3>The probe that reads nothing useful</h3><p class="q">How often is decodable information unused?</p><p class="small">Construct a task where a feature is present but irrelevant. Measure probe accuracy, then ablate the feature direction and measure task accuracy. The gap is the lesson.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab23.html"><p class="eyebrow">Lab 23</p><h3>Steer, and check the side effects</h3><p class="q">What else changes when you push a direction?</p><p class="small">Add a steering vector for a concept at several strengths. Measure the target behaviour, the off-target behaviours, and perplexity. Plot the dose-response curve.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab24.html"><p class="eyebrow">Lab 24</p><h3>Watch a mechanism appear</h3><p class="q">Can you see induction form before it works?</p><p class="small">Save checkpoints through training, measure the induction score, previous-token score and loss, and locate the phase transition. Then interpolate between checkpoints.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab25.html"><p class="eyebrow">Lab 25</p><h3>Which example did this?</h3><p class="q">How faithful is an influence estimate?</p><p class="small">Train on a corpus with planted duplicates, compute TracIn and TRAK scores, and check whether the planted examples are recovered. Compare cost and precision.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab26.html"><p class="eyebrow">Lab 26</p><h3>Buy interpretability with accuracy</h3><p class="q">What is the exchange rate?</p><p class="small">Train matched models at several weight-sparsity levels. Plot capability against circuit size and see whether the Pareto frontier moves with model width, as the survey reports.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab27.html"><p class="eyebrow">Lab 27</p><h3>An agent that explains features</h3><p class="q">How often is an automated explanation right?</p><p class="small">Build a small explanation agent, score it against held-out ground truth from a synthetic feature model, and measure precision, recall and confidence calibration.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li><li class="lab-card"><a href="lab28.html"><p class="eyebrow">Lab 28</p><h3>Erase, edit, and break it</h3><p class="q">Does an intervention survive an adversary?</p><p class="small">Apply concept erasure and knowledge editing to a small model, then at-tempt three attacks: paraphrasing, fine-tuning and prompt-level jailbreaks. Report what survives.</p><p class="lab-meta">Runnable · Python · PyTorch</p></a></li></ul>
+</main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. <span class="mono">90,252 words · 301 book pages · 73 chapters · 28 labs</span></p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

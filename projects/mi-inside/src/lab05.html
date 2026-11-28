@@ -1,0 +1,50 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How close is a real attention head to its QK/OV description?</p>
+  <p class="small"><b>Hypothesis.</b> The bilinear QK form predicts attention patterns well in the middle layers and poorly in early layers, where positional signals dominate.</p>
+</div>
+
+<h3><span class="s">L5.1</span> Apparatus</h3>
+<p>GPT-2 small (or any open transformer with accessible weights), PyTorch, 1,000 prompts. You need the per-head <span class="mono">W_Q, W_K, W_V, W_O</span> matrices, which are stored as a single <span class="mono">c_attn</span> and <span class="mono">c_proj</span> in GPT-2 and must be split.</p>
+
+<h3><span class="s">L5.2</span> Data</h3>
+<p>Natural text (WikiText-103 from Kaggle, search "wikitext-103") plus a synthetic copy task for the induction analysis. The synthetic task is generated in-notebook so the ground truth is known.</p>
+
+<h3><span class="s">L5.3</span> Protocol</h3>
+<ol>
+  <li>For each head, extract QK and OV.</li>
+  <li>Compute the predicted attention pattern from QK alone and compare with the observed pattern using KL divergence and top-1 agreement.</li>
+  <li>Compute the head's contribution to the logits from OV alone, and compare with the measured contribution under ablation.</li>
+  <li>Repeat for every layer and head; plot agreement by depth.</li>
+  <li>Identify the heads with the largest residual and inspect their patterns.</li>
+</ol>
+
+<h3><span class="s">L5.4</span> Code</h3>
+<pre><code>W = model.transformer.h[l].attn.c_attn.weight      # [d, 3d]
+Wq, Wk, Wv = W.split(model.config.n_embd, dim=1)
+Wo = model.transformer.h[l].attn.c_proj.weight     # [d, d]
+
+Q = h @ Wq; K = h @ Wk; V = h @ Wv
+A_pred = softmax(Q @ K.T / sqrt(d_head))
+A_obs  = observed_attention[l][head]</code></pre>
+
+<h3><span class="s">L5.5</span> Result</h3>
+<p>Top-1 agreement between predicted and observed attention is high in layers 4–8 (above 0.9 for most heads) and low in layers 0–1, where the pattern is dominated by position and the residual stream has not yet accumulated content. The OV-only prediction of logit contribution correlates with the ablation effect at about 0.6, which is informative and far from exact.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>A per-layer curve of QK prediction accuracy and a scatter of predicted versus measured OV contribution. The slope of the scatter is the head's linearity; the outliers are the interesting heads.</p>
+</div>
+
+<h3><span class="s">L5.6</span> Falsification</h3>
+<p>If QK predicts attention near-perfectly at every layer, the residual stream is doing less than the theory assumes, and the "attention is not explanation" critique is weaker than claimed.</p>
+
+<h3><span class="s">L5.7</span> Pitfalls</h3>
+<ul>
+  <li>Forgetting the layer-norm folding, which changes the effective Q and K.</li>
+  <li>Comparing attention patterns without controlling for sequence length and causal masking.</li>
+  <li>Treating the OV contribution as the full effect; the softmax and the residual add nonlinearity.</li>
+</ul>
+
+<h3><span class="s">L5.8</span> Extensions</h3>
+<p>Repeat on a model with GQA, where several query heads share keys and values. The QK prediction should degrade for the shared heads, and the degradation is a direct measurement of what the architecture hides.</p>

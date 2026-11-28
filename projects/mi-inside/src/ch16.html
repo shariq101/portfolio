@@ -1,0 +1,99 @@
+<div class="ch-body">
+
+<p class="epigraph">An SAE explains a layer's output. A transcoder explains a computation. A crosscoder compares two models. Choosing among them is choosing the question.</p>
+
+<p>Single-layer dictionaries have a structural blind spot: they describe what is present, not what is computed, and they cannot say how two models differ. This chapter covers the three extensions that fix those gaps, and the fidelity numbers that decide whether they work.</p>
+
+<div class="para" id="p16-1">
+  <div class="src">
+    <p class="pn">¶ 16.1 · Transcoders</p>
+    <p class="quote">Transcoders bridge the nonlinearities: instead of reconstructing a layer's activation, a transcoder learns the mapping from a sublayer's input to its output.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An SAE approximates the identity on <span class="term">h</span>. A transcoder approximates the MLP itself: <span class="term">T(x) ≈ MLP(x)</span>, with a sparse bottleneck. Its features are therefore input→output pairs, which is exactly what a circuit needs: a node that says "when this pattern is present, write that direction".</p>
+      <p>The cost is that a transcoder must model a nonlinear function, so its reconstruction is worse than an SAE's. The gain is composability: transcoder features can be chained across layers without an implicit identity assumption.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The distinction matters when you ask "what does this feature do?". An SAE feature's effect is whatever the downstream network does with the direction; a transcoder feature's effect is the write it produces. Only the second is a computation.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p16-2">
+  <div class="src">
+    <p class="pn">¶ 16.2 · Cross-layer transcoders</p>
+    <p class="quote">Cross-layer transcoders replace the MLPs of a model with interpretable approximations, enabling circuit analysis across layers.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A CLT is a set of transcoders, one per MLP, trained jointly so that their composition approximates the model's composition. The result is a <em>replacement model</em>: a smaller, sparser network with the same interface, whose nodes are features and whose edges are learned attribution weights.</p>
+      <p>Because the replacement is end-to-end, you can trace a prompt through it and read off a graph — which is what circuit tracing does (Chapter 20).</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The fidelity numbers are the crux. When the model's activations are completely replaced by CLT reconstructions, top-1 predictions match the original on roughly half of Pile prompts for an 18-layer model — with attention patterns frozen, layer-norm statistics cached, and per-layer error-correction terms. That is an impressive engineering result and a sobering scientific one.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p16-3">
+  <div class="src">
+    <p class="pn">¶ 16.3 · What the fidelity number means</p>
+    <p class="quote">This experiment uses a relatively small, 18-layer transformer. Therefore, this figure should be interpreted with important caveats.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Fifty per cent top-1 agreement means the replacement model is a different function on half the inputs. A circuit traced through it is a circuit of the replacement, and the inference to the original requires an assumption of local fidelity that the number does not support globally.</p>
+      <p>The caveats are not minor: frozen attention removes the model's ability to re-route; cached statistics remove the normalisation dynamics; error correction injects the residual the transcoders missed. Each makes the replacement more faithful and less interpretable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Fidelity is better in middle layers, where activations are rich but not yet output-constrained, and worse at the edges. That pattern is exactly what the "middle layers are most interpretable" heuristic predicts, and it is a useful sanity check on any replacement model.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p16-4">
+  <div class="src">
+    <p class="pn">¶ 16.4 · Crosscoders</p>
+    <p class="quote">Crosscoders analyse cross-layer features by learning a shared dictionary across several layers or models.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A crosscoder takes activations from two (or more) sources and reconstructs each with a shared dictionary plus source-specific decoders. Features that are shared get one atom with two decoders; features unique to a source get an atom that is active for only one. The <b>decoder norm ratio</b> becomes a measure of how much a feature belongs to each source.</p>
+      <p>That is the cleanest available operationalisation of "what changed between these models".</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Model diffing with crosscoders has been used to find features introduced by fine-tuning — a persona, a format, a behaviour — by looking for atoms whose decoder norm is large in the fine-tuned model and near zero in the base. Chapter 27 covers the application.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p16-5">
+  <div class="src">
+    <p class="pn">¶ 16.5 · Choosing</p>
+    <p class="quote">Comparing SAEs, transcoders, and crosscoders: each is suited to a different question.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three questions, three instruments. <b>What is represented here?</b> SAE. <b>What is computed here?</b> Transcoder. <b>What differs between these two?</b> Crosscoder. Using an SAE for a computation question forces you to infer the write from the read, which is where most circuit errors enter.</p>
+      <p>The fourth question — <b>what is the path for this prompt?</b> — needs CLTs plus attribution, and inherits the fidelity caveats above.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>All three inherit the failure modes of Chapter 15, and the replacement model adds one of its own: fidelity. A dictionary can be stable and still describe a model that is not the one you deployed.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 14</span>
+  <p>On the same MLP, an SAE and a transcoder at matched width reach similar reconstruction, but the transcoder's features are more often causal when ablated downstream — because they were trained to predict the write, not the input. The gap is the argument for transcoders, and its size is the empirical question.</p>
+</div>
+
+<h2><span class="s">16.6</span> Exercises</h2>
+<ol>
+  <li><b>Identity vs computation.</b> Train an SAE and a transcoder on the same MLP. Compare reconstruction and the fraction of features with a nonzero causal effect.</li>
+  <li><b>Fidelity.</b> Replace an MLP with its transcoder and measure top-1 agreement with and without error correction. How much of the fidelity is the correction term?</li>
+  <li><b>Crosscoder ratio.</b> Fine-tune a small model on a format change. Which atoms have the largest decoder-norm ratio, and what do they do?</li>
+</ol>
+
+</div>

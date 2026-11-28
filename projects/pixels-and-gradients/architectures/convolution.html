@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The convolution, exactly · Pixels & Gradients</title>
+<meta name="description" content="A complete counting engine for convolutional networks — output geometry, parameters, MACs, receptive fields, and the design reasons behind every kernel, stride, padding and channel transition.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="convolution" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link active" href="../architectures/convolution.html" aria-current="page"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Architectures · chapter fourteen</div><h1>The convolution, exactly</h1><p class="standfirst">A complete counting engine for convolutional networks — output geometry, parameters, MACs, receptive fields, and the design reasons behind every kernel, stride, padding and channel transition.</p><div class="chips"><span class="chip part">Part IV · Architectures</span><span class="chip">34 min read</span><span class="chip accent">1 interactive</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>An architecture is a compute budget with an inductive bias. Before comparing Inception with ResNet, or MobileNet with EfficientNet, you need to count what a convolution actually costs and what it can see. Most architecture arguments are arithmetic arguments in disguise.</p>
+<p>This chapter is the accounting engine for the rest of Part IV. It derives the output shape, counts parameters and multiply–accumulates for every layer type in the lecture, and then explains the design choices that the arithmetic forces: why 3×3 kernels dominate, why stride 2 is placed where it is, why padding 1 is not arbitrary, why channels double when resolution halves, and why the next layer is constrained by the shape of the previous one. Every number in later chapters can be reproduced from the formulas here.</p>
+<h2 id="14-1-the-seven-numbers-that-define-a-convolution">14.1 The seven numbers that define a convolution</h2>
+<p>A convolution layer is fully specified by seven numbers:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Symbol</th><th style="text-align:left">Name</th><th style="text-align:left">What it controls</th></tr></thead><tbody><tr><td style="text-align:left">$H,W$</td><td style="text-align:left">input height and width</td><td style="text-align:left">spatial resolution</td></tr><tr><td style="text-align:left">$C_{\text{in}}$</td><td style="text-align:left">input channels</td><td style="text-align:left">depth of the incoming tensor</td></tr><tr><td style="text-align:left">$C_{\text{out}}$</td><td style="text-align:left">output channels</td><td style="text-align:left">depth of the outgoing tensor</td></tr><tr><td style="text-align:left">$K$</td><td style="text-align:left">kernel size</td><td style="text-align:left">spatial extent of one filter</td></tr><tr><td style="text-align:left">$S$</td><td style="text-align:left">stride</td><td style="text-align:left">step between output positions</td></tr><tr><td style="text-align:left">$P$</td><td style="text-align:left">padding</td><td style="text-align:left">border added on each side</td></tr><tr><td style="text-align:left">$G$</td><td style="text-align:left">groups</td><td style="text-align:left">channel partitions</td></tr></tbody></table></div>
+<p>Two more numbers are sometimes present: <strong>dilation</strong> $D$, which spaces the kernel taps apart, and a <strong>bias</strong> flag. Everything that follows is a function of these numbers. If you can write down the seven-tuple, you can count the layer without opening a framework.</p>
+<p>The output tensor has shape $H_{\text{out}}\times W_{\text{out}}\times C_{\text{out}}$. The next section derives $H_{\text{out}}$; the rest of the chapter derives the parameter and MAC bills.</p>
+<h2 id="14-2-cross-correlation-not-convolution">14.2 Cross-correlation, not convolution</h2>
+<p>A 2-D convolution flips the kernel before sliding it. A CNN library almost always computes <strong>cross-correlation</strong>:</p>
+<div class="eq">$$
+y_{i,j,o}=\sum_{u=0}^{K-1}\sum_{v=0}^{K-1}\sum_{c=0}^{C_{\text{in}}-1}
+x_{iS+u-P,\;jS+v-P,\;c}\,w_{u,v,c,o}+b_o.
+$$</div>
+<p>The flip is absorbed into the learned weights, so the distinction does not change the function class. It does matter when you compare a CNN with a signal-processing convolution, or when you implement one from a formula. In this course, "convolution" means the cross-correlation above.</p>
+<p>The indexing has three nested sums: over the kernel row $u$, the kernel column $v$, and the input channel $c$. The output position is $(i,j)$ and the output channel is $o$. The input coordinate is $iS+u-P$; when it falls outside $[0,H-1]$, the padded value is zero. That single line contains the entire geometry and the entire cost.</p>
+<h2 id="14-3-output-geometry-derived">14.3 Output geometry, derived</h2>
+<p>For a square input of size $H$ (the same formula applies independently to width),</p>
+<div class="eq">$$
+H_{\text{out}}=\left\lfloor\frac{H+2P-K}{S}\right\rfloor+1.
+$$</div>
+<p>The derivation is one sentence: the kernel's top edge can start at positions $0,S,2S,\ldots$; the last start that still fits satisfies $iS+K\le H+2P$; the number of such starts is $\lfloor (H+2P-K)/S\rfloor+1$. The floor is why a stride that does not divide the remaining span loses a row or column.</p>
+<p>Three consequences are worth memorising.</p>
+<p><strong>"Same" padding.</strong> For $S=1$, $H_{\text{out}}=H$ requires $P=(K-1)/2$. This is why 3×3 convolutions use $P=1$ and 5×5 use $P=2$. An even kernel has no symmetric "same" padding: $K=2$ needs $P=0.5$, so one side gets one more row than the other.</p>
+<p><strong>Downsampling.</strong> For $K=3,P=1,S=2$, $H_{\text{out}}=\lfloor H/2\rfloor$ when $H$ is even. This is the standard ResNet stage transition. For odd $H$, the floor loses the last row: $H=7$ gives $4$, not $3.5$.</p>
+<p><strong>"Valid" padding is not shape-preserving.</strong> With $P=0$, a 3×3 stride-2 convolution on 224 gives $\lfloor 221/2\rfloor+1=111$, not 112. One pixel is lost at the border. If you need an exact halving, either use $P=1$ or accept the loss.</p>
+<p>The general "SAME" rule used by TensorFlow-style frameworks makes the asymmetry explicit. Choose $H_{\text{out}}=\lceil H/S\rceil$, then</p>
+<div class="eq">$$
+P_{\text{total}}=\max\left((H_{\text{out}}-1)S+K-H,\;0\right),
+$$</div>
+<p>and split $P_{\text{total}}$ as $\lfloor P_{\text{total}}/2\rfloor$ on the left and $\lceil P_{\text{total}}/2\rceil$ on the right. For $H=224,K=3,S=2$, $P_{\text{total}}=1$: the left pad is 0 and the right pad is 1. PyTorch's symmetric $P=1$ is a different but equally valid choice; it produces the same output size here, with one extra zero on the left and one fewer on the right.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Input</th><th style="text-align:left">$K$</th><th style="text-align:left">$S$</th><th style="text-align:left">$P$</th><th style="text-align:left">Output</th><th style="text-align:left">Why it matters</th></tr></thead><tbody><tr><td style="text-align:left">224</td><td style="text-align:left">7</td><td style="text-align:left">2</td><td style="text-align:left">3</td><td style="text-align:left">112</td><td style="text-align:left">ResNet stem, exact halving</td></tr><tr><td style="text-align:left">224</td><td style="text-align:left">3</td><td style="text-align:left">2</td><td style="text-align:left">1</td><td style="text-align:left">112</td><td style="text-align:left">same halving with a smaller kernel</td></tr><tr><td style="text-align:left">224</td><td style="text-align:left">3</td><td style="text-align:left">2</td><td style="text-align:left">0</td><td style="text-align:left">111</td><td style="text-align:left">valid padding loses a pixel</td></tr><tr><td style="text-align:left">224</td><td style="text-align:left">3</td><td style="text-align:left">1</td><td style="text-align:left">1</td><td style="text-align:left">224</td><td style="text-align:left">same-size 3×3</td></tr><tr><td style="text-align:left">56</td><td style="text-align:left">3</td><td style="text-align:left">2</td><td style="text-align:left">1</td><td style="text-align:left">28</td><td style="text-align:left">stage transition</td></tr><tr><td style="text-align:left">56</td><td style="text-align:left">3</td><td style="text-align:left">1</td><td style="text-align:left">1</td><td style="text-align:left">56</td><td style="text-align:left">residual block interior</td></tr><tr><td style="text-align:left">7</td><td style="text-align:left">3</td><td style="text-align:left">2</td><td style="text-align:left">1</td><td style="text-align:left">4</td><td style="text-align:left">final stage transition on a small map</td></tr><tr><td style="text-align:left">8</td><td style="text-align:left">2</td><td style="text-align:left">2</td><td style="text-align:left">0</td><td style="text-align:left">4</td><td style="text-align:left">even kernel, asymmetric "same"</td></tr></tbody></table></div>
+<figure class="widget" data-widget="convmath" data-config="{&quot;title&quot;: &quot;One convolution, counted&quot;, &quot;hint&quot;: &quot;change geometry, channels and groups&quot;, &quot;H&quot;: 56, &quot;cin&quot;: 64, &quot;cout&quot;: 64, &quot;K&quot;: 3, &quot;S&quot;: 1, &quot;P&quot;: 1, &quot;G&quot;: 1}"><div class="widget-loading">loading instrument…</div></figure>
+<p><strong>Dilation.</strong> A dilated convolution inserts $D-1$ zeros between kernel taps. Its effective kernel is</p>
+<div class="eq">$$
+K_{\text{eff}}=D(K-1)+1,
+$$</div>
+<p>so a 3×3 kernel with dilation 2 covers a 5×5 footprint while still having 9 weights per channel pair. The output formula uses $K_{\text{eff}}$ in place of $K$. Dilation buys receptive field without buying parameters, at the cost of a sparser sampling grid and more expensive memory access.</p>
+<p><strong>Transposed convolution.</strong> A transposed convolution is the gradient of a convolution with respect to its input. Its output size is $(H-1)S-2P+K$ (plus output padding). It is not an inverse filter; it is an upsampling linear map with learnable weights, and it can produce checkerboard artefacts when the stride and kernel are not chosen carefully.</p>
+<h2 id="14-4-parameters-the-ledger">14.4 Parameters: the ledger</h2>
+<p>Parameters are the numbers learned by gradient descent. For a standard convolution with a bias,</p>
+<div class="eq">$$
+\#\text{params}=K^2C_{\text{in}}C_{\text{out}}+C_{\text{out}}.
+$$</div>
+<p>The first term is one weight per kernel tap, input channel and output channel. The second is one bias per output channel. With batch normalisation, the convolution bias is usually omitted because BN's shift absorbs it. The BN layer adds $2C_{\text{out}}$ learned parameters (scale $\gamma$ and shift $\beta$), plus $2C_{\text{out}}$ running statistics that are buffers, not parameters. At inference, BN can be folded into the convolution exactly, so the deployed layer has only the convolution weights and a folded bias.</p>
+<p>The full ledger for the layer types in this part:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Layer</th><th style="text-align:left">Learned parameters</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left">Conv $K\times K$, $C_{\text{in}}\to C_{\text{out}}$</td><td style="text-align:left">$K^2C_{\text{in}}C_{\text{out}}+C_{\text{out}}$</td><td style="text-align:left">omit bias with BN</td></tr><tr><td style="text-align:left">Grouped conv, $G$ groups</td><td style="text-align:left">$K^2C_{\text{in}}C_{\text{out}}/G+C_{\text{out}}$</td><td style="text-align:left">$G$ divides both channel counts</td></tr><tr><td style="text-align:left">Depthwise conv, $C$ channels</td><td style="text-align:left">$K^2C+C$</td><td style="text-align:left">$G=C_{\text{in}}=C_{\text{out}}$</td></tr><tr><td style="text-align:left">1×1 conv</td><td style="text-align:left">$C_{\text{in}}C_{\text{out}}+C_{\text{out}}$</td><td style="text-align:left">a per-pixel linear map</td></tr><tr><td style="text-align:left">Batch norm</td><td style="text-align:left">$2C$</td><td style="text-align:left">scale and shift; plus $2C$ buffers</td></tr><tr><td style="text-align:left">Fully connected</td><td style="text-align:left">$C_{\text{in}}C_{\text{out}}+C_{\text{out}}$</td><td style="text-align:left">same algebra as 1×1</td></tr><tr><td style="text-align:left">SE bottleneck, ratio $r$</td><td style="text-align:left">$2C^2/r+C/r+C$</td><td style="text-align:left">two FC layers with biases</td></tr><tr><td style="text-align:left">Embedding</td><td style="text-align:left">$Vd$</td><td style="text-align:left">vocabulary $V$, dimension $d$</td></tr></tbody></table></div>
+<p><strong>Worked number 1.</strong> A 3×3, 256→256 convolution has</p>
+<div class="eq">$$
+9\cdot256\cdot256=589{,}824
+$$</div>
+<p>weights. With a bias, 589,824 + 256 = 590,080. With BN and no bias, 589,824 + 512 = 590,336 learned parameters, plus 512 running-statistic buffers.</p>
+<p><strong>Worked number 2.</strong> The ResNet stem, 7×7, 3→64, has $49\cdot3\cdot64=9{,}408$ weights. Its BN adds 128 parameters. The stem is 0.04% of ResNet-50's parameters but 2.9% of its MACs: a layer can be cheap in parameters and expensive in compute.</p>
+<p><strong>Worked number 3.</strong> A depthwise 3×3 convolution on 256 channels has $9\cdot256=2{,}304$ weights, not $9\cdot256^2=589{,}824$. The factor is 256. This is the entire reason depthwise blocks are cheap, and the entire reason they are hard to train: each channel is filtered independently, so no channel mixes with any other until the following 1×1.</p>
+<p><strong>Worked number 4.</strong> A classifier from 512 to 1000 classes has $512\cdot1000+1000=513{,}000$ parameters. That is larger than ResNet-18's stem and first stage combined, and almost as large as its second stage. Global average pooling before the classifier is what keeps the head small; VGG-style 4096-wide heads add tens of millions.</p>
+<p>The counting rule is compositional: write the network as a list of layers, count each row, sum. A parameter ledger that does not sum to the framework's `sum(p.numel())` is telling you that you forgot a bias, a BN, a shortcut, or a buffer.</p>
+<h2 id="14-5-macs-the-ledger">14.5 MACs: the ledger</h2>
+<p>A multiply–accumulate (MAC) is one multiplication and one addition. The number of output values is $H_{\text{out}}W_{\text{out}}C_{\text{out}}$. Each output value needs $K^2C_{\text{in}}/G$ MACs for the spatial and channel contraction, so</p>
+<div class="eq">$$
+\text{MACs}=H_{\text{out}}W_{\text{out}}C_{\text{out}}\frac{K^2C_{\text{in}}}{G}.
+$$</div>
+<p>If you count the bias addition, add $H_{\text{out}}W_{\text{out}}C_{\text{out}}$. If you count batch normalisation at inference after folding, add nothing; before folding, it is roughly $2H_{\text{out}}W_{\text{out}}C_{\text{out}}$ for the scale and shift. If you count the activation, add one comparison or one exponential per output element, depending on the nonlinearity.</p>
+<p>A <strong>FLOP</strong> is one floating-point operation. A fused multiply–add is one instruction but two FLOPs, so the common convention is $\text{FLOPs}=2\times\text{MACs}$. Hardware vendors sometimes quote one or the other without saying which; a table that mixes conventions can be wrong by 2× before any architecture difference. In this course, "MACs" always means multiply–accumulates and "FLOPs" means $2\times$MACs unless a source is quoted.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Layer</th><th style="text-align:left">MACs</th><th style="text-align:left">What is counted</th></tr></thead><tbody><tr><td style="text-align:left">Conv</td><td style="text-align:left">$H_{\text{out}}W_{\text{out}}C_{\text{out}}K^2C_{\text{in}}/G$</td><td style="text-align:left">weights only</td></tr><tr><td style="text-align:left">Conv + bias</td><td style="text-align:left">above $+H_{\text{out}}W_{\text{out}}C_{\text{out}}$</td><td style="text-align:left">one add per output</td></tr><tr><td style="text-align:left">Batch norm (inference, unfolded)</td><td style="text-align:left">$2H_{\text{out}}W_{\text{out}}C_{\text{out}}$</td><td style="text-align:left">scale and shift</td></tr><tr><td style="text-align:left">ReLU</td><td style="text-align:left">$H_{\text{out}}W_{\text{out}}C_{\text{out}}$</td><td style="text-align:left">one comparison</td></tr><tr><td style="text-align:left">Max pool $K\times K$</td><td style="text-align:left">$H_{\text{out}}W_{\text{out}}C_{\text{out}}K^2$</td><td style="text-align:left">comparisons</td></tr><tr><td style="text-align:left">Average pool $K\times K$</td><td style="text-align:left">$H_{\text{out}}W_{\text{out}}C_{\text{out}}K^2$</td><td style="text-align:left">adds</td></tr><tr><td style="text-align:left">Fully connected</td><td style="text-align:left">$C_{\text{in}}C_{\text{out}}$</td><td style="text-align:left">weights only</td></tr><tr><td style="text-align:left">SE squeeze</td><td style="text-align:left">$HWC$</td><td style="text-align:left">adds for the global average</td></tr><tr><td style="text-align:left">SE excitation</td><td style="text-align:left">$2C^2/r$</td><td style="text-align:left">two FC layers</td></tr></tbody></table></div>
+<p><strong>Worked number 5.</strong> The 3×3, 256→256 convolution at 56×56:</p>
+<div class="eq">$$
+9\cdot256\cdot256\cdot56^2
+=589{,}824\cdot3{,}136
+=1{,}849{,}688{,}064
+\approx1.85\text{ G MACs}.
+$$</div>
+<p>At 28×28 the same layer costs 462.4M MACs, exactly one quarter, because the spatial area is four times smaller. At 112×112 it costs 7.40G MACs, four times the 56×56 bill. This quadratic dependence on resolution is the single most important fact in architecture scaling.</p>
+<p><strong>Worked number 6.</strong> The 7×7 stem at 112×112:</p>
+<div class="eq">$$
+49\cdot3\cdot64\cdot112^2
+=9{,}408\cdot12{,}544
+=118{,}013{,}952
+\approx118.0\text{ M MACs}.
+$$</div>
+<p>The stem has 9,408 parameters but 118M MACs. A 1×1 convolution from 512 to 256 at 14×14 has 131,072 parameters and 25.7M MACs. Parameters and MACs are different currencies; a layer can be parameter-heavy and compute-light, or the reverse.</p>
+<p><strong>Worked number 7.</strong> A depthwise separable 3×3, 256→512 at 56×56:</p>
+<div class="eq">$$
+\underbrace{9\cdot256\cdot56^2}_{7.23\text{M}}
++\underbrace{256\cdot512\cdot56^2}_{411.04\text{M}}
+=418.27\text{ M MACs}.
+$$</div>
+<p>A standard 3×3 convolution with the same shapes costs $9\cdot256\cdot512\cdot56^2=3.70\text{ G MACs}$. The ratio is 8.84×, close to the asymptotic $9C/(9+C)$ at $C=512$.</p>
+<p><strong>Parameters versus MACs.</strong> A 3×3 256→256 layer at 56×56 has 589,824 parameters and 1.85G MACs: each weight is reused 3,136 times. A 1×1 256→256 layer at 56×56 has 65,536 parameters and 205.5M MACs: each weight is reused 3,136 times as well, but there are nine times fewer weights. Reuse is the bridge between the two ledgers.</p>
+<h2 id="14-6-why-3-3-is-the-default">14.6 Why 3×3 is the default</h2>
+<p>The 3×3 kernel is not a convention. It is the solution to a cost–receptive-field optimisation, and the argument has four parts.</p>
+<p><strong>Receptive field per parameter.</strong> A stack of $L$ 3×3 convolutions has receptive field $1+2L$. Two 3×3 layers give a 5×5 field, three give 7×7, and ten give 21×21. The parameter count per channel pair is $9L$. A single $K\times K$ kernel gives the same field with $K^2$ weights. For a 5×5 field, two 3×3 layers cost $18$ weights versus 25, a 28% saving. For a 7×7 field, three 3×3 layers cost 27 versus 49, a 45% saving. For a 21×21 field, ten 3×3 layers cost 90 versus 441, a 79% saving. The larger the field, the stronger the argument for stacking small kernels.</p>
+<p><strong>Nonlinearity between layers.</strong> The stack is not a linear factorization of one large kernel. Each 3×3 is followed by a BN and a ReLU, so the composition can represent piecewise-linear functions that a single 5×5 cannot. The effective function class is larger, not merely a reparameterisation. This is the representational argument, and it is the one that matters most in practice.</p>
+<p><strong>Optimisation.</strong> A stack of small kernels has more layers and more nonlinearities, which historically made optimisation harder. Batch normalisation and residual connections fixed that. Once depth is trainable, the parameter efficiency of the stack wins.</p>
+<p><strong>Hardware.</strong> A 3×3 convolution has good arithmetic intensity: each weight is reused across all spatial positions, and the kernel is small enough to fit in registers and shared memory. A 5×5 or 7×7 kernel has more weights and more complex tiling; a 1×1 has poor spatial reuse. The 3×3 is the sweet spot for most GPU and mobile kernels. Winograd $F(2\times2,3\times3)$ reduces the number of multiplications for 3×3 convolutions, which reinforces the choice.</p>
+<p>The exceptions are equally instructive. A 1×1 is used when the job is channel mixing, not spatial filtering. A 5×5 or 7×7 is used when the first layer sees raw pixels and the spatial correlation length is large, as in the ResNet stem. A 7×7 depthwise kernel is used in ConvNeXt because the depthwise operation is so cheap that a larger kernel buys receptive field at little cost. The rule is not "always 3×3"; it is "pay for spatial extent only when the budget and the task justify it".</p>
+<p><strong>The 5×5 branch is not automatically expensive.</strong> Inception's 5×5 branch looks like the costly one, but its input is reduced to 16 channels by a 1×1 convolution. The 5×5 cost is $25\cdot16\cdot32=12{,}800$ weights, not $25\cdot192\cdot32=153{,}600$. The kernel size is not the bill; the product $K^2C_{\text{in}}C_{\text{out}}$ is the bill. This is the single most common misreading of an architecture diagram.</p>
+<h2 id="14-7-why-stride-2-and-where-to-put-it">14.7 Why stride 2, and where to put it</h2>
+<p>Stride is the downsampling knob. A stride-2 convolution with kernel 3 and padding 1 halves the spatial resolution while learning the downsampling filter. The compute saving is immediate: if $H$ becomes $H/2$, the output area falls by 4×, so the layer and everything after it costs one quarter as much at the same channel count.</p>
+<p>There are four ways to downsample, and they are not equivalent:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Method</th><th style="text-align:left">Parameters</th><th style="text-align:left">MACs</th><th style="text-align:left">What it learns</th><th style="text-align:left">Failure mode</th></tr></thead><tbody><tr><td style="text-align:left">Max pool 2×2</td><td style="text-align:left">0</td><td style="text-align:left">comparisons</td><td style="text-align:left">nothing; selects maxima</td><td style="text-align:left">loses sub-grid information</td></tr><tr><td style="text-align:left">Average pool 2×2</td><td style="text-align:left">0</td><td style="text-align:left">adds</td><td style="text-align:left">nothing; local mean</td><td style="text-align:left">blurs edges</td></tr><tr><td style="text-align:left">Stride-2 3×3 conv</td><td style="text-align:left">$9C_{\text{in}}C_{\text{out}}$</td><td style="text-align:left">$9H^2C_{\text{in}}C_{\text{out}}/4$</td><td style="text-align:left">a learned downsampling filter</td><td style="text-align:left">aliasing if the input is not band-limited</td></tr><tr><td style="text-align:left">Stride-2 1×1 conv</td><td style="text-align:left">$C_{\text{in}}C_{\text{out}}$</td><td style="text-align:left">$H^2C_{\text{in}}C_{\text{out}}/4$</td><td style="text-align:left">a learned channel projection</td><td style="text-align:left">no spatial filtering</td></tr></tbody></table></div>
+<p>Stride 2 is not a pooling layer with learned weights. It is a strided linear map, and it can alias: it samples the input on a coarser grid without an anti-aliasing filter. Blur-pool or stride-1 followed by pooling sometimes helps, at extra cost. The ResNet-D trick makes the point: replace the stride-2 1×1 shortcut with an average pool followed by a 1×1 convolution, so the shortcut is low-pass filtered before it is subsampled. The main path still uses stride 2; the shortcut gets the anti-aliasing.</p>
+<p><strong>Where to put the stride.</strong> In a residual block, the stride belongs on the first spatial convolution, not on the 1×1 projections and not on the final 1×1. The reason is shape algebra: the shortcut must produce the same $H_{\text{out}}\times W_{\text{out}}$ as the main path. If the main path downsamples at the 3×3 and the shortcut uses a stride-2 1×1, both paths land on the same grid. If the main path downsamples at the first 1×1 instead, the 3×3 operates at the lower resolution and the block's spatial filtering changes. Both are possible; the standard choice keeps the 3×3 at the higher resolution for one more layer, which is slightly more expensive and slightly more expressive.</p>
+<p>In MobileNetV2, the stride is applied to the <strong>depthwise</strong> convolution, not to the expansion or projection 1×1. The expansion is cheap and stays at the higher resolution; the depthwise filter is the spatial operation that should see the fine grid; the projection then produces the downsampled output. This is the "ResNet-D trick" applied to an inverted block.</p>
+<p><strong>Parity matters.</strong> A stride-2 convolution on an odd input loses a row or column under the floor. If your input is 225×225 and the total stride is 32, the final feature map is not 7×7 but 7×7 with an asymmetric border. Choose input sizes divisible by the total stride, usually 32, to keep the geometry exact. The standard 224 is $7\times32$; 256 is $8\times32$; 160 is $5\times32$.</p>
+<p><strong>Stride and receptive field.</strong> A stride-2 layer increases the receptive field by $(K-1)j$ and then doubles the jump $j$. The order matters. A 3×3 stride-2 followed by a 3×3 stride-1 has receptive field 7 and jump 2; the reverse order has receptive field 5 and jump 2. The early stride sees a larger input region per output, which is why stage transitions expand the receptive field quickly.</p>
+<h2 id="14-8-why-padding-1">14.8 Why padding 1</h2>
+<p>Padding exists to control the output size and the border. Three regimes are common:</p>
+<ul><li><strong>Valid ($P=0$).</strong> The kernel only sees complete input windows. The output shrinks by $K-1$ at stride 1. Useful when the border is uninformative or when you want a strictly smaller map.</li><li><strong>Same ($P=(K-1)/2$ for odd $K$, stride 1).</strong> The output has the same spatial size. This is the default for residual blocks, where the shortcut requires matching shapes.</li><li><strong>Full ($P=K-1$).</strong> The output grows by $K-1$ at stride 1. Used in some signal-processing conventions and in transposed convolutions; rare in classification.</li></ul>
+<p>For a 3×3 kernel, $P=1$ is the unique symmetric padding that preserves the size at stride 1. For a 5×5, $P=2$. For a 7×7, $P=3$. The pattern is $P=(K-1)/2$. An even kernel has no symmetric solution; a 2×2 with $P=1$ gives an output one pixel larger, and a 4×4 with $P=2$ gives an output one pixel larger. If you need an even kernel and an exact size, use asymmetric padding or accept the growth.</p>
+<p>Padding is not free in signal terms. Zero padding creates an artificial border: the convolution sees a sharp transition from the image to zero, which can produce edge artefacts and a position-dependent bias. The effect is small for large feature maps and large for small ones. Reflection or replication padding can reduce it. For classification, zero padding is standard and the network learns to ignore the border; for dense prediction, the border deserves more care.</p>
+<p><strong>Padding and batch norm.</strong> BN normalises each channel over the batch and spatial dimensions. Padding zeros are included in the spatial average unless the implementation masks them, which shifts the statistics near the border. Most frameworks do not mask, and most networks tolerate it. If you see border artefacts in a segmentation model, check the padding and the BN statistics before changing the architecture.</p>
+<p><strong>Padding and the next layer.</strong> The next layer's padding is determined by the output size you need, not by a fixed convention. If the next layer must preserve the size, use $P=(K-1)/2$ at stride 1. If it must halve the size, use $K=3,S=2,P=1$ or $K=2,S=2,P=0$. If it must reduce by a specific factor, solve the geometry equation for $P$ and check that the result is an integer.</p>
+<h2 id="14-9-why-channels-double-when-resolution-halves">14.9 Why channels double when resolution halves</h2>
+<p>This is the most important design rule in convolutional architecture, and it follows from one line of algebra. A layer's MACs are proportional to</p>
+<div class="eq">$$
+H_{\text{out}}^2\,C_{\text{in}}\,C_{\text{out}}.
+$$</div>
+<p>Suppose a stage runs at resolution $H$ with $C$ channels. The next stage halves the resolution and doubles the channels: $H\to H/2$, $C\to2C$. The MACs of a layer with the same kernel become</p>
+<div class="eq">$$
+\left(\frac{H}{2}\right)^2(2C)(2C)
+=H^2C^2,
+$$</div>
+<p>which is exactly the MACs of the previous stage at $H^2C^2$. The spatial area fell by 4×; the channel product rose by 4×; the compute is unchanged. The parameter count, however, rises by 4×, because parameters are proportional to $C_{\text{in}}C_{\text{out}}$ and have no $H$ factor. This is the <strong>resolution–channel trade</strong>: downsampling buys channel capacity at constant compute, and pays for it in parameters.</p>
+<p>The rule is not a law of nature; it is the choice that keeps the stage budget flat. You could double the channels without downsampling (4× MACs), or downsample without doubling (quarter MACs). The standard architectures choose the flat-budget path because it gives the best accuracy per FLOP in practice: early layers need resolution, late layers need semantics, and the channel count is the currency that buys semantics.</p>
+<p><strong>ResNet-18 makes the rule visible.</strong> Its four stages have MACs 462.4M, 411.0M, 411.0M, 411.0M. The first stage is slightly more expensive because it does not double channels, so the product $H^2C^2$ is larger than in the later stages. Stages 2–4 are almost exactly equal: each halves the resolution and doubles the channels. The parameter counts, by contrast, grow 4× per stage: 0.15M, 0.53M, 2.10M, 8.39M. The network spends its parameters at the deep end and its compute evenly across stages.</p>
+<p><strong>The consequence for design.</strong> If you want more accuracy at a fixed MAC budget, add depth or width where the spatial resolution is low, because that is where parameters are cheap in compute. This is why ResNet-101 adds blocks to stage 3 (14×14), not stage 1 (56×56). It is also why the first stage of a network is usually shallow: a block at 56×56 costs 16× the MACs of the same block at 14×14.</p>
+<p><strong>The consequence for memory.</strong> Activations at the first stage are the largest: $56^2\times64=200{,}704$ values per image, versus $7^2\times512=25{,}088$ at the last stage. The early layers dominate training memory even though they have few parameters. This is the opposite of the parameter distribution and the reason activation checkpointing is usually applied to the early stages.</p>
+<h2 id="14-10-the-next-layer-compatibility-and-continuity">14.10 The next layer: compatibility and continuity</h2>
+<p>A layer is not designed in isolation. Its output shape constrains the next layer, and the constraint is stricter than most diagrams suggest. There are five compatibility rules.</p>
+<p><strong>1. Channel compatibility.</strong> A standard convolution can consume any $C_{\text{in}}$, but a grouped convolution requires $G$ to divide both $C_{\text{in}}$ and $C_{\text{out}}$, and a depthwise convolution requires $C_{\text{in}}=C_{\text{out}}=G$. If the previous layer produces 96 channels and the next block uses $G=32$, the channels are divisible; if it produces 100, they are not. This is why architectures use channel counts that are multiples of 8, 16, 32 or 64. The constraint is not cosmetic; it is a hardware and grouping requirement.</p>
+<p><strong>2. Spatial compatibility.</strong> A residual addition requires the main path and the shortcut to have the same $H_{\text{out}}\times W_{\text{out}}$. If the main path downsamples, the shortcut must downsample by the same factor, usually with a stride-2 1×1 projection. A concatenation requires all branches to have the same spatial size; that is why Inception branches all use stride 1 and padding chosen to preserve the grid.</p>
+<p><strong>3. Receptive-field continuity.</strong> The next layer's kernel should see a region that overlaps the previous layer's receptive field. A 1×1 layer does not expand the field; a 3×3 expands it by $2j$; a stride-2 layer expands it by $(K-1)j$ and doubles the jump. If you insert a 1×1 after a large kernel, you are mixing channels without seeing more context. If you insert a stride-2 layer too early, you lose the fine detail that later layers cannot recover.</p>
+<p><strong>4. Information continuity.</strong> A bottleneck that compresses to too few channels can destroy information before the spatial convolution sees it. This is the MobileNetV2 argument against the ResNet bottleneck: the 3×3 operates in a compressed domain, and ReLU can discard the low-dimensional manifold. The next layer cannot recover what the bottleneck removed. The fix is to expand before the spatial convolution (inverted residual) or to keep the bottleneck wide enough.</p>
+<p><strong>5. Computational continuity.</strong> The next layer's cost is determined by the previous layer's output. If you double the output channels, the next 3×3 doubles its input channels and therefore doubles its MACs. If you double the resolution, the next layer quadruples its MACs. Architecture design is a sequence of these multipliers, and a single careless width change can dominate the budget.</p>
+<p>A useful discipline is to write the <strong>shape algebra</strong> of the network as a table before writing code:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Layer</th><th style="text-align:left">$C_{\text{in}}$</th><th style="text-align:left">$C_{\text{out}}$</th><th style="text-align:left">$H_{\text{in}}$</th><th style="text-align:left">$K$</th><th style="text-align:left">$S$</th><th style="text-align:left">$P$</th><th style="text-align:left">$H_{\text{out}}$</th></tr></thead><tbody><tr><td style="text-align:left">stem</td><td style="text-align:left">3</td><td style="text-align:left">64</td><td style="text-align:left">224</td><td style="text-align:left">7</td><td style="text-align:left">2</td><td style="text-align:left">3</td><td style="text-align:left">112</td></tr><tr><td style="text-align:left">pool</td><td style="text-align:left">64</td><td style="text-align:left">64</td><td style="text-align:left">112</td><td style="text-align:left">3</td><td style="text-align:left">2</td><td style="text-align:left">1</td><td style="text-align:left">56</td></tr><tr><td style="text-align:left">stage 1</td><td style="text-align:left">64</td><td style="text-align:left">64</td><td style="text-align:left">56</td><td style="text-align:left">3</td><td style="text-align:left">1</td><td style="text-align:left">1</td><td style="text-align:left">56</td></tr><tr><td style="text-align:left">stage 2</td><td style="text-align:left">64</td><td style="text-align:left">128</td><td style="text-align:left">56</td><td style="text-align:left">3</td><td style="text-align:left">2</td><td style="text-align:left">1</td><td style="text-align:left">28</td></tr><tr><td style="text-align:left">stage 3</td><td style="text-align:left">128</td><td style="text-align:left">256</td><td style="text-align:left">28</td><td style="text-align:left">3</td><td style="text-align:left">2</td><td style="text-align:left">1</td><td style="text-align:left">14</td></tr><tr><td style="text-align:left">stage 4</td><td style="text-align:left">256</td><td style="text-align:left">512</td><td style="text-align:left">14</td><td style="text-align:left">3</td><td style="text-align:left">2</td><td style="text-align:left">1</td><td style="text-align:left">7</td></tr><tr><td style="text-align:left">head</td><td style="text-align:left">512</td><td style="text-align:left">1000</td><td style="text-align:left">1</td><td style="text-align:left">1</td><td style="text-align:left">1</td><td style="text-align:left">0</td><td style="text-align:left">1</td></tr></tbody></table></div>
+<p>If the table does not close — if a channel count does not match, or a spatial size is off by one — the network will fail at the first addition or concatenation. Most shape bugs are visible in this table before any code runs.</p>
+<h2 id="14-11-receptive-field-exactly">14.11 Receptive field, exactly</h2>
+<p>The <strong>receptive field</strong> is the region of the input that can affect one output unit. It is not the kernel size; it is the composition of all preceding kernels and strides.</p>
+<p>Track two numbers per layer: the receptive field $r$ and the jump $j$ (the input-space distance between adjacent output positions). Start with $r=1,j=1$. For a layer with kernel $K$ and stride $S$,</p>
+<div class="eq">$$
+r\leftarrow r+(K-1)j,\qquad j\leftarrow jS.
+$$</div>
+<p>For a stack of $L$ 3×3 convolutions with stride 1, $r=1+2L$: ten layers give a 21×21 receptive field. A single 21×21 kernel has the same receptive field but $21^2=441$ weights per channel pair instead of $10\cdot9=90$, and it loses the depth-wise composition of features. That is the argument for stacking small kernels: more receptive field per parameter, plus a nonlinearity between every layer.</p>
+<p>Stride changes the accounting. A 3×3 stride-2 layer increases the receptive field by $2j$ and doubles the jump; the next 3×3 sees a much larger region in input pixels. This is why stage transitions in ResNet expand the receptive field quickly while reducing computation.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Network</th><th style="text-align:left">Stem</th><th style="text-align:left">Stage 1</th><th style="text-align:left">Stage 2</th><th style="text-align:left">Stage 3</th><th style="text-align:left">Stage 4</th><th style="text-align:left">Theoretical RF</th></tr></thead><tbody><tr><td style="text-align:left">ResNet-18</td><td style="text-align:left">7×7/2, pool</td><td style="text-align:left">2 blocks</td><td style="text-align:left">2 blocks</td><td style="text-align:left">2 blocks</td><td style="text-align:left">2 blocks</td><td style="text-align:left">195</td></tr><tr><td style="text-align:left">ResNet-50</td><td style="text-align:left">7×7/2, pool</td><td style="text-align:left">3 bottlenecks</td><td style="text-align:left">4 bottlenecks</td><td style="text-align:left">6 bottlenecks</td><td style="text-align:left">3 bottlenecks</td><td style="text-align:left">427</td></tr></tbody></table></div>
+<p>The ResNet-18 number is derived as follows: stem 7, pool 11, stage 1 adds $2\times4$ twice (27), stage 2 adds $2\times4$ then $2\times8$ (51), stage 3 adds $2\times8$ then $2\times16$ (99), stage 4 adds $2\times16$ then $2\times32$ (195). The ResNet-50 number uses the same recurrence; the 1×1 layers do not change $r$ or $j$.</p>
+<p>The <strong>effective</strong> receptive field is smaller than the theoretical one. Not every input pixel contributes equally; gradients and activations concentrate near the centre, especially in deep networks. The theoretical number is an upper bound and a design tool, not a description of what the network uses. A 427-pixel theoretical field does not mean the network uses all 427 pixels for every decision; it means it can.</p>
+<p><strong>Dilation</strong> increases the receptive field without increasing parameters: a 3×3 kernel with dilation 2 has the same 9 weights but a 5×5 footprint, so $r$ grows by $4j$ instead of $2j$. The trade-off is a sparser sampling grid: the kernel skips every other input position, which can miss fine structure. Dilated convolutions are common in segmentation, where the output must stay at high resolution and the receptive field must still be large.</p>
+<h2 id="14-12-groups-and-depthwise-filters">14.12 Groups and depthwise filters</h2>
+<p>A grouped convolution splits the input channels into $G$ groups, runs an independent convolution inside each, and concatenates the outputs. With $C_{\text{in}}$ divisible by $G$ and $C_{\text{out}}$ divisible by $G$,</p>
+<div class="eq">$$
+\#\text{params}=K^2\frac{C_{\text{in}}}{G}\frac{C_{\text{out}}}{G}G
+=K^2\frac{C_{\text{in}}C_{\text{out}}}{G},
+$$</div>
+<p>and the MACs are reduced by the same factor $G$. The groups do not communicate; a 1×1 convolution after the grouped layer is needed to mix channels.</p>
+<p><strong>Depthwise convolution</strong> is the extreme case $G=C_{\text{in}}=C_{\text{out}}$: one spatial filter per channel. Its parameters are $K^2C$ (plus bias), not $K^2C^2$. A <strong>depthwise separable</strong> convolution follows it with a 1×1 <strong>pointwise</strong> convolution:</p>
+<div class="eq">$$
+\text{MACs}_{\text{dw-sep}}
+=HWC\,(K^2+C_{\text{out}}).
+$$</div>
+<p>Compared with a standard $K\times K$ convolution, the ratio is</p>
+<div class="eq">$$
+\frac{\text{MACs}_{\text{std}}}{\text{MACs}_{\text{dw-sep}}}
+=\frac{K^2C_{\text{in}}C_{\text{out}}}{C_{\text{in}}(K^2+C_{\text{out}})}
+=\frac{K^2C_{\text{out}}}{K^2+C_{\text{out}}}.
+$$</div>
+<p>For $K=3$ and $C_{\text{out}}=C$, this is $9C/(9+C)$, which is 7.9× at $C=64$ and 8.8× at $C=512$. The slide's 8–8.85× range is exactly this formula, not a separate empirical law.</p>
+<p><strong>The divisibility constraint.</strong> If $G$ does not divide $C_{\text{in}}$ or $C_{\text{out}}$, the layer is invalid or the framework silently rounds the effective group count. The widget in this chapter clamps $G$ to the largest divisor of both channel counts and reports the effective value. A design that asks for $G=32$ with 100 channels is not a design; it is a shape bug waiting for a different input size.</p>
+<p><strong>The hardware caveat.</strong> Depthwise convolutions have low arithmetic intensity: each output needs only $K^2$ MACs per channel, so they are often memory-bound and cannot fill tensor cores. A layer with 8× fewer FLOPs can be less than 8× faster, or occasionally slower. FLOPs are a model of cost, not a measurement of latency. This is why MobileNet's theoretical advantage is larger than its measured speed-up on some GPUs.</p>
+<h2 id="14-13-the-1-1-convolution">14.13 The 1×1 convolution</h2>
+<p>A 1×1 convolution is a linear combination of channels at each spatial position:</p>
+<div class="eq">$$
+y_{i,j,o}=\sum_c x_{i,j,c}w_{c,o}+b_o.
+$$</div>
+<p>It changes the channel dimension without changing the spatial grid. It is used for three distinct jobs:</p>
+<ol><li><strong>Dimensionality reduction</strong> before an expensive spatial convolution. Inception's 1×1 layers cut the input depth before 3×3 and 5×5 branches.</li><li><strong>Channel mixing</strong> after a grouped or depthwise layer, which otherwise never combines channels.</li><li><strong>Projection</strong> of a residual branch to match the shortcut's channel count or stride.</li></ol>
+<p>A 1×1 layer is a matrix multiplication of shape $C_{\text{out}}\times C_{\text{in}}$ applied at $HW$ positions. Its MACs are $HWC_{\text{in}}C_{\text{out}}$; it has no spatial receptive field beyond one pixel. It is cheap in FLOPs but not free in memory bandwidth, because it reads and writes the full activation tensor.</p>
+<p><strong>The bottleneck break-even.</strong> Suppose a $K\times K$ convolution maps $C_{\text{in}}\to C_{\text{out}}$. Inserting a 1×1 bottleneck of width $C_b$ costs</p>
+<div class="eq">$$
+C_{\text{in}}C_b+K^2C_bC_{\text{out}}
+$$</div>
+<p>instead of $K^2C_{\text{in}}C_{\text{out}}$. The bottleneck is cheaper when</p>
+<div class="eq">$$
+C_b&lt;\frac{K^2C_{\text{in}}C_{\text{out}}}{C_{\text{in}}+K^2C_{\text{out}}}.
+$$</div>
+<p>For $K=3,C_{\text{in}}=192,C_{\text{out}}=128$, the break-even is $C_b&lt;164.6$. Inception uses 96, comfortably inside the saving. For $K=5,C_{\text{in}}=192,C_{\text{out}}=32$, the break-even is 154.8; Inception uses 16, a 10× margin. The formula explains why the 5×5 branch is so cheap: the bottleneck is far below break-even.</p>
+<h2 id="14-14-counting-a-whole-network-resnet-18">14.14 Counting a whole network: ResNet-18</h2>
+<p>A full ledger is the only way to see where the budget goes. ResNet-18 at 224×224, with biases omitted in convolutions and BN parameters counted:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Stage</th><th style="text-align:left">Output</th><th style="text-align:left">Conv params</th><th style="text-align:left">BN params</th><th style="text-align:left">Total params</th><th style="text-align:left">MACs</th></tr></thead><tbody><tr><td style="text-align:left">Stem 7×7/2</td><td style="text-align:left">112²</td><td style="text-align:left">9,408</td><td style="text-align:left">128</td><td style="text-align:left">9,536</td><td style="text-align:left">118.0M</td></tr><tr><td style="text-align:left">Stage 1 (2 basic)</td><td style="text-align:left">56²</td><td style="text-align:left">147,456</td><td style="text-align:left">512</td><td style="text-align:left">147,968</td><td style="text-align:left">462.4M</td></tr><tr><td style="text-align:left">Stage 2 (2 basic)</td><td style="text-align:left">28²</td><td style="text-align:left">524,288</td><td style="text-align:left">1,280</td><td style="text-align:left">525,568</td><td style="text-align:left">411.0M</td></tr><tr><td style="text-align:left">Stage 3 (2 basic)</td><td style="text-align:left">14²</td><td style="text-align:left">2,097,152</td><td style="text-align:left">2,560</td><td style="text-align:left">2,099,712</td><td style="text-align:left">411.0M</td></tr><tr><td style="text-align:left">Stage 4 (2 basic)</td><td style="text-align:left">7²</td><td style="text-align:left">8,388,608</td><td style="text-align:left">5,120</td><td style="text-align:left">8,393,728</td><td style="text-align:left">411.0M</td></tr><tr><td style="text-align:left">FC 512→1000</td><td style="text-align:left">1</td><td style="text-align:left">512,000</td><td style="text-align:left">1,000 bias</td><td style="text-align:left">513,000</td><td style="text-align:left">0.5M</td></tr><tr><td style="text-align:left"><strong>Total</strong></td><td style="text-align:left"></td><td style="text-align:left"><strong>11,166,912</strong></td><td style="text-align:left"><strong>9,600</strong></td><td style="text-align:left"><strong>11,689,512</strong></td><td style="text-align:left"><strong>1,813.6M</strong></td></tr></tbody></table></div>
+<p>The totals reconcile with `torchvision`'s ResNet-18: 11,689,512 parameters and 1.813 G MACs. The parameter distribution is extremely skewed: stage 4 holds 71.8% of the parameters, stage 3 holds 18.0%, and the first two stages together hold less than 6%. The MAC distribution is almost flat: 6.5% in the stem, 25.5% in stage 1, and 22.7% in each of stages 2–4. This is the resolution–channel trade in one table: parameters live at the deep end, compute lives everywhere.</p>
+<p>The same ledger for ResNet-50 shows the bottleneck effect:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Stage</th><th style="text-align:left">Output</th><th style="text-align:left">Total params</th><th style="text-align:left">MACs</th><th style="text-align:left">Param share</th><th style="text-align:left">MAC share</th></tr></thead><tbody><tr><td style="text-align:left">Stem</td><td style="text-align:left">112²</td><td style="text-align:left">9,536</td><td style="text-align:left">118.0M</td><td style="text-align:left">0.04%</td><td style="text-align:left">2.9%</td></tr><tr><td style="text-align:left">Stage 1 (3 bottlenecks)</td><td style="text-align:left">56²</td><td style="text-align:left">215,808</td><td style="text-align:left">667.9M</td><td style="text-align:left">0.84%</td><td style="text-align:left">16.3%</td></tr><tr><td style="text-align:left">Stage 2 (4 bottlenecks)</td><td style="text-align:left">28²</td><td style="text-align:left">1,219,584</td><td style="text-align:left">1,027.6M</td><td style="text-align:left">4.8%</td><td style="text-align:left">25.1%</td></tr><tr><td style="text-align:left">Stage 3 (6 bottlenecks)</td><td style="text-align:left">14²</td><td style="text-align:left">7,098,368</td><td style="text-align:left">1,464.3M</td><td style="text-align:left">27.8%</td><td style="text-align:left">35.8%</td></tr><tr><td style="text-align:left">Stage 4 (3 bottlenecks)</td><td style="text-align:left">7²</td><td style="text-align:left">14,964,736</td><td style="text-align:left">809.2M</td><td style="text-align:left">58.6%</td><td style="text-align:left">19.8%</td></tr><tr><td style="text-align:left">FC 2048→1000</td><td style="text-align:left">1</td><td style="text-align:left">2,049,000</td><td style="text-align:left">2.0M</td><td style="text-align:left">8.0%</td><td style="text-align:left">0.05%</td></tr><tr><td style="text-align:left"><strong>Total</strong></td><td style="text-align:left"></td><td style="text-align:left"><strong>25,557,032</strong></td><td style="text-align:left"><strong>4,087.1M</strong></td><td style="text-align:left"><strong>100%</strong></td><td style="text-align:left"><strong>100%</strong></td></tr></tbody></table></div>
+<p>The bottleneck does what it was designed to do: ResNet-50 has 2.2× the parameters of ResNet-18 but only 2.25× the MACs, while adding 32 layers. The stage that holds most of the parameters (stage 4) is not the stage that holds most of the compute (stage 3). This is why architecture tables that report only total parameters, or only total FLOPs, hide the design.</p>
+<p><strong>A note on counting conventions.</strong> The table counts BN parameters and buffers as specified, omits convolution biases (because BN follows every convolution), and counts only convolutional MACs plus the FC. A framework profiler may report a slightly different number because it includes batch norm, pooling, activations, and the exact padding convention. The discrepancy is usually a few percent, not a factor. State your convention when you compare.</p>
+<h2 id="14-15-memory-arithmetic-intensity-and-latency">14.15 Memory, arithmetic intensity and latency</h2>
+<p>MACs are not the only cost. Three other quantities determine whether a layer is fast.</p>
+<p><strong>Weights.</strong> Parameters × 4 bytes in fp32, ×2 in fp16, ×1 in int8. ResNet-50 is 97.5 MB in fp32, 48.8 MB in fp16, 24.4 MB in int8. Training also stores gradients (same size as weights) and optimizer state (2× weights for Adam), so the memory is roughly 4× the weights before activations.</p>
+<p><strong>Activations.</strong> For a batch of $B$ images, the forward pass stores each layer's output for the backward pass. The activation memory is approximately</p>
+<div class="eq">$$
+4B\sum_{\ell}H_\ell W_\ell C_\ell \text{ bytes}
+$$</div>
+<p>in fp32, plus the residual and BN caches. For ResNet-50 at 224, the convolutional outputs sum to about 9.1M values per image, or 36 MB per image in fp32; a batch of 64 needs about 2.3 GB just for those activations. The early stages dominate because $H_\ell W_\ell$ is large, even though $C_\ell$ is small. This is why activation checkpointing is applied to the early stages and why large batches hit memory before they hit compute.</p>
+<p><strong>Arithmetic intensity.</strong> The ratio of MACs to bytes moved determines whether a layer is compute-bound or memory-bound. A standard convolution reuses each weight across all output positions, so its intensity is high. A depthwise convolution reuses each weight across one channel only, so its intensity is low. On a GPU with a high compute-to-bandwidth ratio, the depthwise layer can be memory-bound: the FLOP count says it is cheap, but the memory system says it is not.</p>
+<p>The <strong>roofline</strong> model makes this precise:</p>
+<div class="eq">$$
+\text{achievable performance}=\min\left(\text{peak compute},\;\text{bandwidth}\times\text{arithmetic intensity}\right).
+$$</div>
+<p>A layer to the left of the ridge point is bandwidth-bound; a layer to the right is compute-bound. Standard 3×3 convolutions at large channel counts sit near the ridge; depthwise and 1×1 layers sit to the left. This is why MobileNet's 8× FLOP reduction does not translate into an 8× latency reduction on every device, and why "FLOPs" is a necessary but insufficient metric.</p>
+<p><strong>Kernel launch and fusion.</strong> A sequence of small operations can be slower than one fused operation because each launch has overhead and each intermediate tensor is written to memory and read back. Fusing convolution, BN and ReLU removes two memory round trips. At inference, BN folds into the convolution's weights and bias exactly:</p>
+<div class="eq">$$
+w&#x27;=\frac{\gamma}{\sqrt{\sigma^2+\epsilon}}w,\qquad
+b&#x27;=\frac{\gamma}{\sqrt{\sigma^2+\epsilon}}(b-\mu)+\beta.
+$$</div>
+<p>After folding, the layer is a single convolution with a bias. This is the deployment form; the training form keeps BN separate for stability.</p>
+<h2 id="14-16-the-single-layer-design-checklist">14.16 The single-layer design checklist</h2>
+<p>When you add a layer, answer these questions in order. The answers determine the seven-tuple.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Question</th><th style="text-align:left">Default answer</th><th style="text-align:left">Why</th></tr></thead><tbody><tr><td style="text-align:left">What job does the layer do?</td><td style="text-align:left">spatial filtering, channel mixing, or downsampling</td><td style="text-align:left">the job determines the kernel type</td></tr><tr><td style="text-align:left">What spatial extent is needed?</td><td style="text-align:left">3×3 for filtering, 1×1 for mixing, 7×7 only at the stem</td><td style="text-align:left">receptive field versus parameter cost</td></tr><tr><td style="text-align:left">Must the output size match the input?</td><td style="text-align:left">yes inside a residual block; no at a stage transition</td><td style="text-align:left">shortcut and concatenation require matching shapes</td></tr><tr><td style="text-align:left">What stride?</td><td style="text-align:left">1 by default; 2 only at a stage transition</td><td style="text-align:left">stride 2 quarters the compute and loses detail</td></tr><tr><td style="text-align:left">What padding?</td><td style="text-align:left">$(K-1)/2$ for same size; 1 for 3×3 stride 2</td><td style="text-align:left">output geometry</td></tr><tr><td style="text-align:left">What output channels?</td><td style="text-align:left">double at a downsample, keep otherwise</td><td style="text-align:left">constant stage MACs</td></tr><tr><td style="text-align:left">Is the channel count divisible by the groups?</td><td style="text-align:left">yes, by construction</td><td style="text-align:left">grouped and depthwise constraints</td></tr><tr><td style="text-align:left">Is there a bias?</td><td style="text-align:left">no if BN follows; yes otherwise</td><td style="text-align:left">BN's shift absorbs the bias</td></tr><tr><td style="text-align:left">What is the MAC bill?</td><td style="text-align:left">$H_{\text{out}}^2C_{\text{out}}K^2C_{\text{in}}/G$</td><td style="text-align:left">the ledger</td></tr><tr><td style="text-align:left">What is the parameter bill?</td><td style="text-align:left">$K^2C_{\text{in}}C_{\text{out}}/G$</td><td style="text-align:left">the ledger</td></tr></tbody></table></div>
+<p>The checklist is deliberately boring. Most architecture mistakes are not exotic; they are a stride that does not divide, a channel count that does not match, a padding that loses a row, or a bottleneck that is narrower than the information it must carry.</p>
+<h2 id="14-17-code-an-exact-counter">14.17 Code: an exact counter</h2>
+<p>The following counts a convolutional layer and checks the geometry. It is short enough to keep next to a paper while you read it.</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>def conv_cost(H, W, cin, cout, k, stride=1, pad=0, groups=1, bias=True):
+    &quot;&quot;&quot;Return (H_out, W_out, params, macs) for one convolution.&quot;&quot;&quot;
+    assert cin % groups == 0 and cout % groups == 0
+    ho = (H + 2 * pad - k) // stride + 1
+    wo = (W + 2 * pad - k) // stride + 1
+    weights = k * k * (cin // groups) * (cout // groups) * groups
+    params = weights + (cout if bias else 0)
+    macs = ho * wo * cout * k * k * (cin // groups)
+    return ho, wo, params, macs
+
+# ResNet stem
+print(conv_cost(224, 224, 3, 64, 7, stride=2, pad=3, bias=False))
+# -&gt; (112, 112, 9408, 118013952)
+
+# 3x3, 256 -&gt; 256 at 56x56
+print(conv_cost(56, 56, 256, 256, 3, pad=1, bias=False))
+# -&gt; (56, 56, 589824, 1849688064)
+
+# depthwise 3x3, 256 channels
+print(conv_cost(56, 56, 256, 256, 3, pad=1, groups=256, bias=False))
+# -&gt; (56, 56, 2304, 7225344)</code></pre></div>
+<p>For a whole network, loop over a list of layer tuples and accumulate. Add BN separately: $2C$ learned parameters per BN, plus $2C$ buffers. Add the classifier separately: $C_{\text{in}}C_{\text{out}}+C_{\text{out}}$. If the total does not match the framework, print the per-layer table and find the row that differs; do not adjust the total by hand.</p>
+<h2 id="14-18-exercises">14.18 Exercises</h2>
+<p><strong>★ 1.</strong> A 224×224×3 input passes through a 7×7, stride-2, padding-3 convolution with 64 output channels. Compute the output shape, parameter count and MACs. Then repeat with padding 0 and explain the difference.</p>
+<p><strong>★ 2.</strong> Derive the padding needed for "same" output with $K=7,S=1$. Why is there no integer solution for $K=2$? What does TensorFlow's SAME rule do instead?</p>
+<p><strong>★★ 3.</strong> A stack of four 3×3 convolutions and a single 9×9 convolution have the same receptive field. Compare parameters and MACs at $C=64$. Which is cheaper, and what else differs?</p>
+<p><strong>★★ 4.</strong> A depthwise separable layer has $K=3,C_{\text{in}}=256,C_{\text{out}}=512$ at 56×56. Compute its MACs and the ratio to a standard 3×3 convolution. Why might the depthwise layer still be slower on a GPU?</p>
+<p><strong>★★ 5.</strong> Derive the receptive field of ResNet-18's stem and four stages. Then compute the effective receptive field empirically for a trained network, and explain the gap.</p>
+<p><strong>★★ 6.</strong> A bottleneck inserts a 1×1 layer of width $C_b$ before a 5×5 convolution with $C_{\text{in}}=256,C_{\text{out}}=64$. Find the break-even $C_b$. What does the answer say about Inception's choice of 16?</p>
+<p><strong>★★★ 7.</strong> Implement a grouped convolution using `einsum` and verify it against a loop implementation. What happens when $G$ does not divide $C_{\text{in}}$? What does your framework do silently?</p>
+<p><strong>★★★ 8.</strong> Count ResNet-18 from its layer list and reconcile the total with `torchvision`. Then count ResNet-50. Which stage holds the most parameters, and which holds the most MACs? Explain the difference using the resolution–channel trade.</p>
+<p><strong>★★★ 9.</strong> Design a three-stage network for 128×128 input with a 500M MAC budget. Choose the stem, stage resolutions, channel counts and block type. Write the shape-algebra table and the parameter/MAC ledger before writing any code.</p>
+<p><strong>★★★ 10.</strong> A layer has 1.85G MACs and 590K parameters at 56×56. You can halve the resolution, double the channels, or replace the 3×3 with a depthwise separable 3×3. Compute the new MACs and parameters for each option. Which option preserves the stage budget, and which changes the function class?</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#14-1-the-seven-numbers-that-define-a-convolution">14.1 The seven numbers that define a convolution</a><a class="toc-h2" href="#14-2-cross-correlation-not-convolution">14.2 Cross-correlation, not convolution</a><a class="toc-h2" href="#14-3-output-geometry-derived">14.3 Output geometry, derived</a><a class="toc-h2" href="#14-4-parameters-the-ledger">14.4 Parameters: the ledger</a><a class="toc-h2" href="#14-5-macs-the-ledger">14.5 MACs: the ledger</a><a class="toc-h2" href="#14-6-why-3-3-is-the-default">14.6 Why 3×3 is the default</a><a class="toc-h2" href="#14-7-why-stride-2-and-where-to-put-it">14.7 Why stride 2, and where to put it</a><a class="toc-h2" href="#14-8-why-padding-1">14.8 Why padding 1</a><a class="toc-h2" href="#14-9-why-channels-double-when-resolution-halves">14.9 Why channels double when resolution halves</a><a class="toc-h2" href="#14-10-the-next-layer-compatibility-and-continuity">14.10 The next layer: compatibility and continuity</a><a class="toc-h2" href="#14-11-receptive-field-exactly">14.11 Receptive field, exactly</a><a class="toc-h2" href="#14-12-groups-and-depthwise-filters">14.12 Groups and depthwise filters</a><a class="toc-h2" href="#14-13-the-1-1-convolution">14.13 The 1×1 convolution</a><a class="toc-h2" href="#14-14-counting-a-whole-network-resnet-18">14.14 Counting a whole network: ResNet-18</a><a class="toc-h2" href="#14-15-memory-arithmetic-intensity-and-latency">14.15 Memory, arithmetic intensity and latency</a><a class="toc-h2" href="#14-16-the-single-layer-design-checklist">14.16 The single-layer design checklist</a><a class="toc-h2" href="#14-17-code-an-exact-counter">14.17 Code: an exact counter</a><a class="toc-h2" href="#14-18-exercises">14.18 Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../optimization/scale.html"><span class="pager-dir">← Previous</span><span class="pager-title">Optimization at scale</span></a>
+        <a class="pager next" href="../architectures/inception.html"><span class="pager-dir">Next →</span><span class="pager-title">Inception and the multi-branch block</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

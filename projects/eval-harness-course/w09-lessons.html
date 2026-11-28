@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 9 · The ten tropes, examined — The Measurement Engine</title>
+<meta name="description" content="Each recommendation in Lessons from the Trenches taken apart: mechanism, evidence, failure mode, repair, and how to spot it in the wild.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w09">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 09 <em>·</em> Part II · The Paper</p>
+    <h1>The ten tropes, examined
+      <span class="sub">A recommendation is only useful if you know what it prevents and what it breaks. One trope per section, with both.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>The paper + each cited source for one trope</dd></div>
+      <div><dt>Lab</dt><dd>Break each recommendation in turn</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 10</dd></div>
+      <div><dt>Form</dt><dd>Ten sections, each ~350 words</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 8</span>
+      <p class="small"><strong>1.</strong> No. Standardising a protocol publishes it as <em>the</em> protocol, and the harness's defaults become the construct by adoption. The disclaimer is honest but ineffective: the consequential face of validity operates through other people's use, not through the authors' intent. <strong>2.</strong> Strongest form: to know whether an answer is correct you must know what it means; to know what it means you need a semantic model; the only semantic models available are of the same class as the system under test, so the grader shares its blind spots. Weakest link: “same class” does not imply “same blind spots” — a stronger grader can be a valid arbiter for a weaker system, exactly as a teacher grades a student. The circularity binds only when grader and graded are comparable in capability, which is precisely the frontier case. <strong>3.</strong> A controlled comparison of thirty papers, half of which adopted the harness, measuring whether independent re-implementations reproduce their tables. Cost: 30 × 1,000 GPU-hours plus author cooperation. It would test the paper's central causal claim, which no exhibit currently does.</p>
+    </div>
+
+    <p class="lead">
+      What follows is the operational core of the course. Each trope is stated as the paper states
+      it, then examined in four moves: the <strong>mechanism</strong> (why the advice works), the
+      <strong>evidence</strong> (what backs it), the <strong>failure mode</strong> (how following it
+      can hurt you), and the <strong>repair</strong> (what to do instead when it does). The fifth
+      move — <em>how to spot the violation in a published paper</em> — is the skill you are actually
+      being trained for.
+    </p>
+
+    <h2>Trope 1 · Read the outputs before you read the score</h2>
+    <p>
+      <strong>Paper.</strong> “Qualitatively review a small batch of results and outputs before
+      testing at scale: it is very easy to have bugs in your generation code.”
+    </p>
+    <p>
+      <strong>Mechanism.</strong> Scores aggregate away exactly the information that reveals bugs.
+      A parser that returns empty strings on 40% of outputs still produces a number; a prompt that
+      is truncated on long items still produces a number; a chat template that swallows the
+      instruction still produces a number. Reading twenty outputs catches all three in minutes.
+    </p>
+    <p>
+      <strong>Evidence.</strong> Experience, and it is the least controversial claim in the paper.
+    </p>
+    <p>
+      <strong>Failure mode.</strong> Twenty outputs are not a sample. Humans over-weight vivid
+      failures and under-weight base rates; an output that looks wrong may be a genuinely hard
+      item. Qualitative review is a bug detector, not a validity argument, and it cannot substitute
+      for a parse-rate statistic.
+    </p>
+    <p>
+      <strong>Repair.</strong> Read 20 outputs <em>and</em> compute three summary statistics on the
+      full set: parse rate, length distribution, and the fraction of outputs identical to the
+      prompt. The statistics tell you where to look; the reading tells you what you are looking at.
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> papers that report accuracy for a
+    generative benchmark with no parse rate and no example outputs. This is now so common that its
+    absence should be treated as a yellow flag on the whole results table.</p>
+
+    <h2>Trope 2 · Publish the prompt, not the prompt's name</h2>
+    <p>
+      <strong>Paper.</strong> The harness's task definitions are published and versioned so that
+      “practitioners can report on these tasks and ensure they are evaluating on the same prompt
+      and implementation as other users”.
+    </p>
+    <p>
+      <strong>Mechanism.</strong> The prompt is the experimental manipulation. Naming it
+      (“MMLU-style”) is naming a category, not a stimulus. The category contains at least: the
+      instruction or its absence, the option rendering, the answer cue, the separator, the
+      capitalisation, and the trailing whitespace. Table 1 shows two members of one category
+      differing by 22 points.
+    </p>
+    <p>
+      <strong>Evidence.</strong> Strong: Table 1, plus the whole prompt-sensitivity literature
+      (Zhao et al., Webson &amp; Pavlick, Sanh et al.).
+    </p>
+    <p>
+      <strong>Failure mode.</strong> Publishing the template is necessary and insufficient — the
+      dataset row is also part of the input, and field selection can differ. A reviewer who wants
+      to reproduce you needs the <em>rendered string</em> for at least a sample of items.
+    </p>
+    <p>
+      <strong>Repair.</strong> Publish: (a) the template, (b) the rendered context for items 0, 1
+      and a random sample of 20, (c) the answer space, (d) the exact target string. Keep them in
+      the repository, not in a footnote.
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> “we follow the standard MMLU protocol”.
+    There is no standard. Ask which of the four in Table 1.</p>
+
+    <h2>Trope 3 · Match the metric to the answer space</h2>
+    <p>
+      <strong>Paper.</strong> Appendix A formalises four scoring variants and the harness exposes
+      them per task, because “all of them contain a number of subtle implementation decisions which
+      are often not disclosed in papers”.
+    </p>
+    <p>
+      <strong>Mechanism.</strong> Raw log-likelihood is length-sensitive; byte-normalised
+      likelihood is length-insensitive but information-blind; PMI removes the prior. Each is
+      correct for a different theory of what an answer is (Week 3).
+    </p>
+    <p>
+      <strong>Evidence.</strong> Mathematical, plus the empirical fact that the choice flips
+      rankings on real tasks.
+    </p>
+    <p>
+      <strong>Failure mode.</strong> The trope is often read as “use <code>acc_norm</code>”, which
+      is wrong. For HellaSwag-style adversarial endings, normalisation can systematically favour
+      the short distractor. And a mixed table that reports “accuracy” across tasks with different
+      answer spaces is averaging incompatible measurements.
+    </p>
+    <p>
+      <strong>Repair.</strong> Report both raw and normalised, state which is the headline, and
+      show that the ranking is stable across the two. If it is not, that instability <em>is</em>
+      the result.
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> a single “accuracy” column spanning MC,
+    generation and classification tasks.</p>
+
+    <h2>Trope 4 · Control and report few-shot selection</h2>
+    <p>
+      <strong>Paper.</strong> Number and selection of demonstrations must be reported; the harness
+      records the configuration and allows the shot set to be fixed.
+    </p>
+    <p>
+      <strong>Mechanism.</strong> Demonstrations do three things at once: specify the format,
+      specify the label distribution, and inject content. The second is the dangerous one, because
+      an imbalanced shot set induces a majority-label bias that is independent of the input.
+    </p>
+    <p>
+      <strong>Evidence.</strong> Zhao et al. (2021) for the biases; the BigScience practice for
+      the variance.
+    </p>
+    <p>
+      <strong>Failure mode.</strong> Fixing the shots makes the number reproducible but not
+      general. A fixed shot set that happens to suit model A is a systematic advantage, and it is
+      invisible if only one model is evaluated with it.
+    </p>
+    <p>
+      <strong>Repair.</strong> Balance labels across shots, report the resolved indices, and
+      evaluate at least three shot sets per model. The variance across shot sets belongs in the
+      results table, not in a footnote.
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> “5-shot” with no examples listed, and a
+    predicted-label distribution that is visibly skewed.</p>
+
+    <h2>Trope 5 · Sweep prompts and report the distribution</h2>
+    <p>
+      <strong>Paper.</strong> The BigScience case study: many templates, distributions of scores,
+      reported as such.
+    </p>
+    <p>
+      <strong>Mechanism.</strong> A single prompt gives one draw from a distribution over prompts.
+      Reporting the draw without the distribution is reporting a random variable by its name
+      (Trope 2's failure, generalised). Averaging over templates converts an unreported confound
+      into a reported variance component.
+    </p>
+    <p>
+      <strong>Evidence.</strong> Strong for the existence of the variance; weaker for the claim
+      that averaging is the right summary.
+    </p>
+    <p>
+      <strong>Failure mode.</strong> Prompt averaging can hide a real interaction. If model A is
+      better under instruction-style prompts and worse under cloze, the mean may be a tie — and the
+      tie is a less useful statement than the interaction. Averaging also costs <em>T</em>× compute,
+      which for a frontier model is not free.
+    </p>
+    <p>
+      <strong>Repair.</strong> Report the full <em>model × template</em> matrix when <em>T</em> is
+      small, and the marginal distribution when it is large. Never report only the mean.
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> “we average over 10 prompts” with no
+    per-prompt numbers — this is strictly less informative than one prompt with its CI.</p>
+
+    <h2>Trope 6 · Report uncertainty, and pair your comparisons</h2>
+    <p>
+      <strong>Paper.</strong> “Most works on language modeling do not perform statistical
+      significance testing, which can significantly decrease confidence in results.” The harness
+      prints the SE of most metrics to make reporting easier.
+    </p>
+    <p>
+      <strong>Mechanism.</strong> A benchmark score is a mean over a finite sample. The SE is the
+      standard deviation of that mean under resampling; without it, a 1-point difference is
+      indistinguishable from noise.
+    </p>
+    <p>
+      <strong>Evidence.</strong> Mathematical, and the empirical distribution of published
+      differences versus published sample sizes.
+    </p>
+    <p>
+      <strong>Failure mode.</strong> Three, all common. (i) Reporting the SE of the mean when the
+      items are clustered, which understates it. (ii) Reporting marginal intervals for a paired
+      comparison, which overstates the uncertainty of the difference. (iii) Treating “significant”
+      as “important” — with 100,000 items, a 0.3-point difference is significant and irrelevant.
+    </p>
+    <p>
+      <strong>Repair.</strong> Paired bootstrap on the difference; cluster bootstrap when items
+      cluster; and an explicit statement of the smallest difference you would care about
+      (Week 6's power calculation).
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> means with two decimals and no intervals;
+    or intervals that are suspiciously narrow because the unit of resampling was wrong.</p>
+
+    <h2>Trope 7 · Use a shared implementation</h2>
+    <p>
+      <strong>Paper.</strong> The orchestration argument: one codebase, one protocol, N benchmarks
+      × M models becomes N + M work.
+    </p>
+    <p>
+      <strong>Mechanism.</strong> Implementations diverge in ways their authors cannot see.
+      Sharing removes a whole class of divergence — not by making anyone more careful, but by
+      deleting the opportunity to differ.
+    </p>
+    <p>
+      <strong>Evidence.</strong> Strong on adoption, weak on effect: no study shows that
+      harness-shared results reproduce better than carefully documented independent ones.
+    </p>
+    <p>
+      <strong>Failure mode.</strong> Centralisation entrenches defaults. If the shared
+      implementation's default metric is wrong for your task, you inherit the error, and so does
+      everyone you compare against. The ecosystem becomes a monoculture whose blind spots are
+      shared — which is efficient and epistemically fragile.
+    </p>
+    <p>
+      <strong>Repair.</strong> Share the implementation but keep the protocol inspectable: pin
+      versions, publish per-sample records, and run an independent re-scoring on a sample. The
+      point of a shared harness is comparability, not authority.
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> a results table that cites the harness but
+    not its version, so the reader cannot tell which task revision produced the number.</p>
+
+    <h2>Trope 8 · Check for contamination, and re-run baselines</h2>
+    <p>
+      <strong>Paper.</strong> The recommendation is present in §3 and elaborated in Appendix B:
+      report implementation details, and do not compare across setups without re-running the
+      baseline. The paper is candid that public, reproducible code is “not sufficient for full
+      reproducibility and confident comparison”.
+    </p>
+    <p>
+      <strong>Mechanism.</strong> Two numbers from different protocols are not comparable, even if
+      both are “MMLU”. The cheapest fix is to run the baseline yourself, in your own harness, on
+      your own items. Then the difference is a paired contrast and the protocol cancels.
+    </p>
+    <p>
+      <strong>Evidence.</strong> Strong on the protocol side; the contamination side is a large
+      literature the paper does not fully engage (Week 13).
+    </p>
+    <p>
+      <strong>Failure mode.</strong> “Re-running the baseline” with a model that has been silently
+      updated gives you a fresh number and a false sense of control. Contamination checks
+      based on n-grams catch copying but not paraphrased exposure, and a clean check is not
+      evidence of cleanliness.
+    </p>
+    <p>
+      <strong>Repair.</strong> Re-run baselines in your own harness, record model revision strings,
+      and report a contamination probe with its <em>sensitivity</em> — what it would have caught —
+      not just its verdict.
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> “improves over Llama-2-7B (43.5)” where
+    43.5 is copied from another paper's table under a different prompt.</p>
+
+    <h2>Trope 9 · Prefer a small, saturated-free instrument to a big dead one</h2>
+    <p>
+      <strong>Paper.</strong> Implicit rather than stated: the paper discusses benchmark design and
+      the retrofit problem, and its practice of evaluating many tasks is partly a hedge against any
+      one task saturating.
+    </p>
+    <p>
+      <strong>Mechanism.</strong> A benchmark's discriminative power is a function of item
+      difficulty relative to the model's operating point (Week 12's IRT view). Once every item is
+      easy, the score compresses and differences vanish into the ceiling.
+    </p>
+    <p>
+      <strong>Evidence.</strong> Strong from measurement theory; increasingly strong empirically as
+      headroom on MMLU and HumanEval shrinks.
+    </p>
+    <p>
+      <strong>Failure mode.</strong> Chasing difficulty produces benchmarks that are hard for
+      reasons unrelated to the construct — obscure trivia, adversarial formatting, or items whose
+      gold labels are contested. A hard benchmark is not automatically a good one.
+    </p>
+    <p>
+      <strong>Repair.</strong> Match item difficulty to the model's operating point (adaptive
+      testing, or item selection by pilot difficulty), and keep a mix of difficulties so the
+      instrument has range.
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> “we introduce a harder benchmark” where
+    the difficulty comes from noise in the labels rather than from the capability.</p>
+
+    <h2>Trope 10 · Retire instruments, and say so</h2>
+    <p>
+      <strong>Paper.</strong> Not stated. This is the trope the paper implies but does not write,
+      and it is the one the field most needs.
+    </p>
+    <p>
+      <strong>Mechanism.</strong> A benchmark is a measuring instrument with a range. When the
+      population of models moves outside that range, the instrument does not become more
+      informative; it becomes a target. Continuing to report a saturated metric is not neutral —
+      it directs attention and compute toward a number that no longer discriminates.
+    </p>
+    <p>
+      <strong>Evidence.</strong> Goodhart (1975) for the general law; the leaderboard dynamics
+      literature (Week 13) for the specific case.
+    </p>
+    <p>
+      <strong>Failure mode.</strong> Retirement is expensive and political. A benchmark with a
+      public leaderboard has an audience, a citation base, and a community; replacing it costs
+      comparability with the past, which is exactly what leaderboards exist to provide.
+    </p>
+    <p>
+      <strong>Repair.</strong> Version the benchmark rather than replacing it: keep the old items
+      for continuity, add a harder held-out pool, and report both, clearly labelled. Publish the
+      saturation diagnostic (score distribution, item-total correlation, headroom) alongside the
+      score.
+    </p>
+    <p class="small muted"><strong>In the wild:</strong> a benchmark at 92% where the top ten
+    models are within 1.5 points and the paper still treats the ordering as meaningful.</p>
+
+    <h2>The trope ledger</h2>
+    <p>
+      Ten recommendations, each with a cost. A lab that adopts all of them at once will not ship; a lab
+      that adopts none will not be believed. The table is a budget, with costs expressed in multiples of
+      a single baseline evaluation.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Trope</th><th class="num">Compute cost</th><th class="num">Engineering cost</th><th>What you lose by skipping it</th></tr></thead>
+        <tbody>
+          <tr><td>1 · Read outputs</td><td class="num">~0</td><td class="num">10 minutes</td><td>You ship a parser bug as a capability result</td></tr>
+          <tr><td>2 · Publish the prompt</td><td class="num">0</td><td class="num">Low</td><td>Nobody can tell what you measured</td></tr>
+          <tr><td>3 · Match the metric</td><td class="num">1–2×</td><td class="num">Low</td><td>Length confound; ranking depends on a switch</td></tr>
+          <tr><td>4 · Control shots</td><td class="num">3× (3 sets)</td><td class="num">Low</td><td>Majority-label bias, unreported</td></tr>
+          <tr><td>5 · Sweep prompts</td><td class="num">T×P</td><td class="num">Medium</td><td>Single-draw variance, hidden interaction</td></tr>
+          <tr><td>6 · Uncertainty + pairing</td><td class="num">~0</td><td class="num">Low</td><td>Every difference is anecdote</td></tr>
+          <tr><td>7 · Shared implementation</td><td class="num">0</td><td class="num">Low</td><td>Unforced divergence from every other result</td></tr>
+          <tr><td>8 · Contamination + baselines</td><td class="num">1× (baseline)</td><td class="num">High</td><td>Memorisation certified as capability</td></tr>
+          <tr><td>9 · Non-saturated instrument</td><td class="num">New pool</td><td class="num">High</td><td>Measuring inside the ceiling</td></tr>
+          <tr><td>10 · Retire instruments</td><td class="num">0</td><td class="num">Institutional</td><td>The whole field chases a dead metric</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The ledger makes the adoption pattern legible. Tropes 1, 2, 6 and 7 are nearly free and are
+      exactly the ones still frequently skipped — which suggests the barrier is not cost but awareness.
+      Tropes 5 and 8 are genuinely expensive, and a lab that skips them should say so in the limitations
+      rather than quietly omitting them from the method section.
+    </p>
+
+    <h2>A twenty-minute audit of any benchmark paper</h2>
+    <p>
+      The tropes are diagnostic if you read a paper in the right order. Here is the order, with the
+      question that decides each.
+    </p>
+    <ol>
+      <li><strong>Denominator.</strong> How many items, and how many were excluded? If the two numbers
+      differ and the reason is not stated, stop.</li>
+      <li><strong>Rendered prompt.</strong> Is the exact string published, or only a name? Look for the
+      trailing space and how options are rendered.</li>
+      <li><strong>Answer space and metric.</strong> Letters or strings? Raw or normalised? If the paper
+      says “accuracy” without saying which, the number is one of four.</li>
+      <li><strong>Few-shot provenance.</strong> Number, selection, order, seed. “5-shot” alone is not a
+      protocol.</li>
+      <li><strong>Interval.</strong> Is there one? Is it marginal or paired? Is the unit items or
+      clusters?</li>
+      <li><strong>Comparison protocol.</strong> Was the baseline re-run in the same harness, or copied
+      from another paper?</li>
+      <li><strong>Contamination.</strong> Is there a probe, and does it report sensitivity?</li>
+      <li><strong>Artefacts.</strong> Samples available? If yes, the paper is auditable and most of the
+      above can be checked rather than guessed.</li>
+    </ol>
+    <p>
+      Eight questions, twenty minutes, and you will know more about a result than its abstract, its
+      leaderboard entry, and its press coverage combined. The audit also produces the review: each
+      “no” is a specific, actionable concern rather than a general complaint.
+    </p>
+
+    <h2>Trope 6, worked on the paper's own table</h2>
+    <p>
+      Apply the audit to Table 1. Eight questions: the denominator is stated (good), the rendered
+      prompt is not published (bad), the answer space is described but the metric is “unnormalised
+      accuracy” (good), the few-shot provenance is stated as zero-shot (good), the interval is marginal
+      (a limitation), the comparison protocol is shared by construction (excellent — this is the
+      table's real strength), contamination is not analysed (a gap), artefacts are not published (a
+      gap).
+    </p>
+    <p>
+      Now the quantitative version. Suppose the per-item agreement between Falcon-7B and
+      GPT-NeoX-20B on ARC is 0.62 (they get the same answer on 62% of items). Their accuracies differ
+      by 2.2 points on 1,172 items. Under the paired model, Var(d) = (p<sub>10</sub> + p<sub>01</sub>) −
+      (p<sub>10</sub> − p<sub>01</sub>)² with p<sub>10</sub> − p<sub>01</sub> = 0.022 and, from the
+      agreement rate, p<sub>10</sub> + p<sub>01</sub> = 0.38. Then Var(d) = 0.38 − 0.0005 = 0.3795 and
+      SE = √(0.3795/1172) = 1.80 points. The gap is 1.2 SE — not significant even paired. Meanwhile the
+      marginal intervals (±2.81 and ±2.78) make the gap look far more uncertain than it is, and a naive
+      reader would conclude “indistinguishable” for the wrong reason.
+    </p>
+    <p>
+      This is the general lesson of the trope: <em>the right test can make a difference clearer, and the
+      wrong interval can make it murkier, on the same data.</em> Both errors are common, and both are
+      avoidable with per-item records and one line of code.
+    </p>
+
+    <h2>The meta-trope: defaults are a policy</h2>
+    <p>
+      All ten tropes share a structure. Each is a decision that used to be invisible, made visible
+      by writing it down. The paper's deepest claim — deeper than any individual recommendation —
+      is that <em>the choice of default is a policy decision about what the field will measure</em>.
+      A harness that defaults to unnormalised accuracy is not neutral; it is a position on what a
+      multiple-choice answer is. A leaderboard that defaults to one prompt is a position on which
+      capability matters.
+    </p>
+    <p>
+      This is why the course spends so long on the plumbing. The plumbing is where the policy
+      lives, and the policy is invisible precisely because it is plumbing.
+    </p>
+
+    <figure class="fig plate">
+      <svg viewBox="0 0 440 150" class="chart" role="img" aria-label="Diagram mapping each trope to the error it removes and the error it introduces.">
+        <g font-family="-apple-system,Helvetica,Arial" font-size="9.5">
+          <text x="0" y="14" fill="#a9a293" style="letter-spacing:.14em;font-size:8.5px">TROPE → ERROR REMOVED → ERROR INTRODUCED</text>
+          <g fill="#ece6d7">
+            <text x="0" y="38">1 read outputs</text>
+            <text x="0" y="56">2 publish prompt</text>
+            <text x="0" y="74">3 match metric</text>
+            <text x="0" y="92">4 control shots</text>
+            <text x="0" y="110">5 sweep prompts</text>
+            <text x="0" y="128">6 error bars</text>
+          </g>
+          <g fill="#8fa8a4">
+            <text x="130" y="38">bugs in code</text>
+            <text x="130" y="56">silent divergence</text>
+            <text x="130" y="74">length confound</text>
+            <text x="130" y="92">label-prior bias</text>
+            <text x="130" y="110">single-draw variance</text>
+            <text x="130" y="128">sampling noise</text>
+          </g>
+          <g fill="#d98a74">
+            <text x="272" y="38">over-generalising</text>
+            <text x="272" y="56">template ≠ rendered</text>
+            <text x="272" y="74">info-blind norm</text>
+            <text x="272" y="92">fixed-set artefact</text>
+            <text x="272" y="110">hidden interaction</text>
+            <text x="272" y="128">significance ≠ size</text>
+          </g>
+        </g>
+      </svg>
+      <div class="fcap"><b>Fig. 9.1.</b> Every recommendation trades one error for another. The
+      mature practitioner knows both columns; the novice knows only the first.</div>
+    </figure>
+
+    <div class="box lab">
+      <span class="label">Lab 9 · Break each recommendation</span>
+      <p class="small">
+        For each of the ten tropes, construct the smallest experiment in which <em>following</em>
+        the recommendation produces a worse decision than ignoring it. Deliver a table:
+        trope, manipulation, score under compliant protocol, score under non-compliant protocol,
+        and the mechanism. Two examples to start you off: Trope 5 (prompt averaging hides an
+        interaction — construct two models with opposite template preferences); Trope 6
+        (a paired test declares a 0.3-point difference significant on 100k items, where the
+        deployment-relevant difference is 2 points).
+      </p>
+      <p class="small muted" style="margin-top:8px"><strong>Grading:</strong> a trope you cannot
+      break is a trope you do not understand. If you cannot break one, write a paragraph
+      explaining why it is unbreakable — that is an acceptable answer, once.</p>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>Rank the ten tropes by expected value of adoption, for a lab that publishes three models a year. Justify the top and bottom of your ranking.</li>
+        <li>Tropes 5 and 6 both add compute. If you can only afford one, which do you choose, and does the answer depend on whether you are comparing models or estimating a capability level?</li>
+        <li>Trope 7 (shared implementation) and Trope 10 (retire instruments) are in tension: centralisation makes retirement harder. Resolve the tension with a concrete governance proposal.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w10-limits.html">Week 10</a>.</p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Biderman et al. (2024), §3 and Appendix A.</span></li>
+      <li><span class="r">CORE</span><span class="t">Zhao et al. (2021). Calibrate Before Use. arXiv:2102.09690.</span></li>
+      <li><span class="r">CTX</span><span class="t">Webson &amp; Pavlick (2022). Do Prompt-Based Models Really Understand the Meaning of Their Prompts?</span></li>
+      <li><span class="r">CTX</span><span class="t">Manheim &amp; Garrabrant (2018). Categorizing Variants of Goodhart's Law. arXiv:1803.04585.</span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 9 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

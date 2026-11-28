@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study: induction heads in a dictionary · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html" class="on"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch17">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p4.html">Part IV · Dictionaries</a></p>
+    <p class="ch-num" aria-hidden="true">17</p>
+    <h1>Case study: induction heads in a dictionary</h1>
+    <p class="lede">Induction is the cleanest known mechanism in a transformer: a previous-token head writes a pointer, a matching head reads it. Watching a dictionary recover that story — and fail to — is the best calibration available for what SAE features do and do not capture.</p>
+    <p class="ch-meta">
+      <span>810 words</span><span>≈3 pages</span><span>4 annotated paragraphs</span>
+      <span><a href="../labs/lab15.html">Lab 15</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="crosscoder"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>A crosscoder compares two models</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 340" role="img" aria-label="Crosscoder comparing two models with shared and model-specific features" preserveAspectRatio="xMidYMid meet"><defs><marker id="arcrosscoder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aacrosscoder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abcrosscoder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridcrosscoder" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="340" fill="url(#gridxc)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">A CROSSCODER COMPARES TWO MODELS</text><rect x="60" y="74" width="220" height="52" rx="4" class="d-node"/><text x="170.0" y="104.0" class="d-node-label" text-anchor="middle">base model</text><text x="170.0" y="117.0" class="d-sub" text-anchor="middle" font-size="9">layer ℓ activations</text><rect x="60" y="190" width="220" height="52" rx="4" class="d-node-blue"/><text x="170.0" y="220.0" class="d-node-label" text-anchor="middle">fine-tuned model</text><text x="170.0" y="233.0" class="d-sub" text-anchor="middle" font-size="9">same layer</text><rect x="340" y="120" width="130" height="76" rx="4" class="d-block"/><text x="405.0" y="162.0" class="d-node-label" text-anchor="middle">encoder</text><text x="405.0" y="175.0" class="d-sub" text-anchor="middle" font-size="9">shared</text><path d="M280 100 L340 145" class="d-edge" stroke-width="1.3" marker-end="url(#arcrosscoder)"/><path d="M280 216 L340 171" class="d-edge" stroke-width="1.3" marker-end="url(#arcrosscoder)"/><rect x="500" y="120" width="120" height="76" rx="4" class="d-node-acc"/><text x="560.0" y="162.0" class="d-node-label" text-anchor="middle">code</text><text x="560.0" y="175.0" class="d-sub" text-anchor="middle" font-size="9">shared features</text><path d="M470 158 L500 158" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aacrosscoder)"/><rect x="660" y="74" width="180" height="52" rx="4" class="d-node"/><text x="750.0" y="104.0" class="d-node-label" text-anchor="middle">decoder A</text><text x="750.0" y="117.0" class="d-sub" text-anchor="middle" font-size="9">reconstruct base</text><rect x="660" y="190" width="180" height="52" rx="4" class="d-node-blue"/><text x="750.0" y="220.0" class="d-node-label" text-anchor="middle">decoder B</text><text x="750.0" y="233.0" class="d-sub" text-anchor="middle" font-size="9">reconstruct tuned</text><path d="M620 146 L660 104" class="d-edge" stroke-width="1.3" marker-end="url(#arcrosscoder)"/><path d="M620 170 L660 212" class="d-edge" stroke-width="1.3" marker-end="url(#arcrosscoder)"/><line x1="60" y1="276" x2="820" y2="276" class="d-rule"/><text x="60" y="300" class="d-label-moss" text-anchor="start">shared 71%</text><text x="300" y="300" class="d-label" text-anchor="start">A only 9%</text><text x="470" y="300" class="d-label" text-anchor="start">B only 20%</text><text x="620" y="300" class="d-caption-2" text-anchor="start">geometry, not content</text><text x="60" y="326" class="d-caption-2" text-anchor="start">A large diff can be a rotation: the feature moved, it did not change meaning.</text></svg></div><figcaption>A shared code and two decoders: what changed, and what only rotated.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">Induction is the cleanest mechanism in a transformer. Watching a dictionary try to recover it is the best calibration for what dictionaries do.</p>
+
+<p>The survey uses induction as a case study twice — once for dictionaries (6.8) and once for circuits (7.4) — because it is the one mechanism where the ground truth is known. This chapter walks the full stack: the behaviour, the circuit, what an SAE sees, what it misses, and what the comparison teaches about feature-level explanation.</p>
+
+<div class="para" id="p17-1">
+  <div class="src">
+    <p class="pn">¶ 17.1 · The behaviour</p>
+    <p class="quote">Induction heads implement in-context learning: after a sequence repeats, the model continues the repetition.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Present <span class="term">[A B C D A B C ?]</span> and the correct next token is <span class="term">D</span>. The rule is: find the previous occurrence of the current token, and copy what followed it. It is a two-step lookup, and it cannot be done by a single attention head in one layer, because the first step must write a positional pointer that the second step reads.</p>
+      <p>That is why depth matters: induction is the canonical example of a computation that requires composition across layers.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In my reproduction (a 2-layer, 4-head, d=64 attention-only model on a copy task), copy accuracy goes from chance at step 50 to 1.0 by step 150, and all four heads in layer 1 develop induction scores above 0.86. The mechanism is not subtle once it exists.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p17-2">
+  <div class="src">
+    <p class="pn">¶ 17.2 · The circuit</p>
+    <p class="quote">Two attention heads cooperate: a previous-token head writes the identity of the preceding token, and an induction head matches it to find the continuation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The previous-token head has a QK circuit that scores position <span class="term">t−1</span> highest for a query at <span class="term">t</span>, and an OV circuit that copies the token identity. The induction head has a QK circuit that matches the <em>current</em> token against the keys written by the previous-token head — so it attends to the position <em>after</em> the previous occurrence — and an OV circuit that copies.</p>
+      <p>Two compositions, both of the form "read a pointer, then use it". The circuit is small enough to draw and specific enough to break.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>In the reproduction, ablating the top two induction heads leaves copy accuracy at 0.999, while ablating all four drops it to 0.489. That is redundancy, not failure: the model has four parallel implementations of the same mechanism, and a two-head ablation is absorbed by the survivors.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p17-3">
+  <div class="src">
+    <p class="pn">¶ 17.3 · What a dictionary sees</p>
+    <p class="quote">Case study: induction heads. SAE features recover parts of the mechanism but not the composition.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>An SAE trained on the residual stream at the final position will find features for "token repeated earlier in the context", "position is late", "the sequence is a repetition" and so on. Those features predict the behaviour, and some are causal. But the <em>composition</em> — the fact that one head's key is another head's query — is not a feature; it is a relation between two subspaces.</p>
+      <p>A dictionary describes the vocabulary; a circuit describes the grammar. Induction needs both.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the strongest argument for transcoders and CLTs: a transcoder feature can encode "given this pointer, write that token", which is closer to the circuit's node than an SAE feature that merely correlates with repetition.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p17-4">
+  <div class="src">
+    <p class="pn">¶ 17.4 · What the case study teaches</p>
+    <p class="quote">The comparison suggests that features are units of analysis, not complete explanations of the mechanism.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three lessons generalise. <b>Ground truth is a luxury</b>: induction has a behavioural signature, so you can check the mechanism without trusting the dictionary. <b>Redundancy is the norm</b>: a mechanism can be implemented several times, so single-component ablations under-report necessity. <b>Granularity matters</b>: at head level the circuit is two nodes; at feature level it is dozens; the explanation should be at the granularity where the behaviour is predictable.</p>
+      <p>All three recur in every later case study, including the ones where ground truth is unavailable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey places induction in both the dictionary and circuit sections deliberately: it is the hinge between the two halves of the field. A reader who understands this case can read most circuit papers.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box caveat">
+  <span class="blabel">What induction does not teach</span>
+  <p>Induction is a copying mechanism with a crisp input–output rule. Real capabilities — arithmetic, planning, instruction following — involve many mechanisms, long trajectories, and no clean behavioural signature. The case study calibrates the instruments; it does not establish that they scale.</p>
+</div>
+
+</div><figure class="fig" data-fig="sae"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>A sparse autoencoder</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 360" role="img" aria-label="Sparse autoencoder pipeline with a sparse code strip and measured metrics" preserveAspectRatio="xMidYMid meet"><defs><marker id="arsae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aasae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="absae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridsae" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="360" fill="url(#gridsae)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">A SPARSE AUTOENCODER, ONE ACTIVATION AT A TIME</text><rect x="50" y="78" width="150" height="54" rx="4" class="d-node"/><text x="125.0" y="109.0" class="d-node-label" text-anchor="middle">h ∈ R^d</text><text x="125.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">768 dims</text><rect x="250" y="68" width="150" height="74" rx="4" class="d-block"/><text x="325.0" y="109.0" class="d-node-label" text-anchor="middle">encoder</text><text x="325.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">W_e h + b_e</text><path d="M200 105 L250 105" class="d-edge" stroke-width="1.3" marker-end="url(#arsae)"/><rect x="446" y="68" width="150" height="74" rx="4" class="d-block"/><text x="521.0" y="109.0" class="d-node-label" text-anchor="middle">ReLU</text><text x="521.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">sparse code</text><path d="M400 105 L446 105" class="d-edge" stroke-width="1.3" marker-end="url(#arsae)"/><rect x="642" y="68" width="150" height="74" rx="4" class="d-block"/><text x="717.0" y="109.0" class="d-node-label" text-anchor="middle">decoder</text><text x="717.0" y="122.0" class="d-sub" text-anchor="middle" font-size="9">W_d f + b_d</text><path d="M596 105 L642 105" class="d-edge" stroke-width="1.3" marker-end="url(#arsae)"/><path d="M792 105 L846 105" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aasae)"/><text x="846" y="96" class="d-mono" text-anchor="middle" font-size="12">ĥ</text><text x="50" y="196" class="d-mono" text-anchor="start">the code: 60 atoms, 6.7 active</text><rect x="50" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="76" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="102" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="128" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="154" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="180" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="206" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="232" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="258" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="284" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="310" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="336" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="362" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="388" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="414" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="440" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="466" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="492" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="518" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="544" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="570" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="596" y="214" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="622" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="648" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="674" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="700" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="726" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="752" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="778" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="804" y="227" width="16" height="5" rx="2" class="d-track"/><rect x="50" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="76" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="102" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="128" y="244" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="154" y="244" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="180" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="206" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="232" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="258" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="284" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="310" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="336" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="362" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="388" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="414" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="440" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="466" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="492" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="518" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="544" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="570" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="596" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="622" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="648" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="674" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="700" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="726" y="244" width="16" height="18" rx="2" class="d-bar-acc"/><rect x="752" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="778" y="257" width="16" height="5" rx="2" class="d-track"/><rect x="804" y="257" width="16" height="5" rx="2" class="d-track"/><text x="50" y="300" class="d-mono" text-anchor="start" font-size="10">R² 1.00 · L0 16.4 → 6.7 · dead 16 → 37 of 60 · recovered 7–12 of 20</text><text x="50" y="330" class="d-caption-2" text-anchor="start">The dictionary reconstructs the activations and recovers a majority — not all — of the planted features.</text></svg></div><figcaption>Encoder, sparsity, decoder. The code strip is the model&#x27;s claim about what is active.</figcaption></figure><div class="ch-body"><h2><span class="s">17.5</span> Exercises</h2>
+<ol>
+  <li><b>Reproduce the redundancy.</b> Ablate induction heads one at a time, then two, then all. Plot accuracy against the number ablated. Is the curve linear?</li>
+  <li><b>Feature check.</b> Train an SAE on the residual stream and find the features with the highest induction-score correlation. Are any causal under ablation?</li>
+  <li><b>Transcoder check.</b> Repeat with a transcoder. Do its features recover the pointer relation?</li>
+  <li><b>Depth.</b> Train a one-layer model on the same task. Does it learn induction, or a different mechanism?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch16.html"><span>Previous</span><b>16 · Transcoders, crosscoders, cross-layers</b></a><a class="next" href="ch18.html"><span>Next</span><b>18 · What a dictionary owes you</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

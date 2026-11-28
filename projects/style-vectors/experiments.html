@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiments — Style Vectors</title>
+<meta name="description" content="Population, six pre-registered hypotheses, by-game splits, and the threats to validity.">
+<link rel="stylesheet" href="assets/style.css?v=15">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="glyph"></span> Style Vectors</a>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="theory.html">Theory</a>
+      <a href="experiments.html" aria-current="page">Experiments</a>
+      <a href="results.html">Results</a>
+      <a href="methods.html">Methods</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main>
+
+<section id="corpus">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">03 · The population</div>
+      <h2>Players who are all good enough to hide behind theory.</h2>
+
+      <p>
+        Stylometry is easy when one player is a beginner and another is a grandmaster:
+        the model can separate them by strength alone. We wanted the harder test. The
+        corpus is <span data-fill="meta.n_players">—</span> titled or leaderboard blitz
+        players from Chess.com’s public archive, each contributing up to
+        <span data-fill="meta.games_cap">—</span> recent games
+        (<span data-fill="meta.n_games">—</span> games,
+        <span data-fill="meta.n_positions">—</span> sampled positions).
+        Ratings run from <span data-fill="meta.rating_min">—</span> to
+        <span data-fill="meta.rating_max">—</span>
+        (median <span data-fill="meta.rating_median">—</span>), and every player has
+        played at least <span data-fill="meta.min_games">—</span> blitz games.
+      </p>
+
+      <p>
+        Splits are <b>by game</b>, not by position: 70% of each person’s games train the
+        adapters, 15% validate, 15% are held out for every number reported here. No
+        position from a test game is ever seen during fine-tuning, which matters for a
+        task where the opening of a single game can leak a player’s repertoire across
+        dozens of adjacent positions.
+      </p>
+
+      <p>
+        Two further design choices are worth stating because they bound what the results
+        can mean. First, <span data-fill="meta.n_unseen">—</span> players are held out of
+        the routing matrix entirely. The few-shot test goes further still: it discards the
+        fine-tuned rows altogether and re-identifies players from reference vectors fitted
+        on their own games. Second, the population is deliberately narrow in strength: the
+        interquartile rating range is only
+        <span data-fill="meta.rating_iqr">—</span> points. If the method works here, it
+        is not because strength is doing the work.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Corpus shape</div>
+            <div class="fig-sub">Rating and game-count distributions · all participants</div>
+          </div>
+          <div class="legend">
+            <span><i class="dot teal"></i> seen (in routing matrix)</span>
+            <span><i class="dot rust"></i> unseen</span>
+          </div>
+        </div>
+        <div class="fig-body split">
+          <div id="hist-rating"></div>
+          <div id="hist-games"></div>
+        </div>
+        <div class="fig-foot">
+          <span>source: Chess.com public API · blitz only · standard chess</span>
+          <span id="corpus-foot">—</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 2</span>
+        The population is dense in the 2,900–3,200 band and thin at the very top, which
+        is what an active titled-player pool looks like. The right panel shows games per
+        participant after the 60-game cap; the median is
+        <span data-fill="meta.games_median">—</span>. Stylometry accuracy is reported
+        both overall and by rating band, because a method that only separates the
+        extremes would be uninteresting.
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <h3>What a style looks like on a board</h3>
+      <p>
+        Aggregate numbers hide the object of study. Below are six real held-out
+        positions. In each, the player’s routed model prefers a move the unconditioned
+        base model does not — the simplest visible signature of a style vector doing
+        something. Click any board for both moves and the position’s provenance.
+      </p>
+    </div>
+
+    <figure class="bleed">
+      <div class="fig">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Distinctive choices, held-out positions</div>
+            <div class="fig-sub">Teal ring: the player’s model · square: the base model’s alternative</div>
+          </div>
+          <div class="fig-sub" id="gallery-note">—</div>
+        </div>
+        <div class="fig-body">
+          <div class="board-grid" id="gallery"></div>
+        </div>
+        <div class="fig-foot">
+          <span>FEN rendered client-side · no board images are stored</span>
+          <span>deviation = routed argmax ≠ base argmax</span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="measure">Fig. 3</span>
+        Each tile is a position from a game the player never trained on. The ringed
+        square is the move the player’s style-conditioned model ranks first; the outlined
+        square is the base model’s first choice. These are selected for a large margin
+        between the two, so they are illustrative of difference, not a random sample —
+        the unbiased accuracy comparison is in Fig. 6.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="design">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">Design · 02</div>
+      <h2>Six claims, written so they can fail.</h2>
+      <p>
+        Each hypothesis has a number that could come out wrong. The acceptance checks were fixed
+        before the runs, and the ones that failed are reported as failures.
+      </p>
+    </div>
+    <div class="tablewrap">
+      <table class="data">
+        <thead><tr><th>#</th><th>Claim</th><th>Measurement</th><th>Fails if</th></tr></thead>
+        <tbody>
+          <tr><td>H1</td><td>Routing specialises per person</td><td>Normalised entropy of each head’s routing</td><td>entropy ≈ 1 (uniform)</td></tr>
+          <tr><td>H2</td><td>Style vectors identify people</td><td>Top-1 cosine over the bank, query fitted on held-out games</td><td>accuracy ≈ 1 / 180</td></tr>
+          <tr><td>H3</td><td>A few dozen games suffice</td><td>Identification and cosine vs. reference size k</td><td>curve still rising at k = 480</td></tr>
+          <tr><td>H4</td><td>The space is behavioural</td><td>Within- vs. across-player cosine; ridge R² to six attributes</td><td>AUC ≈ 0.5, R² ≈ 0</td></tr>
+          <tr><td>H5</td><td>Vectors are causal handles</td><td>Steering shift on the target attribute; interpolation win rate</td><td>shift ≈ 0; win rate flat in λ</td></tr>
+          <tr><td>H6</td><td>Identity is not openings</td><td>Middlegame-only identification</td><td>collapses to chance</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>
+        The acceptance checks were not all met. H1 and H2 pass; H3 flattens early but never
+        reaches the paper's numbers; H4 is mixed; H5 moves but weakly; H6 survives. The results
+        page reports each with intervals, and the methods page records what would have had to be
+        different to test them properly.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="splits">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">Design · 03</div>
+      <h2>The split is the experiment.</h2>
+      <p>
+        It is easy to make stylometry look excellent by accident. If positions from the same game
+        appear in both the query and the fine-tuning set, the query vector is being matched to a
+        vector that has already seen those exact boards. Every split here is <b>by game</b>, not
+        by position: <span class="mono">70 / 15 / 15</span> of each player's games for training,
+        validation and test, so no test position shares a game with any fitted row.
+      </p>
+      <p>
+        There are three further separations. The bank is fitted on <em>training</em> games only.
+        Query vectors are fitted on <em>test</em> games only. And the population is split into
+        <span data-fill="meta.n_seen">—</span> players whose rows exist in the routing matrix and
+        <span data-fill="meta.n_unseen">—</span> held-out players who are never routed during
+        fine-tuning — used to check what the base model does without a row at all.
+      </p>
+      <div class="grid3">
+        <div class="note"><b>Train</b><p><span data-fill="meta.n_games">—</span> games ·
+          <span data-fill="meta.n_positions">—</span> positions sampled every third ply from ply 8.</p></div>
+        <div class="note"><b>Validation</b><p>15% of games, used only for the base model's
+          accuracy curve and early stopping decisions.</p></div>
+        <div class="note"><b>Test</b><p>15% of games, unseen by any fitted row; source of every
+          query vector and every accuracy number.</p></div>
+      </div>
+      <p class="small" style="color:var(--muted)">
+        Sampling: positions every third ply from ply 8, at most 40 per game and
+        <span data-fill="meta.cap">—</span> per player, which caps the corpus at a size one GPU
+        can train in minutes. Absolute accuracies are therefore much lower than the paper's and
+        are not comparable to it.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="scope">
+  <div class="wrap">
+    <div class="prose">
+      <div class="eyebrow">10 · Scope</div>
+      <h2>What this cannot say.</h2>
+      <p class="small" style="color:var(--muted);max-width:64ch">
+        A critic would write the following list, so we write it first.
+      </p>
+    </div>
+
+    <ul class="scope">
+      <li><b>Not a scale result.</b> <span data-fill="meta.n_players">—</span> players is
+        <span data-fill="meta.scale_fraction">—</span> of the paper’s chess population.
+        Our stylometry numbers cannot confirm or refute its 94.4% at 47,864 players.</li>
+      <li><b>Not the paper’s architecture.</b> We use a 6-block SE-ResNet with a
+        factorised from–to policy, not the paper’s 12-block, 1,858-way Maia head, and we
+        attach adapters to convolutions rather than the SE MLPs. Absolute accuracies are
+        therefore lower and not comparable.</li>
+      <li><b>One seed.</b> Every number is from a single training run. We report
+        bootstrap intervals over players, which capture sampling variability but not
+        training variability.</li>
+      <li><b>Policy only.</b> We dropped the value head to isolate move-level style.
+        The paper’s models have one; nothing here tests value-based style.</li>
+      <li><b>Transparent but crude attributes.</b> Six hand-written evaluators are not
+        Stockfish’s 15+ hand-coded terms. They are published in the code, and they are
+        weaker instruments.</li>
+      <li><b>Self-play is a proxy for strength.</b> Interpolated win rates come from
+        short, sampled games between two policy networks, adjudicated by material at the
+        ply cap. They measure relative policy strength under this simulator, not
+        chess strength.</li>
+      <li><b>Public, pseudonymised data.</b> Games are public; usernames are replaced by
+        stable hashes in this artefact. No attempt is made to infer anything about a
+        named person, and the page deliberately does not show handles.</li>
+      <li><b>Attribution, not mechanism.</b> A style vector that steers king pressure
+        does not prove the network has a “king pressure” circuit. Steering is causal on
+        behaviour; the internal story remains open.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <div class="prose">
+      <p class="small" style="color:var(--muted)">Next: the measurements themselves.</p>
+    </div>
+    
+<nav class="pager" aria-label="Page">
+  <a href="theory.html"><span>Previous</span>Theory</a>
+  <a href="results.html" style="text-align:right"><span>Next</span>Results</a>
+</nav>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand" style="margin-bottom:8px"><span class="glyph"></span> Style Vectors</div>
+      <div>A scaled replication of arXiv:2502.14998 · built <span data-build-date>2026</span></div>
+    </div>
+    <div style="max-width:38ch">
+      Every figure is drawn from one JSON bundle written by the experiment pipeline.
+      No number on these pages is hand-entered.
+    </div>
+  </div>
+</footer>
+
+<div class="hovercard" id="hovercard" role="status" aria-live="polite"></div>
+
+<dialog class="lightbox" id="lightbox">
+  <button class="lb-close" aria-label="Close">×</button>
+  <div class="lb-body" id="lb-body"></div>
+</dialog>
+
+<script src="assets/app.js?v=15"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometry — The Mental Imagery Atlas</title>
+<meta name="description" content="Effective dimensionality and trajectory of a latent visual thought.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="geometry">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html" class="active"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">03 · Geometry</p>
+  <h1>The shape of<br>a thought</h1>
+  <p class="lede">If a latent thought is imagery, it should have the shape imagery has: two to four effective dimensions, moving rather than jittering.</p>
+</header>
+
+<div class="prov-banner measured">
+  <span class="dot measured"></span>
+  <span><b>MEASURED — MODEL ORGANISM.</b> Geometry from the trained organism, alongside the estimator calibration that says how much to trust it.</span>
+</div>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">03.1</span><h2>The trajectory</h2></div>
+
+  <p>Goodfire's block-sparse featurizers found that visual concepts in DINOv3 and SDXL occupy two to four dimensions — most of a concept's variation is a small manifold, not a single direction. That is a testable prediction for latent visual thought: a model that imagines a spatial layout should need a handful of dimensions to do it, and a model that emits four tokens of well-formed noise has no reason to organise itself that way.</p>
+
+  <div class="instrument split">
+    <div>
+      <div class="instrument-head"><span class="tag">FIGURE 3.1</span><span class="tag muted">TRAJECTORY, 2-D PCA</span></div>
+      <div id="traj"></div>
+    </div>
+    <div class="geom-stats" id="geom-stats"></div>
+  </div>
+  <p class="caption">PCA is fitted on the four step centroids, not on pooled points: pooled PCA is dominated by within-step noise and reports a few percent explained variance for a perfectly good path. The panel reports how much of the movement the flat picture captures.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">03.2</span><h2>How many dimensions</h2></div>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURE 3.2</span><span class="tag muted">STABLE RANK BY STEP, RAW VS CORRECTED</span></div>
+    <div id="rank-bars"></div>
+    <p class="caption">Naive stable rank is computed over the full spectrum. The corrected estimator estimates the noise variance from the median eigenvalue, keeps components above the Marchenko–Pastur edge, and shrinks what survives near it.</p>
+  </div>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURE 3.3</span><span class="tag muted">RECOVERY OF A KNOWN RANK</span></div>
+    <div id="rank-chart"></div>
+    <p class="caption" id="cal-rank-note"></p>
+  </div>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<p class="lede">Every method family in the survey, what claim it can carry, what it costs, and how it fails. Filter by the question you are trying to answer.</p>
+
+<div class="atlas-controls">
+  <label for="atlas-q">Filter</label>
+  <input id="atlas-q" type="search" placeholder="e.g. “does it use”, “steering”, “circuit”" autocomplete="off">
+  <div class="atlas-chips" role="group" aria-label="Question">
+    <button data-f="all" class="on">All</button>
+    <button data-f="what">What does it do</button>
+    <button data-f="where">Where is it</button>
+    <button data-f="how">How is it computed</button>
+    <button data-f="change">How to change it</button>
+  </div>
+</div>
+
+<table class="atlas" id="atlas">
+  <thead><tr><th>Method</th><th>Question</th><th>Strongest claim</th><th>Cost</th><th>Fails when</th></tr></thead>
+  <tbody>
+    <tr data-q="what"><td><b>Benchmark / red-team</b><br><span class="small">behavioural</span></td><td>what</td><td>Behaviour on a sampled distribution (R1)</td><td>Forward passes</td><td>The behaviour is conditioned on being evaluated</td></tr>
+    <tr data-q="where"><td><b>Saliency / SHAP / LIME</b><br><span class="small">attribution</span></td><td>where</td><td>Input sensitivity (R1)</td><td>Gradients or perturbations</td><td>Maps are insensitive to model parameters; methods disagree</td></tr>
+    <tr data-q="where"><td><b>Linear probe</b><br><span class="small">probing</span></td><td>where</td><td>Information is linearly decodable (R1)</td><td>Labels + a linear fit</td><td>Decodable but unused</td></tr>
+    <tr data-q="where"><td><b>Amnesic probe</b><br><span class="small">probing + intervention</span></td><td>where</td><td>The information is used (R2–R3)</td><td>Probe + projection + eval</td><td>The model re-encodes around the projection</td></tr>
+    <tr data-q="what"><td><b>Concept bottleneck</b><br><span class="small">concept-based</span></td><td>what</td><td>Computation passes through named concepts</td><td>Labels + retraining</td><td>The concept set is the ceiling</td></tr>
+    <tr data-q="how"><td><b>Logit lens</b><br><span class="small">decoding</span></td><td>how</td><td>The state decodes to a token (R1)</td><td>One matmul per layer</td><td>Basis mismatch; cancellation</td></tr>
+    <tr data-q="how"><td><b>Tuned lens</b><br><span class="small">decoding</span></td><td>how</td><td>The state predicts the final distribution (R1)</td><td>Fit per layer</td><td>Accurate but not faithful</td></tr>
+    <tr data-q="how"><td><b>Jacobian lens</b><br><span class="small">decoding</span></td><td>how</td><td>What the state is disposed to cause (R2)</td><td>Backward passes</td><td>Local linearisation; expensive</td></tr>
+    <tr data-q="how"><td><b>Patchscopes / LatentQA</b><br><span class="small">verbalisation</span></td><td>how</td><td>The model can describe the state</td><td>Prompt or fine-tune</td><td>Confabulation</td></tr>
+    <tr data-q="how"><td><b>SAE / JumpReLU / Top-k</b><br><span class="small">dictionary</span></td><td>how</td><td>A sparse, stable code exists (R1–R2)</td><td>GPU-days</td><td>Unstable, absorbed, dead features</td></tr>
+    <tr data-q="how"><td><b>Transcoder</b><br><span class="small">dictionary</span></td><td>how</td><td>Features are input→output computations (R2)</td><td>GPU-days</td><td>Poor reconstruction</td></tr>
+    <tr data-q="how"><td><b>Crosscoder</b><br><span class="small">dictionary</span></td><td>how</td><td>What differs between two models (R2)</td><td>GPU-days</td><td>Alignment confounds content with geometry</td></tr>
+    <tr data-q="how"><td><b>ACDC</b><br><span class="small">circuit discovery</span></td><td>how</td><td>A subgraph is sufficient (R3)</td><td>Many forward passes</td><td>Redundancy; greedy order</td></tr>
+    <tr data-q="how"><td><b>EAP / attribution patching</b><br><span class="small">circuit discovery</span></td><td>how</td><td>A first-order edge ranking (R2)</td><td>One backward pass</td><td>Large interventions violate linearity</td></tr>
+    <tr data-q="how"><td><b>Circuit tracing (CLT)</b><br><span class="small">replacement model</span></td><td>how</td><td>A per-prompt attribution graph</td><td>GPU-weeks</td><td>Proxy fidelity; frozen attention</td></tr>
+    <tr data-q="how"><td><b>Activation patching</b><br><span class="small">causal verification</span></td><td>how</td><td>The activation is causally necessary (R3)</td><td>Two forward passes per pair</td><td>Off-distribution; compensation</td></tr>
+    <tr data-q="how"><td><b>IIA / causal abstraction</b><br><span class="small">causal verification</span></td><td>how</td><td>The abstraction commutes (R4)</td><td>Counterfactual dataset</td><td>Only on the pairs you built</td></tr>
+    <tr data-q="change"><td><b>Steering vector</b><br><span class="small">representation engineering</span></td><td>change</td><td>A direction controls behaviour (R3)</td><td>Hours</td><td>Off-target effects; non-specific</td></tr>
+    <tr data-q="change"><td><b>Concept erasure (LEACE/PISCES)</b><br><span class="small">representation engineering</span></td><td>change</td><td>The linear information is destroyed (R3)</td><td>Hours</td><td>Non-linear encodings; fine-tuning restores</td></tr>
+    <tr data-q="change"><td><b>Knowledge editing (ROME)</b><br><span class="small">localisation</span></td><td>change</td><td>A fact is rewritten locally (R3)</td><td>Hours</td><td>Ripple effects; paraphrase failure</td></tr>
+    <tr data-q="change"><td><b>Probe monitor</b><br><span class="small">monitoring</span></td><td>change</td><td>A behaviour is detectable at inference</td><td>Probe + calibration</td><td>Base rate; adversarial re-encoding</td></tr>
+    <tr data-q="where"><td><b>Crosscoder diffing</b><br><span class="small">model diffing</span></td><td>where</td><td>Which features changed after fine-tuning (R2)</td><td>GPU-days</td><td>Geometry change mimics content change</td></tr>
+    <tr data-q="how"><td><b>TracIn / TRAK</b><br><span class="small">data attribution</span></td><td>how</td><td>Which examples influenced an output</td><td>Checkpoints + gradients</td><td>Unstable rankings; not causal</td></tr>
+    <tr data-q="where"><td><b>Learning-dynamics probe</b><br><span class="small">developmental</span></td><td>where</td><td>A capability is forming before it appears</td><td>Checkpoints</td><td>Measure is model-specific</td></tr>
+  </tbody>
+</table>
+
+<div class="box caveat">
+  <span class="blabel">How to use this table</span>
+  <p>Find the row whose <b>question</b> matches the claim you need to support, then check that its <b>strongest claim</b> reaches the rung your decision requires. If it does not, the honest move is to rewrite the claim — not to cite the row anyway. The last column is the control you must run.</p>
+</div>
+
+<script>
+(function(){
+  const q = document.getElementById('atlas-q');
+  const rows = [...document.querySelectorAll('#atlas tbody tr')];
+  let filter = 'all';
+  function apply(){
+    const t = q.value.trim().toLowerCase();
+    rows.forEach(r => {
+      const okQ = filter === 'all' || r.dataset.q === filter;
+      const okT = !t || r.textContent.toLowerCase().includes(t);
+      r.style.display = (okQ && okT) ? '' : 'none';
+    });
+  }
+  q.addEventListener('input', apply);
+  document.querySelectorAll('.atlas-chips button').forEach(b => {
+    b.addEventListener('click', () => {
+      filter = b.dataset.f;
+      document.querySelectorAll('.atlas-chips button').forEach(x => x.classList.toggle('on', x === b));
+      apply();
+    });
+  });
+})();
+</script>
+
+<style>
+.atlas-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:1.4rem 0;max-width:var(--sheet)}
+.atlas-controls label{font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+#atlas-q{font:13px var(--sans);padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:var(--bg-2);color:var(--ink);min-width:16rem}
+.atlas-chips{display:flex;gap:4px;flex-wrap:wrap}
+.atlas-chips button{font:11px/1 var(--sans);padding:7px 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg-2);color:var(--ink-3);cursor:pointer}
+.atlas-chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table.atlas{font-size:12.5px;max-width:var(--sheet);display:table}
+table.atlas td{vertical-align:top}
+table.atlas td:first-child{min-width:11rem}
+table.atlas .small{font-size:11px;color:var(--ink-3)}
+@media(max-width:760px){table.atlas{display:block}}
+</style>

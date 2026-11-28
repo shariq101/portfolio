@@ -1,0 +1,51 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Do necessity, sufficiency and abstraction agree about the same circuit?</p>
+  <p class="small"><b>Hypothesis.</b> They will disagree, and the disagreement is informative about redundancy and intervention semantics.</p>
+</div>
+
+<h3><span class="s">L18.1</span> Apparatus</h3>
+<p>One circuit (the induction circuit is ideal), four verification methods, and a counterfactual dataset for IIA. CPU for the ablations; the IIA set takes an hour to construct.</p>
+
+<h3><span class="s">L18.2</span> Data</h3>
+<p>The copy task for necessity and sufficiency. For IIA, pairs of sequences that differ in the position of the repeated token, so the "pointer" variable has a controlled value.</p>
+
+<h3><span class="s">L18.3</span> Protocol</h3>
+<ol>
+  <li>Necessity: mean-ablate the circuit; measure accuracy.</li>
+  <li>Necessity: zero-ablate the circuit; measure accuracy.</li>
+  <li>Sufficiency: keep only the circuit; measure accuracy.</li>
+  <li>IIA: swap the pointer variable between paired inputs; measure whether the output follows the swap.</li>
+  <li>Report all four with controls.</li>
+</ol>
+
+<h3><span class="s">L18.4</span> Code</h3>
+<pre><code>for mode in ["mean", "zero"]:
+    with ablate(circuit, mode=mode):
+        print(mode, accuracy(model, batch))
+
+for base, source in pairs:
+    out = model.run_with_patch(base, patch=pointer(source))
+    ok = (out.argmax() == expected(base, source))
+    iia.append(ok)</code></pre>
+
+<h3><span class="s">L18.5</span> Result</h3>
+<p>Mean ablation drops accuracy by 0.51, zero ablation by 0.47, two-head ablation by 0.001, four-head by 0.51, and IIA succeeds on 71% of pairs. All four numbers are true. "The circuit is necessary" is true for the full set and false for the pair; "the abstraction is correct" is true on most pairs and false on a substantial minority.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Four numbers and their controls, in one table. If a paper reports only one, you now know what it omitted.</p>
+</div>
+
+<h3><span class="s">L18.6</span> Falsification</h3>
+<p>If all four agree, the circuit is unusually well-behaved and the verification framework is redundant for this case. Report it; it is a useful upper bound.</p>
+
+<h3><span class="s">L18.7</span> Pitfalls</h3>
+<ul>
+  <li>Using IIA pairs where the variable is not actually isolated.</li>
+  <li>Comparing ablations of different sizes.</li>
+  <li>Treating a failed IIA as evidence against the circuit rather than against the abstraction.</li>
+</ul>
+
+<h3><span class="s">L18.8</span> Extensions</h3>
+<p>Repeat after fine-tuning the model on benign data. If the circuit changes but the behaviour survives, the mechanism claim was checkpoint-specific — which is the operational meaning of Chapter 2's snapshot problem.</p>

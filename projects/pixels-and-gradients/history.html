@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A short history of seeing machines · Pixels & Gradients</title>
+<meta name="description" content="From Roberts&#x27; blocks world to multimodal foundation models — what each era of computer vision assumed, and what changed.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/course.css?v=1795361184">
+<link rel="stylesheet" href="assets/theme.css?v=1795361184">
+</head>
+<body data-slug="history" data-root="">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="syllabus.html">Syllabus</a>
+      <a href="foundations/what-is-vision.html">Foundations</a>
+      <a href="optimization/landscape.html">Optimizers</a>
+      <a href="architectures/convolution.html">Architectures</a>
+      <a href="labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link active" href="history.html" aria-current="page"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="sources.html">Source map</a>
+      <a href="glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Orientation · where the field came from</div><h1>A short history of seeing machines</h1><p class="standfirst">From Roberts' blocks world to multimodal foundation models — what each era of computer vision assumed, and what changed.</p><div class="chips"><span class="chip part">Orientation</span><span class="chip">8 min read</span><span class="chip">All levels</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>The history of computer vision is usually told as a march of better algorithms. That is the least interesting version. The real story is a sequence of <strong>reframings</strong>: what counts as the problem, what counts as a solution, and what counts as evidence. Each era in the source lecture is a different answer to those three questions, and each one failed in a way that made the next one possible.</p>
+<div class="timeline">
+  <div class="era"><time>1960s</time><h3>Inverse graphics</h3><p>Recover the 3-D scene that would have produced the image. Blocks, edges, known geometry. Roberts' thesis (1963) detects edges and fits polyhedral models — in a world of synthetic solids.</p></div>
+  <div class="era"><time>1970s</time><h3>Hand-built rules</h3><p>Faces and objects recognised with a few real images and many crafted rules; pictorial structures (Fischler &amp; Elschlager, 1973) model objects as parts with springs.</p></div>
+  <div class="era"><time>1980s</time><h3>Mathematical rigour</h3><p>Edges, corners, optical flow, analysis-by-synthesis. Canny (1986) gives optimal edge detection; Lowe (1987) matches 3-D models to single images. Real images, weak quantitative evaluation.</p></div>
+  <div class="era"><time>1990s</time><h3>Geometry and correspondence</h3><p>Stereo, structure from motion, camera calibration, tracking. Hartley &amp; Zisserman's <em>Multiple View Geometry</em> becomes the field's grammar. First benchmarks, still tiny.</p></div>
+  <div class="era"><time>2000s</time><h3>Features meet learning</h3><p>SIFT (2001) and Viola–Jones (2001). SVMs and random forests replace rules. The web grows datasets from thousands to tens of thousands. Evaluation becomes quantitative.</p></div>
+  <div class="era"><time>2010s</time><h3>The deep learning turn</h3><p>ImageNet (2009) and AlexNet (2012): representation learning beats hand-designed features. Convnets for detection, segmentation, depth. The 2018 Turing Award to Hinton, Bengio and LeCun.</p></div>
+  <div class="era"><time>2020s</time><h3>Foundation models</h3><p>Self-supervised pretraining at scale plus a language interface: CLIP (2021), Flamingo (2022), multimodal assistants (2023–25), text-to-image and text-to-video diffusion. One backbone, many tasks.</p></div>
+</div>
+<h2 id="what-each-era-got-right">What each era got right</h2>
+<p><strong>The 1960s were not naive.</strong> They correctly identified vision as an inverse problem: the image is a projection, and the task is to invert it. The mistake was to assume the inverse has a unique, closed-form solution for a restricted world, and that scaling up the world would be a matter of adding polygons. Larry Roberts' system worked on blocks because blocks have no texture, no articulation, no lighting ambiguity. The world is mostly not blocks.</p>
+<p><strong>The 1970s introduced the part-based prior.</strong> Fischler and Elschlager's pictorial structures are, in modern language, a graphical model with deformable parts. The idea survives in deformable part models, in keypoint graphs, and in the attention maps of modern detectors. What the era lacked was a way to <em>learn</em> the appearance of a part; every spring constant was drawn by hand.</p>
+<p><strong>The 1980s gave the field its standards of evidence.</strong> Canny's edge detector is still the reference point for what "optimal" means: maximise signal-to-noise, localise well, and return one response per edge. Marr's computational theory — what is computed, why, and by what algorithm — imposed a discipline that outlived the specific algorithms. It also entrenched an assumption that would take twenty years to dislodge: that perception should be factored into a pipeline of hand-designed stages, each independently optimal.</p>
+<p><strong>The 1990s made geometry non-negotiable.</strong> If you want to know where a point is in 3-D, you need the camera model, the epipolar constraint, and enough correspondences. This is the part of computer vision that deep learning did <em>not</em> replace. Every modern 3-D vision system, from photogrammetry to neural radiance fields, still speaks the language of projections, intrinsics and extrinsics.</p>
+<p><strong>The 2000s discovered the data bottleneck.</strong> SIFT made local features robust to scale and rotation; Viola–Jones made face detection real-time with integral images and boosting. But the deeper shift was methodological: benchmarks (Pascal VOC, Caltech-101) and held-out evaluation turned vision into an empirical science. The datasets were still small by modern standards — tens of thousands of images — and every gain had to be fought for with features and classifiers.</p>
+<p><strong>The 2010s changed the representational contract.</strong> Instead of designing features and learning a classifier, learn the features too. AlexNet's 2012 result — 15.3% top-5 error against 26.2% for the runner-up — was not just a better number. It showed that a generic architecture trained on enough data could discover filters that looked like Gabor patches and colour blobs, then compose them into parts and objects. The hand-design era ended not because hand-designed features were bad, but because learned features scaled.</p>
+<p><strong>The 2020s changed the interface.</strong> CLIP showed that images and text can share an embedding space, so a model can classify by comparing an image to a sentence. Flamingo and its successors showed that a vision encoder plus a language model can answer questions, caption, and reason across images. Diffusion models made generation a first-class output. The unit of a vision system moved from "a model for one task" to "a pretrained backbone plus a prompt or a small head".</p>
+<h2 id="the-three-curves-that-actually-moved">The three curves that actually moved</h2>
+<p>It is tempting to credit the deep learning revolution to a single architectural insight. The honest accounting has three inputs, and they compounded.</p>
+<p><strong>Data.</strong> ImageNet's 1.28 million training images and 1,000 classes were two orders of magnitude beyond the academic benchmarks of 2005. The web made collection possible; crowdsourcing made labelling affordable. Every subsequent era — COCO's 118k images with instance masks, LAION's billions of image-text pairs — repeated the same move at a larger scale. The lesson is uncomfortable for algorithm designers: many "algorithmic" gains of the last decade are data gains in disguise.</p>
+<p><strong>Compute.</strong> AlexNet trained on two GTX 580 GPUs with 3 GB of memory each, for five to six days. A modern accelerator has orders of magnitude more memory and throughput. The ability to train a 632-layer residual network, or a 7-billion-parameter multimodal model, is a hardware story before it is a mathematics story. This is why optimizers matter so much: at scale, a 10% improvement in sample efficiency is a seven-figure dollar amount.</p>
+<p><strong>Algorithms that exploit scale.</strong> ReLU made deep networks trainable by avoiding saturation; dropout and augmentation made them generalise; batch normalisation made larger learning rates stable; residual connections made depth possible. None of these is conceptually deep. All of them changed the constant factors enough for scale to pay off.</p>
+<h2 id="moravec-s-paradox-and-why-vision-resisted">Moravec's paradox, and why vision resisted</h2>
+<p>In <em>Mind Children</em> (1988), Hans Moravec observed that it is comparatively easy to make computers exhibit adult-level performance on intelligence tests or playing checkers, and difficult or impossible to give them the skills of a one-year-old when it comes to perception and mobility. The paradox is real, and it is not about compute.</p>
+<p>Chess has a small state space, perfect information, and a clean objective. Vision has a state space of scenes, partial information, and an objective — "understand the scene" — that is not even well defined. A one-year-old who can tell a cup from a ball is solving a problem that took the field sixty years to approximate, because the child has a body, a prior, and a data stream that is actively selected by curiosity.</p>
+<p>The engineering consequence is that vision systems are not weak because they lack rules. They are weak because the world has a <strong>long tail</strong>: rare poses, rare lighting, rare combinations, rare objects. A model that is 99% accurate on a benchmark can be 60% accurate on the tail that matters for a deployment. This is the thread that runs from the 1960s blocks world to today's foundation models.</p>
+<h2 id="the-superhuman-question">The "superhuman" question</h2>
+<p>The source lecture ends with a provocation, and it is the right one. When a machine does something we call intelligent, we stop calling it intelligent. Arithmetic was once a test of intelligence; now it is a button. Image classification was once hard; now it is a commodity. The goalposts move.</p>
+<p>Francois Chollet's <em>On the Measure of Intelligence</em> (2019) makes the sharper argument: if intelligence lies in the <em>process of acquiring skills</em>, then no single task demonstrates intelligence unless the task is itself about skill acquisition across a broad range of novel tasks. A system that is trained on one million labelled cats and then recognises a cat has demonstrated curve-fitting, not intelligence. A system that solves a novel puzzle from two examples has demonstrated something else.</p>
+<p>This matters for how you read benchmarks. A leaderboard measures skill at a task distribution. It does not measure the ability to handle a new distribution, a new modality, or a new objective. The most useful question to ask of any vision paper is not "what accuracy?" but "what would happen if the test distribution shifted in this specific way?"</p>
+<aside class="box box-frontier"><div class="box-label">Research frontier<span class="box-title">The frontier is not a single benchmark</span></div><div class="box-body"><p>Modern evaluation is moving away from single-number leaderboards: DynaBench for dynamic adversarial evaluation, WILDS for distribution shift, HELM-style multi-metric reports, and slice-based analysis that reports performance per subgroup. The research problem is not "build a harder benchmark" but "build an evaluation that predicts deployment behaviour". If you want a project, this is an under-served one.</p></div></aside>
+<h2 id="what-is-still-hard">What is still hard</h2>
+<p>Five problems survive every era, and they are worth naming because they are where the next decade will be spent.</p>
+<p><strong>3-D and 4-D understanding.</strong> Monocular depth is now good enough for many applications, but metric scale, transparent surfaces, thin structures, and dynamic scenes remain unsolved. Video adds temporal consistency, occlusion, and the question of what a "frame" even means.</p>
+<p><strong>Robustness and the long tail.</strong> A model trained on curated data will meet a messy world. Distribution shift, adversarial inputs, corruptions, and rare classes are not edge cases; they are the deployment.</p>
+<p><strong>Efficiency.</strong> Training a frontier model costs millions; inference at the edge costs milliwatts. Quantisation, distillation, pruning, and architecture search are not afterthoughts but the difference between a demo and a product.</p>
+<p><strong>Evaluation and causality.</strong> We can measure correlation with a benchmark; we cannot yet measure whether a model uses the right evidence. A classifier that reads the background, the watermark, or the hospital tag can score well and fail catastrophically.</p>
+<p><strong>Agency.</strong> A captioner describes; an agent acts. Embodied vision — robots that see, move, and recover from their own mistakes — is the hardest version of the problem, and the one that most resembles the one-year-old in Moravec's paradox.</p>
+<h2 id="a-reading-of-the-arc">A reading of the arc</h2>
+<p>The field moved from <strong>specifying the solution</strong> (1960s–1980s), to <strong>specifying the features</strong> (1990s–2000s), to <strong>specifying the objective and the data</strong> (2010s), to <strong>specifying the pretraining distribution and the interface</strong> (2020s). Each step moved human effort up the abstraction ladder. Each step also made the remaining human decisions more consequential: architecture search is now mostly automated, but the choice of pretraining data, the evaluation protocol, and the deployment context are entirely human.</p>
+<p>That is the arc this course follows. Part I is about what an image is and what we can ask of it. Part II is about the machinery that finds the parameters, including where it is still failing. Part III is about putting that machinery to work. The history is not a museum; it is the set of assumptions you inherited, and the fastest way to think clearly is to know which ones you are still making.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#what-each-era-got-right">What each era got right</a><a class="toc-h2" href="#the-three-curves-that-actually-moved">The three curves that actually moved</a><a class="toc-h2" href="#moravec-s-paradox-and-why-vision-resisted">Moravec's paradox, and why vision resisted</a><a class="toc-h2" href="#the-superhuman-question">The "superhuman" question</a><a class="toc-h2" href="#what-is-still-hard">What is still hard</a><a class="toc-h2" href="#a-reading-of-the-arc">A reading of the arc</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="syllabus.html"><span class="pager-dir">← Previous</span><span class="pager-title">Syllabus</span></a>
+        <a class="pager next" href="foundations/what-is-vision.html"><span class="pager-dir">Next →</span><span class="pager-title">What a pixel promises</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="syllabus.html">Syllabus</a>
+      <a href="foundations/what-is-vision.html">Foundations</a>
+      <a href="optimization/landscape.html">Optimization</a>
+      <a href="architectures/convolution.html">Architectures</a>
+      <a href="labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="glossary.html">Glossary</a>
+      <a href="sources.html">Source map</a>
+      <a href="history.html">History</a>
+      <a href="playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/js/optim.js?v=1795361184"></script>
+<script defer src="assets/js/widgets.js?v=1795361184"></script>
+<script defer src="assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="assets/js/transformers.js?v=1795361184"></script>
+<script defer src="assets/js/detection.js?v=1795361184"></script>
+<script defer src="assets/js/mlp.js?v=1795361184"></script>
+<script defer src="assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

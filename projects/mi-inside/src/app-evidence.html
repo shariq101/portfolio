@@ -1,0 +1,34 @@
+<p>The evidence ladder is this edition's operationalisation of the survey's evaluation framework. This appendix defines each rung precisely, states the minimum controls required to claim it, and lists the standard ways papers overclaim it.</p>
+
+<h2><span class="s">B.1</span> R1 · Correlation</h2>
+<p><b>Claim.</b> A unit, direction or feature co-varies with a property on held-out data.</p>
+<p><b>Minimum evidence.</b> A held-out split, a reported baseline (chance or a shuffled-label control), and a probe or correlation statistic. For a feature: its activation correlates with the property across contexts, not just in the top-10 examples.</p>
+<p><b>Overclaim.</b> "The model represents X here." Correlation is compatible with the property being a side effect of an unrelated computation.</p>
+
+<h2><span class="s">B.2</span> R2 · Localisation</h2>
+<p><b>Claim.</b> The property is concentrated in a component: ablating it moves the output more than ablating matched controls.</p>
+<p><b>Minimum evidence.</b> An ablation with a stated semantics (mean, zero, resample), a matched-size random control, and an effect size with variance across prompts.</p>
+<p><b>Overclaim.</b> "X is computed by this component." Redundancy and compensation can hide the real locus, and the effect can be generic damage.</p>
+
+<h2><span class="s">B.3</span> R3 · Necessity and sufficiency</h2>
+<p><b>Claim.</b> Removing the circuit breaks the behaviour; restoring it recovers it.</p>
+<p><b>Minimum evidence.</b> Both directions, on a held-out task set, with controls. Sufficiency requires running only the circuit and reporting the residual; necessity requires removing it and reporting the residual. Report both, not one.</p>
+<p><b>Overclaim.</b> "This is the circuit for X." A sufficient-but-redundant circuit and a necessary-but-partial fragment are both common.</p>
+
+<h2><span class="s">B.4</span> R4 · Interchange intervention</h2>
+<p><b>Claim.</b> Swapping the high-level variable between two inputs produces the effect the abstraction predicts.</p>
+<p><b>Minimum evidence.</b> A counterfactual dataset with the variable isolated, a defined abstraction map, and an accuracy over pairs with a confidence interval. Random-pair and same-variable controls.</p>
+<p><b>Overclaim.</b> "The abstraction is correct." IIA can pass on the pairs you constructed and fail on a different intervention of the same variable.</p>
+
+<h2><span class="s">B.5</span> R5 · Out-of-distribution prediction</h2>
+<p><b>Claim.</b> The mechanism predicts behaviour on inputs not used in discovery.</p>
+<p><b>Minimum evidence.</b> A pre-registered prediction, a new distribution, and a baseline (behavioural or a simpler mechanism) that does not predict it.</p>
+<p><b>Overclaim.</b> "The mechanism generalises." A single new distribution is not a generalisation claim; it is one data point.</p>
+
+<h2><span class="s">B.6</span> R6 · Safety guarantee</h2>
+<p><b>Claim.</b> The mechanism supports a claim about what the model cannot do under a specified threat model.</p>
+<p><b>Minimum evidence.</b> A threat model, an adversary, a bound, and a test that attempts to violate the bound. No interpretability paper in the survey reaches this rung.</p>
+<p><b>Overclaim.</b> "The model is safe." This is the rung where the gap between explanation and guarantee is largest.</p>
+
+<h2><span class="s">B.7</span> Scoring a claim</h2>
+<p>Score the strongest experiment, not the paper's aspiration. If a paper reports an ablation without a matched control, it is R1 with an intervention, not R2. If it reports sufficiency without necessity, it is half of R3 — record it as "R3−". The point of the ladder is not to rank papers but to make the missing experiment visible.</p>

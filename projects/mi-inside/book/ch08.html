@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The linear representation hypothesis · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html" class="on"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch08">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p3.html">Part III · Four hypotheses</a></p>
+    <p class="ch-num" aria-hidden="true">08</p>
+    <h1>The linear representation hypothesis</h1>
+    <p class="lede">If meaning is a direction, then arithmetic on meanings is arithmetic on vectors, and interventions are projections. This is the load-bearing assumption behind steering vectors, concept erasure and half the dictionary literature.</p>
+    <p class="ch-meta">
+      <span>1,905 words</span><span>≈6 pages</span><span>7 annotated paragraphs</span>
+      <span><a href="../labs/lab07.html">Lab 7</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="induction"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Induction: two heads, one composition <span class="fig-tag">hover to trace</span></h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 400" role="img" aria-label="Induction circuit with previous-token and induction heads, plus ablation bars" preserveAspectRatio="xMidYMid meet"><defs><marker id="arinduction" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aainduction" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abinduction" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridinduction" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="400" fill="url(#gridind)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">INDUCTION: TWO HEADS, ONE COMPOSITION</text><rect x="60" y="70" width="46" height="34" rx="4" class="d-node"/><text x="83.0" y="91.0" class="d-node-label" text-anchor="middle">…</text><text x="83" y="128" class="d-mono" text-anchor="middle" font-size="9">0</text><rect x="138" y="70" width="46" height="34" rx="4" class="d-node"/><text x="161.0" y="91.0" class="d-node-label" text-anchor="middle">A</text><text x="161" y="128" class="d-mono" text-anchor="middle" font-size="9">1</text><rect x="216" y="70" width="46" height="34" rx="4" class="d-node"/><text x="239.0" y="91.0" class="d-node-label" text-anchor="middle">B</text><text x="239" y="128" class="d-mono" text-anchor="middle" font-size="9">2</text><rect x="294" y="70" width="46" height="34" rx="4" class="d-node"/><text x="317.0" y="91.0" class="d-node-label" text-anchor="middle">…</text><text x="317" y="128" class="d-mono" text-anchor="middle" font-size="9">3</text><rect x="372" y="70" width="46" height="34" rx="4" class="d-node"/><text x="395.0" y="91.0" class="d-node-label" text-anchor="middle">A</text><text x="395" y="128" class="d-mono" text-anchor="middle" font-size="9">4</text><rect x="450" y="70" width="46" height="34" rx="4" class="d-node"/><text x="473.0" y="91.0" class="d-node-label" text-anchor="middle">?</text><text x="473" y="128" class="d-mono" text-anchor="middle" font-size="9">5</text><g data-node="prev" tabindex="0"><rect x="60" y="168" width="300" height="56" rx="5" class="d-block"/><text x="210.0" y="200.0" class="d-node-label" text-anchor="middle">previous-token head</text><text x="210.0" y="213.0" class="d-sub" text-anchor="middle" font-size="9">writes the token at t−1</text></g><path d="M395 104 Q150 150 120 168" class="d-edge" stroke-width="1.3" fill="none" stroke-dasharray="4 4" marker-end="url(#arinduction)"/><text x="112" y="160" class="d-label" text-anchor="start" font-size="10">attend to t−1</text><g data-node="induct" tabindex="0"><rect x="470" y="168" width="330" height="56" rx="5" class="d-block"/><text x="635.0" y="200.0" class="d-node-label" text-anchor="middle">induction head</text><text x="635.0" y="213.0" class="d-sub" text-anchor="middle" font-size="9">matches the earlier next-token, copies</text></g><path d="M360 196 Q420 196 470 196" class="d-edge-acc" stroke-width="1.8" fill="none" data-a="prev" data-b="induct" marker-end="url(#aainduction)"/><text x="372" y="186" class="d-label-acc" text-anchor="start" font-size="10">query-key composition</text><path d="M800 196 L846 196" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aainduction)"/><text x="846" y="186" class="d-node-label" text-anchor="middle" font-size="16">B</text><line x1="60" y1="292" x2="820" y2="292" class="d-rule"/><text x="60" y="318" class="d-mono" text-anchor="start">ABLATION, MEASURED</text><text x="60" y="232" class="d-label" text-anchor="start">2 heads</text><rect x="150" y="220" width="360" height="18" rx="3" class="d-track"/><rect x="150" y="220" width="360" height="18" rx="3" class="d-bar-acc"/><text x="520" y="233" class="d-mono" text-anchor="start" font-size="10">1.000</text><text x="584" y="233" class="d-caption-2" text-anchor="start" font-size="9">intact</text><text x="60" y="262" class="d-label" text-anchor="start">4 heads</text><rect x="150" y="250" width="360" height="18" rx="3" class="d-track"/><rect x="150" y="250" width="176" height="18" rx="3" class="d-bar-warn"/><text x="520" y="263" class="d-mono" text-anchor="start" font-size="10">0.489</text><text x="60" y="292" class="d-label" text-anchor="start">random 2</text><rect x="150" y="280" width="360" height="18" rx="3" class="d-track"/><rect x="150" y="280" width="360" height="18" rx="3" class="d-bar-acc"/><text x="520" y="293" class="d-mono" text-anchor="start" font-size="10">1.000</text><text x="584" y="293" class="d-caption-2" text-anchor="start" font-size="9">control</text><text x="60" y="392" class="d-caption-2" text-anchor="start">Redundancy is structural: four parallel implementations, a step function, not a slope.</text></svg></div><figcaption>A previous-token head writes position; an induction head matches it and copies. Ablation turns the curve into a step.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">If meaning is a direction, then arithmetic on meanings is arithmetic on vectors, and an intervention is a projection.</p>
+
+<p>This is the first of the survey's four hypotheses, and the most consequential. Steering vectors, concept erasure, probe-based monitors and much of the dictionary literature assume it. The hypothesis is stated in Section 5.1; this chapter separates its weak and strong forms, gives the evidence on both sides, and explains why "linear representation" and "linear readout" are not the same claim — a distinction that decides whether half the safety applications are valid.</p>
+
+<div class="para" id="p8-1">
+  <div class="src">
+    <p class="pn">¶ 8.1 · The hypothesis</p>
+    <p class="quote">A concept can be effectively represented by a feature corresponding to a linear direction φ in activation space R<sup>d</sup>. Linearity implies that adding or subtracting this direction, or a scalar multiple of it, can correspondingly influence model behaviour, while the projection φ<sup>⊤</sup>h(x) approximately measures the strength of the feature.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three claims are bundled. <b>Existence</b>: there is a direction <span class="term">φ</span> associated with the concept. <b>Measurement</b>: <span class="term">φ<sup>⊤</sup>h</span> tracks the concept's intensity. <b>Control</b>: adding <span class="term">αφ</span> changes the behaviour in the way the concept would. Existence is weak, measurement is stronger, control is strongest — and most papers establish the second while claiming the third.</p>
+      <p>Control is the one that matters for safety. A monitor needs measurement; an intervention needs control. They are different properties of the same direction and can come apart.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The hypothesis has an old pedigree: word-vector arithmetic ("king − man + woman ≈ queen") is its most famous informal demonstration. The modern version is about contextual activations rather than static embeddings, which is a much stronger setting: the direction must be stable across contexts, positions and layers.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That every concept is linear, or that the direction you find is the model's. A direction can measure a concept without being how the model computes it — the linear readout could be a coincidence of the probe dataset. This is the identification problem, and it is Chapter 8.5.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-2">
+  <div class="src">
+    <p class="pn">¶ 8.2 · Strong and weak forms</p>
+    <p class="quote">Under a strong version, all concepts are best represented by linear features... Under a weaker version, only some concepts admit such linear representations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The strong form is a claim about the <em>geometry of the representation space</em>: every concept corresponds to a direction, and activations decompose additively, <span class="term">h ≈ Σ α<sub>i</sub>φ<sub>i</sub></span>. The weak form is a claim about a subset. Almost all the evidence supports the weak form; most of the rhetoric assumes the strong one.</p>
+      <p>The strong form also has a hidden assumption: that the decomposition is unique. Additive decompositions are not unique without a sparsity or independence condition — the same vector has many representations as a sum of directions.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is where superposition enters as a <em>justification</em> for linearity rather than a contradiction of it. If features are sparse, the network can pack many directions into few dimensions, and the packing is approximately linear because interference is small. Linearity and superposition are two halves of one story (Chapter 9).</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That non-linear representations are rare. Modular addition uses a Fourier basis: the model is linear <em>in that basis</em> and highly non-linear in the token basis. Whether a representation "is linear" depends on the coordinates you choose, which is a point the strong form tends to obscure.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-3">
+  <div class="src">
+    <p class="pn">¶ 8.3 · Why linearity is the tractable bet</p>
+    <p class="quote">This linearity makes mechanistic analysis tractable because we can use simple methods to identify, measure, and manipulate these features in the activation space, such as scaling them and adding them back to model activations.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Linear objects have three properties nothing else has. They can be <b>estimated</b> from second-order statistics (a direction is a vector, and a vector needs only enough data to average). They can be <b>measured</b> by a dot product. And they can be <b>manipulated</b> by addition, which composes with the residual stream exactly.</p>
+      <p>That last point is architectural: because the stream is additive, adding <span class="term">αφ</span> is a legal intervention that looks like something a component could have written. Non-linear interventions do not have this property, which is why steering is easy and manifold editing is not.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The tractability is not neutral. It selects for concepts that happen to be linear, and it selects against the ones that are not. A field that only has linear instruments will produce a literature in which everything looks linear — the methodological version of the drunkard's search.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That tractability is evidence. "We can measure it" is not "it is there". The hypothesis must be tested against non-linear alternatives, and the tests are harder than the linear methods that motivate them.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-4">
+  <div class="src">
+    <p class="pn">¶ 8.4 · The evidence for</p>
+    <p class="quote">Models sometimes encode human-interpretable concepts as linear directions or low-dimensional manifolds in the activation space.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three independent lines converge. <b>Probing</b>: linear classifiers reach high accuracy on syntactic and semantic properties, which means a hyperplane separates them. <b>Steering</b>: adding a mean-difference direction changes generation in the expected way, which means the direction is read by the model. <b>Erasure</b>: projecting out a direction removes a concept while preserving other behaviour, which means the concept occupies a subspace that can be removed without destroying the rest.</p>
+      <p>Convergence matters because each line uses different data and a different intervention. A artefact of one method is unlikely to reproduce in the other two.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Arditi et al.'s refusal direction is the cleanest safety-relevant case: a single direction in the residual stream, found by difference-in-means between harmful and harmless prompts, whose ablation removes refusal across many prompts and whose addition induces it. That is a rung-3 result on a real model, and it is why the hypothesis is taken seriously.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the direction is the representation rather than a handle on it. Arditi et al. are explicit that other structures may also encode refusal. The result establishes a causal lever, not an exhaustive account — and the distinction is exactly the survey's caveat in 4.3.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-5">
+  <div class="src">
+    <p class="pn">¶ 8.5 · The evidence against, and the identification problem</p>
+    <p class="quote">A given concept may have many possible internal representations... successfully identifying a linear direction does not imply that this direction uniquely or exhaustively captures how the concept is represented.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Suppose the concept is encoded on a curve <span class="term">γ(t)</span> in activation space. A linear probe can still separate two regions of the curve, and a difference-in-means can still produce a direction that points from one cluster to another. Both will "work" for binary classification and fail to capture the continuous structure.</p>
+      <p>So the evidence for linearity is systematically weaker than it appears: linear methods succeed on curved representations whenever the task is binary and the data is clustered. You need a <em>dose-response</em> test — does <span class="term">φ<sup>⊤</sup>h</span> track the concept's intensity continuously? — to distinguish the two.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Marks &amp; Tegmark found that SAE features and probe directions are not the same objects even when they detect the same concept, which is a concrete instance of the identification problem. The model can have a linear <em>readout</em> of a concept without the concept being a linear <em>feature</em> in the dictionary sense.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the hypothesis is false. It establishes that the standard evidence does not discriminate between linear and curved encodings, and that a stronger test is needed. Lab 7 runs the dose-response version.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-6">
+  <div class="src">
+    <p class="pn">¶ 8.6 · Readout versus representation</p>
+    <p class="quote">Many approaches operationalise features as approximately linear or linearised components of internal representations, for example linear probes and dictionary-learning methods.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Two distinct linearity claims. <b>Linear readout</b>: there exists a hyperplane that decodes the concept from the representation — a statement about discriminability. <b>Linear representation</b>: the concept's intensity is a coordinate along a fixed direction, and the model's computation uses that coordinate — a statement about the code.</p>
+      <p>Readout is implied by representation, not the reverse. Every representational scheme with a separating hyperplane has a linear readout; almost none of them is a linear code. Conflating the two inflates the evidence for the hypothesis by a large factor.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This distinction is the technical core of the probing critique (Chapter 26) and of the SAE critique (Chapter 15). A probe with high accuracy establishes readout; an SAE that reconstructs establishes a sparse code, not necessarily the model's. Neither alone establishes representation in the strong sense.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That readout is useless. It is exactly what a monitor needs. The error is in the inference from monitoring to mechanism, and it is the error the survey warns about throughout.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p8-7">
+  <div class="src">
+    <p class="pn">¶ 8.7 · What linearity buys safety</p>
+    <p class="quote">Representation engineering extends the probing paradigm from observation to intervention, enabling targeted steering of model behaviour.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>If concepts are directions, then three operations become cheap. <b>Detect</b>: project the stream onto a direction and threshold. <b>Remove</b>: project the direction out — a rank-one edit that provably destroys the linear information while leaving the orthogonal complement untouched. <b>Steer</b>: add a multiple of the direction, with a dose-response curve.</p>
+      <p>Each operation has a precise failure mode: detection misses nonlinear encodings; removal can be circumvented by a redundant encoding; steering can push the model off-distribution and degrade unrelated behaviour.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>LEACE and PISCES make the removal operation principled: erase the concept while minimising damage to other linear information, with a guarantee for the linear case. That guarantee is exactly as strong as the linearity assumption — no stronger, and the papers say so.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That erasure is robust. A model can re-encode an erased concept in a different direction after fine-tuning, and Lab 28 tests three attacks. The linear guarantee is a guarantee about the intervention, not about the adversary.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box caveat">
+  <span class="blabel">The version of the hypothesis worth defending</span>
+  <p>Some concepts, in some layers, are approximately linearly encoded, and the approximation is good enough that linear interventions have predictable local effects. That is a weaker claim than the field's rhetoric and much stronger than "linear methods sometimes work". It is also the only version the evidence supports.</p>
+</div>
+
+</div><figure class="fig" data-fig="ablation"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>The drop is a step, not a slope</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 300" role="img" aria-label="Accuracy against number of induction heads ablated, showing a step function" preserveAspectRatio="xMidYMid meet"><defs><marker id="arablation" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aaablation" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abablation" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridablation" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="300" fill="url(#gridabl)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">THE DROP IS A STEP, NOT A SLOPE</text><line x1="90" y1="240" x2="710" y2="240" class="d-axis"/><line x1="90" y1="240" x2="90" y2="80" class="d-axis"/><line x1="90" y1="240" x2="710" y2="240" class="d-rule-faint"/><text x="80" y="244" class="d-mono" text-anchor="end" font-size="8">0.0</text><line x1="90" y1="160.0" x2="710" y2="160.0" class="d-rule-faint"/><text x="80" y="164.0" class="d-mono" text-anchor="end" font-size="8">0.5</text><line x1="90" y1="80.0" x2="710" y2="80.0" class="d-rule-faint"/><text x="80" y="84.0" class="d-mono" text-anchor="end" font-size="8">1.0</text><path d="M90 80 L245 80 L400 80 L555 90 L710 162" class="d-curve-acc"/><circle cx="90" cy="80" r="4" class="d-fill-acc"/><text x="90.0" y="260" class="d-mono" text-anchor="middle" font-size="9">0</text><circle cx="245" cy="80" r="4" class="d-fill-acc"/><text x="245.0" y="260" class="d-mono" text-anchor="middle" font-size="9">1</text><circle cx="400" cy="80" r="4" class="d-fill-acc"/><text x="400.0" y="260" class="d-mono" text-anchor="middle" font-size="9">2</text><circle cx="555" cy="90" r="4" class="d-fill-acc"/><text x="555.0" y="260" class="d-mono" text-anchor="middle" font-size="9">3</text><circle cx="710" cy="162" r="4" class="d-fill-acc"/><text x="710.0" y="260" class="d-mono" text-anchor="middle" font-size="9">4</text><text x="400.0" y="282" class="d-mono" text-anchor="middle" font-size="9">induction heads ablated (of four)</text><text x="24" y="282" class="d-caption-2" text-anchor="start">Two heads: no effect. Four: half the performance. Random two: no effect. Redundancy hides necessity.</text><path d="M679.0 98 L573.6 152.0" class="d-edge-dim" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arablation)"/><text x="679.0" y="88" class="d-label" text-anchor="end" font-size="10">cliff</text></svg></div><figcaption>Two heads ablated: no effect. Four: half the accuracy. Redundancy hides necessity.</figcaption></figure><div class="ch-body"><h2><span class="s">8.8</span> How to test it properly</h2>
+
+<p>Four tests, in increasing strength. <b>Separation</b>: a linear classifier beats chance on held-out data. <b>Dose-response</b>: the projection tracks graded concept intensity, not just a binary label. <b>Intervention</b>: adding the direction shifts behaviour monotonically with dose, and removing it shifts it back. <b>Specificity</b>: an orthogonal direction with matched probe accuracy does not produce the same effect. Most papers run the first and claim the third; Lab 7 runs all four.</p>
+
+<h2><span class="s">8.9</span> Exercises</h2>
+<ol>
+  <li><b>Curve versus line.</b> Construct a 2-D representation where a concept lies on a circle. Show that a linear probe achieves perfect binary accuracy and that the projection is non-monotonic in the concept's intensity.</li>
+  <li><b>Readout ≠ representation.</b> Build a 3-bit code on a 2-D plane (eight points). How many binary concepts have a linear readout? How many have a linear representation?</li>
+  <li><b>Dose-response.</b> Take a steering vector and sweep the coefficient from −5 to +5. Plot target behaviour, an off-target behaviour and perplexity on one axis. Where does the curve stop being monotonic?</li>
+  <li><b>Specificity control.</b> Find an orthogonal direction with the same probe accuracy as your concept direction. Does it steer?</li>
+  <li><b>Basis dependence.</b> Explain why modular addition is linear in the Fourier basis. Does that count as evidence for the linear representation hypothesis?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch07.html"><span>Previous</span><b>07 · Circuits</b></a><a class="next" href="ch09.html"><span>Next</span><b>09 · Superposition</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERF lab · drag a receptive field · VisionAtlas R1</title>
+<meta name="description" content="Pick a corpus image and drag a point: the measured effective receptive field of conv1–conv5 follows the crosshair, with the analytic field for comparison.">
+<link rel="stylesheet" href="./assets/style.css?v=19">
+</head>
+<body>
+<aside class="rail">
+  <a class="brand" href="./">
+    <span class="mark">VisionAtlas · rung 1 of 6</span>
+    <span class="name">VisionAtlas</span>
+    <span class="sub">torchvision AlexNet · 10,344 units</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="./" data-page="index"><span class="n">00</span>Overview</a>
+    <a href="./census.html" data-page="census"><span class="n">01</span>Census</a>
+    <a href="./atlas.html" data-page="atlas"><span class="n">02</span>Atlas</a>
+    <a href="./visuals.html" data-page="visuals"><span class="n">03</span>Visuals</a>
+    <a href="./companion.html" data-page="companion"><span class="n">04</span>Companion A1–A5</a>
+    <a href="./frontier.html" data-page="frontier"><span class="n">05</span>Frontier pass</a>
+    <a href="./methods.html" data-page="methods"><span class="n">06</span>Methods &amp; limits</a>
+    <a href="./erf.html" data-page="erf"><span class="n">07</span>ERF lab</a>
+    <a href="./neurons.html" data-page="neurons"><span class="n">08</span>Neurons</a>
+  </nav>
+  <div class="rail-foot">
+    <span class="tag">AlexNet · IMAGENET1K_V1</span>
+    <p>61,100,840 parameters · 1,152 conv maps · 8,192 hidden FC units.</p>
+    <p>Every figure is read from an artifact in the repository.</p>
+  </div>
+</aside>
+
+<main class="wrap">
+  <p class="eyebrow">ERF lab · interactive</p>
+  <h1>Drag a field through the image.</h1>
+  <p class="lede">Pick a corpus image, then drag the crosshair. The measured effective receptive field of each conv layer follows the point; the analytic field is one toggle away.</p>
+
+  <div class="kpis" id="erf-kpis"></div>
+
+  <section class="erf-shell" id="erf-shell">
+    <div class="erf-main">
+      <div class="erf-picker-head">
+        <span class="small">Choose a corpus image</span>
+        <label class="erf-upload">use your own image<input id="erf-file" type="file" accept="image/*"></label>
+      </div>
+      <div id="erf-picker" class="erf-picker" role="group" aria-label="Choose an image"></div>
+
+      <div id="erf-stage" class="erf-stage" tabindex="0" role="application" aria-label="Drag the crosshair to move the receptive fields. Arrow keys nudge; Home resets.">
+        <img id="erf-img" alt="">
+        <svg id="erf-svg" viewBox="0 0 224 224" aria-hidden="true"></svg>
+        <span class="erf-hint">drag</span>
+      </div>
+      <div class="erf-under">
+        <span id="erf-xy" class="mono tiny" aria-live="polite">x 112 · y 112</span>
+        <span id="erf-caption" class="tiny muted"></span>
+      </div>
+    </div>
+
+    <aside class="erf-side">
+      <div class="erf-modes" role="group" aria-label="Field geometry">
+        <button type="button" class="erf-mode on" data-mode="measured" aria-pressed="true">measured 2σ</button>
+        <button type="button" class="erf-mode" data-mode="analytic" aria-pressed="false">analytic RF</button>
+        <button type="button" class="erf-mode" id="erf-centre" aria-label="Centre the crosshair">centre</button>
+      </div>
+      <p class="tiny muted" id="erf-mode-note"></p>
+      <div id="erf-legend" class="erf-legend"></div>
+      <div class="note">
+        <b>What the rings are.</b> Radius is twice the measured standard deviation of gradient mass — the
+        population mean of all 1,152 conv maps in E4f, not a per-unit boundary. The analytic toggle uses half
+        the theoretical receptive-field size from the layer spec. The image is the coordinate surface;
+        switching it does not change a layer's field. The same crosshair drives all five crops below.
+      </div>
+      <p class="tiny muted" style="margin-top:10px">Images are centre-cropped to 224×224, the model's input grid. Uploaded images are cropped locally in your browser and never sent anywhere.</p>
+      <p class="tiny" style="margin-top:8px"><a href="./neurons.html">See which neurons fire for this image →</a></p>
+    </aside>
+  </section>
+
+  <section class="erf-layers-wrap">
+    <div class="erf-layers-head">
+      <span class="mono tiny">per layer · 180 px crop</span>
+      <span class="tiny muted">the same point, five apertures</span>
+    </div>
+    <div id="erf-layers" class="erf-layers"></div>
+  </section>
+
+  <p class="tiny muted" id="erf-foot" style="margin-top:18px"></p>
+</main>
+<script src="./assets/common.js?v=10"></script>
+<script>VA.activeNav();</script>
+<script src="./assets/erf.js?v=4"></script>
+</body>
+</html>

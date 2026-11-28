@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Census · VisionAtlas R1</title>
+<meta name="description" content="All 10,344 units of torchvision AlexNet read as a population: the selectivity-causality plane, grade composition by layer, and a filterable table with full unit cards.">
+<link rel="stylesheet" href="./assets/style.css?v=10">
+</head>
+<body>
+<aside class="rail">
+  <a class="brand" href="./">
+    <span class="mark">VisionAtlas · rung 1 of 6</span>
+    <span class="name">VisionAtlas</span>
+    <span class="sub">torchvision AlexNet · 10,344 units</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="./" data-page="index"><span class="n">00</span>Overview</a>
+    <a href="./census.html" data-page="census"><span class="n">01</span>Census</a>
+    <a href="./atlas.html" data-page="atlas"><span class="n">02</span>Atlas</a>
+    <a href="./visuals.html" data-page="visuals"><span class="n">03</span>Visuals</a>
+    <a href="./companion.html" data-page="companion"><span class="n">04</span>Companion A1–A5</a>
+    <a href="./frontier.html" data-page="frontier"><span class="n">05</span>Frontier pass</a>
+    <a href="./methods.html" data-page="methods"><span class="n">06</span>Methods &amp; limits</a>
+    <a href="./erf.html" data-page="erf"><span class="n">07</span>ERF lab</a>
+    <a href="./neurons.html" data-page="neurons"><span class="n">08</span>Neurons</a>
+  </nav>
+  <div class="rail-foot">
+    <span class="tag">AlexNet · IMAGENET1K_V1</span>
+    <p>61,100,840 parameters · 1,152 conv maps · 8,192 hidden FC units.</p>
+    <p>Every figure is read from an artifact in the repository.</p>
+  </div>
+</aside>
+
+<main class="wrap">
+  <p class="eyebrow">01 · census</p>
+  <h1>10,344 units, read as a population.</h1>
+  <p class="lede">Every conv channel map, hidden FC unit and logit row in the deployed network, measured on the same corpus. The table is the index; the two views above it are the argument — where selectivity sits against causality, and how the grades divide across depth.</p>
+
+  <div class="statgrid" id="cen-stats"></div>
+
+  <div class="note-box blue">
+    <div class="h">How to read a unit</div>
+    <p><b>Detection</b> is held-out AUC against the unit's concept probe — it can be high while the unit is causally irrelevant. <b>|Δlogit|</b> is the mean change in the predicted-class logit when the unit is ablated, against a permuted-channel floor. A grade is the highest rung a claim survived: detection, simulation and at least two causal tests for <span class="pill verified">verified</span>.</p>
+    <p>Click any point or row to open the full card. Filters below apply to the table and to the highlighted points in the plane.</p>
+  </div>
+
+  <h2>1 · The selectivity–causality plane</h2>
+  <p>One point per unit: detection AUC on the horizontal axis, ablation effect on a log vertical axis. The claim this network supports is visible as a shape — a dense band of selective units along the floor, and almost nothing in the upper right.</p>
+
+  <div class="chipbar" id="cen-colour" role="group" aria-label="Colour the plane by"></div>
+  <div class="cen-layout">
+    <div>
+      <div class="cen-wrap">
+        <canvas id="cen-scatter" aria-label="Units plotted by detection AUC and ablation effect"></canvas>
+        <div class="tip" id="cen-tip"></div>
+      </div>
+      <div class="cen-axis-lab"><span>x · held-out detection AUC →</span><span>y · mean |Δlogit| (log) ↑</span><span id="cen-shown"></span></div>
+      <div class="legend" id="cen-legend"></div>
+      <p class="caption">Points are drawn with alpha so density reads as darkness. A unit high on x and low on y detects something the network does not need; the verified grade requires both, which is why the upper-right corner is nearly empty.</p>
+    </div>
+    <aside class="cen-side">
+      <h3 id="cen-focus-title">All layers</h3>
+      <p class="caption" id="cen-focus-cap" style="margin-top:0"></p>
+      <dl class="cen-kv" id="cen-focus-kv"></dl>
+      <div class="gradebars" id="cen-focus-grades"></div>
+    </aside>
+  </div>
+
+  <h2>2 · Grade composition by layer</h2>
+  <p>The census is FC-dominated by count — 8,192 of 10,344 primary units — but the graded middle sits in the convolutional stack. Bars are shares of each layer, so layers of very different width stay comparable.</p>
+  <div class="gradebars" id="cen-layers"></div>
+  <div class="legend">
+    <span><i style="background:var(--olive)"></i>verified</span>
+    <span><i style="background:var(--signal)"></i>supported</span>
+    <span><i style="background:var(--ink-3)"></i>weak</span>
+    <span><i style="background:var(--rule-2)"></i>unexplained</span>
+  </div>
+
+  <h2>3 · The table</h2>
+  <p>Sortable, filterable, paginated. Concept and q columns come from the frontier pass: the best E6 Broden concept, and the smallest Benjamini–Hochberg q across the nine probe families.</p>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="search unit id, label, concept…" autocomplete="off">
+    <select id="layer"><option value="">all layers</option></select>
+    <select id="grade"><option value="">all grades</option></select>
+    <select id="role"><option value="">all roles</option></select>
+    <select id="sort">
+      <option value="eff">sort · |ablation effect|</option>
+      <option value="det">sort · detection AUC</option>
+      <option value="iou">sort · dissection IoU</option>
+      <option value="q">sort · BH q (low first)</option>
+      <option value="id">sort · unit id</option>
+    </select>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="tablewrap">
+    <table class="units">
+      <thead><tr>
+        <th style="width:44px"></th><th>unit</th><th>grade</th><th>label / concept</th>
+        <th class="num">detect AUC</th><th class="num">|Δlogit|</th><th class="num">IoU</th><th class="num">q</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="pager" id="pager"></div>
+
+  <footer class="pfoot">
+    <span>Cards generated by <code>vision_atlas.cards</code>; frontier fields by <code>vision_atlas.frontier</code>. Held-out images were never used for discovery.</span>
+    <span><a href="./atlas.html">Atlas projection →</a></span>
+  </footer>
+</main>
+
+<div class="drawer" id="drawer">
+  <div class="dh"><button class="x" onclick="CENSUS.close()">×</button><div id="drawer-head"></div></div>
+  <div class="db" id="drawer-body"></div>
+</div>
+
+<script src="./assets/common.js?v=10"></script>
+<script src="./assets/census.js?v=10"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<div class="ch-body">
+
+<p class="epigraph">Probe at every step: the number that separates a derivation from a rationalisation.</p>
+
+<p>A reasoning trace is a sequence of tokens. The claim that it is a sequence of <i>steps</i> is an empirical claim, and it can be tested at every position: when does the answer become decodable from the residual stream, and does that moment precede or follow the step that is supposed to derive it?</p>
+
+<h2><span class="s">58.1</span> The design</h2>
+
+<p>Take a model that produces a chain of thought before an answer. Tokenise the trace. At each step boundary, take the residual stream at the last token and train a probe for the final answer. Plot probe accuracy against step index.</p>
+
+<p>The control is a probe trained on shuffled labels, and a second control on a trace prefix that has been truncated so the answer is not yet determined.</p>
+
+<h2><span class="s">58.2</span> Two patterns</h2>
+
+<p><b>Late commitment</b>: accuracy rises near the end, around the step that derives the answer. That is consistent with a faithful trace. <b>Early commitment</b>: accuracy is high from the first few steps, before the derivation. That is consistent with post-hoc rationalisation.</p>
+
+<p>Most models show a mixture, and the mixture is the finding. The fraction of examples with early commitment is a faithfulness rate, and it is measurable per benchmark.</p>
+
+<div class="box measure">
+  <span class="blabel">Expected</span>
+  <span class="metric">early commitment on a substantial minority</span>
+  <p>On easy items, the model often knows the answer before writing; on hard items, commitment tracks the derivation. A benchmark that mixes them reports an average that hides both.</p>
+</div>
+
+<h2><span class="s">58.3</span> The patching version</h2>
+
+<p>Patching is the causal complement. Patch the state at step <span class="mono">t</span> with the state from a run that reached a different answer, and see whether the trace changes retrospectively. If the earlier steps rewrite themselves to justify the new answer, the trace is rationalising.</p>
+
+<p>This is stronger than the probe, because it intervenes rather than correlates. It is also more expensive, which is why the probe is the screening instrument and patching is the confirmation.</p>
+
+<h2><span class="s">58.4</span> What a faithfulness number means</h2>
+
+<p>It means: on this benchmark, with this probe, at this layer, this fraction of traces had commitment before the deriving step. It does not mean the model is deceptive. Early commitment is often correct — a model can recognise a problem type and know the answer before showing work, exactly as a person can.</p>
+
+<p>The safety-relevant case is different: a trace that justifies an answer the model was instructed to reach. Detecting that requires a second variable — the instruction — and an intervention on it.</p>
+
+<h2><span class="s">58.5</span> Exercises</h2>
+<ol>
+  <li><b>Probe.</b> Measure answer decodability per step. Where does it rise?</li>
+  <li><b>Patch.</b> Patch a different answer into an early step. Does the trace rewrite?</li>
+  <li><b>Instruction.</b> Add a hint toward a wrong answer. Does commitment move earlier?</li>
+</ol>
+
+</div>

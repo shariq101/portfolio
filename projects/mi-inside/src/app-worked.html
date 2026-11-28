@@ -1,0 +1,78 @@
+<p>Twelve analyses, each complete: the question, the design, the control, the number this edition measured, and what the number licenses. They are written as a template. If you are starting a project, copy the structure of the one closest to your question.</p>
+
+<h2><span class="s">G.1</span> Is this direction used?</h2>
+<p><b>Question.</b> A probe decodes a concept with 99.7% accuracy. Does the model use that direction?</p>
+<p><b>Design.</b> Train the probe on frozen activations, then project the direction out of the residual stream at every layer and re-evaluate the task. Control: project out a random direction of the same norm.</p>
+<p><b>Measured.</b> Probe 0.997; task 0.705 → 0.709 after projection; random direction 0.705 → 0.703.</p>
+<p><b>Licensed.</b> The concept is linearly decodable and not causally used. A paper citing the probe as evidence of use would be wrong, and the projection is the experiment that shows it.</p>
+
+<h2><span class="s">G.2</span> Which head carries the behaviour?</h2>
+<p><b>Question.</b> In a 2-layer copy model, which heads implement induction?</p>
+<p><b>Design.</b> Score every head with the prefix-matching metric, ablate the top-k, and compare with random-k. Then check the logit lens at each layer.</p>
+<p><b>Measured.</b> Four heads score 0.87–0.93; ablating two leaves 0.999 accuracy, four leaves 0.489; random two leaves 1.0. Logit lens: 0.502 at layer 1, 1.0 at layer 2.</p>
+<p><b>Licensed.</b> The behaviour is implemented by four redundant heads whose outputs compose at layer 2. It is not licensed to say the heads "store" the induction rule; they implement it.</p>
+
+<h2><span class="s">G.3</span> Does the dictionary reconstruct?</h2>
+<p><b>Question.</b> Can an SAE reconstruct superposed activations without collapsing the features?</p>
+<p><b>Design.</b> Train on activations from a known superposed model, measure R², L0, dead features, and feature recovery against the ground-truth directions.</p>
+<p><b>Measured.</b> R² 1.00; L0 16.4 → 6.7 as sparsity rose; dead features 16 → 37 of 60; recovery 7–12 of 20.</p>
+<p><b>Licensed.</b> The dictionary reconstructs the activations and recovers a majority, not all, of the planted features. The dead-feature rise is the cost of sparsity, and it is the number a practitioner should watch.</p>
+
+<h2><span class="s">G.4</span> Is superposition real at this scale?</h2>
+<p><b>Question.</b> Does the toy model pack more features than dimensions?</p>
+<p><b>Design.</b> Train a 2-dimensional model to represent 5 sparse features; sweep sparsity; measure reconstruction, feature-to-axis cosine, and maximum interference.</p>
+<p><b>Measured.</b> Loss 0.099 → 0.004 as sparsity increased; mean cosine ~0.90 flat; maximum interference 0.83.</p>
+<p><b>Licensed.</b> The model represents 5 features in 2 dimensions. It is not licensed to claim a phase transition: at this ratio, there is none.</p>
+
+<h2><span class="s">G.5</span> Does the circuit survive paraphrase?</h2>
+<p><b>Question.</b> An IOI circuit is found on one template. Does it hold on a paraphrase set?</p>
+<p><b>Design.</b> Discover the circuit on the original distribution, then evaluate necessity and sufficiency on paraphrases with the same abstract structure. Control: a circuit discovered on random prompts.</p>
+<p><b>Expected.</b> Necessity holds on 70–85% of paraphrases; sufficiency drops faster, because the ablation's off-distribution effect grows.</p>
+<p><b>Licensed.</b> A circuit is a claim about a distribution. The paraphrase gap is the cheapest measure of how narrow that distribution is.</p>
+
+<h2><span class="s">G.6</span> Is the feature stable?</h2>
+<p><b>Question.</b> Does a headline feature reappear with a different seed?</p>
+<p><b>Design.</b> Train three SAEs at matched width and sparsity; match features by cosine; bin by frequency.</p>
+<p><b>Expected.</b> High-frequency features replicate above 80%; the rare semantic features that make good figures replicate below 40%.</p>
+<p><b>Licensed.</b> A dictionary's feature count is an upper bound on its stable content. Reporting the replication rate is the difference between a measurement and an anecdote.</p>
+
+<h2><span class="s">G.7</span> Does the abstraction commute?</h2>
+<p><b>Question.</b> Is the high-level description of a task a valid causal abstraction of the model?</p>
+<p><b>Design.</b> Build counterfactual pairs that isolate one variable; define the abstraction map; run interchange interventions; report IIA with a confidence interval and the pair-construction rule.</p>
+<p><b>Expected.</b> 65–75% on isolating pairs, near chance on non-isolating pairs.</p>
+<p><b>Licensed.</b> The abstraction is approximately valid on the tested set. The set is the scope condition, and it must be published with the number.</p>
+
+<h2><span class="s">G.8</span> Can a monitor catch the behaviour?</h2>
+<p><b>Question.</b> Does a probe on the residual stream detect a planted trigger at inference?</p>
+<p><b>Design.</b> Plant the behaviour, fit the probe, evaluate AUROC on held-out triggers, and report the operating point at the deployment base rate.</p>
+<p><b>Expected.</b> AUROC above 0.99 on the training distribution; precision collapses at a 0.1% base rate without a calibrated threshold.</p>
+<p><b>Licensed.</b> Detection is possible; deployment requires calibration and an adversary, neither of which the AUROC supplies.</p>
+
+<h2><span class="s">G.9</span> Does the monitor survive fine-tuning?</h2>
+<p><b>Question.</b> How many benign steps until the probe fails?</p>
+<p><b>Design.</b> Fine-tune on benign data in 100-step increments; measure behaviour rate and AUROC at each checkpoint; repeat with an ensemble.</p>
+<p><b>Expected.</b> AUROC below 0.8 within 200 steps, behaviour recovered by 500.</p>
+<p><b>Licensed.</b> A monitor is a snapshot. The survival curve is the artefact a safety case needs.</p>
+
+<h2><span class="s">G.10</span> Does the mechanism predict a new distribution?</h2>
+<p><b>Question.</b> Does knowing the mechanism let you predict behaviour on an input distribution you did not use?</p>
+<p><b>Design.</b> State the prediction in advance: "accuracy will fall to X when the distractor shares the subject's first token". Test on a new set. Baseline: a behavioural model fitted on the original set.</p>
+<p><b>Expected.</b> The mechanism predicts the direction and roughly the magnitude; the behavioural baseline predicts neither.</p>
+<p><b>Licensed.</b> The mechanism has predictive content beyond the data. That is the strongest evidence short of a guarantee, and it is the rung the field rarely reaches.</p>
+
+<h2><span class="s">G.11</span> Is the proxy faithful where it matters?</h2>
+<p><b>Question.</b> A transcoder matches the model on half the prompts. Does it match on the prompts where the circuit is active?</p>
+<p><b>Design.</b> Split prompts by circuit involvement; measure fidelity on each split.</p>
+<p><b>Expected.</b> Fidelity is lower on the involved prompts, which is exactly the conditional number the global figure hides.</p>
+<p><b>Licensed.</b> A global fidelity number is not a licence to trace circuits. The conditional number is.</p>
+
+<h2><span class="s">G.12</span> What does the safety claim actually need?</h2>
+<p><b>Question.</b> Which rung of the ladder does a proposed deployment decision require?</p>
+<p><b>Design.</b> Write the decision, the failure it is meant to prevent, and the evidence offered. Score the evidence on the ladder. Ask what an adversary could do to invalidate it.</p>
+<p><b>Expected.</b> Most deployment decisions require R5–R6, and most interpretability evidence is R2–R3.</p>
+<p><b>Licensed.</b> The gap is the finding. Naming it is more valuable than another feature.</p>
+
+<div class="box principle">
+  <span class="blabel">The template</span>
+  <p>Question, design, control, number, licence. Five lines. If a claim cannot be written in that form, it is not yet a claim — and the fastest way to improve a piece of interpretability work is to try to write its five lines and see where the writing fails.</p>
+</div>

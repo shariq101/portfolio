@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1 · What an evaluation is — The Measurement Engine</title>
+<meta name="description" content="Construct validity, reliability, operationalisation, and the estimator behind a benchmark score.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w01">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 01 <em>·</em> Part 0 · Instrumentation</p>
+    <h1>What an evaluation is
+      <span class="sub">A score is not a property of a model. It is the output of a procedure, and the procedure has assumptions you can write down.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Messick (1994); Jacobs &amp; Wallach (2021) §1–3</dd></div>
+      <div><dt>Lab</dt><dd>Score 40 items by hand, twice</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 2</dd></div>
+      <div><dt>Time</dt><dd>3 h seminar · 3 h lab</dd></div>
+    </div>
+
+    <p class="lead drop">
+      Two papers cross your desk in the same week. The first reports 74.2 on MMLU for a new
+      model. The second reports 71.8 for a different new model, and claims the first is better.
+      You are asked which model you would deploy. Everything in this course is the long answer
+      to why that question cannot be answered from those two numbers — and to what you would
+      need instead.
+    </p>
+
+    <h2>The wrong first question</h2>
+    <p>
+      The instinct is to ask “is 74.2 bigger than 71.8?”. That is arithmetic, not evidence. The
+      questions that matter are one level up: what population of items does 74.2 estimate, under
+      what protocol, with what uncertainty, and does that population correspond to the capability
+      you care about? A benchmark score is a <em>statistic</em>. A statistic estimates a
+      <em>parameter</em>. If you cannot name the parameter, you are reporting a number about a
+      file.
+    </p>
+    <p>
+      The paper at the centre of this course, Biderman et al. (2024), opens with exactly this
+      anxiety in operational form: “evaluation practices play a crucial role in the direction of
+      the field; inconsistencies or biases in evaluation practices can lead to skewed performance
+      comparisons.” Note the shape of the claim. It is not that benchmarks are wrong. It is that
+      the <em>practices</em> around them are underdetermined, and that underdetermination
+      compounds. Our job in Part 0 is to make you precise about the underdetermination.
+    </p>
+
+    <div class="box def">
+      <span class="label">Definition · evaluation</span>
+      <p>
+        An <strong>evaluation</strong> is a procedure that maps a system <em>M</em> and a
+        protocol <em>π</em> to a statistic <em>ŝ</em>, together with an argument that <em>ŝ</em>
+        estimates a quantity <em>θ</em> that is relevant to a decision. Remove the argument and
+        what remains is a number; it may still be useful, but it is no longer an evaluation.
+      </p>
+    </div>
+
+    <p>
+      The word “protocol” is doing heavy lifting. In this course it will always mean the tuple
+      <code>(D, τ, k, ρ, σ, A)</code>: a dataset and split, a prompt template, a number of
+      few-shot examples, a scoring rule, a parser for model output, and an aggregation rule. Two
+      evaluations that differ in any coordinate are different measurements, even if both are
+      called “MMLU”.
+    </p>
+
+    <h2>Validity: the six faces</h2>
+    <p>
+      Psychometrics solved this problem before machine learning existed, and the vocabulary it
+      developed is the most useful gift an evaluation researcher can receive. Messick's (1994)
+      unification of validity is the standard reference: validity is not a property of a test
+      but of the <em>interpretation and use</em> of scores from it. He splits the argument into
+      six aspects, and each one has an exact analogue in LLM evaluation.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Face</th><th>Psychometric question</th><th>LLM-evaluation analogue</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Content</strong></td><td>Do the items sample the domain?</td><td>Does MMLU's subject mix correspond to “general knowledge”? Does GSM8K's grade-school arithmetic correspond to “reasoning”?</td></tr>
+          <tr><td><strong>Substantive</strong></td><td>Does the response process match the theorised one?</td><td>Is the model answering from knowledge, or pattern-matching the option format, or exploiting a surface cue in the distractors?</td></tr>
+          <tr><td><strong>Structural</strong></td><td>Do scores have the internal structure the theory predicts?</td><td>Do the 57 MMLU subjects correlate the way a single “knowledge” factor would predict, or are they separate skills averaged into one misleading number?</td></tr>
+          <tr><td><strong>Generalisability</strong></td><td>Do scores transfer across tasks, occasions, raters?</td><td>Does a win on MMLU predict a win on a held-out exam, a human preference study, a downstream task?</td></tr>
+          <tr><td><strong>External</strong></td><td>Do scores relate to other measures as expected?</td><td>Convergent: correlates with human accuracy on the same items. Discriminant: does <em>not</em> correlate with model size alone.</td></tr>
+          <tr><td><strong>Consequential</strong></td><td>What happens when people use the score?</td><td>Leaderboard gaming, benchmark overfitting, deployment decisions made on a saturated metric, the erosion of the benchmark's meaning.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      The sixth face is the one engineers skip and the one that kills benchmarks. Consequential
+      validity asks what the world does with the number. Once a benchmark becomes a target, the
+      correlation between score and capability decays — not because the model changed, but
+      because the <em>population of models</em> changed to optimize the measurement. This is
+      Goodhart's law with a citation, and Week 13 is devoted to it.
+    </p>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        The paper you will read in Week 8 explicitly disclaims construct validity as its target:
+        <em>“lm-eval is designed to ensure measurements are consistent across runs and models,
+        regardless of (construct) validity.”</em> That sentence is a scope statement, not a
+        weakness. A harness can guarantee that the same protocol was executed; it cannot
+        guarantee that the protocol measures intelligence. Confusing the two is the single most
+        common error in reading evaluation papers — including this one.
+      </p>
+    </div>
+
+    <h2>Reliability, and the ceiling it puts on validity</h2>
+    <p>
+      Reliability is consistency: would the procedure give the same answer if repeated? Three
+      kinds matter here.
+    </p>
+    <ul>
+      <li><strong>Test–retest</strong> — same items, same protocol, different run. For deterministic
+      decoding this should be exactly zero variance; if it is not, you have nondeterminism in the
+      stack (batching, kernels, sampling temperature, server-side caching). Week 7 is about
+      finding it.</li>
+      <li><strong>Parallel forms</strong> — different items from the same domain. This is the
+      variance that the standard error estimates, and the one that dominates for small benchmarks.</li>
+      <li><strong>Inter-rater</strong> — different parsers, or different human annotators, scoring
+      the same output. In LLM evaluation this is the disagreement between your regex and someone
+      else's regex, and it is routinely larger than the effect being reported.</li>
+    </ul>
+    <p>
+      The classical result is that validity is bounded by reliability: a measure that disagrees
+      with itself cannot correlate strongly with anything else. The evaluation version is
+      blunter. If your parser flips 3% of answers depending on whitespace, then any 2-point
+      difference between models is inside the noise you introduced with a regular expression.
+    </p>
+
+    <h2>The score as an estimator</h2>
+    <p>
+      Let the benchmark be <em>n</em> items drawn from a population of items <em>P</em>. Let
+      <em>s<sub>i</sub></em> ∈ {0,1} be the score on item <em>i</em> under protocol <em>π</em>.
+      The reported number is
+    </p>
+    <div class="eq">
+      ŝ = (1/n) Σ<sub>i</sub> s<sub>i</sub> = (1/n) Σ<sub>i</sub> f<sub>π</sub>(M, x<sub>i</sub>, y<sub>i</sub>)
+      <span class="tag">(1.1)</span>
+    </div>
+    <p>
+      Two sources of error are hiding in that line, and they behave completely differently.
+    </p>
+    <p>
+      <strong>Sampling error</strong> comes from the finite <em>n</em>. If items were independent
+      draws and the protocol fixed, Var(ŝ) = θ(1−θ)/n, so the standard error is
+      √(θ(1−θ)/n). At θ = 0.7 and n = 1,000 that is 1.45 points; at n = 100 it is 4.6 points.
+      This is the error bar the harness prints, and Week 6 shows how to compute it honestly when
+      items are not independent.
+    </p>
+    <p>
+      <strong>Protocol error</strong> comes from the fact that <em>π</em> is a choice. Change the
+      template, the number of shots, the normalisation, or the parser and the estimand changes.
+      This error does not shrink as <em>n</em> → ∞; it is a bias, not a variance, relative to the
+      capability you actually care about. You cannot bootstrap your way out of it. The only
+      defences are reporting the protocol, averaging over protocols, and — the paper's central
+      recommendation — using a shared implementation so the protocol at least matches across
+      models.
+    </p>
+
+    <div class="eq">
+      E[(ŝ − θ<sub>capability</sub>)²] = Var<sub>sampling</sub>(ŝ) + Bias<sub>protocol</sub>(π)² + Var<sub>protocol</sub>(π)
+      <span class="tag">(1.2)</span>
+    </div>
+    <p>
+      Equation 1.2 is the mental model for the whole course. Part 0 attacks the middle term
+      (protocol bias), Part I attacks the last term (protocol variance) and the first (sampling),
+      Part II is a paper about all three, and Part III is what happens when the object being
+      measured starts to move.
+    </p>
+
+    <h2>Worked example: forty items, two protocols</h2>
+    <p>
+      Before any model is involved, do the thing by hand. Take 40 items from any public
+      multiple-choice set. Score them under two protocols: <em>A</em>, where you read the item and
+      mark the answer you believe correct; and <em>B</em>, where you are given the item with the
+      options rotated and must answer without seeing your previous sheet. Compute accuracy for
+      both, then Cohen's κ between them.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Quantity</th><th class="num">Protocol A</th><th class="num">Protocol B</th><th>What it tells you</th></tr></thead>
+        <tbody>
+          <tr><td>Accuracy</td><td class="num">0.725</td><td class="num">0.700</td><td>2.5-point “difference” with no model involved</td></tr>
+          <tr><td>SE = √(p(1−p)/n)</td><td class="num">0.0706</td><td class="num">0.0725</td><td>Both differences are inside one SE</td></tr>
+          <tr><td>95% CI (Wilson)</td><td class="num">[0.573, 0.838]</td><td class="num">[0.548, 0.818]</td><td>Massive overlap — the intervals are 26 points wide</td></tr>
+          <tr><td>Items changed</td><td class="num" colspan="2">7 of 40 (17.5%)</td><td>Option order alone flips nearly a fifth of answers</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Students are always surprised by the last row. It is the same reader, the same items, the
+      same knowledge; only the option order changed. And yet 17.5% of answers moved. Hold that
+      number in mind the next time someone reports a 1-point improvement on a 40-item set as a
+      finding. Note also what the confidence interval is doing: at n = 40 the interval is so wide
+      that it contains both protocols and most of the plausible models. If your benchmark has
+      fewer than a few hundred items, the honest report is a range, and the range is usually
+      embarrassing.
+    </p>
+
+    <h2>The estimator, written out</h2>
+    <p>
+      Week 1 is the right place to be pedantic, because everything later inherits this notation. Fix a
+      benchmark with items <em>x</em><sub>1</sub>, …, <em>x<sub>n</sub></em> and a protocol π. Write the
+      per-item score as <em>s<sub>i</sub></em>(π) ∈ {0,1} and the reported number as
+      ŝ(π) = (1/n) Σ <em>s<sub>i</sub></em>(π). Now ask what population that number describes. There
+      are three honest answers, and they give three different variances.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Population</th><th>What ŝ estimates</th><th>Variance of ŝ</th><th>When you want it</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Census</strong></td><td>Performance on exactly these <em>n</em> items</td><td>Zero for deterministic scoring; nonzero only from stack nondeterminism</td><td>Reproducing a leaderboard entry; auditing a published table</td></tr>
+          <tr><td><strong>Super-population</strong></td><td>Performance on items exchangeable with these, drawn from the same generating process</td><td>θ(1−θ)/n, times a design effect if items cluster</td><td>Almost every scientific claim about a capability</td></tr>
+          <tr><td><strong>Protocol population</strong></td><td>Performance over templates, shot sets and seeds as well as items</td><td>Adds Var<sub>prompt</sub>/T and Var<sub>seed</sub>/S</td><td>Claims of the form “model M can do X”</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The distinction is not academic. If the population is a census, then a 1-point difference on
+      1,172 items is a fact about those 1,172 items and nothing else — and the interval is zero, which
+      is absurd as a scientific statement but correct as a bookkeeping statement. If the population is
+      a super-population, the interval is ±2.8 points. If the population includes prompts, it is wider
+      still. Papers almost never say which population they intend, and the interval they print is
+      almost always the second one, applied to a claim that requires the third.
+    </p>
+    <p>
+      There is also a finite-population correction that is usually omitted and occasionally matters.
+      If the benchmark is a substantial fraction of all items that exist (a 500-item human-written
+      suite where the authors generated 600), the variance is multiplied by (1 − n/N). For large
+      N this is 1, so omitting it is harmless; for a small curated benchmark it is not. The
+      correction is the formal statement of a fact every benchmark author knows: if you have seen
+      80% of the possible items, you have less to learn from the next one.
+    </p>
+
+    <h3>The bias–variance decomposition, with numbers</h3>
+    <p>
+      Equation 1.2 in the main text is worth instantiating. Suppose the true capability on the
+      population you care about is θ<sub>cap</sub> = 0.70, and your protocol has a systematic
+      disadvantage: the template renders options as letters when the model was trained on answer
+      strings, costing 3 points. So Bias<sub>protocol</sub> = −0.03. Your benchmark has 1,172 items and
+      the prompt you chose is one draw from a distribution of templates with standard deviation 0.012.
+      Then
+    </p>
+    <div class="eq">
+      Var<sub>sampling</sub> = 0.7·0.3/1172 = 1.79×10<sup>−4</sup> &nbsp;(SE = 1.34 pts)<br>
+      Bias² = 9.0×10<sup>−4</sup> &nbsp;(equivalent to an SE of 3.0 pts)<br>
+      Var<sub>protocol</sub> = 1.44×10<sup>−4</sup> &nbsp;(equivalent to an SE of 1.2 pts)<br>
+      RMSE = √(1.79 + 9.0 + 1.44)×10<sup>−4</sup> = 3.50 pts
+      <span class="tag">(1.3)</span>
+    </div>
+    <p>
+      The reported interval is ±1.34 points. The actual uncertainty of the capability claim is ±3.50,
+      and the dominant term is not sampling at all — it is the template bias, which no amount of
+      additional items can reduce. This is the single most useful calculation in Part 0: it tells you
+      where to spend your compute. Adding 10,000 items shrinks the first term to 0.44 points and the
+      RMSE to 3.2; changing the template could remove 3 points of bias outright.
+    </p>
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        Bias is invisible in the interval and unbounded in the score. A harness will happily print a
+        standard error for a protocol with a 20-point bias, because the standard error measures only
+        the first term of 1.3. This is why “the harness reports uncertainty” is a floor and not a
+        guarantee: it reports <em>one</em> uncertainty, under an assumption that the protocol is the
+        estimand.
+      </p>
+    </div>
+
+    <h2>Reliability coefficients you will actually compute</h2>
+    <p>
+      Week 1 claimed that validity is bounded by reliability. That claim has a formula, and the
+      formula is the reason to compute reliability rather than assert it.
+    </p>
+    <div class="eq">
+      r<sub>xy</sub> ≤ √(r<sub>xx</sub>) &nbsp;&nbsp;— attenuation for an unreliable measure
+      <span class="tag">(1.4)</span>
+    </div>
+    <p>
+      If your scoring procedure has reliability 0.81, the largest correlation it can exhibit with any
+      other variable is √0.81 = 0.90 — and if your comparison statistic is a difference of two such
+      scores, the reliability of the difference is lower still. Three coefficients cover almost every
+      case you will meet.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Coefficient</th><th>Measures</th><th>Formula / procedure</th><th>Interpretation in evaluation</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cohen's κ</strong></td><td>Agreement between two raters beyond chance</td><td>(p<sub>o</sub> − p<sub>e</sub>)/(1 − p<sub>e</sub>)</td><td>Two parsers, or two human annotators, scoring the same outputs. κ &lt; 0.6 means your “accuracy” depends on who graded it.</td></tr>
+          <tr><td><strong>ICC(2,1)</strong></td><td>Variance attributable to items rather than to repeated measurements</td><td>Between-item MS / (between + within)</td><td>Score stability across reruns at fixed temperature. Near 1.0 for deterministic stacks; a low ICC is a bug report.</td></tr>
+          <tr><td><strong>KR-20 / α</strong></td><td>Internal consistency of a binary item set</td><td>(k/(k−1))(1 − Σp<sub>i</sub>q<sub>i</sub>/σ²<sub>total</sub>)</td><td>Whether the items measure one thing. A benchmark with α = 0.55 is a bag of weakly related tasks being averaged.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Worked numbers, because these are easier to trust once computed. Two parsers grade 200
+      generative outputs; they agree on 168, and the marginal rates of “correct” are 0.62 and 0.58.
+      Then p<sub>o</sub> = 0.84, p<sub>e</sub> = 0.62·0.58 + 0.38·0.42 = 0.519, and
+      κ = (0.84 − 0.519)/(1 − 0.519) = 0.667. Substantial, not excellent. Now suppose the two
+      models you are comparing differ by 4 points. Your measurement apparatus disagrees with itself
+      on 16% of items; the 4-point difference is not identifiable without reporting κ alongside it.
+    </p>
+    <p>
+      For internal consistency, take 20 binary items with a total-score variance of 16 and
+      Σp<sub>i</sub>q<sub>i</sub> = 4.2. Then α = (20/19)(1 − 4.2/16) = 0.777. That is a mediocre
+      benchmark: about a fifth of the variance in total scores is noise from item heterogeneity rather
+      than a common factor. If a paper reports a single “reasoning score” averaged over such items,
+      the number is a mean of weakly related things, and its standard error understates the
+      uncertainty of the construct.
+    </p>
+
+    <h2>A catalogue of validity threats</h2>
+    <p>
+      The six faces in the main text tell you what validity <em>is</em>. This table tells you what
+      breaks it, in the order you are likely to meet each one.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Threat</th><th>Mechanism</th><th>Signature in the data</th><th>Diagnostic</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Construct under-representation</strong></td><td>The item pool covers a narrow slice of the intended domain</td><td>High scores with obvious failures outside the pool</td><td>Compare item topics to a domain taxonomy; count empty cells</td></tr>
+          <tr><td><strong>Construct-irrelevant variance</strong></td><td>Format, length, or parser difficulty contaminates the score</td><td>Score correlates with answer length or parse rate</td><td>Regress item correctness on length, format, position</td></tr>
+          <tr><td><strong>Teaching to the test</strong></td><td>Training data or tuning targets the benchmark</td><td>Large public gains, no private-set transfer</td><td>Held-out set; temporal split; contamination probe</td></tr>
+          <tr><td><strong>Criterion contamination</strong></td><td>The “gold” labels were produced with the model under test</td><td>Suspiciously high agreement on hard items</td><td>Re-annotate a sample independently; check annotator provenance</td></tr>
+          <tr><td><strong>Range restriction</strong></td><td>Items too easy or too hard, so variance collapses</td><td>Scores bunched near 0 or 1; low item-total correlation</td><td>Item difficulty histogram; IRT information curve (Week 12)</td></tr>
+          <tr><td><strong>Reactivity</strong></td><td>The measured system behaves differently because it is measured</td><td>Different behaviour on canary vs production prompts</td><td>Indistinguishable canaries; cross-framing consistency (Week 14)</td></tr>
+          <tr><td><strong>Survivorship in item curation</strong></td><td>Items that models failed were removed as “broken”</td><td>Difficulty distribution truncated at the top</td><td>Compare against the original pool; audit the exclusion log</td></tr>
+          <tr><td><strong>Aggregation masking</strong></td><td>One number hides opposite movements in subgroups</td><td>Stable mean with large per-subject swings</td><td>Report per-subgroup deltas; Simpson's-paradox check</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Two of these are worth dwelling on. <em>Teaching to the test</em> is the threat that no
+      statistical fix addresses, because it changes the population of models rather than the
+      measurement of one — Week 13. <em>Aggregation masking</em> is the cheapest to check and the most
+      often missed: a model that gains 4 points overall while losing 9 on mathematics and gaining 13
+      on law has not improved uniformly, and the mean is the least informative summary of that fact.
+    </p>
+
+    <h2>When measurement works, and when it fails</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Regime</th><th>When it works</th><th>When it suffers</th><th>Repair</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Large, well-specified construct</strong></td><td>Thousands of items, clear domain, stable difficulty</td><td>Domain drift; the “domain” was always a bag of subtasks</td><td>Report per-subtask; publish item-level statistics</td></tr>
+          <tr><td><strong>Small, sharp capability</strong></td><td>Narrow task, unambiguous answers, expert-validated items</td><td>Ceiling effects; 200 items cannot resolve 2 points</td><td>Adaptive item selection; larger pools; IRT (Week 12)</td></tr>
+          <tr><td><strong>Generative, open-ended</strong></td><td>Human rubric with trained raters and reported agreement</td><td>Judge bias, verbosity bias, format compliance measured instead of quality</td><td>Pairwise comparisons with position swaps; report κ</td></tr>
+          <tr><td><strong>Agentic, multi-step</strong></td><td>Verifiable end state, sandboxed, deterministic checker</td><td>Environment flakiness; partial credit undefined; runaway cost</td><td>Trajectory logging; pass@k with fixed budget (Week 14)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box lab">
+      <span class="label">Lab 1 · Score by hand, twice</span>
+      <p><strong>Goal.</strong> Feel the estimator before you automate it.</p>
+      <ol class="small">
+        <li>Take 40 items from ARC-Challenge (or any 4-way MC set). Two protocols: as written, and with options rotated by one position.</li>
+        <li>Score both by hand. Compute accuracy, the standard error, and a Wilson interval for each.</li>
+        <li>Compute Cohen's κ between your two answer sheets. Interpret it: below 0.6 is “substantial disagreement”.</li>
+        <li>Now write the same scoring as six lines of Python and confirm it reproduces your hand numbers exactly. If it does not, the bug is in the Python, not the hand.</li>
+        <li><strong>Deliverable:</strong> one paragraph explaining which of the two protocols you would publish, and why the choice is not neutral.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>A benchmark has 1,172 items and reports 74.2% ± 0.7. Your new model scores 75.1%. Is it better? Write the sentence you would put in the abstract, and then write the sentence a hostile reviewer would put in the rebuttal.</li>
+        <li>Suppose two labs evaluate the same model on “MMLU” and get 74.2 and 71.8. Enumerate every coordinate of the protocol tuple that could account for 2.4 points, ordered by your prior on which is most likely.</li>
+        <li>The consequential face of validity says a benchmark changes the world it measures. Design an experiment that would detect this decay, using only public leaderboard data.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w02-tokenization.html">Week 2</a>. Write yours first.</p>
+    </div>
+
+    <div class="box">
+      <span class="label">Coding problem · ponder before Week 2</span>
+      <p class="small">
+        Write <code>score(items, protocol)</code> where <code>protocol</code> is a dict with keys
+        <code>template</code>, <code>shots</code>, <code>normalise</code>, <code>parser</code>,
+        and <code>aggregate</code>. It must return the score, the standard error, and the
+        per-item records. Then implement two aggregations — micro (pool all items) and macro
+        (average per-subject means) — and find a synthetic dataset where they differ by more
+        than 3 points. Explain the difference in one sentence. You will need this function in
+        Week 5.
+      </p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Messick, S. (1994). Validity of psychological assessment. <em>American Psychologist</em> 49(9).
+        <span class="why">The six-facet framework. Read for the structure, not the psychometrics.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Jacobs, A. Z. &amp; Wallach, H. (2021). Measurement and Fairness. FAccT.
+        <span class="why">The cleanest modern argument that a metric is a value-laden construct.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Raji, I. D. et al. (2021). AI and the Everything in the Whole Wide World Benchmark. NeurIPS D&amp;B.
+        <span class="why">Why a single aggregate number cannot represent general capability.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Bean, A. M., Kearns, R. O., Romanou, A., et al. (2025). Measuring what Matters: Construct Validity in Large Language Model Benchmarks. arXiv:2511.04703.
+        <span class="why">Audits 445 benchmarks against a construct-validity codebook. The empirical successor to Messick for LLMs.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Biderman et al. (2024). Lessons from the Trenches, §2.2.
+        <span class="why">Two pages; you will reread them in Week 8 with different eyes.</span></span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 1 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

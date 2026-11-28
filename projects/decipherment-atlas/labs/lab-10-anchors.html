@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 10 · Align without a bilingual — The Decipherment Atlas</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mark">𐤀</span> The Decipherment Atlas</a>
+    <nav class="navlinks">
+      <a href="../atlas.html">Atlas</a>
+      <a href="../book.html">Book</a>
+      <a href="index.html" aria-current="page">Labs</a>
+      <a href="../papers/aeneas.html">Papers</a>
+      <a href="../experiments/PROTOCOL.html">Experiments</a>
+      <a class="nav-cta" href="lab-09-in-context.html">← Previous lab</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="lab-head">
+  <div class="wrap">
+    <p class="kicker">Lab 10 · Unsupervised lexicon induction</p>
+    <h1>Align without a bilingual</h1>
+    <p class="sub">Labs 4 and 6 assume a parallel corpus. This one removes it: two monolingual corpora, no sentence pairs, and only a handful of shared anchor words to tie their spaces together. Vary the anchors and watch the lexicon appear — or collapse. Then switch on self-learning and see whether a good seed bootstraps or a weak one amplifies noise.</p>
+    <div class="btn-row" style="margin-top:16px">
+      <span class="pill">comparable corpora</span><span class="pill">PPMI anchors</span><span class="pill">self-learning</span><span class="pill">replicate sweep</span><span class="pill">three families</span><span class="pill">token noise</span><span class="pill">identifiability</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap lab-grid">
+  <div class="lab-prose">
+    <h2>The question</h2>
+    <p>Alignment learned from a parallel corpus is supervised: every source sentence comes with its translation. Unsupervised translation tries to remove that requirement. What is left when the sentence pairs are gone?</p>
+    <p>Two monolingual corpora in different languages do not share coordinates. A source word's context vector and its translation's context vector live in different spaces, so cosine similarity between them is meaningless until something ties the spaces together.</p>
+
+    <h2>The setup</h2>
+    <p>The toy languages have 24 content words in six topics and four function words. The two corpora are generated from the same topic distribution but sampled independently: no sentence in one is a translation of a sentence in the other. They are <em>comparable</em>, not parallel.</p>
+    <p>The bridge is a small set of <strong>anchor words</strong> — loanwords that occur in both languages: radio, hotel, taxi, pizza, opera, ballet, sauna, yoga. Every word is represented by its positive PMI with those anchors. Because the anchors are shared strings, source and target vectors have the same coordinates, and cosine matching becomes possible.</p>
+    <p>Twelve content words are a fixed <strong>test set</strong> and are never promoted into the anchor set. The other twelve are available to the self-learning loop. All reported accuracy is on the fixed test half, so adding anchors cannot flatter the score by testing on its own additions.</p>
+
+    <h3>The self-learning loop</h3>
+    <p>Switch on self-learning and the model takes its most confident mutual nearest pairs, adds them as pseudo-anchors, recomputes the vectors, and repeats for three rounds. This is the back-translation / self-training loop in miniature. The <strong>learned precision</strong> readout says how many of the promoted pairs were actually right; the held-out top-1 and top-5 say whether the loop helped or merely reshaped the space.</p>
+
+    <h3>Does the window survive?</h3>
+    <p>The six-seed result is one corpus. Five independent corpus pairs are generated from different seeds. The sweep reruns static and self-learning at every seed count, then reports mean held-out top-1, mean precision, and how many of the five corpora improved. A real window should not depend on a single sample.</p>
+
+    <h2>What to do</h2>
+    <ol>
+      <li>Start at eight anchors. Read top-1 and top-5 accuracy against the 4.2% / 20.8% chance baselines.</li>
+      <li>Lower the anchors to 4, 2, 1, and 0. Watch the curve. At zero, the spaces have no shared coordinates.</li>
+      <li>Set six seed anchors and switch on <strong>self-learning</strong>. In this corpus, held-out top-1 rises from 41.7% to 83.3% and all nine promoted pairs are correct. Then try four and eight: the curve is not monotone.</li>
+      <li>Read <strong>learned precision</strong> and find a wrong pair the loop promoted. What made it confident?</li>
+      <li>Set the threshold to 0.60 and press <strong>Run 5-corpus sweep</strong>. Which seed count has the best mean self-learning top-1? Does it match the single-corpus peak at six?</li>
+      <li>Change the threshold to 0.75 and 0.85 and rerun. Does the best seed move? What happens to precision and to the number of improved corpora?</li>
+      <li>Switch the source family to <strong>Northern</strong> at noise 0 and rerun the sweep. Does the best mean seed move again?</li>
+      <li>Set noise to 0.10 and 0.20. Does self-learning still improve any corpora? Does precision collapse before top-1?</li>
+      <li>Switch to <strong>Tundra · both</strong>, which skews the topics and inflects every content word. Does the best mean seed stay at eight, and what does the suffix normalization buy?</li>
+      <li>Run <strong>Tundra · skew only</strong>, <strong>Tundra · oracle lemma</strong>, and <strong>Tundra · raw surface</strong>. Which control makes self-learning fall below static, and which gains top-1 with zero precision?</li>
+      <li>Uncheck <strong>comparable corpora</strong>. The anchor profiles no longer correspond; accuracy should fall toward chance even with eight anchors.</li>
+      <li>Look at the induced table. Which words are confused — topic neighbours, function words, or frequent hubs?</li>
+      <li>Ask what the anchors are doing. Are they evidence, a seed dictionary, or a symmetry-breaking assumption?</li>
+    </ol>
+
+    <h2>What you are seeing</h2>
+    <p>With enough anchors, the lexicon emerges: words that share topics and anchor preferences have similar profiles in both languages. With too few anchors, many words are tied, and the ranking is noise. With none, there is no shared coordinate system at all; the two spaces are unidentifiable from monolingual data alone.</p>
+    <p>The comparable-corpus control is the second assumption. If the target corpus is generated from unrelated topics, the anchor profiles stop corresponding and even eight anchors cannot rescue the mapping. Anchored BLI does not remove the need for a bridge; it makes the bridge explicit and small.</p>
+    <p>Self-learning is not monotone. At six seeds, the loop promoted nine pairs with 100% precision and lifted held-out top-1 from 41.7% to 83.3%. At four seeds, only 20% of the five promoted pairs were right and top-1 fell from 25.0% to 8.3%. At eight seeds, precision was 50% and top-1 fell from 50.0% to 33.3%. At two seeds it promoted eight pairs with 0% precision; top-1 happened to rise from 8.3% to 16.7% while top-5 fell. A wrong pair, once promoted, reshapes the space and makes its own neighbours look right. The loop can bootstrap a lexicon, but only inside a window where the seed is strong enough to make its confident pairs mostly true. With zero seeds there is nothing to bootstrap from; with unrelated corpora the loop amplifies noise.</p>
+    <p>The replicate sweep is the check on that story. If the best seed moves across corpus samples or thresholds, the six-seed window is a property of this teaching corpus, not a law of self-training. Read the mean top-1 and the fraction of corpora improved, not the single-corpus peak.</p>
+    <p>On the five default corpora at threshold 0.60, the best mean self-learning top-1 is at eight seeds: 63.3% against 50.0% static, improved in three of five corpora. At six seeds the mean is 45.0% against 33.3%, also three of five. The single-corpus six-seed peak of 83.3% does not reproduce as the best seed, and at five seeds self-learning lowers the mean (20.0% against 33.3%).</p>
+    <p>The threshold is not a clean fix. Between 0.60 and 0.85 the PPMI cosines saturate and the top-1 sweep is unchanged; at 0.85 precision rises slightly but the ranking does not. At 0.90 the eight-seed mean falls to 53.3%; at 0.95 the best mean is 50.0% (no gain); at 0.99 no pair clears the bar at eight seeds and improvement is 0/5. Raising confidence removes promotions, but it does not recover a stable six-seed window.</p>
+
+    <h3>More families, and noisy tokens</h3>
+    <p>The Latinate family uses one set of source forms and anchor preferences. The Northern family uses different forms and a different anchor mapping. The Tundra family skews the topic distribution and inflects each content word with one of two suffixes. The oracle-lemma control strips the known suffix before building vectors; the raw-surface control does not, and aggregates both allomorphs at scoring time. The noise slider independently corrupts content and anchor tokens in both corpora at rate η. Switch family or raise noise, then rerun the sweep: the question is whether the distribution of improvements survives, not whether one run does.</p>
+    <p>At noise 0.00, the Northern family's best mean is again at eight seeds: 68.3% against 58.3% static (+10.0 pp, precision 79.1%, improved in 3/5 corpora). At six seeds it is 55.0% against 38.3% (+16.7 pp, 3/5). Six is not the best mean in this family either.</p>
+    <p>At 20% token noise, the Latinate base collapses: six seeds give 25.0% static and 18.3% self-learning, so the loop hurts in 0/5 corpora. At eight seeds the means are 28.3% and 38.3% (+10.0 pp, precision 62.0%, 4/5). Noise lowers learned precision and makes the six-seed case actively harmful, but the eight-seed mean still improves.</p>
+    <p>Across the clean Latinate, clean Northern, and noisy Latinate conditions, eight seeds is the best mean — not six. The six-seed 83.3% was an outlier of one clean corpus. Self-learning helps most reliably when the seed is already large; it is not a way to rescue a weak or noisy seed.</p>
+    <p>The Tundra family breaks that pattern. Its static lexicon works (six-seed mean 38.3% top-1), but self-learning is below static from three seeds onward: at six seeds, 20.0% against 38.3% (0/5 corpora improved); at eight, 26.7% against 48.3% (−21.7 pp, precision 61.0%, 1/5). The topic skew and inflected forms make the loop's confident pairs worse than the fixed anchors.</p>
+    <p>So no seed count is robust. Tundra's best self mean is still at eight, but it loses to static there and everywhere from three seeds up. This condition changes topic weights and morphology together, so it does not isolate which one causes the failure.</p>
+
+    <h3>Separating the cause</h3>
+    <p>Three controls split the Tundra result. <strong>Tundra · skew only</strong> keeps the skewed topic weights and removes inflection; <strong>Tundra · oracle lemma</strong> keeps the suffixes on a uniform distribution and strips them before vectorization; <strong>Tundra · raw surface</strong> keeps the suffixes and never strips them, aggregating both allomorphs at scoring time. Run each sweep against Tundra · both. Which control reproduces the failure identifies the cause; if none does, the failure is an interaction.</p>
+    <p>The first two answer the topic question. Skew-only behaves like the clean families: self-learning improves the eight-seed mean to 61.7% against 48.3% (+13.3 pp, precision 75.6%, 4/5 corpora improved). Oracle lemma reproduces the collapse: its best self mean is 35.0% at eight against 63.3% static (−28.3 pp, 0/5), even though learned precision is 88.5%. Morphology, not topic skew, is the breaking condition.</p>
+    <p>The raw-surface control sharpens the attribution. Without suffix stripping, static matching is almost unchanged (61.7% vs 63.3% at eight), because the scorer takes the best of both allomorphs. But raw-surface self-learning promotes nine pairs with 0% precision at six seeds while its mean top-1 rises 13.3 points in four of five corpora. A top-1 gain with zero precision is not evidence of a learned lexicon. Oracle-lemma self-learning has 88.5% precision and still loses 28.3 points. Unseen allomorphs are not the cause of the collapse; the loop's selection and geometry are.</p>
+    <p>High learned precision is not sufficient. In the oracle-lemma world the loop promotes mostly correct pairs, yet the held-out lexicon gets worse: adding anchors removes those words from the vector space and reshapes the distances for everything else. Precision measures the promoted pairs; it does not measure what the new geometry does to the words left to match.</p>
+
+    <div class="callout fix"><span class="tag">What this establishes</span><p>A shared anchor set can align two monolingual spaces well enough to induce a lexicon without parallel sentences. Self-learning can then bootstrap a larger lexicon from a good seed: at six anchors on the first corpus, nine promoted pairs and 83.3% held-out top-1. But five-corpus means put the best gain at eight seeds only in the clean Latinate, clean Northern, and 20%-noise Latinate conditions. In the Tundra split, skew-only improves the eight-seed mean (61.7% vs 48.3%), oracle lemma collapses it (35.0% vs 63.3%) despite 88.5% learned precision, and raw surface can raise top-1 with 0% precision. The collapse is selection and geometry, not unseen allomorphy; the gain is conditional on family structure, not automatic.</p></div>
+    <div class="callout wall"><span class="tag">Where it breaks</span><p>No anchors, unrelated corpora, function words, rare words, and hubness. A weak seed promotes noise; an over-large seed dilutes the signal. The method has a seed-size window, not a monotone curve, and the replicate sweep shows the window moves with the corpus; noise lowers precision and can make six seeds actively harmful; Tundra's oracle-lemma control leaves self-learning below static from three seeds onward even with high learned precision, and raw-surface gains can occur with zero precision. The anchor is a bilingual seed by another name; the method has not escaped the need for a bridge.</p></div>
+    <div class="callout resid"><span class="tag">What it leaves broken</span><p>Unsupervised NMT needs a symmetry-breaking assumption, whether anchors, identical strings, or an initialization heuristic. Self-learning adds a second requirement: a confidence threshold and a stopping rule. A wrong bridge can become self-consistent. Removing the seed is the identifiability problem, and it is why Chapter 10 treats a fluent translation as a hypothesis rather than evidence.</p></div>
+
+    <h2>Challenge</h2>
+    <p>How many anchors are needed for 50% top-1? What happens to the four function words? If the anchors are cognates rather than loanwords, is the method still unsupervised — and for which languages? At what seed size does self-learning beat the static curve, and can you find a run where it hurts? Does the answer survive the five-corpus sweep, a threshold change, three families, the skew-only, oracle-lemma, and raw-surface controls, and 20% noise? Then remove the comparable-corpus assumption entirely: what would you need to learn the topics jointly?</p>
+    <p class="footnote">Reads with <a href="../book/07-unsupervised-decipherment.html">Chapter 7 — Unsupervised decipherment</a> and <a href="../book/10-evaluation.html">Chapter 10 — Evaluation and epistemics</a>. The language is synthetic and the anchors are illustrative; this is a controlled demonstration, not a research benchmark.</p>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="ph"><span>Instrument · anchored lexicon induction</span><span id="l10-status">ready</span></div>
+      <div class="pb">
+        <div class="row">
+          <div><label for="l10-anchors">Shared anchors · <span id="l10-anchorsv">6</span></label><input id="l10-anchors" type="range" min="0" max="8" step="1" value="6"></div>
+          <div><label for="l10-threshold">Cosine threshold · <span id="l10-thresholdv">0.60</span></label><input id="l10-threshold" type="range" min="0.5" max="0.99" step="0.01" value="0.6"></div>
+          <div class="fix"><label style="display:flex;gap:6px;align-items:center;text-transform:none;font-size:11px"><input type="checkbox" id="l10-related" checked> comparable corpora</label></div>
+          <div class="fix"><label style="display:flex;gap:6px;align-items:center;text-transform:none;font-size:11px"><input type="checkbox" id="l10-self"> self-learning</label></div>
+          <div class="fix"><button class="btn" id="l10-run">Run</button></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div><label for="l10-family">Source family</label><select id="l10-family"><option value="latinate">Latinate</option><option value="north">Northern</option><option value="tundra">Tundra · both</option><option value="tundraSkew">Tundra · skew only</option><option value="tundraMorph">Tundra · oracle lemma</option><option value="tundraRaw">Tundra · raw surface</option></select></div>
+          <div><label for="l10-noise">Token noise · <span id="l10-noisev">0.00</span></label><input id="l10-noise" type="range" min="0" max="0.3" step="0.05" value="0"></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat"><span class="k">Top-1 test</span><span class="v" id="l10-top1">—</span></div>
+          <div class="stat"><span class="k">Top-5 test</span><span class="v" id="l10-top5">—</span></div>
+          <div class="stat"><span class="k">Learned precision</span><span class="v" id="l10-precision">—</span></div>
+          <div class="stat"><span class="k">Seed + learned</span><span class="v" id="l10-anchorcount">—</span></div>
+          <div class="stat"><span class="k">Chance top-1</span><span class="v" id="l10-chance">—</span></div>
+        </div>
+        <p class="note" id="l10-note">—</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Induced lexicon</span><span>source → predicted · gold</span></div>
+      <div class="pb tight">
+        <table class="data" id="l10-table">
+          <thead><tr><th>source</th><th>predicted</th><th>gold</th><th>cos</th><th>rank</th><th>split</th></tr></thead>
+          <tbody><tr><td colspan="6" class="l">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Accuracy vs seed anchors</span><span>held-out top-1</span></div>
+      <div class="pb tight"><canvas id="l10-chart" height="150"></canvas>
+        <div class="legend"><span><i style="background:#6fc7a6"></i> static</span><span><i style="background:#a3581c"></i> self-learning</span></div>
+        <p class="note">0 to 8 seed anchors, fixed 12-word test set. Chance is 4.2% top-1 and 20.8% top-5; top-5 is in the readout above. The chart follows the family, noise, and corpus mode selected above. <span id="l10-curve">—</span></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>Replicate sweep</span><span>family · noise · 5 corpora</span></div>
+      <div class="pb">
+        <div class="row">
+          <div class="fix"><button class="btn" id="l10-sweep">Run 5-corpus sweep</button></div>
+          <div class="fix"><span class="note">uses the threshold above</span></div>
+        </div>
+        <p class="note">Each row averages five independent corpus pairs. Δ pp is self minus static; improved counts corpora where self &gt; static.</p>
+        <table class="data" id="l10-sweep-table" style="margin-top:10px">
+          <thead><tr><th>seed</th><th>static</th><th>self</th><th>Δ pp</th><th>precision</th><th>improved</th></tr></thead>
+          <tbody><tr><td colspan="6" class="l">Not run yet.</td></tr></tbody>
+        </table>
+        <canvas id="l10-sweep-chart" height="140"></canvas>
+        <div class="legend"><span><i style="background:#6fc7a6"></i> mean static</span><span><i style="background:#a3581c"></i> mean self-learning</span></div>
+        <p class="note" id="l10-sweep-note">Run the sweep to test whether the six-seed window survives new corpus samples, families, noise levels, and thresholds.</p>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>The Decipherment Atlas · Lab 10</div>
+    <div><a href="index.html">All labs</a> · <a href="../book/07-unsupervised-decipherment.html">Chapter 7</a> · <a href="../book/10-evaluation.html">Chapter 10</a></div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/js/labs/lab10.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

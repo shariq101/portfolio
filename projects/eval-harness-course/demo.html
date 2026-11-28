@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo · Run a harness — The Measurement Engine</title>
+<meta name="description" content="A working evaluation harness in the browser: forty items, four metrics, one synthetic model whose true accuracy is known.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="demo">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Live demo <em>·</em> Part IV · Practice</p>
+    <h1>Run the harness yourself
+      <span class="sub">Forty items, four metrics, one model whose true accuracy you can see. Everything below runs in the page.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Task</dt><dd>40 four-way items, 0-shot</dd></div>
+      <div><dt>Model</dt><dd>Synthetic; log-probs from a fixed formula</dd></div>
+      <div><dt>Pairs with</dt><dd>Weeks 3, 5, 6, 8</dd></div>
+      <div><dt>Runtime</dt><dd>Vanilla JS, no network</dd></div>
+    </div>
+
+    <p class="lead">
+      The argument of this course is that a score is a protocol plus a model, and that the protocol can
+      move the number by more than the model can. This page is that argument made runnable. You choose a
+      model, a template and a metric; the page renders the prompts, scores each candidate answer,
+      aggregates, bootstraps an interval, and writes the results artefact — the same pipeline as Week 5,
+      small enough to read.
+    </p>
+
+    <div class="box watch">
+      <span class="label">What is real here, and what is synthetic</span>
+      <p class="small">
+        <strong>Real:</strong> the four metrics, the answer-space logic, the aggregation, the bootstrap, the
+        paired comparison, and every arithmetic consequence of the choices you make.
+        <strong>Synthetic:</strong> the model. Its per-token log-probabilities come from a formula with a
+        knowledge term, a per-token cost, an optional position bias, a verbosity term and noise — it is not a
+        language model and it knows nothing. That is the point: because the model's knowledge is fixed by
+        construction, the page can show you its true accuracy, and therefore how much of any score is
+        measurement rather than capability.
+      </p>
+    </div>
+
+    <h2>The controls</h2>
+    <div class="w">
+      <div class="w-head"><b>Evaluation harness</b><span>deterministic · no network calls</span></div>
+      <div class="w-body">
+        <div class="btnrow">
+          <label class="row" style="min-width:170px"><span>Model</span><select id="d-model"></select></label>
+          <label class="row" style="min-width:180px"><span>Template</span><select id="d-template"></select></label>
+          <label class="row" style="min-width:200px"><span>Metric</span><select id="d-metric"></select></label>
+        </div>
+        <div class="btnrow">
+          <button id="d-run">Run evaluation</button>
+          <button class="ghost" id="d-reference">Reference config</button>
+          <span class="small" id="d-config">—</span>
+        </div>
+      </div>
+    </div>
+
+    <h2>What the number is made of</h2>
+    <div class="demo-out">
+      <div>
+        <p class="lbl">Score under this protocol</p>
+        <p class="big" id="d-score">—</p>
+        <p class="sub" id="d-ci">—</p>
+      </div>
+      <div>
+        <p class="lbl">Model's true accuracy</p>
+        <p class="big" id="d-true">—</p>
+        <p class="sub">Score minus truth: <strong id="d-gap">—</strong></p>
+      </div>
+      <div>
+        <p class="lbl">Reference run · solid / lettered / per token</p>
+        <p class="big" id="d-ref">—</p>
+        <p class="sub">Difference: <strong id="d-delta">—</strong><br><span id="d-delta-ci">—</span></p>
+      </div>
+    </div>
+    <p class="demo-verdict" id="d-verdict">—</p>
+    <p>
+      The middle panel is the one an ordinary benchmark table omits: the score the same model gets when
+      the protocol contributes nothing — lettered options, so every candidate is one token and length
+      cannot matter, and no position preference. It is the number the field never gets to check. The gap
+      between the left and middle panels is the measurement error contributed by the protocol, and it is
+      not sampling noise: it survives with infinitely many items, because it is a property of the scoring
+      rule rather than of the sample. The right-hand panel is the honest comparison — the same model
+      against a reference protocol, with a paired interval and the discordant counts that McNemar uses.
+    </p>
+
+    <h2>Look at one item</h2>
+    <p>
+      The exact string the model sees, and the four candidate continuations with their raw
+      log-likelihoods. Nothing here is abbreviated: this is the request the harness builds.
+    </p>
+    <pre id="d-prompt">—</pre>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Candidate continuation</th><th class="num">Tokens</th><th class="num">Raw LL</th><th class="num">Scored value</th><th>Outcome</th></tr></thead>
+        <tbody id="d-cands"></tbody>
+        <caption>The last column is what the chosen metric compares. With <code>acc</code> the raw sum decides; with <code>acc_norm</code> the sum is divided by the candidate's own length.</caption>
+      </table>
+    </div>
+
+    <h2>Every item, as the harness recorded it</h2>
+    <p>
+      A results table without per-item records cannot support a paired analysis, which is the complaint
+      Week 10 makes about the paper's own Table 1. Here are the records: what was asked, which option was
+      gold, which was chosen, and the margin by which the metric preferred one over the other.
+    </p>
+    <div class="tw demo-scroll">
+      <table>
+        <thead><tr><th class="num">#</th><th>Item</th><th class="num">Gold</th><th class="num">Chosen</th><th>✓</th><th class="num">Tok. gold</th><th class="num">Tok. chosen</th><th class="num">Margin</th></tr></thead>
+        <tbody id="d-rows"></tbody>
+      </table>
+    </div>
+    <p class="small">
+      Rows with a shaded background are items where the metric chose the gold answer. The
+      <em>margin</em> column is the scored value of the gold candidate minus the scored value of the chosen
+      one: positive means the metric ranked gold first, negative means it did not. A margin of −0.01 is a
+      measurement that could go either way; a margin of −4 is a scoring rule disagreeing with the model's
+      own knowledge.
+    </p>
+
+    <h2>The results artefact</h2>
+    <p>
+      The output is a data structure, not a number — Week 5's point. <code>samples</code> is the
+      denominator, <code>configs</code> is the protocol, <code>versions</code> is the task revision, and
+      <code>n-samples.effective</code> is where a filtered item would show up.
+    </p>
+    <pre id="d-json">—</pre>
+
+    <h2>Four experiments</h2>
+    <ol>
+      <li>
+        <strong>Hold the model, change the answer space.</strong> Set the model to <em>27B · solid</em>,
+        metric to <code>acc</code>, and switch the template from <em>cloze</em> to <em>lettered</em>. The
+        score jumps, because answer strings differ in length and letters do not. This is the mechanism
+        behind the ten-point gap between the lettered and cloze columns of the paper's Table 1.
+      </li>
+      <li>
+        <strong>Repair the metric instead of the template.</strong> Go back to cloze and switch to
+        <code>acc_norm</code> (per byte). Most of the lost score returns — normalisation is an estimate of
+        the length nuisance, and it works while the length confound is the only thing wrong. Try
+        <em>7B · short-string bias</em> with cloze and <code>acc</code> to see the effect grow with the
+        model's own per-token cost: the protocol and the model interact, so “the size of the length bias”
+        is not a constant.
+      </li>
+      <li>
+        <strong>Add a bias the metric cannot fix.</strong> Choose <em>7B · positional</em> with the lettered
+        template. Every candidate is one token long, so normalisation has nothing to correct, and the
+        model's preference for the first option is now the dominant term. Compare the score with the true
+        accuracy line: the gap is pure position bias, and no choice of metric removes it — only shuffling
+        the options does.
+      </li>
+      <li>
+        <strong>Read the paired interval, not the two ±'s.</strong> Note that the difference against the
+        reference run carries its own interval, computed by resampling items while keeping each item
+        paired with itself. On forty items a five-point difference is often not distinguishable from zero,
+        and the panel says so explicitly.
+      </li>
+    </ol>
+
+    <h2>What this demo does not show</h2>
+    <p>
+      Four omissions, each of which matters:
+    </p>
+    <ul>
+      <li><strong>Generation.</strong> Every scoring path here is likelihood-based, so there is no parser
+      and no parse rate. Week 3's bounds — score if every unparsed sample were correct, and if every one
+      were wrong — are what you need when the answer space is free text.</li>
+      <li><strong>Few-shot.</strong> Zero-shot only. Shot count, selection and order are the variance
+      component Week 4 sweeps and this page holds fixed.</li>
+      <li><strong>Clustering.</strong> Items are treated as independent and identically distributed, so the
+      interval is an item-level bootstrap. Real suites cluster by subject or document, and the design
+      effect of Week 6 and Week 12 widens these intervals.</li>
+      <li><strong>Contamination.</strong> The synthetic model's knowledge is assigned by hash, which is the
+      cleanest possible world: nothing is memorised by accident. Week 13 is what happens when that
+      assumption fails.</li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Live demo · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+</html>

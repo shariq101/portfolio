@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictionary &amp; clamps — Neuron Function Atlas</title>
+<meta name="description" content="Session 3 of the Qwen2.5-3B neuron study: the sparse dictionary on the down_proj input, the feature spectrum per neuron, 100 automated descriptions scored on held-out text, and 110 causal clamp/ablate verifications.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="dictionary">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 24 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">3B · session 3</span>
+      <p>A TopK dictionary trained on the <code>down_proj</code> input at L4 and L12, 100 descriptions scored on held-out text, and 110 causal clamp/ablate tests.</p>
+      <p>Width is 1× d_mlp, not the protocol's 8×: 8× does not fit beside a 3B model on a 16 GB T4.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">10 · dictionary, descriptions, clamps</p>
+      <h1>What the dictionary and the clamps say.</h1>
+      <p class="lede">Session 3 asked three questions the attribution work cannot answer. Does a sparse dictionary decompose a neuron's firing into few features? Can a checkpoint describe a neuron well enough that the description predicts new firing? And does zeroing or clamping the neuron actually move the task metric the way its attribution says it should? Two of the three answers are no, and the third is exactly at its bar.</p>
+
+      <div class="note-box blue">
+        <div class="h">The three numbers to keep straight</div>
+        <p><b>Spliced KL ratio</b> — replace a layer's MLP activation with the dictionary's reconstruction and measure the KL to the clean next-token distribution; the ratio is that KL divided by the KL of zeroing the whole MLP. 0 is a perfect dictionary, 1 is "no better than deleting the layer".</p>
+        <p><b>Features for half</b> — per neuron, how many dictionary features are needed to carry 50% of its write variance. Small means near-monosemantic; large means the neuron is a mixture and one feature is a fiction.</p>
+        <p><b>Verified</b> — a neuron passes if mean-ablation moves the task metric against its attribution with a bootstrap CI excluding zero, or if a ±3 sd clamp moves it in the attributed direction with a CI excluding zero.</p>
+      </div>
+
+      <h2>1 · The dictionary, layer by layer</h2>
+      <p>Two layers were trained: L4 (early) and L12 (middle). Variance explained is high at both, but the dead-feature fraction and the spliced-in KL say the reconstruction is not what the network uses.</p>
+      <div class="sae-rows" id="dict-gates"></div>
+      <div class="sae-legend" id="dict-gates-legend"></div>
+
+      <h2>2 · How many features make one neuron?</h2>
+      <p>Distribution of "features for half" over all 11,008 neurons of a layer. The two layers are not the same object: an L4 neuron is close to one feature, an L12 neuron needs hundreds.</p>
+      <div class="chipbar" id="dict-spectrum-layers" role="group" aria-label="Layer"></div>
+      <div class="chart" id="dict-spectrum"></div>
+      <p class="caption" id="dict-spectrum-cap"></p>
+
+      <h2>3 · Do descriptions predict firing?</h2>
+      <p>Each dot is one of 100 described neurons: x is the Spearman ρ between the description's predicted firing probability and the real activation on held-out tokens; y is the detection AUC between firing and non-firing snippets. Chance is ρ = 0 and AUC = 0.5, and the cloud sits below both. Click a dot to read the description it was scored on.</p>
+      <div class="controls">
+        <span class="count" id="dict-explain-median"></span>
+      </div>
+      <div class="chart" id="dict-explain"></div>
+      <p class="caption" id="dict-explain-note">Hover a point for its task, layer and neuron; click for the description.</p>
+
+      <h2>4 · Does ablation agree with attribution?</h2>
+      <p>x is the signed attribution score, y the mean-ablation effect on the task metric. A working shortlist should sit on the anti-diagonal (ablation opposes attribution); filled dots pass at least one directional test. The clustering matters more than the individual points: the passing neurons are a subset of the strong-attribution ones, not a separate population.</p>
+      <div class="chart" id="dict-causal"></div>
+      <p class="caption" id="dict-causal-note"></p>
+
+      <h2>5 · The gate ledger</h2>
+      <p>What the evaluate stage reports, with the preregistered bar next to it. Nothing here is rounded up.</p>
+      <div class="gate-table" id="dict-ledger"></div>
+
+      <footer class="pfoot">
+        <p><a href="diff.html">Session 4 — what instruction tuning changed, neuron by neuron →</a></p>
+        <span>Data <code>site/data/dictionary.json</code> · rebuilt by <code>experiments/build.py</code></span>
+        <span><a href="census.html">← Census</a> · <a href="results.html">Results →</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/dictionary.js"></script>
+</body>
+</html>

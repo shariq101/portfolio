@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionAtlas · Rung 7 — DINOv2 ViT-L/14, measured in registers</title>
+<meta name="description" content="An exhaustive interpretability census of DINOv2 ViT-L/14 with and without four register tokens: 98,688 units, 261-token grammar, exact ablation on 864 units and a calibrated surrogate for all 98,688.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="index">
+<nav data-va-nav></nav>
+
+<main id="main">
+<header class="hero wrap">
+  <div class="kicker"><span class="dot"></span>The vision-line ladder · rung 7 · self-supervised pole</div>
+  <h1>Ninety-eight thousand units, <em>five extra tokens</em>.</h1>
+  <p class="sub">DINOv2 ViT-L/14 carries 384 attention heads and 98,304 MLP neurons. This pass measures all of them twice — once on the base checkpoint and once with four learned registers — and treats the token grammar as the experiment, not the backdrop.</p>
+  <div class="hero-meta">
+    <span><b>model</b> dinov2_vitl14 · base + reg4</span>
+    <span><b>tokens</b> 257 base / 261 reg</span>
+    <span><b>corpus</b> <span data-corpus>…</span></span>
+    <span><b>run</b> <span data-run>…</span></span>
+  </div>
+  <div class="statgrid" id="stats"></div>
+</header>
+
+<section class="wrap" style="padding-top:34px">
+  <div class="two-col">
+    <div>
+      <div class="eyebrow">Abstract</div>
+      <p class="lede" id="abstract">Loading the measured pass…</p>
+      <p class="muted" id="abstract-note"></p>
+      <div class="chip-row" style="margin-top:18px">
+        <a class="pill" href="census.html">98,688-unit census</a>
+        <a class="pill" href="tokens.html">register tokens</a>
+        <a class="pill" href="causal.html">exact ablation</a>
+        <a class="pill" href="experiments.html">14 pre-registered cards</a>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>Token grammar, live</h3><span class="cap" id="tok-cap">block 23 · register checkpoint</span></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:16px;align-items:start">
+        <div id="hero-grid"></div>
+        <div>
+          <div class="cap" style="margin-bottom:6px">block</div>
+          <input id="tok-block" type="range" min="0" max="23" value="23" style="width:100%">
+          <div class="cap" id="tok-block-label" style="margin:5px 0 13px">23 / 23</div>
+          <div class="seg" id="tok-ckpt" style="display:flex">
+            <button class="on" data-ck="reg">reg</button><button data-ck="base">base</button>
+          </div>
+          <div class="mini" style="grid-template-columns:1fr;margin-top:14px">
+            <div class="m"><div class="k">selected</div><div class="v" id="tok-sel">patch 0</div></div>
+            <div class="m"><div class="k">norm</div><div class="v" id="tok-norm">—</div></div>
+            <div class="m"><div class="k">outliers</div><div class="v" id="tok-out">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="legend-inline"><span><i style="background:var(--signal)"></i>low → high norm</span><span><i style="background:var(--amber)"></i>outlier token</span><span>click a patch to inspect</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">What the pass found</div>
+        <h2>Claims come with the test that earned them.</h2>
+      </div>
+      <div class="aside">Each card is a pre-registered hypothesis, not a caption. A supported claim survives its stated test; a null is printed with the same weight.</div>
+    </div>
+    <div class="grid g3" id="findings"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="eyebrow">The shift in unit grammar</div><h2>A register is not a CLS token.</h2></div>
+      <div class="aside">The base and register checkpoints share weights except for the register embedding. The difference between them is the cleanest ablation this rung has.</div>
+    </div>
+    <div class="two-col">
+      <div>
+        <p>DINOv2 inserts four learned register tokens after the CLS token and before the 256 patch tokens. They are not class tokens and they are not spatial. They exist to absorb global computation that would otherwise land on patch tokens — the “register” role identified in the original DINOv2 paper.</p>
+        <p>The rung measures that claim four ways: the cosine of each register to CLS, the probe accuracy read from registers alone, outlier-token counts with and without registers, and a zero-register ablation against a matched random-patch control. Each number is stored beside its control.</p>
+        <div class="callout" style="margin-top:18px"><b>Registered before measurement</b><br>An outlier patch is one whose strongest pre-LayerNorm residual norm over depth exceeds 3× that image's median patch norm, at most three per image, with controls matched inside a ±10% band just under the threshold. The rule is per image and fixed before the run; there are no hand-edited exclusions.</div>
+        <div class="chip-row" style="margin-top:18px"><a class="pill" href="tokens.html">open the token laboratory</a></div>
+      </div>
+      <div class="panel flush">
+        <div id="reg-curve" style="padding:18px 16px 8px"></div>
+        <div style="padding:0 16px 16px"><div class="cap">register cosine to CLS, by block</div><div class="legend-inline"><span><i style="background:var(--violet)"></i>register ↔ CLS</span><span><i style="background:var(--teal)"></i>register ↔ register</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Four ways in</div><h2>Start where the evidence is densest.</h2></div></div>
+    <div class="grid g4" id="doors"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">The programme</div><h2>E1–E9, re-stated for tokens; D1–D5, only here.</h2></div><div class="aside">The companion protocol's convolutional experiments are adapted rather than copied. The pages name every adaptation and every failed test.</div></div>
+    <div class="exp-list" id="programme"></div>
+    <div class="chip-row" style="margin-top:18px"><a class="pill" href="experiments.html">all 14 cards and 30 hypotheses</a><a class="pill" href="methods.html">protocol &amp; limits</a></div>
+  </div>
+</section>
+</main>
+
+<footer data-va-foot></footer>
+<script src="assets/common.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOOM//RL — agent playground (simulator)</title>
+  <style>
+    :root{
+      --bg:#111111; --panel:#0b0b0d; --edge:#1c1c1c;
+      --gold:#ffd700; --red:#ff3333; --blue:#0044ff; --ink:#ffffff;
+      --dim:#bdbdbd; --muted:#7a7a7a; --green:#7fd48a;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      background:var(--bg); color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      font-size:14px; line-height:1.5;
+      -webkit-font-smoothing:antialiased;
+    }
+    .topbar{
+      display:flex; align-items:stretch; background:var(--gold); border-bottom:1px solid #000;
+    }
+    .topbar a{
+      text-decoration:none; color:#000; font-weight:700; border:1px solid #000;
+      padding:9px 14px; font-size:13px; display:flex; align-items:center; gap:8px; cursor:pointer;
+    }
+    .topbar .brand{background:var(--red); color:#000}
+    .topbar .stage{background:#fff}
+    .topbar .algo{background:var(--blue); color:#fff}
+    .topbar .spacer{flex:1}
+    .topbar .setup{background:#fff}
+    .topbar a:hover{opacity:.92}
+
+    .wrap{max-width:1080px; margin:0 auto; padding:22px 22px 50px}
+    .lab-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; gap:14px; flex-wrap:wrap}
+    .lab-head .title{font-size:16px; font-weight:700}
+    .lab-head .title .accent{color:var(--gold)}
+    .lab-head .meta{color:var(--muted); font-size:12px; letter-spacing:.06em; text-transform:uppercase}
+
+    .arena{
+      background:var(--panel); border:1px solid var(--edge); border-radius:10px;
+      overflow:hidden; margin-bottom:14px;
+    }
+    .arena-head{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:9px 14px; background:#161616; border-bottom:1px solid var(--edge);
+    }
+    .arena-head .lbl{font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase}
+    .arena-head .lbl .ok{color:var(--green)}
+    .arena canvas{width:100%; display:block; background:#0a0a0c; min-height:240px}
+
+    .readout{
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px;
+      margin-bottom:14px;
+    }
+    .chip{
+      background:var(--panel); border:1px solid var(--edge); border-radius:8px; padding:10px 12px;
+    }
+    .chip .k{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:3px}
+    .chip .v{font-size:16px; font-weight:700; font-family:ui-monospace,Menlo,Consolas,monospace}
+    .chip .v.gold{color:var(--gold)}
+    .chip .v.teal{color:var(--teal: #48bebe)}
+    .chip .v.red{color:var(--red)}
+
+    .qtable{
+      background:var(--panel); border:1px solid var(--edge); border-radius:10px; overflow:hidden; margin-bottom:14px;
+    }
+    .qhead{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:9px 14px; background:#161616; border-bottom:1px solid var(--edge);
+    }
+    .qhead .lbl{font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase}
+    .qhead .lbl .accent{color:var(--gold)}
+    .qbody{padding:6px 0}
+    .qrow{display:grid; grid-template-columns:108px 1fr 70px; align-items:center; gap:10px; padding:4px 14px}
+    .qrow .name{font-size:12px; font-family:ui-monospace,Menlo,Consolas,monospace; color:var(--ink)}
+    .qrow .bar{height:8px; background:#1a1a1a; border:1px solid #000; position:relative; overflow:hidden}
+    .qrow .bar i{position:absolute; left:0; top:0; bottom:0; width:0%; background:var(--gold)}
+    .qrow .val{font-size:12px; font-family:ui-monospace,Menlo,Consolas,monospace; color:var(--gold); text-align:right}
+
+    .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px}
+    .btn{
+      appearance:none; border:1px solid #000; background:var(--gold); color:#000;
+      font-weight:700; padding:9px 14px; font-size:13px; cursor:pointer;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn.ghost{background:transparent}
+    .btn:hover{background:#ffe44d}
+    .seg{display:inline-flex; border:1px solid #000; border-radius:6px; overflow:hidden}
+    .seg button{
+      appearance:none; background:#fff; color:#000; border:none; padding:8px 12px;
+      font-weight:700; font-size:12px; cursor:pointer;
+    }
+    .seg button.active{background:var(--blue); color:#fff}
+    .seg button:not(.active):hover{background:#eee}
+    .msg{
+      background:var(--panel); border:1px solid var(--edge); border-radius:8px; padding:10px 14px;
+      font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; color:var(--ink);
+      min-height:46px;
+    }
+    .msg .k{color:var(--dim)}
+    .msg .v{color:var(--gold)}
+    .msg .pos{color:var(--green)}
+    .msg .neg{color:var(--red)}
+
+    .footnote{margin-top:30px; color:var(--muted); font-size:12px; border-top:1px solid var(--edge); padding-top:12px; max-width:880px}
+    .footnote a{color:var(--gold); text-decoration:none}
+    .footnote a:hover{text-decoration:underline}
+    @media (max-width:640px){ .qrow{grid-template-columns:84px 1fr 56px} }
+  </style>
+</head>
+<body>
+  <div class="topbar" role="navigation" aria-label="playground">
+    <a class="brand" href="index.html">DOOM//RL</a>
+    <a class="stage" href="index.html#stages">E1M1</a>
+    <a class="algo" href="index.html#technique">PPO</a>
+    <div class="spacer"></div>
+    <a class="setup" href="index.html#setup">SETUP</a>
+  </div>
+
+  <main class="wrap">
+    <div class="lab-head">
+      <div class="title">AGENT <span class="accent">INTERNALS</span> · simulator playground</div>
+      <div class="meta" id="meta">DEMO — no backend yet</div>
+    </div>
+
+    <div class="arena">
+      <div class="arena-head">
+        <div class="lbl"><span class="ok">●</span> MINIMAP · E1M1-ish · agent + 3 monsters</div>
+        <div class="lbl">stage <b style="color:var(--gold)">E1M1</b> · 1175 linedefs (simulated)</div>
+      </div>
+      <canvas id="arena" width="1080" height="360"></canvas>
+    </div>
+
+    <div class="readout">
+      <div class="chip"><div class="k">Algo</div><div class="v gold" id="cAlgo">PPO</div></div>
+      <div class="chip"><div class="k">Episode</div><div class="v" id="cEps">0</div></div>
+      <div class="chip"><div class="k">Step</div><div class="v" id="cStep">0</div></div>
+      <div class="chip"><div class="k">ε (noise)</div><div class="v teal" id="cEpsRate">0.20</div></div>
+      <div class="chip"><div class="k">Return (ep)</div><div class="v" id="cRet">0.0</div></div>
+      <div class="chip"><div class="k">Action</div><div class="v gold" id="cAct">—</div></div>
+    </div>
+
+    <div class="qtable">
+      <div class="qhead">
+        <div class="lbl">Q(s,a) · value of each action <span class="accent">now</span></div>
+        <div class="lbl">V(s) <b id="vV" style="color:var(--teal)">+0.00</b></div>
+      </div>
+      <div class="qbody" id="qbody"></div>
+    </div>
+
+    <div class="controls">
+      <div class="seg" id="algoSeg">
+        <button data-algo="dqn">DQN</button>
+        <button data-algo="reinforce" class="active">REINFORCE</button>
+        <button data-algo="a2c">A2C</button>
+        <button data-algo="ppo">PPO</button>
+      </div>
+      <div class="seg" id="modeSeg">
+        <button data-mode="stochastic" class="active">STOCHASTIC</button>
+        <button data-mode="random">RANDOM</button>
+      </div>
+      <button class="btn ghost" id="resetBtn">RESET EPISODE</button>
+    </div>
+
+    <div class="msg" id="msg"><span class="k">> </span>starting playground simulator …</div>
+
+    <p class="footnote">
+      This is a tiny in-page simulator so the page feels alive before the real
+      trainer exists. The real <a href="lab.html">lab</a> replaces all of this
+      with the agent's actual computation on the real Freedoom stage. Back to
+      the <a href="index.html">front page</a>.
+    </p>
+  </main>
+
+  <script>
+    (function(){
+      const canvas = document.getElementById('arena');
+      const ctx = canvas.getContext('2d');
+
+      const ACTIONS = ['TURN L','TURN R','FORWARD','BACK','STRAFE L','STRAFE R','FIRE','USE'];
+      const qbody = document.getElementById('qbody');
+      const qrows = [];
+      ACTIONS.forEach((name, i) => {
+        const row = document.createElement('div');
+        row.className = 'qrow';
+        row.innerHTML =
+          '<div class="name">'+name+'</div>' +
+          '<div class="bar"><i></i></div>' +
+          '<div class="val">+0.00</div>';
+        qbody.appendChild(row);
+        qrows.push({ name, bar: row.querySelector('i'), val: row.querySelector('.val') });
+      });
+
+      const el = id => document.getElementById(id);
+      const cAlgo = el('cAlgo');
+      const cEps = el('cEps');
+      const cStep = el('cStep');
+      const cEpsRate = el('cEpsRate');
+      const cRet = el('cRet');
+      const cAct = el('cAct');
+      const vV = el('vV');
+      const msg = el('msg');
+
+      // tiny state
+      const W = 1080, H = 360;
+      let algo = 'reinforce';
+      let mode = 'stochastic';
+      let episode = 0;
+      let step = 0;
+      let eps = 0.20;
+      let ret = 0;
+      let lastAction = '—';
+      let q = [0.2, 0.15, 0.5, 0.3, 0.45, 0.45, 1.4, 0.2];
+      let v = q.reduce((a,b)=>a+b,0)/q.length;
+
+      // agent + monsters in pixel coords
+      let agent = { x: 200, y: 180, dir: 0 };
+      let monsters = [
+        { x: 820, y: 120, vx: 0, vy: 0 },
+        { x: 740, y: 240, vx: 0, vy: 0 },
+        { x: 560, y: 90, vx: 0, vy: 0 },
+      ];
+      const goal = { x: 980, y: 200 };
+
+      function softmax(logits){
+        const m = Math.max(...logits);
+        const ex = logits.map(v => Math.exp(v - m));
+        const s = ex.reduce((a,b)=>a+b,0);
+        return ex.map(e => e/s);
+      }
+
+      function tickMessage(line){
+        msg.innerHTML = line;
+      }
+
+      function reset(){
+        episode++;
+        step = 0;
+        ret = 0;
+        eps = Math.max(0.02, 0.20 - episode * 0.004);
+        agent.x = 200; agent.y = 180; agent.dir = 0;
+        monsters[0].x = 820; monsters[0].y = 120;
+        monsters[1].x = 740; monsters[1].y = 240;
+        monsters[2].x = 560; monsters[2].y = 90;
+        monsters.forEach(m => { m.vx = 0; m.vy = 0; });
+        cEps.textContent = episode;
+        cStep.textContent = 0;
+        cRet.textContent = '0.0';
+        cAct.textContent = '—';
+        // bump Q a bit per episode to simulate learning
+        q = q.map(v => v * (0.98 + Math.random()*0.04));
+        q[6] = Math.min(2.2, q[6] + 0.05); // FIRE pulls up over time
+        v = q.reduce((a,b)=>a+b,0)/q.length;
+        draw();
+        tickMessage('<span class="k">> episode</span> ' + episode + '   reset · ε ' + eps.toFixed(2));
+      }
+
+      function stepSim(){
+        step++;
+        cStep.textContent = step * 4;
+
+        // choose action
+        let chosen = -1;
+        let probs = softmax(q);
+        if (mode === 'random'){
+          probs = probs.map(()=>1/8);
+        }
+        if (mode === 'stochastic'){
+          const r = Math.random();
+          let acc = 0;
+          for (let i=0;i<probs.length;i++){ acc += probs[i]; if (r <= acc){ chosen = i; break; } }
+          if (chosen === -1) chosen = probs.length-1;
+        } else {
+          chosen = probs.indexOf(Math.max(...probs));
+        }
+        lastAction = ACTIONS[chosen];
+        cAct.textContent = lastAction;
+
+        // simple movement model
+        const speed = 3.2;
+        if (chosen === 1) agent.dir += 0.12;       // TURN R
+        else if (chosen === 0) agent.dir -= 0.12;  // TURN L
+        else if (chosen === 2) {                    // FORWARD
+          agent.x += Math.cos(agent.dir) * speed;
+          agent.y += Math.sin(agent.dir) * speed;
+        } else if (chosen === 3) {                  // BACK
+          agent.x -= Math.cos(agent.dir) * speed * 0.8;
+          agent.y -= Math.sin(agent.dir) * speed * 0.8;
+        } else if (chosen === 4) {                  // STRAFE L
+          agent.x += Math.cos(agent.dir + 1.57) * speed * 1.1;
+          agent.y += Math.sin(agent.dir + 1.57) * speed * 1.1;
+        } else if (chosen === 5) {                  // STRAFE R
+          agent.x += Math.cos(agent.dir - 1.57) * speed * 1.1;
+          agent.y += Math.sin(agent.dir - 1.57) * speed * 1.1;
+        }
+        agent.x = Math.max(20, Math.min(W-20, agent.x));
+        agent.y = Math.max(20, Math.min(H-20, agent.y));
+
+        // monster wander toward agent slowly
+        monsters.forEach((m, i) => {
+          const dx = agent.x - m.x, dy = agent.y - m.y;
+          const d = Math.hypot(dx, dy) || 1;
+          m.x += (dx/d) * 0.8;
+          m.y += (dy/d) * 0.8;
+          m.x = Math.max(20, Math.min(W-20, m.x));
+          m.y = Math.max(20, Math.min(H-20, m.y));
+        });
+
+        // reward model
+        let reward = -0.02; // time penalty
+        const distToGoal = Math.hypot(agent.x - goal.x, agent.y - goal.y);
+        if (distToGoal < 30){ reward += 2.0; }
+        // fire action near a monster
+        if (chosen === 6){
+          for (const m of monsters){
+            if (Math.hypot(agent.x - m.x, agent.y - m.y) < 90){ reward += 1.2; }
+          }
+        }
+        // die if too close to a monster for too long (cheap death signal)
+        for (const m of monsters){
+          if (Math.hypot(agent.x - m.x, agent.y - m.y) < 22){ reward -= 1.5; }
+        }
+        ret += reward;
+        cRet.textContent = ret.toFixed(1);
+
+        // update Q a touch depending on algo (simulated gradient step)
+        let td = reward + 0.0;
+        if (algo === 'dqn'){
+          // value-based: pull chosen Q toward td
+          q[chosen] += 0.12 * (td - q[chosen]);
+        } else if (algo === 'reinforce'){
+          // policy gradient flavor: nudge chosen prob up, others down slightly
+          q[chosen] += 0.05 * td;
+          for (let i=0;i<q.length;i++){ if (i!==chosen) q[i] -= 0.01 * td; }
+        } else if (algo === 'a2c'){
+          const adv = td - v;
+          q[chosen] += 0.08 * adv;
+          v += 0.05 * (td - v);
+        } else { // ppo-ish: clipped gentle nudge
+          const adv = td - v;
+          const delta = 0.06 * adv;
+          const old = q[chosen];
+          q[chosen] = old + Math.max(-0.15, Math.min(0.15, delta));
+          v += 0.05 * (td - v);
+        }
+        // keep FIRE a bit optimistic so the bars are interesting
+        q[6] = Math.max(0.4, q[6]);
+
+        const loss = Math.abs(td - q[chosen]) * 0.1 + Math.random()*0.01;
+        v = q.reduce((a,b)=>a+b,0)/q.length;
+        vV.textContent = (v>=0?'+':'') + v.toFixed(2);
+        qrows.forEach((r, i) => {
+          const p = q[i];
+          r.val.textContent = (p>=0?'+':'') + p.toFixed(2);
+          r.bar.style.width = Math.max(0, Math.min(100, p*45)) + '%';
+        });
+
+        // log a few lines
+        if (step % 6 === 0 || chosen === 6 || Math.abs(reward) > 1){
+          const sign = reward >= 0 ? 'pos' : 'neg';
+          tickMessage(
+            '<span class="k">> tic</span> ' + (step*4) +
+            ' · <span class="k">algo</span> ' + algo.toUpperCase() +
+            ' · <span class="k">a</span> <span class="v">' + lastAction + '</span>' +
+            ' · <span class="k">r</span> <span class="' + sign + '">' + (reward>=0?'+':'') + reward.toFixed(2) + '</span>' +
+            ' · <span class="k">V(s)</span> ' + (v>=0?'+':'') + v.toFixed(2) +
+            ' · <span class="k">L</span> ' + loss.toFixed(4)
+          );
+        }
+
+        draw();
+        if (step >= 120){ reset(); }
+      }
+
+      function draw(){
+        ctx.clearRect(0,0,W,H);
+        // floor
+        ctx.fillStyle = '#0a0a0c';
+        ctx.fillRect(0,0,W,H);
+        // walls
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        [
+          [0,0,W,0],[W,0,W,H],[W,H,0,H],[0,H,0,0],
+          [20,20,W-20,20],[W-20,20,W-20,H-20],[W-20,H-20,20,H-20],[20,H-20,20,20],
+        ].forEach(([x1,y1,x2,y2]) => { ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); });
+        // sectors hint
+        ctx.strokeStyle = '#222';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(360,20); ctx.lineTo(360,H-20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(720,20); ctx.lineTo(720,H-20); ctx.stroke();
+        // goal
+        ctx.fillStyle = '#7fd48a';
+        ctx.beginPath(); ctx.arc(goal.x, goal.y, 10, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#0a0a0c'; ctx.lineWidth = 2; ctx.stroke();
+        // monsters
+        ctx.fillStyle = '#ff3333';
+        monsters.forEach(m => {
+          ctx.beginPath(); ctx.arc(m.x, m.y, 9, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = '#0a0a0c'; ctx.lineWidth = 2; ctx.stroke();
+          // sight line to agent
+          ctx.strokeStyle = 'rgba(255,51,51,0.25)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(agent.x, agent.y); ctx.stroke();
+        });
+        // agent
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath(); ctx.arc(agent.x, agent.y, 11, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#0a0a0c'; ctx.lineWidth = 2; ctx.stroke();
+        // facing line
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(agent.x, agent.y);
+        ctx.lineTo(agent.x + Math.cos(agent.dir)*30, agent.y + Math.sin(agent.dir)*30);
+        ctx.stroke();
+        // crosshair
+        ctx.strokeStyle = 'rgba(255,215,0,0.6)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(agent.x-6, agent.y); ctx.lineTo(agent.x+6, agent.y);
+        ctx.moveTo(agent.x, agent.y-6); ctx.lineTo(agent.x, agent.y+6);
+        ctx.stroke();
+      }
+
+      // algo + mode switching
+      document.querySelectorAll('#algoSeg button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#algoSeg button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          algo = b.dataset.algo;
+          cAlgo.textContent = algo.toUpperCase();
+          tickMessage('<span class="k">> algo</span> ' + algo.toUpperCase() + ' · policy recomputed');
+        });
+      });
+      document.querySelectorAll('#modeSeg button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#modeSeg button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          mode = b.dataset.mode;
+          tickMessage('<span class="k">> mode</span> ' + mode.toUpperCase());
+        });
+      });
+      el('resetBtn').addEventListener('click', reset);
+
+      reset();
+      setInterval(stepSim, 220);
+    })();
+  </script>
+</body>
+</html>

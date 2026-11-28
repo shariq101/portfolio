@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 11 — The harness lineage</title>
+<meta name="description" content="Where Harness-Zero sits in the harness-engineering literature: four lineages, the semantic drift of the word harness, and the one result that most threatens the paper's framing.">
+<link rel="stylesheet" href="assets/site.css?v=2">
+</head>
+<body data-page="w11">
+<div id="progress"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="mark" href="index.html"><span class="glyph"></span>Harness <i>Zero</i></a>
+</div></header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <div class="week-head"><span class="wk">Week 11</span><span class="dot"></span><span>Part III · After</span><span class="dot"></span><span>≈ 10 h</span></div>
+    <h1>The harness lineage</h1>
+    <p class="dek">"Harness" has meant four different things in four years, and the paper's
+    argument only works under the fourth. Mapping that drift is the fastest way to see what is
+    genuinely new here.</p>
+
+    <details class="qa" style="margin:24px 0 10px">
+      <summary><span class="qn">LAST WEEK</span> Coding problem 10 — rebuild the audit, answered</summary>
+      <div class="ans">
+        Lowering the support threshold from 10 to 3 <b>raises</b> the headline recovery and
+        <b>widens</b> its variance — the two effects are the same effect. Small support sets are
+        dominated by detector quirks: a pattern that "appears" on 3 tasks is often a coincidence of
+        formatting, so recovery on those tasks is near 0% or near 100% depending on a single
+        generation. The mean of per-pattern rates is therefore inflated by a tail of brittle
+        patterns, while the pooled statistic moves less because the added patterns contribute few
+        tasks.
+        <br><br>
+        This is why the paper's ≥10 threshold is not arbitrary bookkeeping: it is the smallest
+        support at which a per-pattern rate is meaningfully estimable (with 10 tasks, a 90% rate has
+        a 95% interval of roughly 60–98%). It also explains why the paper reports the
+        <em>mean of per-pattern rates</em> rather than a pooled rate: the mean treats each behaviour
+        as one observation, which is the right unit if you care about "how many behaviours came
+        back", and the wrong unit if you care about "how much behaviour came back".
+      </div>
+    </details>
+
+    <div class="toc"><p class="th">In this page</p><ol>
+      <li><a href="#drift">Four meanings of "harness"</a></li>
+      <li><a href="#lineages">Four lineages, and where this paper sits</a></li>
+      <li><a href="#map">Instrument: the lineage map</a></li>
+      <li><a href="#threat">The result that most threatens the framing</a></li>
+      <li><a href="#table">Every cited work, and its job</a></li>
+      <li><a href="#lab">Problems · replication proposal</a></li>
+    </ol></div>
+
+    <h2 id="drift">1 · Four meanings of "harness"</h2>
+    <p>
+      The word entered agent research from evaluation, where a harness is the thing that runs a
+      model against a benchmark. It then drifted, and the drift is not cosmetic: each meaning
+      implies a different answer to "what should be optimised?".
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:120px">Era</th><th>Meaning</th><th>What it optimises</th><th>Representative</th></tr></thead>
+        <tbody>
+          <tr><td><strong>~2022</strong></td><td><em>Prompt scaffold</em>: the reasoning template and example format wrapped around a model.</td><td>The model's behaviour on a task, per call.</td><td>ReAct-style interleaving of thought and action.</td></tr>
+          <tr><td><strong>~2024</strong></td><td><em>Agent-computer interface</em>: the tool surface, its feedback format, and the loop.</td><td>The ergonomics of interaction — how legible actions and observations are to the model.</td><td>SWE-agent's ACI; the finding that interface design moves benchmark scores more than model choice sometimes does.</td></tr>
+          <tr><td><strong>~2026a</strong></td><td><em>Code that wraps the model</em>: middleware, tools, memory, skills, all as an artefact under version control.</td><td>The artefact itself, by automated search.</td><td>Meta-harness; agentic harness engineering.</td></tr>
+          <tr><td><strong>~2026b</strong></td><td><em>Training-time curriculum</em>: an artefact whose value is measured by what it leaves behind in weights.</td><td>The student's behaviour after the artefact is deleted.</td><td>Harness-Zero.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The paper needs the fourth meaning, and its contribution is largely the <em>move</em> from the
+      third to the fourth. That is why the introduction spends three paragraphs praising harness
+      engineering before proposing to compile it: if "harness" already meant "curriculum", the paper
+      would have no thesis.
+    </p>
+
+    <div class="callout">
+      <span class="lbl">A test for reading future papers</span>
+      <p>When a paper says "harness", ask: is it a <em>thing you ship</em>, a <em>thing you search
+      over</em>, or a <em>thing you learn from</em>? The three answers imply different experiments,
+      different baselines, and different failure modes. Most disagreements about harness research
+      are disagreements about which of the three is under discussion.</p>
+    </div>
+
+    <h2 id="lineages">2 · Four lineages</h2>
+
+    <div class="grid2">
+      <div class="card"><span class="tag">Lineage A · scaffold engineering</span><h3>Make the interface legible</h3>
+        <p>From ReAct's thought–action interleaving to SWE-agent's agent-computer interface: the
+        claim is that <em>how</em> actions and observations are presented changes what the model can
+        do. This lineage supplies the vocabulary of affordances and error surfaces used in Week 2.</p>
+        <p class="dimmer">What Harness-Zero takes: the idea that harness design is a real lever.
+        What it leaves: the assumption that the lever must remain attached.</p></div>
+      <div class="card"><span class="tag">Lineage B · harness as code, optimised</span><h3>Search the artefact</h3>
+        <p>Meta-harness treats the harness as a program to be optimised end-to-end; agentic harness
+        engineering adds observability-driven evolution of coding-agent harnesses. Both produce
+        <span class="mono">h*</span> by search rather than by hand.</p>
+        <p class="dimmer">This is the paper's direct competitor, and its own Stage 1 depends on it:
+        "this step can use existing automated harness-optimization methods."</p></div>
+      <div class="card"><span class="tag">Lineage C · co-evolution</span><h3>Move both at once</h3>
+        <p>HarnessForge, HarnessX, and Co-harness optimise harness and policy jointly, treating
+        model–harness compatibility as the objective. Gains can be larger because the two are fitted
+        to each other.</p>
+        <p class="dimmer">The paper's objection is one sentence: "the resulting gains may remain
+        coupled to the harness." This is a hypothesis about their results, not a measurement.</p></div>
+      <div class="card"><span class="tag">Lineage D · privileged distillation</span><h3>Learn from what you will not have</h3>
+        <p>EvoHarness-RL learns a self-evolving runtime harness on ALFWorld; OPHSD distils
+        draft–verify and plan–solve workflows into a standalone model. Both are early evidence that
+        harness-induced behaviour can be absorbed.</p>
+        <p class="dimmer">The gap claimed: each covers one mechanism, not a complete tool-using
+        harness. EvoHarness-RL keeps the workspace at deployment; OPHSD has no interactive loop.</p></div>
+    </div>
+
+    <h2 id="map">3 · Instrument: the lineage map</h2>
+    <p>
+      Click any node. The horizontal position is the year of the arXiv identifier as cited; the
+      vertical band is the lineage. Works are characterised by the role they play in this paper's
+      argument, which is not the same as their own self-description.
+    </p>
+
+    <div class="widget" id="lineage-widget">
+      <div class="widget-head"><h4>LINEAGE MAP</h4><span class="whisper">14 works · as cited in §2</span></div>
+      <div id="lineage-svg"></div>
+      <div id="lineage-note" class="small" style="margin-top:14px;color:#b9b4a7;line-height:1.6"></div>
+    </div>
+
+    <h2 id="threat">4 · The result that most threatens the framing</h2>
+    <p>
+      One citation in §2 deserves a week of its own. The paper summarises it in a single sentence:
+      a controlled coding-agent study found that "changing the evaluation harness affected
+      performance more than the training method, and training with feedback collected across
+      harnesses did not improve transfer to a held-out minimal ReAct harness."
+    </p>
+    <p>
+      Read that twice. It is not a neutral citation. It says:
+    </p>
+    <ol>
+      <li><strong>Harness choice dominates training method</strong> — which is the paper's own
+      premise, used as motivation.</li>
+      <li><strong>Cross-harness training did not transfer to a held-out minimal harness</strong> —
+      which is, on its face, a negative result for exactly the kind of transfer Harness-Zero claims.</li>
+    </ol>
+    <p>
+      The paper's response is implicit rather than explicit: their method is not "train with
+      feedback from multiple harnesses", it is "review each proposal into the target action space at
+      collection time". That is a real difference — the Le et al. setup presumably trained on
+      trajectories <em>as collected</em>, without adaptation. But the paper never says this, and the
+      omission is conspicuous. A reader who knows that study will ask why the result does not apply.
+    </p>
+
+    <div class="callout warn">
+      <span class="lbl">The missing paragraph</span>
+      <p>§2 needs two sentences distinguishing "training on trajectories from multiple harnesses"
+      (which failed) from "training on trajectories rewritten into one harness's action space"
+      (which this paper claims works). The distinction is the paper's whole thesis, and it is left
+      to the reader. When you write your replication proposal, make this the first thing you
+      operationalise — it is a cheap experiment with high information value.</p>
+    </div>
+
+    <h2 id="table">5 · Every cited work, and its job</h2>
+    <p>
+      The table below lists the works the paper leans on, with the role each plays. "Role" is our
+      reading of the citation context, not the cited paper's abstract.
+    </p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Work (as cited)</th><th>Role in the argument</th><th>What Harness-Zero does with it</th></tr></thead>
+        <tbody>
+          <tr><td>Weng 2026; Ning et al. 2026b (code as harness)</td><td>Defines harness engineering as a central lever; supplies the code-as-harness baseline.</td><td>Adopts the framing; uses the baseline in Eq. 2 and Table 1.</td></tr>
+          <tr><td>Yang et al. 2024; SWE-agent Team 2025</td><td>Establishes the coding-agent harness and the minimal agent-computer interface.</td><td>Instantiates <span class="mono">h</span> as mini-SWE-agent with one Bash tool.</td></tr>
+          <tr><td>Lee et al. 2026 (meta-harness)</td><td>Automates harness optimisation end-to-end.</td><td>Supplies <span class="mono">h*</span> in Stage 1 and the code-as-harness comparator.</td></tr>
+          <tr><td>Lin et al. 2026a (agentic harness engineering)</td><td>Observability-driven evolution of coding-agent harnesses.</td><td>Alternative Stage-1 method; cited as interchangeable.</td></tr>
+          <tr><td>Chen et al. 2026a/b, Luo et al. 2026a, Mao et al. 2026</td><td>Co-evolve harness and policy; treat compatibility as the objective.</td><td>Positioned as the rival programme whose gains stay harness-coupled.</td></tr>
+          <tr><td>Le et al. 2026</td><td>Evaluation-harness sensitivity; failed cross-harness transfer.</td><td>Motivates the problem, but its negative result is not reconciled.</td></tr>
+          <tr><td>Ning et al. 2026a (EvoHarness-RL)</td><td>Early evidence of harness internalisation on ALFWorld.</td><td>Distinguished by scope: one mechanism, workspace retained.</td></tr>
+          <tr><td>Zhao et al. 2026 (OPHSD)</td><td>Distils privileged draft–verify and plan–solve workflows.</td><td>Distinguished by scope: no interactive agent loop.</td></tr>
+          <tr><td>Qian et al. 2026</td><td>Test-time strong-to-weak transfer: a strong model builds a harness for a fixed weaker one.</td><td>The closest test-time analogue; motivates the adaptability argument.</td></tr>
+          <tr><td>Zhou et al. 2026</td><td>Unified review of externalisation: memory, skills, protocols, harnesses.</td><td>Frames the four-carrier taxonomy of §3.1.</td></tr>
+          <tr><td>Ma et al. 2026; Ye et al. 2026, 2024; Karten et al. 2026a/b</td><td>Context management and experience reuse for long-horizon agents.</td><td>Background for memory and skill carriers.</td></tr>
+          <tr><td>Liu 2026; Zhang et al. 2026b</td><td>Harness choice varies with model and instance; harness assumptions go stale.</td><td>Supports the adaptability argument in Observation ❶.</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">Grouped by function. Where several citations do the same job, they are merged.</p>
+    </div>
+
+    <h2 id="lab">6 · Problems and the replication proposal</h2>
+    <div class="problem">
+      <div class="ph"><span>REPLICATION PROPOSAL</span><span>·</span><span>assessed · 1,200 words</span></div>
+      <h3>Pre-register one experiment</h3>
+      <p>Choose exactly one claim from the paper and design the cheapest experiment that would
+      settle it. The proposal must contain: the claim, the operationalisation, the conditions, the
+      metric, the sample size and its justification, the stopping rule, and the result that would
+      falsify the claim.</p>
+      <p>Strong proposals usually target one of: (a) the Le et al. reconciliation, (b) the
+      reviewer-capability sweep, (c) whether harness-guided review still wins on a procedural
+      domain, or (d) whether a single multi-domain student can hold three harness behaviours.</p>
+      <div class="meta">Marked on falsifiability, not ambition. A one-afternoon experiment that
+      could actually change your mind beats a cluster-scale one that cannot.</div>
+    </div>
+
+    <h3>Ponder</h3>
+    <details class="qa"><summary><span class="qn">Q11.1</span> If co-evolution produces larger gains than distillation, why would anyone distil?</summary>
+      <div class="ans">Because the two optimise different deployment artefacts. Co-evolution produces a <em>system</em> (weights plus harness) that must be shipped together and re-fitted when either changes; distillation produces <em>weights</em> that run anywhere the target harness runs. The relevant comparison is not "which scores higher in the lab" but "which survives a model upgrade, a harness change, or a customer who will not run your scaffold". The paper does not make the cost argument, which is why the co-evolution line reads as an unresolved rival rather than a superseded one.</div></details>
+    <details class="qa"><summary><span class="qn">Q11.2</span> The lineage shows "harness" drifting from evaluation infrastructure to training curriculum. Is that drift legitimate, or is it concept-stretching?</summary>
+      <div class="ans">Legitimate but under-controlled. The four meanings share a core — <em>the external system that mediates model–environment interaction</em> — and each adds a claim about where the value lives. The risk is that results do not transfer across meanings: a finding about prompt scaffolds (era 1) is not automatically a finding about code harnesses (era 3). The paper is careful about this in its own definitions but less careful when citing: Le et al.'s harness is an evaluation harness, and the paper uses it to argue about agent harnesses. That slide is worth flagging in your annotation.</div></details>
+
+    <div class="problem">
+      <div class="ph"><span>CODING PROBLEM 11</span><span>·</span><span>answered in Week 12</span></div>
+      <h3>Claim drift detector</h3>
+      <p>Given the abstracts of the 14 cited works (in <code>labs/w11/abstracts.json</code>), cluster
+      them by what they claim about <em>where harness value resides</em>: in the artefact, in the
+      interaction, in the weights, or in the fit between model and harness. Use embeddings or
+      hand-built features — your choice — but report the cluster assignment and one sentence per
+      cluster explaining what distinguishes it.</p>
+      <p>Then find the two abstracts whose claims are closest to Harness-Zero's, and say precisely
+      what Harness-Zero adds that they do not.</p>
+      <div class="meta">If your clusters reproduce the four lineages, you have understood the
+      section well enough to write the related-work paragraph yourself.</div>
+    </div>
+
+    <div class="nextprev"></div>
+  </main>
+</div>
+
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
+<script>
+(function(){
+  var works = [
+    {y:2022, lane:0, n:"ReAct", d:"Interleave reasoning traces with actions. The ancestor of every loop in this course."},
+    {y:2024, lane:0, n:"SWE-agent / ACI", d:"The agent-computer interface: tools and feedback formatted for the model. Establishes that interface design is a real lever."},
+    {y:2026, lane:1, n:"Meta-harness", d:"End-to-end optimisation of model harnesses. Supplies h* in Stage 1 and the code-as-harness comparator in Table 1."},
+    {y:2026, lane:1, n:"Agentic harness engineering", d:"Observability-driven automatic evolution of coding-agent harnesses. An interchangeable Stage-1 method."},
+    {y:2026, lane:1, n:"Code as agent harness", d:"The view that the harness is code wrapping the model. Eq. 2 is this view, stated precisely."},
+    {y:2026, lane:2, n:"HarnessForge", d:"Joint harness and policy evolution for adaptive agent systems."},
+    {y:2026, lane:2, n:"HarnessX", d:"A composable, adaptive, evolvable harness foundry."},
+    {y:2026, lane:2, n:"Co-harness", d:"Co-evolving harnesses and model weights. The most direct rival programme."},
+    {y:2026, lane:2, n:"Le et al.", d:"Evaluation-harness sensitivity; cross-harness training failed to transfer to a held-out minimal ReAct harness. The paper's most awkward citation."},
+    {y:2026, lane:3, n:"EvoHarness-RL", d:"Self-evolving runtime harness, learned on ALFWorld. Workspace retained at deployment."},
+    {y:2026, lane:3, n:"OPHSD", d:"Distils privileged draft–verify and plan–solve workflows. No interactive loop."},
+    {y:2026, lane:3, n:"Qian et al.", d:"Test-time strong-to-weak transfer: a strong model builds an inference-time harness for a fixed weaker one."},
+    {y:2026, lane:3, n:"Externalisation review", d:"Memory, skills, protocols and harness engineering, unified. Frames the four carriers."},
+    {y:2026, lane:3, n:"Harness-Zero", d:"This paper. Harness as training-time curriculum, compiled into weights."}
+  ];
+  var lanes = ["Scaffold engineering","Harness as code","Co-evolution","Privileged distillation"];
+  var colors = ["#6fd7c9","#f2a65a","#e2786d","#ab9df2"];
+  var host = document.getElementById("lineage-svg");
+  var note = document.getElementById("lineage-note");
+  var sel = works.length - 1;
+
+  function render(){
+    var W = 760, H = 300, padL = 130, padR = 20;
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">';
+    lanes.forEach(function(l,i){
+      var y = 40 + i*64;
+      svg += '<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="#232733"/>';
+      svg += '<text x="0" y="'+(y+4)+'" font-family="ui-monospace,monospace" font-size="9.5" fill="#a5a093">'+l.toUpperCase()+'</text>';
+    });
+    works.forEach(function(w,i){
+      var x = padL + ((w.y - 2021.5)/5.2) * (W - padL - padR);
+      if (w.y === 2026) x = padL + (i % 5) * 34 + 300;
+      var y = 40 + w.lane*64;
+      var isSel = i === sel;
+      svg += '<circle cx="'+x+'" cy="'+y+'" r="'+(isSel?7:4.5)+'" fill="'+colors[w.lane]+'" opacity="'+(isSel?1:.6)+'" style="cursor:pointer"/>';
+      if (isSel) {
+        svg += '<circle cx="'+x+'" cy="'+y+'" r="12" fill="none" stroke="'+colors[w.lane]+'" opacity=".5"/>';
+        svg += '<text x="'+(x+14)+'" y="'+(y+4)+'" font-family="-apple-system,Helvetica" font-size="10.5" fill="#ece8de">'+w.n+'</text>';
+      }
+    });
+    svg += '<text x="'+padL+'" y="'+(H-8)+'" font-family="ui-monospace,monospace" font-size="9" fill="#726e65">2022</text>';
+    svg += '<text x="'+(W-40)+'" y="'+(H-8)+'" font-family="ui-monospace,monospace" font-size="9" fill="#726e65">2026</text>';
+    svg += '</svg><div class="legend">'+lanes.map(function(l,i){
+      return '<span><i style="background:'+colors[i]+'"></i>'+l+'</span>';
+    }).join("")+'</div>';
+    host.innerHTML = svg;
+    host.querySelectorAll("circle").forEach(function(c, idx){
+      c.addEventListener("click", function(){
+        // index maps 1:1 with works because one circle per work
+        sel = idx; render();
+      });
+    });
+    note.innerHTML = '<b style="color:var(--paper)">'+works[sel].n+'</b> — '+works[sel].d;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

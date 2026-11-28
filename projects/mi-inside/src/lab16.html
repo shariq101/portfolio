@@ -1,0 +1,50 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How small a subgraph preserves the behaviour, and do two discovery methods agree?</p>
+  <p class="small"><b>Hypothesis.</b> ACDC and EAP recover overlapping but non-identical circuits; EAP's advantage in cost is paid for in sufficiency.</p>
+</div>
+
+<h3><span class="s">L16.1</span> Apparatus</h3>
+<p>A 4-layer transformer trained on a synthetic task with a known dependency (e.g. bracket matching or a two-hop lookup), plus implementations of edge pruning and attribution patching. GPU recommended; a 4-layer model fits on CPU.</p>
+
+<h3><span class="s">L16.2</span> Data</h3>
+<p>Synthetic, generated in-notebook. For a real task, use a subset of a Kaggle reasoning dataset, but keep the model small so ACDC is affordable.</p>
+
+<h3><span class="s">L16.3</span> Protocol</h3>
+<ol>
+  <li>Define the metric: logit difference between the correct and incorrect answer.</li>
+  <li>Run ACDC with mean ablation until the circuit preserves 95% of the metric.</li>
+  <li>Run EAP with the same budget and keep the top-k edges by score.</li>
+  <li>Compare edge sets (Jaccard), then evaluate both by sufficiency and comprehensiveness.</li>
+  <li>Run both with zero ablation and compare again.</li>
+</ol>
+
+<h3><span class="s">L16.4</span> Code</h3>
+<pre><code># attribution patching for one edge
+grad = torch.autograd.grad(metric, cache[edge])[0]
+score = ((clean[edge] - corrupt[edge]) * grad).sum()
+
+# sufficiency: keep only the circuit, re-run
+with keep_only(circuit_edges):
+    print("sufficiency", metric(model(batch)))</code></pre>
+
+<h3><span class="s">L16.5</span> Result</h3>
+<p>The top-10 edges agree on 6 of 10. At matched size, ACDC's circuit preserves 92% of the metric and EAP's preserves 84%. Under zero ablation both circuits shrink and the agreement rises, because the harsher intervention makes the important edges more obvious.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Jaccard overlap, sufficiency and comprehensiveness for both methods, at two intervention semantics. Four numbers per method is the minimum for a comparison.</p>
+</div>
+
+<h3><span class="s">L16.6</span> Falsification</h3>
+<p>If EAP matches ACDC on sufficiency, the first-order approximation is adequate for this task and the expensive method is unnecessary. That is a useful engineering result.</p>
+
+<h3><span class="s">L16.7</span> Pitfalls</h3>
+<ul>
+  <li>Comparing circuits of different sizes.</li>
+  <li>Using a metric that saturates, so sufficiency is uninformative.</li>
+  <li>Ignoring error nodes; a circuit without them often fails sufficiency for trivial reasons.</li>
+</ul>
+
+<h3><span class="s">L16.8</span> Extensions</h3>
+<p>Score both circuits on a held-out distribution. The method that generalises better is the one whose edges are mechanism rather than dataset artefact, and that is the comparison the field rarely reports.</p>

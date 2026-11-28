@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliography — The Measurement Engine</title>
+<meta name="description" content="Annotated bibliography for the course: the paper, measurement theory, statistics, tokenisation, prompts, contamination, and agentic evaluation.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="references">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Reference</p>
+    <h1>Bibliography
+      <span class="sub">Forty sources, annotated for use rather than for decoration. The annotation says why the course cites it.</span>
+    </h1>
+
+    <p class="lead">
+      Two conventions. Entries marked <strong>core</strong> are required reading for the week that
+      cites them; the rest are context. Where a source is cited for a specific claim, the claim is
+      named in the annotation so you can check it. Anything in this list that you cannot find
+      should be reported — a bibliography is a verifiable object.
+    </p>
+
+    <h3>The paper</h3>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Biderman, S., Schoelkopf, H., Sutawika, L., Gao, L., Tow, J., Abbasi, B., et al. (2024). <em>Lessons from the Trenches on Reproducible Evaluation of Language Models.</em> arXiv:2405.14782.
+        <span class="why">The course's centre. §2.1 for the Key Problem, §4.1 for the primitives, Appendix A for the formal definitions, Table 1 for format sensitivity.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Gao, L., Tow, J., Abbasi, B., Biderman, S., Black, S., DiPofi, A., et al. (2024). <em>The Language Model Evaluation Harness.</em> Zenodo, DOI 10.5281/zenodo.12608602.
+        <span class="why">The software artefact; cite the version you actually ran.</span></span></li>
+    </ul>
+
+    <h3>Measurement theory</h3>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Messick, S. (1994). Validity of Psychological Assessment. <em>American Psychologist</em> 49(9), 741–749.
+        <span class="why">The six facets used in Week 1. Read for the structure of the argument, not the psychometric detail.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Jacobs, A. Z. &amp; Wallach, H. (2021). Measurement and Fairness. <em>FAccT</em>.
+        <span class="why">The cleanest statement that a metric is a value-laden construct, not a neutral observation.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Cronbach, L. J. &amp; Meehl, P. E. (1955). Construct Validity in Psychological Tests. <em>Psychological Bulletin</em> 52(4).
+        <span class="why">The origin of the nomological network; useful when someone claims a benchmark “measures reasoning”.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Raji, I. D., Bender, E. M., Paullada, A., Denton, E., &amp; Hanna, A. (2021). AI and the Everything in the Whole Wide World Benchmark. <em>NeurIPS Datasets &amp; Benchmarks</em>.
+        <span class="why">Why one aggregate number cannot represent general capability.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Burnell, R., Schellaert, W., Burden, J., et al. (2023). Rethink reporting of evaluation results in AI. <em>Science</em> 380(6641), 136–138. DOI: 10.1126/science.adf6369.
+        <span class="why">The argument for reporting distributions and uncertainty to policymakers, not point estimates.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Mitchell, M., Wu, S., Zaldivar, A., et al. (2019). Model Cards for Model Reporting. <em>FAT*</em>.
+        <span class="why">The genre the eval card in Week 7 is modelled on.</span></span></li>
+    </ul>
+
+    <h3>Statistics and inference</h3>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Miller, E. (2024). Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations. arXiv:2411.00640.
+        <span class="why">Clustered errors, paired designs, prompt-level variance. The natural sequel to the paper's §3.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Polo, F. M., Weber, L., Choshen, L., Sun, Y., Xu, G., &amp; Yurochkin, M. (2024). tinyBenchmarks: Evaluating LLMs with Fewer Examples. <em>ICML</em>, PMLR 235:34303–34326. arXiv:2402.14992.
+        <span class="why">IRT-based benchmark compaction; the efficiency argument and its selection bias.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Schaeffer, R., Miranda, B., &amp; Koyejo, S. (2023). Are Emergent Abilities of Large Language Models a Mirage? arXiv:2304.15004.
+        <span class="why">Metric choice creates apparent discontinuities. The best single example of measurement constructing a finding.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Efron, B. (1979). Bootstrap Methods: Another Look at the Jackknife. <em>Annals of Statistics</em> 7(1).
+        <span class="why">The original; still the clearest account of why resampling works.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Wilson, E. B. (1927). Probable Inference, the Law of Succession, and Statistical Inference. <em>JASA</em> 22(158).
+        <span class="why">The score interval that does not break at p = 1.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions. <em>Psychometrika</em> 12(2).
+        <span class="why">The paired test for binary outcomes; the right default for two models on one benchmark.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Benjamini, Y. &amp; Hochberg, Y. (1995). Controlling the False Discovery Rate. <em>JRSS-B</em> 57(1).
+        <span class="why">Needed the moment a leaderboard has more than two entrants.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Lord, F. M. &amp; Novick, M. R. (1968). <em>Statistical Theories of Mental Test Scores.</em> Addison-Wesley.
+        <span class="why">Chapters 16–17 for IRT; the source of Week 12's model.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Boubdir, M., Kim, E., Ermis, B., Hooker, S., &amp; Fadaee, M. (2023). Elo Uncovered: Robustness and Best Practices in Language Model Evaluation. <em>Proc. GEM Workshop at EMNLP</em> 2023. arXiv:2311.17295.
+        <span class="why">Why an Elo rank depends on the pool, the battle count, and the tie policy.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Chiang, W.-L., Zheng, L., Sheng, Y., et al. (2024). Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference. arXiv:2403.04132.
+        <span class="why">The preference-based instrument at scale, with its assumptions stated.</span></span></li>
+    </ul>
+
+    <h3>Tokens and likelihood</h3>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Sennrich, R., Haddow, B., &amp; Birch, A. (2016). Neural Machine Translation of Rare Words with Subword Units. arXiv:1508.07909.
+        <span class="why">BPE. §3 is the algorithm; the rest is MT and can be skipped.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Gao, L., Biderman, S., Black, S., et al. (2020). The Pile: An 800GB Dataset of Diverse Text. arXiv:2101.00027.
+        <span class="why">Where bits-per-byte becomes the standard cross-tokenizer metric.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Kudo, T. (2018). Subword Regularization. arXiv:1804.10959.
+        <span class="why">Multiple valid segmentations of one string — the formal reason a score is segmentation-dependent.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Press, O., Smith, N. A., &amp; Lewis, M. (2022). Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation. <em>ICLR</em> 2022. arXiv:2108.12409. (Source of the strided sliding-window perplexity evaluation discussed in Week 8.)
+        <span class="why">The early token curse; why chunked perplexity is not comparable to strided.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Hoffmann, J., Borgeaud, S., Mensch, A., et al. (2022). Training Compute-Optimal Large Language Models. arXiv:2203.15556.
+        <span class="why">A production example of tokenization-aware likelihood comparison.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Holtzman, A., Buys, J., Du, L., Forbes, M., &amp; Choi, Y. (2020). The Curious Case of Neural Text Degeneration. arXiv:1904.09751.
+        <span class="why">Decoding parameters are part of the measurement whenever the metric is generation.</span></span></li>
+    </ul>
+
+    <h3>Prompts and sensitivity</h3>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Zhao, Z., Wallace, E., Feng, S., Klein, D., &amp; Singh, S. (2021). Calibrate Before Use: Improving Few-Shot Performance of Language Models. arXiv:2102.09690.
+        <span class="why">Majority-label, recency, and common-token biases, with the calibration fix and its limits.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Sanh, V., Webson, A., Raffel, C., et al. (2022). Multitask Prompted Training Enables Zero-Shot Task Generalization (T0). arXiv:2110.07602.
+        <span class="why">Prompt collections as a variance-control strategy at scale.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Webson, A. &amp; Pavlick, E. (2022). Do Prompt-Based Models Really Understand the Meaning of Their Prompts? <em>NAACL</em>, 2300–2344. arXiv:2109.01247.
+        <span class="why">Prompt sensitivity is not a small-model artefact.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Bach, S. H., Sanh, V., Yong, Z.-X., et al. (2022). PromptSource: An Integrated Development Environment and Repository for Natural Language Prompts. arXiv:2202.01279.
+        <span class="why">Templates as first-class shareable artefacts — the BigScience practice described in the paper's §5.1.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Wei, J., Wang, X., Schuurmans, D., et al. (2022). Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. arXiv:2201.11903.
+        <span class="why">The clearest case where the prompt is the method, not the packaging.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Brown, T., Mann, B., Ryder, N., et al. (2020). Language Models are Few-Shot Learners. arXiv:2005.14165.
+        <span class="why">Cloze-style evaluation and PMI scoring at scale; §2.4 and the appendix.</span></span></li>
+    </ul>
+
+    <h3>Benchmarks cited in the course</h3>
+    <ul class="readlist">
+      <li><span class="r">CTX</span><span class="t">Liang, P., Bommasani, R., Lee, T., et al. (2022). Holistic Evaluation of Language Models. arXiv:2211.09110.
+        <span class="why">The prescribed-grid architecture (Week 11).</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Srivastava, A., Rastogi, A., Rao, A., et al. (2022). Beyond the Imitation Game (BIG-bench). arXiv:2206.04615.
+        <span class="why">Massive task collection and the aggregate-score critique.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Clark, P., Cowhey, I., Etzioni, O., et al. (2018). Think you have Solved Question Answering? Try ARC. arXiv:1803.05457.
+        <span class="why">The dataset behind Table 1's cloze-versus-lettered contrast.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Hendrycks, D., Burns, C., Basart, S., et al. (2021). Measuring Massive Multitask Language Understanding. arXiv:2009.03300.
+        <span class="why">MMLU; note the subject weighting problem.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Cobbe, K., Kosaraju, V., Bavarian, M., et al. (2021). Training Verifiers to Solve Math Word Problems. arXiv:2110.14168.
+        <span class="why">GSM8K; the extraction-regex problem in its natural habitat.</span></span></li>
+    </ul>
+
+    <h3>Reproducibility</h3>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Pineau, J., Vincent-Lamarre, P., Sinha, K., et al. (2021). Improving Reproducibility in Machine Learning Research. <em>JMLR</em> 22(1).
+        <span class="why">The checklist most conferences now borrow.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">ACM (2020). <em>Artifact Review and Badging, v1.1.</em>
+        <span class="why">Precise definitions of repeatability, reproducibility, replicability.</span></span></li>
+    </ul>
+
+    <h3>Contamination</h3>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Sainz, O., Campos, J. A., García-Ferrero, I., Etxaniz, J., de Lacalle, O. L., &amp; Agirre, E. (2023). NLP Evaluation in Trouble: On the Need to Measure LLM Data Contamination for Each Benchmark. <em>Findings of EMNLP</em>, 10776–10787. arXiv:2310.18018.
+        <span class="why">The taxonomy and the argument that contamination must be measured per benchmark.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Oren, Y., Meister, N., Chatterji, N., &amp; Hashimoto, T. (2024). Proving Test Set Contamination in Black Box Language Models. In <em>ICLR</em> 2024. arXiv:2310.17623.
+        <span class="why">A statistical test with a calibrated null, rather than a heuristic threshold.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Lee, K., Ippolito, D., Nystrom, A., et al. (2021). Deduplicating Training Data Makes Language Models Better. <em>ACL</em> 2022, 8424–8445. arXiv:2107.06499.
+        <span class="why">The data-side defence, and its limits.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Carlini, N., Tramer, F., Wallace, E., et al. (2021). Extracting Training Data from Large Language Models. <em>USENIX Security</em> 2021. arXiv:2012.07805.
+        <span class="why">Canary-based exposure measurement; definitive when positive, uninformative when negative.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">White, C., Dooley, S., Roberts, M., et al. (2024). LiveBench: A Challenging, Contamination-Limited LLM Benchmark. <em>ICLR</em> 2025. arXiv:2406.19314. And: Jain, N., Han, K., Gu, A., et al. (2024). LiveCodeBench: Holistic and Contamination-Free Evaluation of LLMs for Code. arXiv:2403.07974.
+        <span class="why">Dynamic benchmarks: the trade between contamination and a moving estimand.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Manheim, D. &amp; Garrabrant, S. (2018). Categorizing Variants of Goodhart's Law. arXiv:1803.04585.
+        <span class="why">Four mechanisms, four different remedies.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Goodhart, C. (1975). Problems of Monetary Management: The U.K. Experience. In <em>Papers in Monetary Economics</em>, Vol. 1. Reserve Bank of Australia, Sydney.
+        <span class="why">The law itself, before it was a slogan.</span></span></li>
+    </ul>
+
+    <h3>Agents and judges</h3>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Zheng, L., Chiang, W.-L., Sheng, Y., et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. arXiv:2306.05685.
+        <span class="why">Position, verbosity, and self-enhancement biases — the canonical list.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Chen, M., Tworek, J., Jun, H., et al. (2021). Evaluating Large Language Models Trained on Code. arXiv:2107.03374.
+        <span class="why">The pass@k estimator and its unbiased form.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Jimenez, C. E., Yang, J., Wettig, A., et al. (2023). SWE-bench: Can Language Models Resolve Real-World GitHub Issues? arXiv:2310.06770.
+        <span class="why">The paradigmatic verifier-based agentic benchmark.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Wang, P., Li, L., Chen, L., et al. (2023). Large Language Models Are Not Fair Evaluators. arXiv:2305.17926.
+        <span class="why">Quantifies judge bias and proposes position-swap correction.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Yao, S., Zhao, J., Yu, D., et al. (2022). ReAct: Synergizing Reasoning and Acting in Language Models. arXiv:2210.03629.
+        <span class="why">The loop structure Lab 14 asks you to rebuild.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Liu, X., Yu, H., Zhang, H., et al. (2023). AgentBench: Evaluating LLMs as Agents. arXiv:2308.03688.
+        <span class="why">Multi-environment agentic evaluation; note the environment-variance problem.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Mialon, G., Fourrier, C., Swift, C., et al. (2023). GAIA: A Benchmark for General AI Assistants. arXiv:2311.12983.
+        <span class="why">Human-easy, tool-requiring tasks; a useful contrast to exam-style benchmarks.</span></span></li>
+    </ul>
+
+    <div class="box">
+      <span class="label">On citation hygiene</span>
+      <p class="small">
+        This course requires you to cite the version of a dataset, model, and harness that you
+        actually ran, not the paper that introduced them. A citation to “MMLU (Hendrycks et al.,
+        2021)” tells a reader nothing about the 2026 revision of the dataset, the prompt you used,
+        or the harness that scored it. Cite the artefact, then the paper.
+      </p>
+    </div>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Bibliography · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

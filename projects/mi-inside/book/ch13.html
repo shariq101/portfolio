@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomy of a sparse autoencoder · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html" class="on"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch13">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p4.html">Part IV · Dictionaries</a></p>
+    <p class="ch-num" aria-hidden="true">13</p>
+    <h1>Anatomy of a sparse autoencoder</h1>
+    <p class="lede">Encoder, ReLU, decoder, unit-norm columns, an L1 penalty and a reconstruction loss. Every design choice in that sentence is a bargain, and the bargains explain most of the reported failures.</p>
+    <p class="ch-meta">
+      <span>1,449 words</span><span>≈5 pages</span><span>6 annotated paragraphs</span>
+      <span><a href="../labs/lab11.html">Lab 11</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="frontier"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Sparsity versus reconstruction</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Sparsity versus reconstruction curve with dead-feature annotation" preserveAspectRatio="xMidYMid meet"><defs><marker id="arfrontier" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aafrontier" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abfrontier" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridfrontier" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridfr)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">SPARSITY VERSUS RECONSTRUCTION</text><line x1="90" y1="250" x2="710" y2="250" class="d-axis"/><line x1="90" y1="250" x2="90" y2="80" class="d-axis"/><text x="710" y="274" class="d-mono" text-anchor="end" font-size="9">L0 (active features)</text><text x="78" y="70" class="d-mono" text-anchor="start" font-size="9">R²</text><line x1="90" y1="250" x2="710" y2="250" class="d-rule-faint"/><text x="80" y="254" class="d-mono" text-anchor="end" font-size="8">0.00</text><line x1="90" y1="207.5" x2="710" y2="207.5" class="d-rule-faint"/><text x="80" y="211.5" class="d-mono" text-anchor="end" font-size="8">0.25</text><line x1="90" y1="165.0" x2="710" y2="165.0" class="d-rule-faint"/><text x="80" y="169.0" class="d-mono" text-anchor="end" font-size="8">0.50</text><line x1="90" y1="122.5" x2="710" y2="122.5" class="d-rule-faint"/><text x="80" y="126.5" class="d-mono" text-anchor="end" font-size="8">0.75</text><line x1="90" y1="80.0" x2="710" y2="80.0" class="d-rule-faint"/><text x="80" y="84.0" class="d-mono" text-anchor="end" font-size="8">1.00</text><path d="M371 80 L441 81 L495 83 L532 87 L572 97" class="d-curve-acc"/><circle cx="371" cy="80" r="4" class="d-fill-acc"/><circle cx="441" cy="81" r="4" class="d-fill-acc"/><circle cx="495" cy="83" r="4" class="d-fill-acc"/><circle cx="532" cy="87" r="4" class="d-fill-acc"/><circle cx="572" cy="97" r="4" class="d-fill-acc"/><text x="108" y="100" class="d-label-acc" text-anchor="start">measured, 60 atoms</text><text x="740" y="92" class="d-label" text-anchor="start">Dead features</text><text x="740" y="112" class="d-mono" text-anchor="start" font-size="10">16 → 37 of 60</text><text x="740" y="150" class="d-label" text-anchor="start">Recovered</text><text x="740" y="170" class="d-mono" text-anchor="start" font-size="10">7–12 of 20</text><text x="740" y="208" class="d-label" text-anchor="start">Reading</text><text x="740" y="228" class="d-caption-2" text-anchor="start">sparsity buys</text><text x="740" y="246" class="d-caption-2" text-anchor="start">interpretability</text><text x="740" y="264" class="d-caption-2" text-anchor="start">and costs recall</text></svg></div><figcaption>The measured trade-off: R² 1.00 at L0 16.4, and dead features rising from 16 to 37 of 60.</figcaption></figure><section class="iplate" id="demo-dictionary" data-demo="dictionary" aria-label="What a dictionary trade-off costs"><header class="demo-head"><p class="eyebrow">Interactive · MEASURED</p><h3>What a dictionary trade-off costs</h3><p class="small">Raise target L0 and watch reconstruction hold near 1.00 while dead features climb from 16 to 37 and recovery falls from 12 to 7 of 20.</p></header><div class="demo-stage"></div><p class="demo-foot">A dictionary that reconstructs is not a dictionary that recovers: the two numbers measure different things.</p></section><div class="ch-body">
+
+<p class="epigraph">Encoder, ReLU, decoder, unit-norm columns, an L1 penalty, a reconstruction loss. Every choice in that sentence is a bargain.</p>
+
+<p>The sparse autoencoder is the workhorse of modern feature extraction, and most of its reported failures can be traced to a design choice rather than to the data. This chapter walks through the anatomy — what each component does, why it is there, and what it costs — then gives the training recipe and the diagnostics that decide whether a dictionary is usable.</p>
+
+<div class="para" id="p13-1">
+  <div class="src">
+    <p class="pn">¶ 13.1 · The encoder</p>
+    <p class="quote">Sparse autoencoders decompose model representations into thousands of monosemantic features.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The encoder is a linear map followed by a threshold: <span class="term">f(h) = ReLU(W<sub>e</sub>h + b<sub>e</sub>)</span>. Each row of <span class="term">W<sub>e</sub></span> is a detector direction; the bias sets its threshold. The ReLU makes the code non-negative, which is what licenses the reading "feature absent / feature present with magnitude <span class="term">a</span>".</p>
+      <p>Non-negativity is a strong assumption. It rules out a feature that is represented as "the absence of X" or as a signed contrast; those must be encoded as separate positive features or lost.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>ReLU also creates the dead-feature problem: if a unit's pre-activation is negative on every input in the training distribution, its gradient is zero forever. Chapter 15 treats this as a first-class failure mode rather than an inconvenience.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That each row is a concept. A detector direction can be a superposition of several concepts that co-occur, and the ReLU will happily fire on all of them. Monosemanticity is an outcome to be measured, not a property of the architecture.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-2">
+  <div class="src">
+    <p class="pn">¶ 13.2 · The decoder and unit-norm columns</p>
+    <p class="quote">The SAE learns a dictionary of directions whose sparse combination reconstructs the activation.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The decoder is <span class="term">ĥ = W<sub>d</sub>f(h)</span>, with columns <span class="term">φ<sub>i</sub></span> that are the feature directions. Constraining <span class="term">‖φ<sub>i</sub>‖ = 1</span> removes a degeneracy: otherwise the model can shrink a feature's code and grow its direction, changing the L1 penalty without changing the reconstruction. The constraint makes the code's magnitude comparable across features.</p>
+      <p>This is why "feature strength" is a meaningful quantity at all: with unit norms, the coefficient <span class="term">a<sub>i</sub></span> is the only scale.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Tying the decoder to the encoder transpose is common and reduces parameters, but it forces the detector and the direction to be the same vector. That is a strong assumption: the optimal detector for a direction is not always the direction itself when features are correlated.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the column is the model's feature. It is the direction that best reconstructs under the sparsity constraint, which is a different object (Chapter 15).</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-3">
+  <div class="src">
+    <p class="pn">¶ 13.3 · The sparsity penalty</p>
+    <p class="quote">Standard L1 SAEs... remain the baseline against which newer variants are compared.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>L1 is the convex relaxation of L0. Its gradient is constant in magnitude, so it pushes every active coefficient toward zero by the same amount — the <b>shrinkage</b> effect. A feature with true magnitude 0.5 and a penalty of 0.1 is recovered at 0.4; a feature with true magnitude 0.05 disappears entirely.</p>
+      <p>That is not a bug in the optimiser; it is the estimator. The consequence is systematic: weak features are under-reported, and the features that survive are the strong ones.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Gated SAEs separate detection from magnitude to fix exactly this; Top-k fixes the number of active features instead of penalising magnitude; JumpReLU learns a threshold. Chapter 14 covers each, and the recurring theme is that fixing shrinkage changes the metric, so comparisons against the L1 baseline partly measure the baseline's bias.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That L1 is obsolete. It remains the cheapest, best-understood baseline, and it is the right choice when you want a conservative dictionary with few false positives.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-4">
+  <div class="src">
+    <p class="pn">¶ 13.4 · Width and the reconstruction–sparsity frontier</p>
+    <p class="quote">Increasing width generally improves the reconstruction–sparsity trade-off, though systematic scaling studies are limited.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Plot R² against mean L0 as you vary <span class="term">λ</span>. That curve is the dictionary's <b>frontier</b>. A better dictionary dominates: higher R² at the same L0. Width shifts the frontier outward because more directions let the code represent the same activation with fewer active units.</p>
+      <p>Two dictionaries can only be compared on this curve, not at a single point. Reporting one (λ, R², L0) triple is reporting one point on an unknown curve.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the correct way to read the SAE-variant literature: each paper reports a frontier, and the comparisons that matter are the ones that hold L0 fixed. Many apparent improvements vanish when the baseline is re-tuned to the same L0.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the frontier is the right objective. A dictionary with a better frontier can be worse for a downstream task if its features are less causal. The frontier is necessary, not sufficient.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-5">
+  <div class="src">
+    <p class="pn">¶ 13.5 · The training recipe</p>
+    <p class="quote">Sparse autoencoders provide a principled example of this approach.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The recipe that works in practice: collect activations at a fixed layer and position (often the final token), normalise by the activation's scale, train with Adam at a small learning rate, resample dead units periodically, and anneal <span class="term">λ</span> or use a target-L0 controller. Shuffle the data; do not train on a single pass.</p>
+      <p>Two choices matter more than the rest: the <b>layer</b> and the <b>position</b>. Residual-stream features at the last token are a summary of the whole context, which is convenient and lossy; per-position dictionaries capture more but cost more.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Dead-feature resampling is not cosmetic. Without it, a dictionary can lose 30–70% of its width to units that never fire, and the reported L0 is computed over the survivors. Lab 11 measures the dead fraction at each width; it is the first diagnostic to report.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the recipe generalises across layers. Early-layer activations are dominated by token identity and position; late-layer activations by the output distribution. A single hyperparameter setting rarely works for both.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p13-6">
+  <div class="src">
+    <p class="pn">¶ 13.6 · Reading a feature</p>
+    <p class="quote">Automated analysis pipelines aggregate highly activating inputs to infer the concept each feature captures.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The standard method: take the top-<span class="term">k</span> activating contexts, show them to a human or a model, and write a description. This is a <b>max-activation summary</b>, and it inherits every problem of the neuron-inspection era: selection bias, small samples for rare features, and confirmation by the describer.</p>
+      <p>A better protocol samples from the whole activation distribution, includes negative examples, and tests the description by predicting the feature's activation on held-out contexts.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Automated labelling has made million-feature dictionaries navigable, and it has also made it easy to produce a plausible label for a feature that has no coherent meaning. The label is a hypothesis about the feature, not a measurement of it.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the label is causal. A feature can be labelled "French" and have no effect on French output. The causal test is separate, and it is the one that matters.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box measure">
+  <span class="blabel">Measured in Lab 11</span>
+  <span class="metric">R² 1.00 at L0 16, but only 10 of 20 features recovered</span>
+  <p>On a 5-dimensional superposed toy model with 60 dictionary atoms, reconstruction is essentially perfect across the whole L1 sweep, while the number of true features recovered at cosine &gt; 0.9 ranges from 7 to 12 out of 20, and dead features range from 16 to 37. Perfect reconstruction coexists with poor feature recovery and a dictionary that is more than half dead — which is why R² alone is not a result.</p>
+</div>
+
+</div><figure class="fig" data-fig="absorption"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Absorption</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Feature absorption: a specific feature losing recall to a general one" preserveAspectRatio="xMidYMid meet"><defs><marker id="arabsorption" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aaabsorption" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="ababsorption" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridabsorption" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridab)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">ABSORPTION: THE CHILD FEATURE STOPS FIRING</text><rect x="70" y="66" width="250" height="46" rx="4" class="d-node-moss"/><text x="195.0" y="93.0" class="d-node-label" text-anchor="middle">starts with a vowel</text><text x="195.0" y="106.0" class="d-sub" text-anchor="middle" font-size="9">general</text><rect x="120" y="158" width="190" height="46" rx="4" class="d-node-acc"/><text x="215.0" y="185.0" class="d-node-label" text-anchor="middle">starts with A</text><text x="215.0" y="198.0" class="d-sub" text-anchor="middle" font-size="9">specific</text><path d="M185 158 L185 112" class="d-edge-acc" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#aaabsorption)"/><text x="200" y="140" class="d-label-acc" text-anchor="start" font-size="9">absorbed into the general feature</text><text x="420" y="70" class="d-mono" text-anchor="start">RECALL ON A-INITIAL TOKENS</text><text x="420" y="106" class="d-label" text-anchor="start">before training</text><rect x="580" y="92" width="200" height="18" rx="3" class="d-track"/><rect x="580" y="92" width="182" height="18" rx="3" class="d-bar-moss"/><text x="792" y="106" class="d-mono" text-anchor="start" font-size="10">91%</text><text x="420" y="150" class="d-label" text-anchor="start">after training</text><rect x="580" y="136" width="200" height="18" rx="3" class="d-track"/><rect x="580" y="136" width="46" height="18" rx="3" class="d-bar-warn"/><text x="792" y="150" class="d-mono" text-anchor="start" font-size="10">23%</text><text x="420" y="210" class="d-mono" text-anchor="start">PRECISION</text><text x="420" y="236" class="d-caption-2" text-anchor="start">unchanged — which is why automated</text><text x="420" y="256" class="d-caption-2" text-anchor="start">scores look better, not worse</text><text x="420" y="290" class="d-caption-2" text-anchor="start">A dictionary can be simpler than the model. That is the failure.</text></svg></div><figcaption>The specific feature stops firing; precision stays high, so the dictionary looks cleaner than the model.</figcaption></figure><div class="ch-body"><h2><span class="s">13.7</span> The diagnostics that should be reported</h2>
+
+<table>
+  <thead><tr><th>Diagnostic</th><th>What it catches</th><th>Typical failure</th></tr></thead>
+  <tbody>
+    <tr><td>Reconstruction R² at matched L0</td><td>Lost information</td><td>Reported without L0</td></tr>
+    <tr><td>Dead-feature fraction</td><td>Wasted width</td><td>Silently excluded from L0</td></tr>
+    <tr><td>Seed stability (top-1 match)</td><td>Non-identifiability</td><td>One seed reported</td></tr>
+    <tr><td>Feature duplication rate</td><td>Dictionary redundancy</td><td>Miscounted as coverage</td></tr>
+    <tr><td>Absorption rate</td><td>Hierarchy collapse</td><td>Not measured at all</td></tr>
+    <tr><td>Causal effect under ablation</td><td>Illusory features</td><td>Replaced by “looks interpretable”</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">13.8</span> Exercises</h2>
+<ol>
+  <li><b>Shrinkage arithmetic.</b> For a feature with true coefficient <span class="term">a</span> and penalty <span class="term">λ</span>, derive the soft-threshold solution for an orthogonal design. At what <span class="term">a</span> does the feature vanish?</li>
+  <li><b>Unit norms.</b> Show that without the unit-norm constraint, the objective is invariant to <span class="term">(a<sub>i</sub>, φ<sub>i</sub>) → (ca<sub>i</sub>, φ<sub>i</sub>/c)</span> for the reconstruction term, and how L1 breaks the invariance.</li>
+  <li><b>Dead units.</b> Construct a ReLU unit that is dead from initialisation. What is its gradient? How does resampling fix it?</li>
+  <li><b>Frontier.</b> Train five dictionaries at different <span class="term">λ</span> and plot R² against L0. Is the frontier convex? What would a non-convex frontier imply?</li>
+  <li><b>Label audit.</b> Take 50 labelled features, sample random activating contexts rather than top ones, and re-label. How often does the label change?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch12.html"><span>Previous</span><b>12 · The sparse coding problem</b></a><a class="next" href="ch14.html"><span>Next</span><b>14 · Variants and the shrinkage wars</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

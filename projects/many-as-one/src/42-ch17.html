@@ -1,0 +1,188 @@
+<section class="chapter" id="ch17" data-toc="What Emerges">
+  <div class="chapter-head">
+    <div class="chnum">17</div>
+    <p class="kicker">Part IV · The Evidence</p>
+    <h1>What Emerges</h1>
+    <p class="dek">No one writes the protocol. The swarm discovers a broadcast, a division of labour,
+      and a vocabulary of claims — and the failures are as legible as the successes.</p>
+    <p class="meta">Emergent protocol · failure taxonomy · claims and reports · <b>Laboratory 17: The Protocol Observatory</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Echo</span><span class="say">Show me the transcript.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Which one? The first teams barely
+        speak. The last teams send one broadcast and wait.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Who told them to do that?</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">No one. That is the interesting part,
+        and the dangerous part. A protocol no one wrote is a protocol no one can
+        audit.</span></p>
+    </div>
+
+    <p class="dropcap">The most striking result in the paper is not a success rate. It is a change in
+      behaviour. Early in training, about half of the aggregation swarms contain a silent agent: one
+      agent never sends, and the team must guess the missing number. By the end, that fraction falls
+      to almost zero, and the dominant protocol is a <b>single broadcast</b>: each agent sends its own
+      number once, reads the others, and submits. Direct messages nearly disappear. The paper's
+      protocol analysis reports 4.19 broadcast messages per team and 0.03 direct messages; in roughly
+      80% of swarms with more than two agents, exactly one agent broadcasts, and the others read and
+      submit.</p>
+
+    <p>The timing changes too. The fraction of agents that send on their first turn rises from about
+      50% to 95%. The fraction that read before their first send falls from about 20% to 0.4%. The
+      median delay between sending and reading falls from 17 seconds to 5 seconds, and the median
+      number of assistant turns falls from 10.6 to 3.3. This is not a swarm that has learned to
+      deliberate. It is a swarm that has learned to stop deliberating and start
+      broadcasting. The protocol is efficient because it is short.</p>
+
+    <p>Why one broadcast rather than <i>N</i> broadcasts? With <i>N</i> agents, one broadcast from
+      each is <i>N</i>(<i>N</i>−1) deliveries and fills every inbox with <i>N</i>−1 messages. A single
+      broadcast, by one agent, delivers each number once to everyone, provided the broadcaster
+      actually knows all the numbers. The paper's qualitative analysis suggests the protocol
+      distributes the broadcast role: one agent sends its number, others read it and add their own to
+      the shared picture, and the team converges on a complete list without everyone speaking. The
+      exact mechanism is not fully specified, and the paper is careful to describe what was observed
+      rather than a designed algorithm.</p>
+
+    <h2><span class="sn">17.1</span>The failure taxonomy</h2>
+
+    <p>The paper's Table 11 is a gift to anyone who wants to understand coordination: it classifies
+      why aggregation teams fail, before and after training. The dominant failure before training is
+      <b>withheld information</b>: at least one agent never sent its number, and the team guessed. Its
+      share falls from 53% to 13%. The dominant failure after training is different: the team
+      <b>had all the numbers but submitted a wrong one</b>. Its share rises from 6% to 71%. The
+      protocol solved the social problem and exposed the remaining arithmetic problem. A team that
+      has every number and still sorts them wrong is failing at the last mile, not at
+      communication.</p>
+
+    <p>The third category, <b>sent but never read</b>, falls from 10% to 0.3%. The message exists but
+      no one consumes it before submitting; the sender's effort is wasted. This is the failure that
+      the read-before-send statistic tracks, and its near-elimination is one of the clearest signs
+      that the learned protocol is not merely more talk but better <em>timing</em>. The fourth
+      category, dropped or duplicated numbers, is small in both conditions but rises slightly after
+      training, consistent with more messages in flight.</p>
+
+    <p>The taxonomy is a diagnostic tool, not just a result. If your swarm fails, ask which cell of
+      the table it falls into. Withheld information means the protocol is incomplete. Sent-never-read
+      means the protocol is badly timed. Had-all-wrong means the protocol works and the reasoning does
+      not. Duplicated numbers means the protocol does not track ownership. Each failure has a different
+      fix, and a single success rate hides all four.</p>
+
+    <h2><span class="sn">17.2</span>Individual reward teaches silence</h2>
+
+    <p>The individual-reward control produces the opposite protocol. Agents read before sending 48%
+      of the time, versus 20% for the team reward early in training; only 28% send on their first
+      turn; the median send-to-read delay is 69 seconds. The policy has learned to hoard. A silent
+      agent is correct 5.6% of the time on its own, versus 1.8% for an agent in a communicating team,
+      but its team is 6.1 percentage points worse. The individual agent's private accuracy rises while
+      the team's success falls. This is the alignment failure in its purest form: each agent is
+      rewarded for its own answer, so the rational move is to keep information private, even though
+      the team would be better off sharing.</p>
+
+    <p>The exploration task shows the same control behaving differently. There, an individual agent
+      can find the exit alone, so a teammate's report is useful to the agent's own reward; the
+      individual-reward policy reaches 89.3% success, essentially matching s³. The lesson is not that
+      individual rewards are always bad. It is that <b>the reward's effect depends on whether one
+      agent's success requires another agent's information</b>. Aggregation makes the dependence
+      total; exploration makes it optional. A reward designer who ignores this will be surprised by
+      one task and reassured by the other.</p>
+
+    <h2><span class="sn">17.3</span>Claims, reports, and the exploration protocol</h2>
+
+    <p>In exploration, the fine-tuned models already produce two message templates: a <b>claim</b>
+      about a door (“I will take door 2”) and a <b>report</b> about a room (“room 7 is a dead end”).
+      The RL-trained policy keeps these templates and makes them reliable. Almost all messages are
+      broadcasts (99.9%), and almost all agents read before acting (98%). The interesting statistic is
+      duplication: about 40% of first claims duplicate another agent's claim, versus 14% of later
+      claims. The protocol does not eliminate duplication at the start; it reduces it as the team
+      accumulates reports.</p>
+
+    <p>The causal effect is visible in a simple comparison. After reading a claim at the same fork,
+      agents choose a different door 58% of the time. Without communication, the first-door bias is
+      99.9%, and success is 28% versus 0.3% for the communication-disabled control in the paper's
+      illustrative comparison. The number is not a controlled estimate of the claim's effect — agents
+      may choose differently for other reasons — but it is consistent with the coverage mechanism:
+      claims and reports turn a shared search into a divided one.</p>
+
+    <p>False reports are the dark side of the same mechanism. In failed teams, 32% contain an agent
+      reporting that a region is exhausted when it is not; teams with such a report succeed 61% of the
+      time, versus 89% without. A false report is worse than silence because it actively redirects
+      others away from the answer. The paper does not train a separate message reward, so the policy
+      learns to report from the team reward alone; the 61% figure shows that this is enough to make
+      reports useful on average, not enough to make them truthful in every case.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>Aggregation: ~80% of swarms with <i>N</i> &gt; 2 have one broadcast; 4.19 broadcasts and 0.03
+        direct messages per team; first-turn sends 50% → 95%; read-before-first-send 20% → 0.4%;
+        send-to-read median 17 s → 5 s; turns 10.6 → 3.3. Failure shares: withheld 53% → 13%;
+        had-all-wrong 6% → 71%; sent-never-read 10% → 0.3%. Exploration: 99.9% broadcasts; 98% read
+        first; 40% first claims duplicate vs 14% later; 58% choose a different door after a claim;
+        false “exhausted” report in 32% of failed teams, success 61% vs 89%. Appendix E, Table 11.</p>
+    </div>
+
+    <h2><span class="sn">17.4</span>Roles without a role assignment</h2>
+
+    <p>One of the paper's more suggestive findings is that agents sometimes adopt complementary
+      approaches without being assigned roles. In aggregation, the protocol effectively assigns the
+      broadcaster role by turn-taking: whoever speaks first becomes the source, and the others read.
+      In exploration, claims create temporary roles — the agent who takes door 1, the agent who
+      reports the dead end — that persist only for the episode. There is no leader election, no
+      turn-order token, no role prompt. The roles are consequences of the protocol, not inputs to
+      it.</p>
+
+    <p>This is the paper's answer to the “who is in charge?” question: no one, and it works because
+      the reward is shared and the messages are cheap. But the answer is fragile. A protocol that
+      emerges from a particular reward and a particular task may not transfer to a task where the
+      broadcaster's information is unreliable, or where the cost of a false claim is higher. The paper
+      tests transfer only across team size, not across tasks. The role phenomenon is real and
+      unexplained; it is a door, not a destination.</p>
+
+    <h2><span class="sn">17.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>If each of 4 agents broadcasts once, how many deliveries? How many messages does each inbox
+        contain?<span class="ans">D · 12 deliveries; 3 per inbox.</span></li>
+      <li class="c">Simulate the failure taxonomy with the shares 53/6/10/31 before training and
+        13/71/0.3/15.7 after. Draw two stacked bars. Which category grew, and why is that a sign of
+        progress?<span class="ans">C · had-all-wrong grew; the protocol solved the social problem and
+        exposed the arithmetic one.</span></li>
+      <li class="j">Why does an individual reward teach silence in aggregation but not in exploration?
+        Answer in terms of who needs whose information.<span class="ans">J · no answer; in aggregation
+        no agent can succeed alone, so sharing helps the team but not the sharer's own reward; in
+        exploration any agent can find the exit, so sharing can help the sharer.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="protocol" id="lab17">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 17</span>
+      <h3>The Protocol Observatory</h3>
+      <p class="lab-sub">Four protocols, two rewards, four ways to fail. A schematic model of the
+        paper's reported associations, not a re-run of its training.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">protocol × reward · failure mix</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> The protocol changes which failure dominates, not just how often the
+        team fails. A silent team withholds; a talking team with the wrong arithmetic has every number
+        and still loses. The reward changes the protocol: individual reward pushes agents toward
+        silence, and silence pushes the team back toward withholding. <span class="protocol">Protocol:
+        hold the team reward. Compare “silent” and “one broadcast” at N = 4, noting success and the
+        dominant failure. Then switch to individual reward and compare again. Which failure grows, and
+        which shrinks?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 17</p>
+      <p>Four people solve a number puzzle together. Condition A: each may speak once, to everyone.
+        Condition B: each is paid only for their own correct answer. Count, over ten rounds, how many
+        people speak, how many read before speaking, and how many teams submit a wrong answer despite
+        having all the numbers.</p>
+      <p>Which condition produces more silence? Which produces more “had all the numbers, still
+        wrong”? Write one sentence explaining the difference.</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

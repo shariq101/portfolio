@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sparse dictionaries per expert, and the atoms a unit's write needs · DeepSeek Cartography</title>
+<meta name="description" content="The output space is shared by 64 experts, so a layer-level dictionary mixes them. Each transcoder here is trained on one expert's own token positions.">
+<link rel="stylesheet" href="assets/styles.css?v=9">
+</head><body>
+<div id="banner" class="banner"></div>
+<header class="masthead">
+  <a class="brand" href="index.html">DeepSeek <span>Cartography</span></a>
+  <nav><a href="index.html" class="">Overview</a>
+<a href="census.html" class="">Census</a>
+<a href="topics.html" class="">Topics</a>
+<a href="communities.html" class="">Communities</a>
+<a href="compare.html" class="">Compare</a>
+<a href="layers.html" class="">Layers</a>
+<a href="causal.html" class="">Intervention</a>
+<a href="mining.html" class="">Mining</a>
+<a href="polysemy.html" class="on">Polysemy</a>
+<a href="method.html" class="">Method</a>
+<a href="runs.html" class="">Runs</a></nav>
+</header>
+<div class="hero">
+  <div class="kicker">06 · dictionaries</div>
+  <h1>Sparse dictionaries per expert, and the atoms a unit's write needs</h1>
+  <p class="dek">The output space is shared by 64 experts, so a layer-level dictionary mixes them. Each transcoder here is trained on one expert's own token positions.</p>
+</div>
+<main>
+
+<section>
+  <div class="secno">01 · dictionaries</div>
+  <h2>One transcoder per expert, not per layer</h2>
+  <p>A dense map learns a dictionary on the layer's output space, which every expert
+  shares. Here the dictionary is trained from the layer input to one expert's output,
+  on exactly the token positions that expert saw. FVE is then an honest number for
+  that expert.</p>
+  <div id="poly-cards" class="cards"></div>
+  <div class="figcard"><div id="poly-table"></div></div>
+</section>
+<section class="bleed">
+  <div class="secno">02 · atoms</div>
+  <h2>Whether a unit's write needs more than one atom</h2>
+  <p>Each unit's write direction, <code>down_proj[:, j]</code>, is decomposed into
+  non-negative combinations of decoder atoms. Chance is the same pursuit applied to
+  random unit directions.</p>
+  <div class="figcard"><div id="poly-atoms"></div></div>
+</section>
+
+</main>
+<footer>
+  <p>DeepSeek Cartography · all values are queries over <span class="mono">site/data/bundle.json</span>,
+  assembled from the measurement artifacts in <span class="mono">results/</span>. No number is typed in.</p>
+</footer>
+<script src="assets/app.js?v=17"></script>
+</body></html>

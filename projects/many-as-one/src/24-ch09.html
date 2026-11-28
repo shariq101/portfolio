@@ -1,0 +1,191 @@
+<section class="chapter" id="ch9" data-toc="Roles Without a Script">
+  <div class="chapter-head">
+    <div class="chnum">9</div>
+    <p class="kicker">Part II · The Many</p>
+    <h1>Roles Without a Script</h1>
+    <p class="dek">A role is a stable difference in behaviour that makes the team more than its
+      members. It can emerge from a shared policy and different histories, with no one assigning it —
+      and it can calcify into a hierarchy no one chose.</p>
+    <p class="meta">Division of labour · stigmergy · emergent roles · <b>Laboratory 9: The Ant's Trail</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Architect</span><span class="say">Who drew the trail?</span></p>
+      <p><span class="who">Ant</span><span class="say">No one. We walked, and the walking became the
+        trail.</span></p>
+      <p><span class="who">Architect</span><span class="say">But it leads to the food.</span></p>
+      <p><span class="who">Ant</span><span class="say">It leads to the food because the ones who found
+        food walked back, and the ones who walked back left a scent, and the ones who smelled it
+        followed.</span></p>
+      <p><span class="who">Architect</span><span class="say">That is a plan without a planner.</span></p>
+      <p><span class="who">Ant</span><span class="say">It is a plan made of feet. You would be
+        surprised how far it gets.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">And when the food runs out? The trail
+        remains, and the colony starves at a door that no longer opens. That is the bill for a plan
+        made of feet.</span></p>
+    </div>
+
+    <p class="dropcap">A role is usually thought of as something assigned: you are the leader, you are
+      the scout, you are the one who checks the arithmetic. The paper's swarms have none of that.
+      There is no leader, no role token, no turn order, and no prompt that says “you are the
+      coordinator.” Yet roles appear. Agents take different approaches, read each other's work, and
+      complement each other. The paper's claim is not that roles are imposed; it is that they
+      <em>emerge</em> from a shared policy and different private histories. This chapter is about how
+      that is possible, and what it costs.</p>
+
+    <h2><span class="sn">9.1</span>A role is a difference that makes a difference</h2>
+
+    <p>Start with a definition that does not presuppose a script. A <b>role</b> is a stable
+      behavioural niche in a team: a cluster of actions, messages, and timing that one agent occupies
+      more often than its teammates, and that changes the team's outcome. The niche can be defined by
+      what the agent does (always claims the first branch), by what it says (always reports
+      exhaustion), or by when it acts (always broadcasts before reading). It is not a label in the
+      policy; it is a pattern in the trajectories.</p>
+
+    <p>Under parameter sharing, every agent has the same policy. So how can stable differences arise?
+      Because the policy is a function of the history, and the histories differ. The first agent to
+      arrive at a fork chooses a door. The second sees the first agent's claim and chooses a
+      different door. The third sees both claims and chooses the remaining door. The policy is the
+      same; the situation is not. After a few steps, the team has a division of labour that no one
+      planned, and it is stable because the situation that produced it is stable. This is <b>symmetry
+      breaking</b>, and it is the mechanism behind most emergent roles in homogeneous teams.</p>
+
+    <p>Symmetry breaking is fragile in an instructive way. If all agents arrive at the fork at the
+      same moment, before anyone has claimed a branch, they may all choose the first door. The paper
+      measures exactly this: 40% of the first four claims duplicate a teammate's; later claims
+      duplicate only 14% of the time. The first claims are simultaneous and blind; the later claims
+      have the public record to work with. A role needs a history to grow in. A team that acts
+      simultaneously has no history, and therefore no roles — only collisions.</p>
+
+    <h2><span class="sn">9.2</span>Stigmergy: the environment as a message board</h2>
+
+    <p>The ant colony is the canonical example of coordination without a channel. An ant that finds
+      food walks back to the nest, depositing a pheromone. Other ants follow the gradient. The
+      pheromone evaporates, so a trail that stops being reinforced fades. The result is a
+      self-organizing path that no ant understands and every ant maintains. The mechanism is called
+      <b>stigmergy</b>: communication through a shared, persistent modification of the environment,
+      rather than through a direct message from one agent to another.</p>
+
+    <p>Stigmergy has three properties that make it attractive for swarms. It is <b>scalable</b>: a
+      trail can be read by one ant or a thousand without additional messages. It is <b>asynchronous</b>:
+      an ant can pick up the trail hours after it was laid. And it is <b>compressive</b>: the trail is
+      a summary of many successful trips, not a transcript of any one of them. The environment becomes
+      a shared memory that no one has to hold in context.</p>
+
+    <p>But stigmergy has a failure mode, and the Keeper names it in the dialogue. A trail is a
+      positive feedback loop. It reinforces what has worked, which is good when the world is stable
+      and bad when the food moves. The trail remains after the food is gone, and the colony keeps
+      walking to a door that no longer opens. The same is true of a learned protocol: a broadcast
+      that worked at <i>N</i> = 4 may be the wrong protocol at <i>N</i> = 16, and the policy's
+      habit may outlive its usefulness. Emergent roles are efficient precisely because they are
+      sticky; they are dangerous for the same reason.</p>
+
+    <div class="mathbox">
+      <span class="label">A minimal stigmergy model</span>
+      <p>Let <i>τ</i>(<i>x</i>) be the pheromone at location <i>x</i>. Each step, it evaporates:
+        <i>τ</i> ← (1−<i>ρ</i>)<i>τ</i>. An ant carrying food deposits: <i>τ</i>(<i>x</i>) ←
+        <i>τ</i>(<i>x</i>) + Δ. A searching ant moves to a neighbour <i>y</i> with probability
+        proportional to (<i>τ</i>(<i>y</i>) + <i>ε</i>)<sup><i>α</i></sup>, where <i>α</i> controls
+        the sharpness of the follow. The positive feedback is in the exponent; the evaporation is the
+        forgetting. A trail exists when deposition outruns evaporation along a path, which is a
+        statement about the ratio Δ/ρ and the length of the path.</p>
+      <p>The model has no leader, no map, and no explicit communication. It has a shared medium and a
+        local rule. That is enough for a path to appear.</p>
+    </div>
+
+    <h2><span class="sn">9.3</span>The paper's roles are made of claims and reports</h2>
+
+    <p>In the exploration task, the shared medium is the message board, not the world. Each agent has
+      its own copy of the tree, so one agent's movement cannot change another's environment. What can
+      be shared is a <em>claim</em> — “I'm checking the branch from R9639 through R4496” — and a
+      <em>report</em> — “Branch from R4496 through R1509 is exhausted; no exit.” The claim is a
+      stigmergic mark on the team's search, and the report is its residue. Other agents read the
+      claims and choose different doors; the report tells them which subtrees have been ruled out.</p>
+
+    <p>The resulting division of labour is real but not tidy. It is not a set of固定 roles assigned
+      at the start; it is a set of local decisions that, taken together, cover more of the tree than
+      independent search would. The paper measures the coverage: communicating agents explore nearly
+      half as many of the same rooms as the communication-disabled control (overlap difference −0.19,
+      <i>d</i><sub>z</sub> = −10.01). That is the signature of a role: the team's trajectories diverge
+      in a way that is useful, not random.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>“Our s³ agents learn to take different approaches, read each other's work, exhibit emergent
+        roles that complement each other in the swarm, and generalize to bigger teams” (Abstract).
+        In exploration, after reading a teammate's claim at the same fork, agents choose a different
+        door 58% of the time; later claims duplicate only 14% of the time. The roles are not assigned;
+        they are the visible residue of local decisions.</p>
+    </div>
+
+    <h2><span class="sn">9.4</span>The hierarchy that no one chose</h2>
+
+    <p>There is a darker possibility, and the paper's setting permits it. “Any organization can arise
+      from this setting, including a single leader that collects results and directs the others”
+      (§1). A shared policy with a shared reward is not a guarantee of democracy. If one agent
+      happens to broadcast first, and the others learn to wait for its instructions, the team can
+      settle into a hierarchy. That may be efficient. It may also be brittle: the leader becomes a
+      single point of failure, and the followers lose the information they would need to act without
+      it. The paper does not claim that emergent organization is egalitarian; it claims that it is
+      <em>learned</em>, and that it can outperform independent agents at the same budget.</p>
+
+    <p>The normative question is not whether roles are good or bad. It is whether the roles are
+      <b>revisable</b>. A role that is responsive to the task is a division of labour; a role that
+      persists after the task changes is a bureaucracy. The ant trail is the cleanest image of both:
+      a path that is alive while the food is there, and a path that starves the colony when it is
+      not. A swarm that can let its trails evaporate is a swarm that can learn again. That is why the
+      paper's token cost and context limit matter beyond efficiency: they force the protocol to be
+      small, and small protocols are easier to replace.</p>
+
+    <p>Part II ends here, with a team that can share private information, invent a code, make a fact
+      public, and divide its labour without a script. None of this yet explains how the team
+      <em>learns</em> to do it. That is Part III: the gradient, the asynchronous harness, and s³.</p>
+
+    <h2><span class="sn">9.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>In a team of four, what fraction of first claims would be duplicates if all agents chose
+        uniformly among three doors? What fraction of later claims, if each avoids the doors already
+        claimed?<span class="ans">D · first: 1 − (3·2·1)/3<sup>4</sup> ≈ 55%; later: depends on how
+        many claims are visible; with three claimed doors there is no free door.</span></li>
+      <li class="c">Implement the ant model. Run it with evaporation 0.99 and 0.999. Which produces a
+        trail faster, and which produces a more stable trail?<span class="ans">C · faster evaporation
+        selects shorter paths but makes the trail less stable; slower evaporation is more stable and
+        slower to correct.</span></li>
+      <li class="j">A learned protocol is a trail. What would “evaporation” mean for a language-model
+        swarm, and who should control the rate?<span class="ans">J · no answer; consider context
+        truncation, token cost, and periodic retraining.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="ants" id="lab9">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 9</span>
+      <h3>The Ant's Trail</h3>
+      <p class="lab-sub">No leader, no map, no messages. Only ants, food, and a scent that evaporates.
+        Watch a path become a plan.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">stigmergy · pheromone · evaporation</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> At first the ants wander. Then a few find food, return, and leave a
+        faint trail. The trail recruits others; the others reinforce it. Raise evaporation and the
+        trail keeps correcting toward the shorter path; lower it and the first path becomes a habit,
+        even if it is not the best. <span class="protocol">Protocol: run 2,000 steps at evaporation
+        0.995 and record food delivered. Reset, run at 0.985, record again. Which colony found food
+        faster? Which trail would survive a moving food source?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 9</p>
+      <p>On graph paper, mark a nest and two food sources. Place a token on the nest. Each turn, roll a
+        die: on 1–4 move one square toward the nearest food; on 5–6 move randomly. When you reach
+        food, return by the shortest path, marking each square with a pencil dot.</p>
+      <p>After ten round trips, start a second token at the nest and let it move toward the darkest
+        dots with probability 2/3. Does a trail appear? What happens if you erase one dot per turn?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

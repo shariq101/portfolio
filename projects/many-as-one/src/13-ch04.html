@@ -1,0 +1,219 @@
+<section class="chapter" id="ch4" data-toc="Credit Among the Ruins">
+  <div class="chapter-head">
+    <div class="chnum">4</div>
+    <p class="kicker">Part I · The One</p>
+    <h1>Credit Among the Ruins</h1>
+    <p class="dek">A reward is a single number at the end of a story. Credit is the story you tell
+      about which sentence earned it. Every learning algorithm is, at bottom, a theory of blame.</p>
+    <p class="meta">Returns · TD errors · advantages · shared reward · <b>Laboratory 4: The Credit Blender</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Mira</span><span class="say">The reward arrived at the end. Which of my
+        steps earned it?</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">All of them, and none. That is the
+        oldest joke in the ledger.</span></p>
+      <p><span class="who echo">Echo</span><span class="say">Give every step the same credit and you
+        will teach a crowd to stand still. Give only the last step credit and you will teach it to
+        arrive without walking.</span></p>
+      <p><span class="who">Mira</span><span class="say">Then how is anything learned?</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">By comparison. Not “was this action
+        good?” but “was this action better than what you usually do here?” The second question has
+        an answer that costs nothing to compute, and it is usually enough.</span></p>
+    </div>
+
+    <p class="dropcap">Chapter 1 gave us the return, <i>G</i><sub>t</sub> = <i>r</i><sub>t+1</sub> +
+      <i>γ</i><i>r</i><sub>t+2</sub> + ⋯. It is a sum, and a sum is already a theory of credit: every
+      reward in the tail is attributed to the step at its head, discounted by how far away it is.
+      This is not because the step caused all of the tail. It is because the tail is what happened
+      after the step, and in a Markov world the state at <i>t</i> is a sufficient statistic for what
+      follows. Causality is replaced by conditional expectation. That substitution is the whole
+      trick, and it is worth seeing clearly before we start multiplying it by <i>N</i>.</p>
+
+    <p>Consider an episode of length <i>T</i> with a single reward at the end. The return assigned to
+      step <i>t</i> is <i>γ</i><sup><i>T</i>−<i>t</i></sup><i>R</i>. With <i>γ</i> = 0.99, the first
+      step gets 0.93 of the reward and the last gets 0.99; with <i>γ</i> = 0.5, the first gets 0.008
+      and the last gets 0.5. The discount is a window on the past: it says how far back the learner
+      is willing to look for the cause. A patient learner looks far; an impatient one blames the
+      last thing that happened. Neither is right in general. The discount is a <em>choice about the
+      horizon</em>, and like every choice in this book it has a price.</p>
+
+    <aside class="margin"><b>Credit is not causation</b>
+      <p>Assigning a reward to an earlier action does not mean the action caused the reward. It means
+        the action is <em>correlated</em> with the reward, conditional on the state. A policy that
+        learns from correlation will happily learn a superstition. This is why exploration matters:
+        without variation, correlation and causation cannot be separated.</p>
+    </aside>
+
+    <h2><span class="sn">4.1</span>The surprise, not the reward</h2>
+
+    <p>The first improvement on raw return is to subtract a baseline. Let <i>b</i>(<i>h</i><sub>t</sub>)
+      be any function of the history that does not depend on the action taken at <i>t</i>. Define
+      the <b>advantage</b></p>
+    <span class="eq"><i>A</i><sub>t</sub> <span class="op">=</span>
+      <i>G</i><sub>t</sub> <span class="op">−</span> <i>b</i>(<i>h</i><sub>t</sub>).</span>
+    <p>Subtracting the baseline leaves the expected gradient unchanged, because
+      𝔼<sub><i>a</i>∼<i>π</i></sub>[∇log <i>π</i>(<i>a</i>|<i>h</i>)] = 0. It changes only the
+      variance. A good baseline is a prediction of the return; the advantage is then the part of the
+      return that was not predicted. Learning happens on the surprise, not on the reward. This is the
+      most important sentence in the chapter, so here it is again in the margin.</p>
+
+    <p>The natural baseline is the value function, <i>b</i> = <i>V</i>(<i>h</i>). If the value is
+      exact, the advantage has mean zero and the gradient estimator is as quiet as it can be. In
+      practice the value is learned, and the difference between the return and the value is a
+      <b>temporal-difference error</b>:</p>
+    <span class="eq"><i>δ</i><sub>t</sub> <span class="op">=</span> <i>r</i><sub>t+1</sub> +
+      <i>γ</i><i>V</i>(<i>h</i><sub>t+1</sub>) <span class="op">−</span> <i>V</i>(<i>h</i><sub>t</sub>).</span>
+    <p>The TD error is the difference between what the agent expected and what it got plus what it
+      now expects. It is a local, online signal: it can be computed after every step, without waiting
+      for the episode to end. That locality is why TD learning scales to long horizons and why the
+      same idea — compare what happened to what you expected — will reappear in the team setting as
+      <em>compare this team to other teams on the same problem</em>.</p>
+
+    <div class="mathbox">
+      <span class="label">Derivation 4 · the policy-gradient identity, in one line</span>
+      <p>For a policy <i>π</i><sub>θ</sub> and objective <i>J</i>(θ) =
+        𝔼<sub><i>π</i></sub>[<i>G</i>], the score-function identity gives</p>
+      <span class="eq">∇<sub>θ</sub><i>J</i> <span class="op">=</span>
+        𝔼[ ∑<sub><i>t</i></sub> ∇<sub>θ</sub> log <i>π</i><sub>θ</sub>(<i>a</i><sub>t</sub>|<i>h</i><sub>t</sub>)
+        <i>A</i><sub>t</sub> ].</span>
+      <p>The derivation is in Appendix A.1; it uses only the identity
+        ∇<i>π</i> = <i>π</i>∇log <i>π</i> and the fact that the environment does not depend on θ.
+        The baseline may be any function of the history, including a learned value, and the
+        expectation is unchanged. The variance is not.</p>
+      <p>For a team sharing one policy, the same identity holds with a sum over agents:
+        ∇<i>J</i> = 𝔼[∑<sub><i>i</i></sub>∑<sub><i>t</i></sub>
+        ∇log <i>π</i>(<i>a</i><sub><i>i</i>,<i>t</i></sub>|<i>h</i><sub><i>i</i>,<i>t</i></sub>)
+        <i>A</i> ], where <i>A</i> may be the team's advantage. Nothing in the mathematics forces a
+        per-agent credit assignment. The mathematics only asks for a number that is independent of
+        the action being reinforced.</p>
+    </div>
+
+    <h2><span class="sn">4.2</span>One reward, many hands</h2>
+
+    <p>Now add the second agent. The team receives one reward <i>R</i>. Every agent's tokens are
+      multiplied by the same <i>A</i>. If the team succeeds, every action taken by every agent is
+      reinforced, including the actions of an agent that did nothing. If the team fails, every action
+      is suppressed, including the actions of the one agent that was right. This is not a bug in the
+      implementation; it is the definition of a shared reward. The credit problem has become a
+      political problem: the team's success is a public good, and the gradient is a public
+      accounting.</p>
+
+    <p>There are three classical ways out, and it is worth naming them before the paper's way.
+      <b>Difference rewards</b> ask what the team would have earned without agent <i>i</i>, and assign
+      the difference. <b>Counterfactual baselines</b> do the same with a learned model of the other
+      agents' actions. <b>Value factorisation</b> decomposes the team value into per-agent terms with
+      a mixing network. All three require something extra: a simulator that can remove an agent, a
+      model of the others, or an architectural assumption about how values combine. All three can
+      work. None is free.</p>
+
+    <p>The paper takes a fourth route, and it is almost embarrassingly simple: <b>do not assign
+      credit within the team at all</b>. Sample <i>G</i> independent teams on the same problem.
+      Normalise their team rewards by the group's mean and standard deviation. Give every token of
+      team <i>g</i> the same advantage</p>
+    <span class="eq"><i>A</i><sub>g</sub> <span class="op">=</span>
+      <span class="frac"><span class="num"><i>R</i><sub>g</sub> <span class="op">−</span> mean(<i>R</i><sub>1…G</sub>)</span>
+      <span class="den">std(<i>R</i><sub>1…G</sub>)</span></span>.</span>
+    <p>This is GRPO's group-relative advantage, with the <em>team</em> rather than the single response
+      as the unit. The comparison is between teams that faced the same problem. Behaviour that
+      separates successful teams from failed ones is reinforced; behaviour common to both cancels
+      out. No agent is singled out. No simulator is asked to remove anyone. The baseline is other
+      teams, and other teams are free.</p>
+
+    <p>Why is that legitimate? Because the other teams' rewards do not depend on this team's actions.
+      Conditional on the problem, the group mean is a valid baseline for this team's gradient: it is
+      independent of the tokens being scored. It is a noisy baseline — eight teams is not many — but
+      it is unbiased, and it captures the thing that matters: the difference between a team that
+      coordinated and a team that did not. The cost is resolution. If every team in the group
+      succeeds or every team fails, all advantages are zero and the update learns nothing. The paper
+      says exactly this: groups in which all teams receive the same reward have zero advantage but
+      still count toward the budget.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>“The comparison between independent teams on the same problem replaces per-agent credit
+        assignment: behavior that separates successful teams from failed ones is reinforced, and
+        behavior common to both cancels out” (§3.3). The reward is the team's best outcome, not a sum
+        over agents: a sum would make a larger team worth more merely by being larger, and an average
+        would reward each agent for being right on its own, encouraging separate solutions rather
+        than a shared one.</p>
+    </div>
+
+    <h2><span class="sn">4.3</span>The political economy of a shared reward</h2>
+
+    <p>A shared reward does not make agents altruistic. It makes their gradients identical. That is a
+      different thing, and the difference shows up when an agent can improve its own chance without
+      improving the team's. In the paper's information-aggregation task, every agent must submit the
+      full sorted list, and the team succeeds if any agent is correct. An agent that stays silent can
+      still receive everyone else's numbers — and, under an individual reward, can be correct while
+      contributing nothing. The paper measures this precisely: under individual reward, an agent that
+      never sends is correct 5.6% of the time, against 1.8% for agents that send, while its team
+      succeeds 6.1 percentage points less often. Silence pays the silent agent. It costs the team.</p>
+
+    <p>Under the team reward, that arbitrage disappears from the objective — only the team's loss
+      counts — but it does not disappear from the policy's incentives unless the learning signal
+      reaches the silence. This is where the group comparison earns its keep. A team with a silent
+      agent tends to fail; a team with a broadcast tends to succeed. The difference between the teams
+      is exactly the behaviour that the shared advantage reinforces. The credit is coarse, but it
+      points in the right direction, and it does not require anyone to decide in advance which agent
+      was the hero.</p>
+
+    <p>There is a deeper lesson here, and it will survive the rest of the book. <b>Credit assignment
+      is a choice of comparison class.</b> Compare an action to the agent's usual behaviour, and you
+      get a per-agent advantage. Compare a team to other teams on the same problem, and you get a
+      coordination advantage. Compare a token to the model's prior, and you get a KL penalty. Each
+      comparison answers a different question, and none is the "true" credit. The question is always:
+      <em>what difference do I want the learner to see?</em></p>
+
+    <h2><span class="sn">4.4</span>Exercises</h2>
+    <ol class="exlist">
+      <li>An episode has rewards 0, 0, 0, 1 and <i>γ</i> = 0.9. Compute the return at each step.
+        Which step receives the most credit?<span class="ans">D · 0.729, 0.81, 0.9, 1; the last,
+        because the discount is largest there.</span></li>
+      <li class="c">Implement REINFORCE on a two-armed bandit with and without a mean-return
+        baseline. Run 500 episodes for 50 seeds and compare the variance of the gradient
+        estimate.<span class="ans">C · the baseline should reduce variance without changing the
+        mean; if it changes the mean, check that the baseline does not depend on the action.</span></li>
+      <li class="j">A team of four succeeds. One agent sent no messages, read everything, and
+        submitted the correct list. Should its tokens be reinforced? Answer under the team reward,
+        under an individual reward, and under a difference reward. Which answer is “correct”?<span
+        class="ans">J · no answer; the three schemes encode three different theories of what the team
+        is for.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="credit" id="lab4">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 4</span>
+      <h3>The Credit Blender</h3>
+      <p class="lab-sub">One reward, several hands. Blend it across time, then across agents, and
+        watch a free rider appear in the accounting.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">return · advantage · credit rules</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> In the single-agent view, the discount decides how far back the blame
+        reaches; the baseline shifts every bar by the same amount and changes nothing about their
+        order. In the team view, uniform credit gives the silent fifth agent a full share. A
+        counterfactual rule gives it nothing, but requires you to know what the team would have done
+        without it. The paper's group-relative rule does neither: it compares whole teams, so the
+        silent agent is blamed only insofar as its team is worse than the others.
+        <span class="protocol">Protocol: switch to the team view. Record the free-rider's share under
+        uniform, token-proportional, and counterfactual credit. Then raise specialisation and repeat.
+        Which rule is most sensitive to the change, and which is most expensive to compute?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 4</p>
+      <p>A team of three solves a puzzle. Agent A contributed the key step (worth 0.6 of the
+        success), B checked it (0.3), C was silent (0.0). The team reward is 1.</p>
+      <p>Allocate the reward by (a) equal shares, (b) counterfactual contribution, (c) tokens spent
+        (A 40, B 30, C 30). Compute the variance of each allocation and the share received by C.
+        Which allocation would you defend to C?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

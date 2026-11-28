@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Domain association measured inside the expert · DeepSeek Cartography</title>
+<meta name="description" content="A unit can appear to carry a topic simply because its expert does. The test conditions on routing and is reported beside a routing-only baseline.">
+<link rel="stylesheet" href="assets/styles.css?v=9">
+</head><body>
+<div id="banner" class="banner"></div>
+<header class="masthead">
+  <a class="brand" href="index.html">DeepSeek <span>Cartography</span></a>
+  <nav><a href="index.html" class="">Overview</a>
+<a href="census.html" class="">Census</a>
+<a href="topics.html" class="on">Topics</a>
+<a href="communities.html" class="">Communities</a>
+<a href="compare.html" class="">Compare</a>
+<a href="layers.html" class="">Layers</a>
+<a href="causal.html" class="">Intervention</a>
+<a href="mining.html" class="">Mining</a>
+<a href="polysemy.html" class="">Polysemy</a>
+<a href="method.html" class="">Method</a>
+<a href="runs.html" class="">Runs</a></nav>
+</header>
+<div class="hero">
+  <div class="kicker">02 · association</div>
+  <h1>Domain association measured <em>inside</em> the expert</h1>
+  <p class="dek">A unit can appear to carry a topic simply because its expert does. The test conditions on routing and is reported beside a routing-only baseline.</p>
+</div>
+<main>
+
+<section>
+  <div class="secno">01 · association</div>
+  <h2>The test is conditioned on the expert</h2>
+  <p>For each (layer, expert, unit, domain) the comparison is
+  <code>log1p(share/τ)</code> inside the domain against outside it, on prompts where
+  <i>that expert was routed</i>, with Benjamini–Hochberg correction inside the
+  (layer, expert) family. A unit that merely inherits its expert's preference does
+  not survive this test.</p>
+  <div id="topic-cards" class="cards"></div>
+  <div id="assoc"></div>
+</section>
+<section>
+  <div class="secno">02 · baseline</div>
+  <h2>Does the unit map carry information the router does not?</h2>
+  <p>Leave-one-carrier-out. The routing-only read-out is the honest competitor: if a
+  one-hot encoding of the routed experts matches the unit map, the map adds nothing
+  to the gate.</p>
+  <div class="figcard"><div id="probe"></div></div>
+</section>
+<section class="bleed">
+  <div class="secno">03 · experts</div>
+  <h2>Expert domain profiles and effective domain count</h2>
+  <p>An expert's profile is measured from its output norm, not from its units. The
+  effective domain count is <code>exp(entropy)</code> over that profile.</p>
+  <div id="experts"></div>
+</section>
+<section class="bleed">
+  <div class="secno">04 · exhibits</div>
+  <h2>Units with the strongest replicated association</h2>
+  <p>Each entry shows the unit, the prompts that recruit it, and the same unit's share
+  on prompts from other domains.</p>
+  <div id="showcase"></div>
+</section>
+
+</main>
+<footer>
+  <p>DeepSeek Cartography · all values are queries over <span class="mono">site/data/bundle.json</span>,
+  assembled from the measurement artifacts in <span class="mono">results/</span>. No number is typed in.</p>
+</footer>
+<script src="assets/app.js?v=17"></script>
+</body></html>

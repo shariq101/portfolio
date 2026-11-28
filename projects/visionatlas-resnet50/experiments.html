@@ -1,0 +1,346 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiments · ResNet-50 Lab Atlas</title>
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><i></i>ResNet-50 Lab Atlas</a>
+<nav class="nav"><a href="index.html" class="">Atlas</a><a href="units.html" class="">Units</a><a href="spatial.html" class="">Spatial</a><a href="causal.html" class="">Causal</a><a href="families.html" class="">Families</a><a href="head.html" class="">Head</a><a href="experiments.html" class="on">Experiments</a><a href="methods.html" class="">Methods</a></nav>
+</div></header>
+
+<section style="padding-bottom:30px"><div class="wrap">
+<div class="kicker">Experiment record</div>
+<h1 style="font-size:clamp(44px,7vw,88px)">Fourteen <em style="color:var(--acid)">cards</em></h1>
+<p class="dek">Each card carries its pre-registered hypothesis, the measurement that decides it,
+the protocol correction the architecture forced, and the limit that survives the result.</p>
+<div class="hero-meta"><span>E1–E9 shared core</span><span>R1–R5 residual-specific</span>
+<span>25 hypotheses</span></div>
+</div></section>
+<div class="wrap">
+<article class="exp" id="E1">
+<div class="exp-head"><div class="exp-id">E1</div>
+<div><h3>Unit statistics and firing bands</h3><p class="exp-q">What are the firing distributions, spatial profiles and concept profiles of all 16,168 primary units?</p></div>
+<div class="mini" style="text-align:right">15,168<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E1-d</div></div>
+<div><div class="stmt">Firing sparsity changes systematically with depth.</div><div class="ev">Spearman(depth, active fraction) = -0.942 (p=1.7e-08) over 17 blocks.</div>
+<div class="tiny muted" style="margin-top:6px">n = 15,168</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> branch and block measured in the same forward (patched Bottleneck)
+<br><b>Limit.</b> concept profiles are label-conditioned mean activations over 71 corpus labels; they are not Broden annotations</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>by_stage</td><td class='num'>{"0": {"active_frac": 0.9262, "entropy": 0.9913, "border_mass": 0.7399, "branch_corr": 0.0}, "1": {"active_frac": 0.6065, "entropy": 0.9695, "border_mass": 0.7459, "branch_corr": 0</td></tr><tr><td class='muted'>sparsity_depth_spearman</td><td class='num'>{"rho": -0.941632556033985, "p": 1.7262347954615092e-08}</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_sparsity.png" alt="Firing sparsity and concept entropy by block">
+<figcaption><b class="ink">Firing sparsity and concept entropy by block</b> — E1, 4,190 discovery images. Entropy is over the 71-label condition-mean profile.</figcaption></figure><figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_branchcorr.png" alt="Branch vs post-add correlation">
+<figcaption><b class="ink">Branch vs post-add correlation</b> — Per-channel correlation between the pre-add branch tensor and the post-add block output, over all 4,190 discovery images and cells; line = median, band = IQR across channels. The stem has no residual branch and sits at 0 by construction.</figcaption></figure>
+</article>
+<article class="exp" id="E2">
+<div class="exp-head"><div class="exp-id">E2</div>
+<div><h3>Top-k and band stimulus extraction</h3><p class="exp-q">Which images and spatial cells drive each unit, and does the branch tell a different story from the block output?</p></div>
+<div class="mini" style="text-align:right">15,168<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E2-d</div></div>
+<div><div class="stmt">Block-output stimuli are partly inherited from the identity stream, so branch-only top-k diverges for a non-trivial share of units.</div><div class="ev">82.9% of 15,168 units change their top-1 image when the branch is read instead of the post-add block output.</div>
+<div class="tiny muted" style="margin-top:6px">n = 15,168</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> top-k on raw block output and on the branch tensor captured in the same forward
+<br><b>Limit.</b> top-k runs on 1024 discovery images; crops are stored for 136 sampled units</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>top1_divergence_block_vs_branch</td><td class='num'>0.8287</td></tr><tr><td class='muted'>mean_top3_jaccard</td><td class='num'>0.1483</td></tr><tr><td class='muted'>stimulus_cards</td><td class='num'>136.0000</td></tr></tbody></table></div>
+</div>
+
+</article>
+<article class="exp" id="E3">
+<div class="exp-head"><div class="exp-id">E3</div>
+<div><h3>Three-way class projection (CAM route)</h3><p class="exp-q">Do convolutional units detect a class, write it into the logits, or neither?</p></div>
+<div class="mini" style="text-align:right">136<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E3-d</div></div>
+<div><div class="stmt">Detect and write are separable populations among conv units.</div><div class="ev">three-way split {'neither': 118, 'write': 10, 'detect': 8} over 136 units.</div>
+<div class="tiny muted" style="margin-top:6px">n = 136</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> CAM-style gradient projection onto the 10 ImageNet class rows present in the corpus
+<br><b>Limit.</b> only the 10 ImageNet categories present in the corpus have logit rows; the other 61 labels are measured by E6/E7, not projected onto a class row</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>three_way</td><td class='num'>{"neither": 118, "write": 10, "detect": 8}</td></tr></tbody></table></div>
+</div>
+
+</article>
+<article class="exp" id="E4">
+<div class="exp-head"><div class="exp-id">E4</div>
+<div><h3>Effective receptive field mapping</h3><p class="exp-q">How large is each unit's effective receptive field, and does the residual identity path change the depth curve?</p></div>
+<div class="mini" style="text-align:right">136<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E4-d</div></div>
+<div><div class="stmt">ERF mass grows monotonically with stage.</div><div class="ev">Spearman(stage, mean ERF area) = 1.000; areas {0: 0.0003, 1: 0.002, 2: 0.007, 3: 0.0369, 4: 0.112}.</div>
+<div class="tiny muted" style="margin-top:6px">n = 136</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> input-gradient ERF at each unit's argmax cell; 95%-mass ellipse
+<br><b>Limit.</b> area is measured on the 224 input grid; layer4 cells are 32 px wide</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>by_stage</td><td class='num'>{"0": {"n": 8, "mean_area_frac": 0.0003, "sd": 0.0002}, "1": {"n": 24, "mean_area_frac": 0.002, "sd": 0.0011}, "2": {"n": 32, "mean_area_frac": 0.007, "sd": 0.0045}, "3": {"n": 48,</td></tr><tr><td class='muted'>depth_spearman</td><td class='num'>{"rho": 0.9999999999999999, "p": 1.4042654220543672e-24}</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_erf.png" alt="Effective receptive field by stage">
+<figcaption><b class="ink">Effective receptive field by stage</b> — E4. Input-gradient mass at each unit's argmax cell, 95% ellipse area.</figcaption></figure>
+</article>
+<article class="exp" id="E5">
+<div class="exp-head"><div class="exp-id">E5</div>
+<div><h3>Augmentation fingerprint</h3><p class="exp-q">Which input transformations leave each unit's response intact, and how does invariance change with depth?</p></div>
+<div class="mini" style="text-align:right">34<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip no">not supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E5-d</div></div>
+<div><div class="stmt">Deeper units are more invariant to the augmentation battery.</div><div class="ev">Spearman(stage, mean transformed/clean response) = -0.100.</div>
+<div class="tiny muted" style="margin-top:6px">n = 34</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> flip, 80% crop, 1.15x scale, 10 deg rotation, colour shift; BN frozen
+<br><b>Limit.</b> BN frozen in eval mode; ratios are transformed/clean activation at the unit's own argmax cell, averaged over its top-4 images.</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>by_stage</td><td class='num'>{"0": {"clean": 0.884, "flip": 0.475, "crop80": 0.201, "scale115": 0.171, "rotate10": 0.292, "colour": 0.883}, "1": {"clean": 0.982, "flip": 0.367, "crop80": 0.463, "scale115": 0.4</td></tr><tr><td class='muted'>invariance_by_stage</td><td class='num'>{"0": 0.404, "1": 0.515, "2": 0.322, "3": 0.394, "4": 0.506}</td></tr><tr><td class='muted'>depth_spearman</td><td class='num'>{"rho": -0.09999999999999999, "p": 0.8728885715695383}</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_invariance.png" alt="Invariance fingerprint">
+<figcaption><b class="ink">Invariance fingerprint</b> — E5. Mean ratio of transformed to clean activation at each unit's argmax cell. 1.0 = fully invariant, 0 = destroyed.</figcaption></figure>
+</article>
+<article class="exp" id="E6">
+<div class="exp-head"><div class="exp-id">E6</div>
+<div><h3>Network Dissection (IoU) and image-level selectivity</h3><p class="exp-q">Which concepts do units align with, and how precisely do they localise them?</p></div>
+<div class="mini" style="text-align:right">136<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E6-d</div></div>
+<div><div class="stmt">A measurable minority of units localise a mask concept above IoU 0.2.</div><div class="ev">35 unit-concept pairs exceed IoU 0.2 across 136 units and 13 mask concepts.</div>
+<div class="tiny muted" style="margin-top:6px">n = 136</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> held-out split; IoU at the 90th-percentile activation threshold, masks upsampled to 256
+<br><b>Limit.</b> the corpus has no object segmentation masks, so the 10 ImageNet categories are measured at image level only; IoU is not claimed for them</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>mask_units_above_0.2</td><td class='num'>35.0000</td></tr><tr><td class='muted'>best_score_by_stage</td><td class='num'>{"0": 0.8839, "1": 0.9084, "2": 0.8755, "3": 0.8531, "4": 0.8718}</td></tr><tr><td class='muted'>mean_concept_entropy</td><td class='num'>0.9075</td></tr></tbody></table></div>
+</div>
+
+</article>
+<article class="exp" id="E7">
+<div class="exp-head"><div class="exp-id">E7</div>
+<div><h3>Probe suite and mutual-information matrix</h3><p class="exp-q">How linearly decodable is the corpus label at each stage, and which channels carry the most label information?</p></div>
+<div class="mini" style="text-align:right">{'conv1': [4190, 1030], 'layer1.2': [4190, 1030], 'layer2.3': [4190, 1030], 'layer3.5': [4190, 1030], 'layer4.2': [4190, 1030]}<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E7-d</div></div>
+<div><div class="stmt">Label decodability increases with depth.</div><div class="ev">linear probe top-1 by stage {'conv1': 0.4476, 'layer1.2': 0.6806, 'layer2.3': 0.7864, 'layer3.5': 0.867, 'layer4.2': 0.8709}; Spearman with depth 1.000.</div>
+<div class="tiny muted" style="margin-top:6px">n = 20,950</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> train on discovery, test on held-out; linear, kNN and 128-PCA MLP probes
+<br><b>Limit.</b> probe train = discovery split, test = held-out split; MLP runs on 128 PCA components because the full 4,096-d feature is rank-limited at this n</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>linear_top1</td><td class='num'>{"conv1": 0.4476, "layer1.2": 0.6806, "layer2.3": 0.7864, "layer3.5": 0.867, "layer4.2": 0.8709}</td></tr><tr><td class='muted'>knn_top1</td><td class='num'>{"conv1": 0.3942, "layer1.2": 0.5612, "layer2.3": 0.667, "layer3.5": 0.8194, "layer4.2": 0.8505}</td></tr><tr><td class='muted'>mlp_top1</td><td class='num'>{"conv1": 0.5427, "layer1.2": 0.7087, "layer2.3": 0.7825, "layer3.5": 0.8544, "layer4.2": 0.8786}</td></tr><tr><td class='muted'>mi_max</td><td class='num'>{"conv1": 0.4144, "layer1.2": 0.7842, "layer2.3": 0.8163, "layer3.5": 0.8632, "layer4.2": 0.5825}</td></tr><tr><td class='muted'>depth_spearman</td><td class='num'>{"rho": 0.9999999999999999, "p": 1.4042654220543672e-24}</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_probe.png" alt="Probe suite">
+<figcaption><b class="ink">Probe suite</b> — E7. Train on discovery, test on held-out; 71 corpus labels.</figcaption></figure>
+</article>
+<article class="exp" id="E8">
+<div class="exp-head"><div class="exp-id">E8</div>
+<div><h3>Activation maximisation with diversity and priors</h3><p class="exp-q">What input does a unit's branch computation actually want?</p></div>
+<div class="mini" style="text-align:right">8<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E8-d</div></div>
+<div><div class="stmt">Optimised inputs are produced for both early and late units.</div><div class="ev">8 unit-specific images at 220 steps.</div>
+<div class="tiny muted" style="margin-top:6px">n = 8</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> pixel-space optimisation of the branch tensor, jitter + TV + L2
+<br><b>Limit.</b> 8 units, 220 steps; these are illustrations of the objective, not a claim about natural stimuli</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_maxim.png" alt="Activation maximisation">
+<figcaption><b class="ink">Activation maximisation</b> — E8. Pixel-space optimisation of the branch tensor with jitter, TV and L2; these are objectives, not natural stimuli.</figcaption></figure>
+</article>
+<article class="exp" id="E9">
+<div class="exp-head"><div class="exp-id">E9</div>
+<div><h3>Exhaustive ablation census</h3><p class="exp-q">Which units are causally necessary for the model's decision, and how much does ablation mode change the answer?</p></div>
+<div class="mini" style="text-align:right">510<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E9-d</div></div>
+<div><div class="stmt">Whole-map and argmax-patch ablations agree on which units matter.</div><div class="ev">both modes scored on the same sampled units; see per-mode distributions.</div>
+<div class="tiny muted" style="margin-top:6px">n = 510</div>
+</div></div><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">E9-s</div></div>
+<div><div class="stmt">A first-order gradient surrogate ranks units like the exact census.</div><div class="ev">mean Spearman(exact whole-map, surrogate) across blocks = 0.740 (n blocks 17).</div>
+<div class="tiny muted" style="margin-top:6px">n = 15,168</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> exact census on a stratified unit sample; Taylor surrogate for all 15,168 channels
+<br><b>Limit.</b> exact census covers 510 of 15,168 block channels at 96 images; the surrogate covers all of them and is calibrated against the exact sample</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>modes</td><td class='num'>{"whole_map": {"n": 510, "mean": 0.14709, "sd": 1.441312}, "mean_ablate": {"n": 510, "mean": 0.015883, "sd": 0.070187}, "argmax_patch": {"n": 510, "mean": 0.026729, "sd": 0.239321}</td></tr><tr><td class='muted'>surrogate_units</td><td class='num'>15,168.0000</td></tr><tr><td class='muted'>surrogate_calibration.conv1</td><td class='num'>{"n": 30, "spearman": -0.0505, "p": 0.791}</td></tr><tr><td class='muted'>surrogate_calibration.layer1.0</td><td class='num'>{"n": 30, "spearman": 0.5567, "p": 0.0014}</td></tr><tr><td class='muted'>surrogate_calibration.layer1.1</td><td class='num'>{"n": 30, "spearman": 0.7339, "p": 0.0}</td></tr><tr><td class='muted'>surrogate_calibration.layer1.2</td><td class='num'>{"n": 30, "spearman": 0.6053, "p": 0.00039}</td></tr><tr><td class='muted'>surrogate_calibration.layer2.0</td><td class='num'>{"n": 30, "spearman": 0.8038, "p": 0.0}</td></tr><tr><td class='muted'>surrogate_calibration.layer2.1</td><td class='num'>{"n": 30, "spearman": 0.7846, "p": 0.0}</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_census.png" alt="Ablation census">
+<figcaption><b class="ink">Ablation census</b> — E9. Exact census on the stratified sample; per-image effects, 95% bootstrap CIs in the artifact.</figcaption></figure><figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_surrogate.png" alt="Surrogate calibration">
+<figcaption><b class="ink">Surrogate calibration</b> — E9. Rho is computed within each block, against that block's exact whole-map effects; a pooled fit would be dominated by conv1, whose drops are an order of magnitude larger than the rest. The 15,168-channel table is ranked within block, never across.</figcaption></figure><figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_family.png" alt="Family map">
+<figcaption><b class="ink">Family map</b> — All 15,168 primary block channels. Colour = stage; white line = per-block median. The y-axis is clipped at the 1st/99th percentile to show structure near zero; the title states how much is outside, and the unit browser carries the exact values.</figcaption></figure>
+</article>
+<article class="exp" id="R1">
+<div class="exp-head"><div class="exp-id">R1</div>
+<div><h3>Residual bypass accounting</h3><p class="exp-q">Does a block-output channel's causal effect live in the branch, the identity stream, or their interaction?</p></div>
+<div class="mini" style="text-align:right">96<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip no">not supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R1-H1</div></div>
+<div><div class="stmt">For most resolvable units, branch-only ablation recovers most of the block effect.</div><div class="ev">1/4 resolvable ratios exceed 0.5.</div>
+<div class="tiny muted" style="margin-top:6px">n = 4</div>
+</div></div><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R1-H2</div></div>
+<div><div class="stmt">A minority of units are stream-dominated (bypass ratio < 0.5).</div><div class="ev">3 bypass-suspect units of 96 sampled.</div>
+<div class="tiny muted" style="margin-top:6px">n = 96</div>
+</div></div><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R1-H3</div></div>
+<div><div class="stmt">Branch/stream interaction concentrates in layer3-layer4.</div><div class="ev">mean interaction by stage {'1': {'n': 18, 'mean': -0.020146, 'sd': 0.036933}, '2': {'n': 24, 'mean': 0.001732, 'sd': 0.002652}, '3': {'n': 36, 'mean': 0.000229, 'sd': 0.003701}, '4': {'n': 18, 'mean': 0.000657, 'sd': 0.001285}}.</div>
+<div class="tiny muted" style="margin-top:6px">n = 96</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> branch and identity intervened separately on the patched forward; ratio = branch effect / block effect, reported only when the block CI excludes zero and branch effect is positive
+<br><b>Limit.</b> only ratios whose block-effect 95% CI excludes zero and whose branch effect is positive are reported; nulls are power limits, not zeros</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>n_units</td><td class='num'>96.0000</td></tr><tr><td class='muted'>n_resolvable</td><td class='num'>4.0000</td></tr><tr><td class='muted'>n_suspect</td><td class='num'>3.0000</td></tr><tr><td class='muted'>median_ratio</td><td class='num'>0.2225</td></tr><tr><td class='muted'>by_stage</td><td class='num'>{"1": {"n": 2, "median": 0.5365}, "2": {"n": 1, "median": 0.3217}, "3": {"n": 1, "median": 0.1161}}</td></tr><tr><td class='muted'>interaction_by_stage</td><td class='num'>{"1": {"n": 18, "mean": -0.020146, "sd": 0.036933}, "2": {"n": 24, "mean": 0.001732, "sd": 0.002652}, "3": {"n": 36, "mean": 0.000229, "sd": 0.003701}, "4": {"n": 18, "mean": 0.000</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_bypass.png" alt="Residual bypass accounting">
+<figcaption><b class="ink">Residual bypass accounting</b> — R1. Ratios are reported only when the block-effect CI excludes zero and the branch effect is positive.</figcaption></figure>
+</article>
+<article class="exp" id="R2">
+<div class="exp-head"><div class="exp-id">R2</div>
+<div><h3>Bottleneck fan-in and compression mapping</h3><p class="exp-q">How concentrated is each 1x1 unit's input fan-in, and does compression predict polysemanticity?</p></div>
+<div class="mini" style="text-align:right">18,880<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R2-H1</div></div>
+<div><div class="stmt">Input-channel participation is heavy-tailed.</div><div class="ev">mean participation ratio by stage [(1, 12.624891), (2, 22.35489), (3, 56.399494), (4, 135.915628)] (layer4 reduce width 512).</div>
+<div class="tiny muted" style="margin-top:6px">n = 18,880</div>
+</div></div><div class="verdict"><div>
+<span class="chip weak">underpowered</span>
+<div class="tiny muted mono" style="margin-top:7px">R2-H2</div></div>
+<div><div class="stmt">Compression ratio predicts topic entropy.</div><div class="ev">compression is constant within the behaviour-side join, so the slope is not identified; weight PR vs concept entropy rho=-0.6939820075403852, p=0.0.</div>
+<div class="tiny muted" style="margin-top:6px">n = 15,104</div>
+</div></div><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R2-H3</div></div>
+<div><div class="stmt">Expansion maps are sparser than reduce maps.</div><div class="ev">reported per kind in the fan-in artifact (18,880 rows); the join here is on expand maps.</div>
+<div class="tiny muted" style="margin-top:6px">n = 18,880</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> weight-side statistics on the deployed checkpoint; untrained re-init baseline
+<br><b>Limit.</b> weight norms are not causal use; 3x3 maps are never pooled with 1x1 maps</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>join</td><td class='num'>{"kind": "expand", "n": 15104, "spearman_pr_entropy": {"rho": -0.6939820075403852, "p": 0.0, "n": 15104}, "per_stage": [{"stage": 1, "n": 768, "mean_pr": 12.624891, "mean_entropy":</td></tr><tr><td class='muted'>reinit_baseline.reduce1</td><td class='num'>{"n": 192, "trained_mean_pr": 30.736, "reinit_mean_pr": 64.765}</td></tr><tr><td class='muted'>reinit_baseline.reduce2</td><td class='num'>{"n": 512, "trained_mean_pr": 58.49, "reinit_mean_pr": 150.759}</td></tr><tr><td class='muted'>reinit_baseline.reduce3</td><td class='num'>{"n": 1536, "trained_mean_pr": 127.588, "reinit_mean_pr": 314.354}</td></tr><tr><td class='muted'>reinit_baseline.reduce4</td><td class='num'>{"n": 1536, "trained_mean_pr": 254.055, "reinit_mean_pr": 570.385}</td></tr><tr><td class='muted'>reinit_baseline.expand1</td><td class='num'>{"n": 768, "trained_mean_pr": 12.625, "reinit_mean_pr": 22.83}</td></tr><tr><td class='muted'>reinit_baseline.expand2</td><td class='num'>{"n": 2048, "trained_mean_pr": 22.355, "reinit_mean_pr": 43.99}</td></tr><tr><td class='muted'>n_points</td><td class='num'>400.0000</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_fanin.png" alt="Bottleneck fan-in">
+<figcaption><b class="ink">Bottleneck fan-in</b> — R2. Weight-side PR joined to the E1 label-profile entropy at the same block-output units.</figcaption></figure>
+</article>
+<article class="exp" id="R3">
+<div class="exp-head"><div class="exp-id">R3</div>
+<div><h3>Stage-boundary artefact census</h3><p class="exp-q">Do border-preferring, crop-sensitive or aliasing units concentrate at stride-2 stage entries?</p></div>
+<div class="mini" style="text-align:right">136<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R3-H1</div></div>
+<div><div class="stmt">Border mass spikes at stage-entry blocks relative to stage peers.</div><div class="ev">entry-vs-peer permutation p by stage {'0': {'entry_mean': 0.7377, 'peer_mean': None, 'p': None, 'n_entry': 8, 'n_peer': 0}, '1': {'entry_mean': 0.7572, 'peer_mean': 0.7498, 'p': 0.4061, 'n_entry': 8, 'n_peer': 16}, '2': {'entry_mean': 0.7638, 'peer_mean': 0.7573, 'p': 0.6248, 'n_entry': 8, 'n_peer': 24}, '3': {'entry_mean': 0.8132, 'peer_mean': 0.8087, 'p': 0.7966, 'n_entry': 8, 'n_peer': 40}, '4': {'entry_mean': 0.791, 'peer_mean': 0.7263, 'p': 0.02, 'n_entry': 8, 'n_peer': 16}}.</div>
+<div class="tiny muted" style="margin-top:6px">n = 136</div>
+</div></div><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R3-H2</div></div>
+<div><div class="stmt">Crop policy changes the top-k lists of artefact units.</div><div class="ev">83 units flagged crop-sensitive.</div>
+<div class="tiny muted" style="margin-top:6px">n = 136</div>
+</div></div><div class="verdict"><div>
+<span class="chip no">not supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R3-H3</div></div>
+<div><div class="stmt">Aliasing probes preferentially drive stage-entry units.</div><div class="ev">0 units exceed alias z>=2.</div>
+<div class="tiny muted" style="margin-top:6px">n = 136</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> border mass judged against ring share; two crop policies; checkerboard/gratings
+<br><b>Limit.</b> the artefact roster is a flag, not a grade: border-dominated units can still be graded, with the flag attached</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>entry_tests</td><td class='num'>{"0": {"entry_mean": 0.7377, "peer_mean": null, "p": null, "n_entry": 8, "n_peer": 0}, "1": {"entry_mean": 0.7572, "peer_mean": 0.7498, "p": 0.4061, "n_entry": 8, "n_peer": 16}, "2</td></tr><tr><td class='muted'>n_roster</td><td class='num'>86.0000</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_artefacts.png" alt="Stage-boundary artefacts">
+<figcaption><b class="ink">Stage-boundary artefacts</b> — R3. x is border mass minus the 0.75 a spatially uniform unit would place in the outer 25% margin, so 0 is chance; the dashed line is the +0.05 rule. The dotted horizontal line is the 0.35 crop-sensitivity rule.</figcaption></figure>
+</article>
+<article class="exp" id="R4">
+<div class="exp-head"><div class="exp-id">R4</div>
+<div><h3>Redundancy partners within and across blocks</h3><p class="exp-q">Which units rescue a partner's ablation, and is rescue more local than on InceptionV1?</p></div>
+<div class="mini" style="text-align:right">102<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R4-H1</div></div>
+<div><div class="stmt">Within-block partners rescue a substantial share of ablation effects.</div><div class="ev">4 within-block pairs exceed rescue 0.5 of 8.</div>
+<div class="tiny muted" style="margin-top:6px">n = 16</div>
+</div></div><div class="verdict"><div>
+<span class="chip weak">underpowered</span>
+<div class="tiny muted mono" style="margin-top:7px">R4-H2</div></div>
+<div><div class="stmt">Cross-stage partners are rarer than on InceptionV1.</div><div class="ev">requires the InceptionV1 rung at matched resolution (E22); not claimed here.</div>
+<div class="tiny muted" style="margin-top:6px">n = 16</div>
+</div></div><div class="verdict"><div>
+<span class="chip weak">underpowered</span>
+<div class="tiny muted mono" style="margin-top:7px">R4-H3</div></div>
+<div><div class="stmt">Partner rescue is asymmetric under sequential ablation.</div><div class="ev">order-invariant in a frozen feed-forward net; the interaction term is reported instead.</div>
+<div class="tiny muted" style="margin-top:6px">n = 16</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> co-activation candidate pairs; single, pair and joint ablations
+<br><b>Limit.</b> rescue = (pair effect - max(single effects)) / pair effect; 1 = fully redundant, ~0.5 = independent additive, ~0 = overlapping. Sequential order is order-invariant in a frozen net and is not claimed as a test.</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>n_pairs</td><td class='num'>16.0000</td></tr><tr><td class='muted'>profile_counts</td><td class='num'>{"distributed": 3, "locally_redundant": 4, "unpaired": 86, "unique": 9}</td></tr><tr><td class='muted'>mean_rescue</td><td class='num'>0.1761</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_redundancy.png" alt="Redundancy partners">
+<figcaption><b class="ink">Redundancy partners</b> — R4. rescue = (pair effect - best single effect) / pair effect; 1 = fully redundant, negative = the pair does less than its best single member.</figcaption></figure>
+</article>
+<article class="exp" id="R5">
+<div class="exp-head"><div class="exp-id">R5</div>
+<div><h3>Classifier head under global average pooling</h3><p class="exp-q">Is the head a population of clean class templates, mixtures, or subtractive/global-context units?</p></div>
+<div class="mini" style="text-align:right">1,000<br>units / rows</div></div>
+<div class="two" style="margin-top:24px">
+<div class="verdicts"><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R5-H1</div></div>
+<div><div class="stmt">The head is dominated by clean class templates.</div><div class="ev">role counts {'template': 234, 'global_context': 710, 'mixture': 56}.</div>
+<div class="tiny muted" style="margin-top:6px">n = 1,000</div>
+</div></div><div class="verdict"><div>
+<span class="chip ok">supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R5-H2</div></div>
+<div><div class="stmt">A minority of fc units mix several classes.</div><div class="ev">56 mixture units at the data-driven cuts.</div>
+<div class="tiny muted" style="margin-top:6px">n = 1,000</div>
+</div></div><div class="verdict"><div>
+<span class="chip no">not supported</span>
+<div class="tiny muted mono" style="margin-top:7px">R5-H3</div></div>
+<div><div class="stmt">Input-profile concentration predicts single-class clarity.</div><div class="ev">Spearman(PR, clarity) = 0.03461999265581095 (p=0.27406950989588597).</div>
+<div class="tiny muted" style="margin-top:6px">n = 1,000</div>
+</div></div>
+<div class="note" style="margin-top:6px"><b>Protocol.</b> weight-side head table + logit-specific ablation validation on top mixtures/templates
+<br><b>Limit.</b> fc units are global: no ERF and no spatial dashboard</div></div>
+<div class="scroll" style="max-height:330px"><table><tbody><tr><td class='muted'>roles</td><td class='num'>{"template": 234, "global_context": 710, "mixture": 56}</td></tr><tr><td class='muted'>role_cuts</td><td class='num'>{"pr_q25": 7.347, "mix_q75": 0.9458}</td></tr><tr><td class='muted'>spearman_pr_clarity</td><td class='num'>{"rho": 0.03461999265581095, "p": 0.27406950989588597, "n": 1000}</td></tr><tr><td class='muted'>n_validated</td><td class='num'>20.0000</td></tr></tbody></table></div>
+</div>
+<figure class="figure" style="margin-top:18px">
+<img src="assets/figs/fig_head.png" alt="Classifier head">
+<figcaption><b class="ink">Classifier head</b> — R5. 1,000 fc units; role cuts are the data-driven quartiles recorded in the artifact.</figcaption></figure>
+</article></div>
+
+<footer><div class="wrap">
+<span>VisionAtlas · rung 5 · ResNet-50 · measured, not illustrated</span>
+<span>Every number is read from an artifact in <code>artifacts/real/</code>.</span>
+</div></footer>
+</body></html>

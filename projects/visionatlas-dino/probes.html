@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probes &amp; geometry · VisionAtlas DINOv2 ViT-L/14</title>
+<meta name="description" content="E4, E5 and E7 for DINOv2 ViT-L/14: linear and kNN probes, detect AUC, mutual-information matrix, corpus atlas, augmentation fingerprint, attention reach and feature decay.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="probes">
+<nav data-va-nav></nav>
+<main>
+<header class="hero wrap" style="padding-bottom:28px">
+  <div class="kicker"><span class="dot"></span>E4 · E5 · E7 · instruments, not a scoreboard</div>
+  <h1>What the features <em>can be asked</em>.</h1>
+  <p class="sub">Frozen features are not a classifier. This page reports five probe tasks, one-vs-rest detect AUC for every unit, a mutual-information matrix over the sampled units, the corpus atlas, ten transforms, and the two attention curves that have a token-space meaning.</p>
+  <div class="hero-meta"><span><b>probe</b> ridge + kNN, held-out split</span><span><b>detect</b> <span data-site-key="headline.census_images" data-digits="0"></span> photos</span><span><b>atlas</b> <span data-site-key="probes.atlas.method"></span></span></div>
+</header>
+
+<section class="wrap" style="padding-bottom:20px"><div class="kpi-row" id="pr-kpis"></div></section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="tabs" id="tabs">
+      <button class="on" data-tab="probe">Probe suite</button>
+      <button data-tab="detect">Detect</button>
+      <button data-tab="mi">MI matrix</button>
+      <button data-tab="atlas">Atlas</button>
+      <button data-tab="aug">Transforms</button>
+      <button data-tab="attn">Attention</button>
+    </div>
+
+    <div class="tabpane" id="pane-probe">
+      <div class="controls">
+        <select id="task"></select>
+        <span class="count" id="task-meta"></span>
+      </div>
+      <div class="two-col">
+        <div class="panel"><div class="ph"><h3>Accuracy by block</h3><span class="cap">held-out</span></div><div id="task-chart"></div></div>
+        <div class="panel"><div class="ph"><h3>Read-out comparison</h3><span class="cap">linear vs kNN</span></div><table class="mini-table" id="task-table"><thead><tr><th>block</th><th class="n">linear</th><th class="n">kNN</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="callout" style="margin-top:18px">The probe is a versioned instrument: 80/20 stratified split by label, ridge read-out, no test-time adaptation. A probe result is not a property of the model alone.</div>
+    </div>
+
+    <div class="tabpane" id="pane-detect" hidden>
+      <div class="two-col">
+        <div class="panel"><div class="ph"><h3>One-vs-rest detect AUC</h3><span class="cap">held-out photos</span></div><div id="detect-chart"></div></div>
+        <div class="panel"><div class="ph"><h3>Population above threshold</h3></div><div id="detect-share"></div><div class="cap" style="margin-top:10px" id="detect-meta"></div></div>
+      </div>
+      <div class="panel" style="margin-top:18px"><div class="ph"><h3>Per-block mean AUC</h3><span class="cap">heads vs neurons</span></div><div id="detect-heat"></div></div>
+    </div>
+
+    <div class="tabpane" id="pane-mi" hidden>
+      <div class="two-col">
+        <div class="panel"><div class="ph"><h3>Mutual information</h3><span class="cap">sampled units × photo classes</span></div><div id="mi-heat"></div><div class="cap" style="margin-top:8px">MI is computed from the unit's patch-token response and the photo label; it is descriptive, not causal.</div></div>
+        <div class="panel"><div class="ph"><h3>Unit profile</h3><span class="cap" id="mi-sel">select a cell</span></div><div id="mi-profile"></div></div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:18px"><table class="tbl"><thead><tr><th>unit</th><th>kind</th><th class="num">block</th><th class="num">MI</th></tr></thead><tbody id="mi-table"></tbody></table></div>
+    </div>
+
+    <div class="tabpane" id="pane-atlas" hidden>
+      <div class="controls"><select id="domain"><option value="">all domains</option></select><select id="split"><option value="">all splits</option><option value="discovery">discovery</option><option value="heldout">held out</option></select><span class="count" id="atlas-count"></span></div>
+      <div class="two-col">
+        <div class="panel"><div class="ph"><h3>Corpus atlas</h3><span class="cap" id="atlas-method"></span></div><div id="atlas"></div></div>
+        <div class="panel"><div class="ph"><h3>Image card</h3><span class="cap">click a point</span></div><div id="atlas-card"><div class="no-data">Select a point in the atlas.</div></div></div>
+      </div>
+    </div>
+
+    <div class="tabpane" id="pane-aug" hidden>
+      <div class="controls"><select id="metric"><option value="feature_cosine">CLS feature cosine</option><option value="map_corr">map correlation</option><option value="unit_corr">unit correlation</option></select><span class="count">10 transforms · mean over images</span></div>
+      <div class="two-col">
+        <div class="panel"><div class="ph"><h3>Transform fingerprint</h3><span class="cap">final block</span></div><div id="aug-bars"></div></div>
+        <div class="panel"><div class="ph"><h3>By block</h3><span class="cap">mean over transforms</span></div><div id="aug-curve"></div></div>
+      </div>
+      <div class="panel" style="margin-top:18px"><div class="ph"><h3>Transform × block</h3><span class="cap">cosine</span></div><div id="aug-heat"></div></div>
+    </div>
+
+    <div class="tabpane" id="pane-attn" hidden>
+      <div class="grid g3">
+        <div class="panel"><div class="ph"><h3>Reach</h3></div><div id="attn-reach"></div></div>
+        <div class="panel"><div class="ph"><h3>95% radius</h3></div><div id="attn-radius"></div></div>
+        <div class="panel"><div class="ph"><h3>Feature decay</h3></div><div id="attn-decay"></div></div>
+      </div>
+      <div class="panel" style="margin-top:18px"><div class="ph"><h3>Head reach</h3><span class="cap">block × head</span></div><div id="head-heat"></div></div>
+      <div class="callout" style="margin-top:16px">Reach is Chebyshev distance in the 16×16 patch grid. It is not a pixel-space receptive field, and it is not a claim about the original image.</div>
+    </div>
+  </div>
+</section>
+</main>
+<footer data-va-foot></footer>
+<script src="assets/common.js"></script>
+<script src="assets/probes.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<div class="ch-body">
+
+<p class="epigraph">Instead of pruning the real model, build a smaller interpretable model that reproduces it, then read the small model.</p>
+
+<p>Attribution graphs are the most ambitious version of circuit analysis: replace the model's MLPs with sparse transcoders, freeze the attention, and trace the resulting graph for a single prompt. This chapter covers how the replacement is built, what the numbers say about its fidelity, and why the failure rate is the most informative part of the result.</p>
+
+<div class="para" id="p20-1">
+  <div class="src">
+    <p class="pn">¶ 20.1 · The replacement idea</p>
+    <p class="quote">Circuit discovery with replacement models: build a smaller interpretable model that reproduces the target, then analyse the replacement.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A replacement model is a function <span class="term">R ≈ f</span> whose internals are interpretable by construction. If <span class="term">R</span> matches <span class="term">f</span> on the inputs you care about, then a mechanism found in <span class="term">R</span> is evidence about <span class="term">f</span> — conditional on the match being good enough, which is an empirical question.</p>
+      <p>This is the same logic as surrogate modelling in engineering, with the same caveat: the surrogate's simplicity is a modelling choice, not a property of the target.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The appeal is that the replacement has a vocabulary you chose: transcoder features, attention heads, and edges between them. You no longer have to infer the graph from ablations; you read it off.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p20-2">
+  <div class="src">
+    <p class="pn">¶ 20.2 · Cross-layer transcoders</p>
+    <p class="quote">Cross-layer transcoders enable better circuit analysis by replacing MLPs with sparse, interpretable approximations trained jointly across layers.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Each MLP is replaced by a wide sparse autoencoder trained to map its input to its output. The transcoders are trained jointly so that errors do not compound, and the whole stack is fine-tuned to match the original's next-token distribution.</p>
+      <p>The result is a network of the same depth whose nodes are features and whose edges are attribution weights computed by backpropagation through the replacement.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The reported fidelity: with activations fully replaced, top-1 predictions match on about 50% of Pile prompts for an 18-layer model, with attention frozen, normalisation statistics cached, and per-layer error-correction terms. Every one of those caveats increases fidelity and decreases interpretability.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p20-3">
+  <div class="src">
+    <p class="pn">¶ 20.3 · Reading an attribution graph</p>
+    <p class="quote">Attribution graphs trace how features interact and propagate across the computational graph to produce the model's decision for a particular query.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Nodes are features; edges carry an attribution score — the first-order effect of the source feature's activation on the target feature's activation. A path from an input feature to an output feature with large positive products is a candidate explanation for the token.</p>
+      <p>Because the graph is per-prompt, it answers the query-level question, not the capability-level one. Two prompts that look similar can produce different graphs, which is either a feature (precision) or a bug (instability), depending on what you asked.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Inspection of these graphs is where much of the recent qualitative interpretability happens: finding "planning" features, "say-the-opposite" features, and multi-step reasoning paths. The graphs are genuinely informative and genuinely selected for interestingness.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p20-4">
+  <div class="src">
+    <p class="pn">¶ 20.4 · The fidelity caveats</p>
+    <p class="quote">Conditions for exact local matching: attention patterns must be frozen, layer-normalisation statistics must be cached, and error-correction terms must be added.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Freezing attention means the replacement cannot re-route when a feature is ablated, which makes interventions look cleaner than they are. Caching statistics means the replacement does not respond to changes in activation scale. Error correction injects the residual the transcoders missed, which restores fidelity by adding an uninterpretable channel.</p>
+      <p>Each is a reasonable engineering choice. Together they mean the replacement is interpretable <em>and</em> partly opaque, and the opaque part is doing work.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Fidelity varies by layer: middle layers reconstruct better because their activations are rich but not yet collapsed onto the output distribution. The survey notes this explicitly, and it matches the general finding that middle layers are the most interpretable.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p20-5">
+  <div class="src">
+    <p class="pn">¶ 20.5 · What it is good for</p>
+    <p class="quote">Query-level circuit discovery focuses on how internal features interact to produce the model's decision for a particular input.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Attribution graphs are best at <b>hypothesis generation on hard cases</b>: a prompt where the model does something surprising, traced to a feature you would not have guessed. They are worst at <b>quantitative claims</b>, because the attribution scores are linearisations and the replacement is approximate.</p>
+      <p>Used well, they are a microscope; used badly, they are a Rorschach test with a colour scheme.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The safety applications — finding a feature that indicates deception, or a path that implements a jailbreak — are compelling case studies and not yet validated detectors. Chapter 35 discusses what would be needed.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box caveat">
+  <span class="blabel">The question to ask of any graph</span>
+  <p>Would the same graph appear if the model had solved the prompt a different way? If the answer is unknown, the graph is a description of one forward pass, not evidence about the mechanism. The control is a prompt pair that should share the mechanism and a pair that should not.</p>
+</div>
+
+<h2><span class="s">20.6</span> Exercises</h2>
+<ol>
+  <li><b>Fidelity ladder.</b> Measure top-1 agreement with and without frozen attention, cached statistics and error correction. Which caveat matters most?</li>
+  <li><b>Layer profile.</b> Plot fidelity by layer. Does it peak in the middle?</li>
+  <li><b>Prompt pair.</b> Trace two prompts that share a mechanism. How similar are the graphs?</li>
+  <li><b>Linearisation.</b> Compare an attribution edge weight to the measured ablation effect for the top 10 edges.</li>
+</ol>
+
+</div>

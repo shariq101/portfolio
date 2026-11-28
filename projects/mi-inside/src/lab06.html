@@ -1,0 +1,54 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Does removing a subgraph remove the behaviour, and how much of the effect is generic?</p>
+  <p class="small"><b>Hypothesis.</b> Ablating the two induction heads drops copy accuracy far more than ablating two random heads, but only when all parallel implementations are removed.</p>
+</div>
+
+<h3><span class="s">L6.1</span> Apparatus</h3>
+<p>A 2-layer attention-only transformer trained on a copy task (the code is in the research appendix). One CPU, 15 minutes. You will need per-head hooks on the output projection.</p>
+
+<h3><span class="s">L6.2</span> Data</h3>
+<p>Synthetic: random token sequences repeated once, vocab 32, length 48. Generate in-notebook. No download.</p>
+
+<h3><span class="s">L6.3</span> Protocol</h3>
+<ol>
+  <li>Train to 100% copy accuracy and locate the induction heads by attention score.</li>
+  <li>Ablate the top-2 heads; measure accuracy.</li>
+  <li>Ablate the top-4; measure accuracy.</li>
+  <li>Ablate two random heads; measure accuracy. Repeat with ten random draws to get a distribution.</li>
+  <li>Report the four numbers with the random baseline's mean and range.</li>
+</ol>
+
+<h3><span class="s">L6.4</span> Code</h3>
+<pre><code>def ablate(heads):
+    hooks = []
+    for li, blk in enumerate(model.blocks):
+        def fn(module, inp, out, li=li):
+            y = out.clone(); dh = y.shape[-1] // blk.h
+            for h in heads:
+                if h["layer"] == li:
+                    y[:, :, h["head"]*dh:(h["head"]+1)*dh] = 0
+            return y
+        hooks.append(blk.o.register_forward_hook(fn))
+    return hooks</code></pre>
+
+<h3><span class="s">L6.5</span> Result</h3>
+<p>Top-2 ablation: 0.999 accuracy. Top-4 ablation: 0.489. Random-2: 1.0 in every draw. The mechanism is redundant across four parallel heads, and a two-head ablation is absorbed by the survivors. The result is the cleanest demonstration in this book that necessity is a property of a set, not of a component.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Accuracy for top-2, top-4 and the random distribution, plus the induction scores of the ablated heads. Without the random control, the 0.999 would look like a null result rather than a redundancy result.</p>
+</div>
+
+<h3><span class="s">L6.6</span> Falsification</h3>
+<p>If top-2 ablation drops accuracy below 0.7, the heads are not redundant in your model, and the "hydra" story does not apply at this scale. That is a real difference between seeds and worth reporting.</p>
+
+<h3><span class="s">L6.7</span> Pitfalls</h3>
+<ul>
+  <li>Ablating by zeroing the pre-projection value rather than the post-projection output; the two have different effects.</li>
+  <li>Choosing the top heads by a score computed on the same batch used for evaluation.</li>
+  <li>Reporting one random draw instead of a distribution.</li>
+</ul>
+
+<h3><span class="s">L6.8</span> Extensions</h3>
+<p>Fine-tune after the four-head ablation and see whether the behaviour returns. If it does, measure whether it returns through the same heads or a new path — the hydra effect in its most literal form.</p>

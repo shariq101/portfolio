@@ -1,0 +1,42 @@
+<div class="ch-body">
+
+<p class="epigraph">The loss plateaus, the capability arrives, and the circuit was forming the whole time.</p>
+
+<p>Grokking is the phenomenon in which a model suddenly generalises long after it has fit the training set. Mechanistic work turned it from a curiosity into a case study in measurement: the circuit forms gradually, and the progress measure sees it before the loss does.</p>
+
+<h2><span class="s">51.1</span> The setup</h2>
+
+<p>Train a small transformer on modular addition: inputs <span class="mono">(a, b)</span>, output <span class="mono">(a + b) mod p</span>. The model fits the training set quickly and generalises to held-out pairs much later, sometimes thousands of steps later. The training loss is flat across the gap.</p>
+
+<h2><span class="s">51.2</span> The circuit</h2>
+
+<p>The generalising solution uses trigonometric identities: the model maps <span class="mono">a</span> and <span class="mono">b</span> to rotations by <span class="mono">2πa/p</span> and <span class="mono">2πb/p</span>, adds the rotations, and reads off the angle. The mechanism is Fourier multiplication, implemented in the embedding and the MLP.</p>
+
+<p>The memorising solution is different: a lookup table that fits the training pairs and does nothing else. The two solutions coexist during the plateau, and the generalising one wins when weight decay makes the memorising one expensive.</p>
+
+<h2><span class="s">51.3</span> Progress measures</h2>
+
+<p>A progress measure is a scalar computed from the weights that tracks how much of the generalising circuit is present. For modular addition it is the total power in the Fourier frequencies: the model's embeddings contain frequency components, and the measure sums their magnitudes.</p>
+
+<p>The measure rises smoothly through the plateau while the loss is flat, and it predicts the step at which generalisation arrives. That is the strongest form of the developmental claim: the capability is visible in the weights before it is visible in behaviour.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">a 50-step lead</span>
+  <p>In the small copy-model reproduction of Chapter 49, the induction score leads the loss transition by about 50 steps. The effect is weaker than in grokking because the plateau is shorter, but the direction is the same: mechanism before behaviour.</p>
+</div>
+
+<h2><span class="s">51.4</span> Why it matters for safety</h2>
+
+<p>If capabilities form before they appear, then behavioural evaluation at a checkpoint can miss a capability that is already present and will be deployed after the next fine-tune. Progress measures are the only instrument that reads the forming circuit rather than the emitted behaviour.</p>
+
+<p>The limitation is that progress measures are hand-built per task. The open problem is a general measure — a dictionary-based or circuit-based statistic that rises when any structured solution is forming.</p>
+
+<h2><span class="s">51.5</span> Exercises</h2>
+<ol>
+  <li><b>Grok.</b> Train modular addition. How long is the plateau?</li>
+  <li><b>Measure.</b> Compute the Fourier power. When does it cross half its final value?</li>
+  <li><b>Predict.</b> Using the measure at step t, predict generalisation at t + 500.</li>
+</ol>
+
+</div>

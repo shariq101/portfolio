@@ -1,0 +1,41 @@
+<p>The instruments a reader needs, grouped by what they are for, with a note on the smallest useful version of each. Nothing here is required to read the book; everything here is required to run it.</p>
+
+<h2><span class="s">I.1</span> Models</h2>
+
+<table>
+  <thead><tr><th>Model</th><th>Parameters</th><th>Why it is used</th></tr></thead>
+  <tbody>
+    <tr><td>GPT-2 small</td><td>124M</td><td>The default for circuit work; IOI was found here</td></tr>
+    <tr><td>Pythia suite</td><td>70M–12B</td><td>Public checkpoints at every step: the training-dynamics standard</td></tr>
+    <tr><td>Gemma 2</td><td>2B–27B</td><td>Public dictionaries (Gemma Scope) at every layer</td></tr>
+    <tr><td>Tiny transformer (2 layers)</td><td>&lt; 1M</td><td>Where every mechanism is first understood</td></tr>
+    <tr><td>Qwen / Llama families</td><td>0.5B–70B</td><td>Cross-family replication of features and circuits</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">I.2</span> Datasets</h2>
+
+<table>
+  <thead><tr><th>Dataset</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td>WikiText-103</td><td>Dictionary training; perplexity</td></tr>
+    <tr><td>The Pile (sample)</td><td>The distribution behind most published dictionaries</td></tr>
+    <tr><td>OpenWebText</td><td>Distribution shift checks</td></tr>
+    <tr><td>IOI / copy / modular-addition generators</td><td>Ground-truth mechanisms; generated, not downloaded</td></tr>
+    <tr><td>Counterfactual pairs (per task)</td><td>IIA; the limiting resource for causal abstraction</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="s">I.3</span> Libraries</h2>
+
+<p><b>TransformerLens</b> — hooks, caching and patching with a consistent naming scheme. The de facto standard for circuit work. <b>SAELens</b> — training and loading sparse autoencoders, including the public Gemma Scope dictionaries. <b>nnterp / baukit</b> — lighter hooking for models outside the TransformerLens zoo. <b>circuitsvis</b> — attention and attribution visualisation. <b>PySR</b> — symbolic regression, occasionally useful for reading a computation off activations.</p>
+
+<p>Use one hooking library per project. Mixing them is the most common source of silent indexing bugs, because they disagree about whether a hook sees the input or the output of a block.</p>
+
+<h2><span class="s">I.4</span> The smallest useful setup</h2>
+
+<p>A laptop with 16 GB of RAM runs the four measured experiments in this book. A single free GPU runs GPT-2 small forward passes, a width-4,096 dictionary on 50M tokens, and every lab in Parts IV–VII except the ones marked otherwise. The book was designed around that budget deliberately: an instrument that requires a cluster is an instrument most readers cannot check.</p>
+
+<h2><span class="s">I.5</span> What is missing</h2>
+
+<p>There is no standard library for causal abstraction. IIA is implemented ad hoc in every paper that uses it, which is one reason the scores are hard to compare. There is no standard counterfactual dataset format, no standard replication metric, and no standard way to report the cost of a claim in GPU-hours. Those absences are the infrastructure agenda of Chapter 47.</p>

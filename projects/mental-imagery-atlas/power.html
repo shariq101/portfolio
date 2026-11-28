@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power & budget — The Mental Imagery Atlas</title>
+<meta name="description" content="What 400 examples can resolve, and what the study costs on disk and GPU.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="power">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html" class="active"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">06 · Power &amp; budget</p>
+  <h1>What 400 examples<br>can resolve</h1>
+  <p class="lede">The published benchmark cannot see the effect it reports. That is not a criticism of the method; it is a constraint on how the next study must be built.</p>
+</header>
+
+<div class="prov-banner measured">
+  <span class="dot measured"></span>
+  <span><b>MEASURED.</b> Arithmetic over the paper's reported tables, plus the exact storage projections the pipeline enforces.</span>
+</div>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">06.1</span><h2>The test set is the bottleneck</h2></div>
+
+  <p>The paper evaluates VSP on 400 examples and reports a two-point gain over CoT+GRPO. At that sample size, with a base rate near 0.85, the smallest difference an unpaired test can resolve at 80% power is seven points. A two-point difference is inside the interval. The same arithmetic applies to a per-step causal effect measured with accuracy: the instrument would report noise with a confident face.</p>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURE 6.1</span><span class="tag muted">POWER TO DETECT A 2-POINT GAIN</span></div>
+    <div id="power-chart"></div>
+    <p class="caption" id="power-note"></p>
+  </div>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">TABLE 6.1</span><span class="tag muted">PUBLISHED DELTAS AGAINST RESOLVABLE DIFFERENCE</span></div>
+    <div class="table-wrap"><table id="audit-table"></table></div>
+    <p class="caption">Δ is the reported difference. MDE is the minimum detectable difference at that sample size and base rate, 80% power, α = 0.05. “Resolvable” is not a claim that the effect is absent — only that this test set cannot distinguish it from zero on its own. The paired column assumes 25% discordance, which is generous.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">06.2</span><h2>Where the bytes and hours go</h2></div>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURE 6.2</span><span class="tag muted">SPACE BUDGET</span></div>
+    <div class="budget-grid">
+      <div class="budget-controls">
+        <label>Examples <output id="b-n-out">2000</output>
+          <input type="range" id="b-n" min="200" max="4000" step="100" value="2000"></label>
+        <label>Latent tokens k <output id="b-k-out">4</output>
+          <input type="range" id="b-k" min="1" max="8" step="1" value="4"></label>
+        <label>On-disk dtype
+          <select id="b-dtype">
+            <option value="fp16" selected>float16</option>
+            <option value="int8">int8</option>
+            <option value="fp32">float32</option>
+          </select></label>
+      </div>
+      <div class="budget-out" id="budget-out"></div>
+    </div>
+    <p class="caption">A full hidden-state dump is 241 MB per example: 28 layers × 1,200 tokens × 3,584 dimensions × 2 bytes. Two thousand examples is 482 GB, which no Kaggle volume survives. Keeping only the four latent vectors is 28 KB per example — an 8,400-fold reduction — and it is the same study.</p>
+  </div>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

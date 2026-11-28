@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Census — Neuron Function Atlas</title>
+<meta name="description" content="Interactive census of the Qwen2.5-3B MLP neurons from session 1: 36 layers x 12 domains of selectivity, materiality, labels per neuron, and how the session-2 shortlists score against the probes.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="census">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="mark">Protocol v2 · 23 Nov 2026</span>
+      <span class="name">Neuron Function Atlas</span>
+      <span class="sub">Qwen2.5-3B · 396,288 MLP neurons</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html" data-page="overview"><span class="n">00</span>Overview</a>
+      <a href="pipeline.html" data-page="pipeline"><span class="n">01</span>Pipeline &amp; gates</a>
+      <a href="experiments.html" data-page="experiments"><span class="n">02</span>Experiments</a>
+      <a href="controls.html" data-page="controls"><span class="n">03</span>Controls</a>
+      <a href="schedule.html" data-page="schedule"><span class="n">04</span>Schedule</a>
+      <a href="results.html" data-page="results"><span class="n">05</span>Pilot results</a>
+      <a href="reading.html" data-page="reading"><span class="n">06</span>Reading</a>
+      <a href="ledger.html" data-page="ledger"><span class="n">07</span>Ledger</a>
+      <a href="atlas.html" data-page="atlas"><span class="n">08</span>Atlas</a>
+      <a href="census.html" data-page="census"><span class="n">09</span>Census</a>
+      <a href="dictionary.html" data-page="dictionary"><span class="n">10</span>Dictionary</a>
+      <a href="diff.html" data-page="diff"><span class="n">11</span>Base vs Instruct</a>
+      <a href="utility.html" data-page="utility"><span class="n">12</span>Utility</a>
+      <a href="provenance.html" data-page="provenance"><span class="n">13</span>Provenance</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="tag">3B · session 1</span>
+      <p>36 layers × 11,008 neurons × 12 domain labels. Every cell is read from <code>results/run1</code>.</p>
+      <p>Bank-relative statements only: the corpus is the labelled bank, not natural text.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="page">
+
+      <p class="eyebrow">09 · census</p>
+      <h1>Where selectivity actually sits.</h1>
+      <p class="lede">Session 1 measured every neuron against twelve domain labels on a discovery split and again on unseen carrier phrasings. That is 36 × 11,008 × 12 AUCs, and until now the site showed one summary curve of it. This page is the rest of it: the layer-by-domain landscape, the materiality test H1 needs, how many labels a single neuron carries, and what the session-2 shortlists look like when scored against these probes.</p>
+
+      <div class="note-box blue">
+        <div class="h">What a cell means</div>
+        <p><b>Association</b> = AUC ≥ 0.75 with Benjamini–Hochberg significance inside the layer. <b>Replication</b> = the held-out split, on unseen phrasings, still has AUC ≥ 0.65 with the same sign. A cell here is a share of the layer's 11,008 neurons, not a count of examples.</p>
+        <p>These are bank-relative statements. The shipped corpus is a labelled bank of real and controlled text, so the association base rate is inflated by corpus structure — the pilot already showed this at 0.5B. Read the shape of the landscape, not the absolute height.</p>
+      </div>
+
+      <h2>1 · The 36 × 12 landscape</h2>
+      <p>Rows are layers, columns are the twelve labels. Pick a statistic, hover a cell, click a row to inspect that layer below.</p>
+      <div class="chipbar" id="cen-metrics" role="group" aria-label="Choose a statistic"></div>
+      <div class="atlas-layout">
+        <div>
+          <div class="atlas-canvas" id="cen-heat-wrap">
+            <canvas id="cen-heat" height="430" aria-label="Layer by domain selectivity heatmap"></canvas>
+            <div class="atlas-tip" id="cen-heat-tip" hidden></div>
+            <div class="atlas-legend" id="cen-heat-legend"></div>
+          </div>
+          <p class="caption" id="cen-heat-cap"></p>
+        </div>
+        <aside class="atlas-side">
+          <h3 id="cen-layer-title">Layer 31</h3>
+          <p class="caption" id="cen-layer-cap" style="margin-top:0"></p>
+          <div class="atlas-bars" id="cen-layer-bars"></div>
+        </aside>
+      </div>
+
+      <h2>2 · Strongest replicated association per layer</h2>
+      <p>The sixty neurons per selected layer with the highest held-out AUC on a label they replicate. Hover for both splits; this is the ceiling of the probe, not a claim that these neurons do only that.</p>
+      <div class="controls">
+        <label>Go to layer<input id="cen-layer-jump" type="number" min="0" max="35" step="1" value="31"></label>
+        <span class="count" id="cen-layer-count"></span>
+      </div>
+      <div class="atlas-scroll" id="cen-best"></div>
+
+      <h2>3 · H1 — are the neurons material?</h2>
+      <p>Protocol §0: a neuron is material when its largest share over the corpus exceeds τ, where share is <code>|a_i| / median(||MLP_out||)</code> inside the layer. H1 predicts ≥ 85% material at τ = 1%. Bars are the share of each layer's 11,008 neurons; the rule is the dashed line.</p>
+      <div class="chipbar" id="cen-taus" role="group" aria-label="Choose a materiality threshold"></div>
+      <div class="atlas-meta" id="cen-material-meta"></div>
+      <div class="chart" id="cen-material"></div>
+
+      <h2>4 · How many labels does one neuron carry?</h2>
+      <p>Share of the selected layer's neurons with 0, 1, 2 … associated labels. A neuron with several unrelated labels is a polysemy candidate for H5; a corpus artefact can produce the same histogram, so this is a description, not a test.</p>
+      <div class="chart" id="cen-counts"></div>
+
+      <h2>5 · Do the task shortlists carry domain selectivity?</h2>
+      <p>For each task's 50 strongest attributed neurons from session 2, the share that replicates an association with each label. If task-relevant neurons were the same neurons as domain-selective ones, these rows would be bright; instead they sit near the bank's base rate.</p>
+      <div class="atlas-meta" id="cen-attr-meta"></div>
+      <div class="chart" id="cen-attributed"></div>
+
+      <p><a href="dictionary.html">Session 3 — the dictionary, the descriptions and the causal clamps →</a></p>
+
+      <footer class="pfoot">
+        <span>Data <code>site/data/census.json</code> · rebuilt by <code>experiments/build.py</code></span>
+        <span><a href="atlas.html">← Attribution atlas</a> · <a href="results.html">Results →</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script src="assets/census.js"></script>
+</body>
+</html>

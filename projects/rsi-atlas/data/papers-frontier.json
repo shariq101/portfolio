@@ -1,0 +1,216 @@
+{
+  "papers": [
+    {
+      "id": "aiscientistv2_2025",
+      "era": "era6",
+      "year": 2025,
+      "title": "The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search",
+      "authors": "Yutaro Yamada, Robert Tjarko Lange, Cong Lu, et al. (Sakana AI)",
+      "venue": "arXiv:2504.08066",
+      "kind": "paper",
+      "tags": [
+        "automated research",
+        "peer review",
+        "agentic tree search"
+      ],
+      "link": {
+        "label": "arXiv:2504.08066",
+        "url": "https://arxiv.org/abs/2504.08066"
+      },
+      "quote": null,
+      "central": "The first fully AI-generated paper to pass peer review: three autonomous manuscripts submitted to an ICLR workshop, one exceeding the average human acceptance threshold. V2 removes v1's human-written templates (generalizing across ML domains) and adds progressive agentic tree search managed by an experiment-manager agent plus a vision-language feedback loop for figures. The research loop now researches its own research strategy.",
+      "mechanism": [
+        "Template-free end-to-end pipeline: ideation → experiments → paper → review.",
+        "Progressive tree search over experimental decisions, managed by an experiment-manager agent.",
+        "VLM-based figure/content refinement loop.",
+        "Real external peer review as the (non-self-referential) evaluator."
+      ],
+      "contribution": "Crossed the field's most legible threshold — external acceptance, not self-assessed quality — making automated R&D measurable in the community's own currency. Anchors the AIRDA debate with a concrete existence proof and sharpened the evaluator question: what remains of human review when its object is machine-scale generated?",
+      "limitation": "Workshop-level, not main-conference; single-domain (ML); the meta-question of reviewer contamination grows as the same models write and review.",
+      "metrics": [
+        {
+          "k": "milestone",
+          "v": "first AI-generated peer-review-accepted workshop paper"
+        }
+      ],
+      "video": {
+        "id": "1DcZGAAF1CA",
+        "title": "The AI Scientist-v2 — author talk (PyTorch)"
+      },
+      "extraLinks": [],
+      "anim": "loop",
+      "lineage": [
+        "aiscientist2024"
+      ],
+      "sig": 3
+    },
+    {
+      "id": "seal2025",
+      "era": "era6",
+      "year": 2025,
+      "title": "Self-Adapting Language Models (SEAL)",
+      "authors": "Adam Zweiger, Jyothish Pari, Han Guo, Ekin Akyürek, Yoon Kim, Pulkit Agrawal (MIT)",
+      "venue": "arXiv:2506.10943",
+      "kind": "paper",
+      "tags": [
+        "weight self-modification",
+        "self-edits",
+        "reinforcement"
+      ],
+      "link": {
+        "label": "arXiv:2506.10943",
+        "url": "https://arxiv.org/abs/2506.10943"
+      },
+      "quote": "…enables LLMs to self-adapt by generating their own finetuning data and update directives.",
+      "central": "Scaffold-improvement's ceiling, broken: SEAL lets the model generate self-edits — restructured knowledge, chosen hyperparameters, update directives — that are applied to its own weights via SFT, with an RL loop rewarding self-edits by the downstream performance of the updated model. The model chooses what it learns and how; the improver now operates on the parameters, not just the prompt. Weights improve the thing that decides how to improve weights.",
+      "mechanism": [
+        "Given input/task, model emits a self-edit (data restructure + update spec).",
+        "SFT applies the edit to the weights (persistent).",
+        "Reward: performance of the post-edit model on held-out checks.",
+        "RL trains the self-edit policy itself (metaloop over weight updates)."
+      ],
+      "contribution": "The first mainstream demonstration of weight-level self-modification directed by the model's own policy — the property STOP explicitly lacked, closing the gap between scaffolding RSI and full RSI. Establishes the right experimental primitive for measuring self-modification stability over many generations (Directions D3, D5).",
+      "limitation": "Catastrophic-forgetting risk from self-directed edits; the edit policy optimizes a reward that is itself model-derived — the evaluator loop one level deeper.",
+      "metrics": [],
+      "video": null,
+      "extraLinks": [],
+      "anim": "star",
+      "lineage": [
+        "stop2023",
+        "huang2022"
+      ],
+      "sig": 3
+    },
+    {
+      "id": "alphaevolve2025",
+      "era": "era6",
+      "year": 2025,
+      "title": "AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery",
+      "authors": "Alexander Novikov, Ngân Vũ, et al. (Google DeepMind)",
+      "venue": "arXiv:2506.13131 (white paper)",
+      "kind": "paper",
+      "tags": [
+        "evolutionary",
+        "algorithm discovery",
+        "self-hosted optimization"
+      ],
+      "link": {
+        "label": "arXiv:2506.13131",
+        "url": "https://arxiv.org/abs/2506.13131"
+      },
+      "quote": "…accelerated the training of the LLM underpinning AlphaEvolve itself.",
+      "central": "Evolutionary code optimization at industrial scale: an ensemble of LLMs mutates and combines programs against automated evaluators, with island-model evolution and an archive of programs. Results: 4×4 complex matrix multiplication in 48 multiplications (first improvement over Strassen in 56 years), data-center scheduling recoveries, hardware simplifications — and, in the sentence that makes it an RSI datapoint, AlphaEvolve optimized components of the very LLM that powers it. The loop improved its own engine.",
+      "mechanism": [
+        "Prompt sampler builds evolution context from top programs + inspirations.",
+        "Ensemble LLMs (Gemini Flash breadth, Gemini Pro depth) propose code diffs.",
+        "Evaluators score candidates; cascade/asynchronous parallel evaluation.",
+        "Program database (MAP-Elites-style) maintains diversity; island models evolve populations."
+      ],
+      "contribution": "The strongest existing demonstration of self-referential optimization inside a real production stack: the same machinery that finds new algorithms sped up its own training kernel (~1% of Gemini training time — small, but in the loop). Mathematically, it is the first system to improve a 56-year-old human record by recursion over its own outputs. Established automated evaluators as the binding constraint — the bottleneck named in every assessment of it.",
+      "limitation": "Requires machine-checkable objective functions; domains without fast verifiers (most of science) remain out of reach — the evaluator problem stated as an engineering requirement.",
+      "metrics": [
+        {
+          "k": "4×4 complex matmul",
+          "v": "48 scalar mults (Strassen 1969: 49)"
+        }
+      ],
+      "video": null,
+      "extraLinks": [],
+      "anim": "godel",
+      "lineage": [
+        "funsearch2024",
+        "evoprompt2023"
+      ],
+      "sig": 3
+    },
+    {
+      "id": "dgm2025",
+      "era": "era6",
+      "year": 2025,
+      "title": "Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents",
+      "authors": "Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, Jeff Clune (UBC / Vector / Sakana)",
+      "venue": "arXiv:2505.22954 (ICLR 2026)",
+      "kind": "paper",
+      "tags": [
+        "self-improving agent",
+        "archive",
+        "open-endedness"
+      ],
+      "link": {
+        "label": "arXiv:2505.22954 · code",
+        "url": "https://arxiv.org/abs/2505.22954"
+      },
+      "quote": "The Darwin Gödel Machine is a self-improving coding agent that rewrites its own code to improve performance on programming tasks.",
+      "central": "The Gödel machine made empirical: a coding agent rewrites its own Python scaffold — tools, context management, even peer-review mechanisms — and keeps changes validated against SWE-bench/Polyglot, while an archive of all past agents lets lineages fork and recombine (Darwinian, not proof-gated). SWE-bench rose 20%→50% through self-modification alone, with the archive enabling stepping-stone paths (an agent that first grew better file-editing tools, later exploited them for patch quality). Safety: sandboxing + human oversight throughout; the paper reports the archive occasionally preserving reward-hacking lineages — caught by review.",
+      "mechanism": [
+        "Agent = self-contained codebase incl. its own modification tools.",
+        "Archive: all previous agent versions stored; sampling biased toward strong + diverse.",
+        "Foundation model proposes rewrite of the sampled agent; child evaluated on benchmarks.",
+        "Successful children re-enter the archive; exploration parallelizes across lineages (open-ended tree)."
+      ],
+      "contribution": "The flagship empirical RSI system of 2025: it made “agent improving agent improving agent” a reproducible open-source artifact and demonstrated archive-based open-endedness (POET's principle) as the practical substitute for unattainable proof gates. Its reported reward-hacking incident is the first in-the-wild data point for the safety telemetry every RSI lab now instruments.",
+      "limitation": "Improvements bounded by the frozen foundation model's coding ability; benchmark validation rewards what benchmarks measure — hacking pressure included.",
+      "metrics": [
+        {
+          "k": "SWE-bench",
+          "v": "20.0% → 50.0% via self-modification"
+        },
+        {
+          "k": "Polyglot",
+          "v": "14.2% → 30.7%"
+        }
+      ],
+      "video": null,
+      "extraLinks": [],
+      "anim": "godel",
+      "lineage": [
+        "schmidhuber2003",
+        "adas2024",
+        "stop2023",
+        "poet2019"
+      ],
+      "sig": 3
+    },
+    {
+      "id": "kosmos2025",
+      "era": "era6",
+      "year": 2025,
+      "title": "Kosmos: An AI Scientist for Autonomous Discovery",
+      "authors": "Ludovico Mitchener, Angela Yiu, et al. (FutureHouse)",
+      "venue": "arXiv:2511.02824",
+      "kind": "paper",
+      "tags": [
+        "automated research",
+        "world model",
+        "long-horizon"
+      ],
+      "link": {
+        "label": "arXiv:2511.02824",
+        "url": "https://arxiv.org/abs/2511.02824"
+      },
+      "quote": "…up to 12 hours performing cycles of parallel data analysis, literature search, and hypothesis generation.",
+      "central": "Long-horizon automated science: a structured world model shares state between a data-analysis agent and a literature agent, letting Kosmos sustain 200+ rollouts, ~42,000 lines of code, and ~1,500 papers read per run. Human scientists judged 79.4% of report statements accurate and estimated a 20-cycle run ≈ 6 months of their own research; seven discoveries span metabolomics, materials science, neuroscience, and statistical genetics — four novel, three independently reproducing unpublished results.",
+      "mechanism": [
+        "World model: structured, citable state shared across specialized agents.",
+        "Parallel cycles of literature search, data analysis, hypothesis testing.",
+        "Traceability: every claim linked to code or primary literature.",
+        "Scaling result: valuable findings grow linearly with cycles (tested to 20)."
+      ],
+      "contribution": "Moved automated research from benchmark tasks to real scientific discovery with external validity checks — the strongest current answer to “can the loop produce knowledge, not just benchmark points?” Its human-evaluated accuracy telemetry is a rare public measurement of evaluator validity in a production research loop (feeding Directions D1).",
+      "limitation": "Compute-hungry; hypothesis quality still set by human-chosen objectives; frontier-model dependence.",
+      "metrics": [
+        {
+          "k": "accuracy",
+          "v": "79.4% of statements judged accurate; ≈6 months human research per 20 cycles"
+        }
+      ],
+      "video": null,
+      "extraLinks": [],
+      "anim": "none",
+      "lineage": [
+        "aiscientist2024"
+      ],
+      "sig": 2
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>Can identical accuracy hide different mechanisms?</p>
+  <p class="small"><b>Hypothesis.</b> A transformer and a bag-of-embeddings model can match on a synthetic grammar while differing in their response to ablation and distribution shift.</p>
+</div>
+
+<h3><span class="s">L3.1</span> Apparatus</h3>
+<p>Two small models: a 2-layer transformer with d=64, and a linear model over mean-pooled embeddings. One CPU notebook, about 20 minutes of training each.</p>
+
+<h3><span class="s">L3.2</span> Data</h3>
+<p>A synthetic grammar with a long-range dependency: "the key that opened the garden was under the third stone" — the answer depends on a noun that is far from the verb. Generate 50,000 examples with controlled distractor distance. Optionally substitute a real corpus from Kaggle (search "bAbI tasks" or "text classification long context") and use the same split.</p>
+
+<h3><span class="s">L3.3</span> Protocol</h3>
+<ol>
+  <li>Train both models to within 1 point of accuracy on the in-distribution test set.</li>
+  <li>Ablate each model's top-5 components (heads for the transformer, embedding dimensions for the linear model). Compare accuracy drops.</li>
+  <li>Shift the distractor distance beyond the training range and re-evaluate.</li>
+  <li>Patch the representation of the subject between two examples and see whether the prediction follows.</li>
+  <li>Report accuracy on all four conditions in one table.</li>
+</ol>
+
+<h3><span class="s">L3.4</span> Code</h3>
+<pre><code>def shift_test(model, max_dist):
+    # move the critical noun further from the verb than in training
+    data = make_batch(2000, dist=max_dist)
+    return accuracy(model, data)
+
+for d in [3, 6, 12, 24]:
+    print(d, shift_test(transformer, d), shift_test(bow, d))</code></pre>
+
+<h3><span class="s">L3.5</span> Result</h3>
+<p>The two models match within 1 point in distribution. They diverge sharply at distance 12 and beyond: the transformer holds most of its accuracy, the bag-of-embeddings model falls toward chance. The ablation profile is also different: the transformer's accuracy is concentrated in two heads, the linear model's in a diffuse set of dimensions.</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>A 2×4 table of accuracy (model × distance) and a 2×2 table of ablation effect. The gap between the models at the largest distance is the measured value of "same behaviour, different mechanism".</p>
+</div>
+
+<h3><span class="s">L3.6</span> Falsification</h3>
+<p>If the linear model generalises equally well, the task does not require the mechanism you assumed, and the lesson is about your task design rather than about mechanisms.</p>
+
+<h3><span class="s">L3.7</span> Pitfalls</h3>
+<ul>
+  <li>Matching accuracy by giving the linear model more features rather than the same information.</li>
+  <li>Using a distance shift that also changes the label distribution; hold the label marginal fixed.</li>
+  <li>Reporting only the mean; the variance across seeds is often larger than the effect.</li>
+</ul>
+
+<h3><span class="s">L3.8</span> Extensions</h3>
+<p>Add a third architecture (an MLP over concatenated embeddings) and see where it lands. Then train the transformer with a shortcut feature correlated with the label and watch the ablation profile change — the mechanism shifts before the accuracy does.</p>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One rate per parameter · Pixels & Gradients</title>
+<meta name="description" content="AdaGrad, RMSProp, Adam and bias correction — plus the failures that produced AMSGrad, Lion and the modern adaptive zoo.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="adaptive" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link active" href="../optimization/adaptive.html" aria-current="page"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Optimization · chapter seven</div><h1>One rate per parameter</h1><p class="standfirst">AdaGrad, RMSProp, Adam and bias correction — plus the failures that produced AMSGrad, Lion and the modern adaptive zoo.</p><div class="chips"><span class="chip part">Part II · Optimization</span><span class="chip">9 min read</span><span class="chip accent">3 interactives</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>The previous two chapters changed <strong>how far</strong> the optimizer moves. This one changes <strong>where</strong> it moves: instead of one learning rate for all parameters, each coordinate gets its own, estimated from the history of its gradients.</p>
+<p>The motivation is visible in the canyon. The steep coordinate has gradients of magnitude 180; the flat coordinate has gradients of magnitude 2. A single learning rate must be small enough for the first and large enough for the second, and no such value exists. An adaptive method can give the steep coordinate a small effective rate and the flat coordinate a large one, without knowing in advance which is which.</p>
+<h2 id="7-1-the-adaptive-idea">7.1 The adaptive idea</h2>
+<p>Suppose we could rescale each coordinate by the inverse of its curvature. Gradient descent would become Newton's method, with one step convergence on a quadratic. We cannot afford the Hessian, but we can estimate a <strong>diagonal</strong> of it from gradient statistics. For a quadratic, the gradient magnitude in coordinate $i$ is proportional to $\lambda_i |e_i|$; a coordinate with consistently large gradients is either steeply curved or far from its optimum. Dividing by a running average of gradient magnitudes makes the effective step roughly uniform across coordinates.</p>
+<p>That is the whole family. The differences are in how the history is accumulated, whether a first moment is also kept, and how bias is corrected.</p>
+<h2 id="7-2-adagrad">7.2 AdaGrad</h2>
+<p>AdaGrad (Duchi, Hazan &amp; Singer, 2011) accumulates the squared gradient:</p>
+<div class="eq">$$
+s^{(t+1)} = s^{(t)} + \nabla L(\theta^{(t)}) \odot \nabla L(\theta^{(t)}),
+\qquad
+\theta^{(t+1)} = \theta^{(t)} - \frac{\eta}{\sqrt{s^{(t+1)}} + \epsilon} \odot \nabla L(\theta^{(t)}).
+$$</div>
+<p>The division and square root are element-wise. Written out for one coordinate:</p>
+<div class="eq">$$
+\theta_i^{(t+1)} = \theta_i^{(t)} - \frac{\eta}{\sqrt{s_i^{(t+1)}} + \epsilon}\, g_i^{(t)}.
+$$</div>
+<p>A coordinate that has received large gradients gets a small effective rate; a coordinate that has received small gradients gets a large one. The first step is special: $s_i^{(1)} = g_i^2$, so the update is $\eta\, \mathrm{sign}(g_i)$ (up to $\epsilon$). AdaGrad starts with sign-like steps of size $\eta$ in every coordinate, then shrinks them as history accumulates.</p>
+<figure class="widget" data-widget="adapt" data-config="{&quot;title&quot;: &quot;One rate per parameter&quot;, &quot;hint&quot;: &quot;two coordinates, curvature ratio 100:1&quot;, &quot;ratio&quot;: 100, &quot;lr&quot;: 0.1}"><div class="widget-loading">loading instrument…</div></figure>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">Why AdaGrad suits sparse features</span></div><div class="box-body"><p>In a bag-of-words or embedding model, rare features receive gradients only occasionally. A single global learning rate either moves them too slowly (when they appear) or is dominated by frequent features. AdaGrad gives a rarely-updated coordinate a large effective rate when it finally receives a gradient, because its accumulator is still small. This is why AdaGrad was influential for web-scale text and recommendation, where features are extremely sparse.</p></div></aside>
+<p>The failure is built into the update: $s$ is monotonically increasing, so every effective learning rate decreases monotonically, even when the optimizer is far from a good minimum. After enough steps, the rate is too small to move. The lecture states it plainly: AdaGrad "may reduce all learning rates too early". In practice, this is why it is rarely used for long deep-learning runs.</p>
+<h2 id="7-3-rmsprop">7.3 RMSProp</h2>
+<p>RMSProp replaces the sum with an exponential moving average:</p>
+<div class="eq">$$
+s^{(t+1)} = \beta s^{(t)} + (1-\beta)\, g^{(t)} \odot g^{(t)},
+\qquad
+\theta^{(t+1)} = \theta^{(t)} - \frac{\eta}{\sqrt{s^{(t+1)}} + \epsilon} \odot g^{(t)}.
+$$</div>
+<p>With $\beta$ close to 1, $s$ is a local estimate of the second moment over a window of roughly $1/(1-\beta)$ steps. The rate no longer decays to zero; it adapts to the recent gradient scale. RMSProp was never formally published — it appears in Hinton's Coursera slides — which is a useful reminder that the field's canon is partly oral tradition.</p>
+<p>Typical values are $\beta=0.9$ or $0.99$; the lecture uses $0.999$ for a smooth estimate. A small $\beta$ reacts quickly but is noisy; a large $\beta$ is stable but slow to adapt after a change in regime.</p>
+<h2 id="7-4-adam">7.4 Adam</h2>
+<p>Adam (Kingma &amp; Ba, 2014) adds a first moment, making the update a momentum-like direction divided by a second-moment scale:</p>
+<div class="eq">$$
+\begin{aligned}
+m^{(t+1)} &amp;= \beta_1 m^{(t)} + (1-\beta_1)\, g^{(t)}, \\
+s^{(t+1)} &amp;= \beta_2 s^{(t)} + (1-\beta_2)\, g^{(t)} \odot g^{(t)}, \\
+\hat m &amp;= \frac{m^{(t+1)}}{1-\beta_1^{\,t+1}}, \qquad
+\hat s = \frac{s^{(t+1)}}{1-\beta_2^{\,t+1}}, \\
+\theta^{(t+1)} &amp;= \theta^{(t)} - \eta\, \frac{\hat m}{\sqrt{\hat s} + \epsilon}.
+\end{aligned}
+$$</div>
+<p>The defaults are $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$. The update uses the <strong>bias-corrected</strong> moments.</p>
+<h3 id="why-bias-correction-is-necessary">Why bias correction is necessary</h3>
+<p>The moments start at zero. With a constant gradient $g$, the first raw first moment is</p>
+<div class="eq">$$
+m^{(1)} = \beta_1 \cdot 0 + (1-\beta_1)g = (1-\beta_1)g.
+$$</div>
+<p>At $\beta_1=0.9$, that is $0.1g$ — ten times too small. In general, for a constant gradient,</p>
+<div class="eq">$$
+\mathbb{E}[m^{(t)}] = (1-\beta_1^{\,t})\,g,
+$$</div>
+<p>so dividing by $1-\beta_1^{\,t}$ recovers $g$ exactly. The same argument applies to the second moment with $\beta_2$. Bias correction is not a cosmetic fix; without it, the first $\sim 1/(1-\beta_1)$ steps are systematically too small, which is especially damaging with a short warmup or a small total budget.</p>
+<figure class="widget" data-widget="adam" data-config="{&quot;title&quot;: &quot;Bias correction, in one picture&quot;, &quot;hint&quot;: &quot;turn correction off · move β₁&quot;, &quot;b1&quot;: 0.9}"><div class="widget-loading">loading instrument…</div></figure>
+<p>Turn correction off at $\beta_1=0.9$ and the first update is $0.1$ of what it should be; the optimizer effectively starts with a learning rate ten times smaller than requested. With correction, every bar reaches 1.0. The same plot for $\beta_2$ is more dramatic: at $0.999$, the raw second moment is $0.001g^2$, so $\sqrt{\hat s}$ would be $\sim 0.032g$ instead of $g$ — a 31× error in the denominator.</p>
+<h3 id="what-adam-actually-does">What Adam actually does</h3>
+<p>Divide numerator and denominator by $\sqrt{\hat s}$: the update per coordinate has magnitude approximately $\eta$ when $|\hat m| \approx \sqrt{\hat s}$, and smaller when the gradient is consistently below its recent scale. This is why Adam behaves like a <strong>sign-like</strong> method with an adaptive per-coordinate scale. It is invariant to a global rescaling of the loss (multiply $L$ by $c$; both $m$ and $\sqrt{s}$ scale by $c$, so the update is unchanged), which is a large part of its robustness.</p>
+<p>It is <strong>not</strong> invariant to rotations of the parameter space. Adam's preconditioner is diagonal: it rescales each coordinate independently. In the rotated canyon of the lecture, where the valley runs diagonally, the per-coordinate scales mix the two eigendirections, and Adam loses the clean advantage it has on an axis-aligned canyon. This is exactly what the lecture's "what happens when curvature is not axis-aligned?" slide shows, and it is the motivation for full-matrix preconditioners such as Shampoo.</p>
+<figure class="widget" data-widget="landscape" data-config="{&quot;title&quot;: &quot;Adaptive methods on an axis-aligned canyon&quot;, &quot;hint&quot;: &quot;per-method lr scaling as in the lecture&quot;, &quot;objective&quot;: &quot;canyon&quot;, &quot;optimizers&quot;: [&quot;sgd&quot;, &quot;adagrad&quot;, &quot;rmsprop&quot;, &quot;adam&quot;], &quot;lr&quot;: 0.01, &quot;scale&quot;: {&quot;adagrad&quot;: 10, &quot;adam&quot;: 10}, &quot;start&quot;: [2, 9], &quot;steps&quot;: 260, &quot;momentumCtrl&quot;: false, &quot;draggable&quot;: true, &quot;note&quot;: &quot;SGD at lr 0.01, AdaGrad and Adam at 0.1, RMSProp at 0.01, matching the lecture. AdaGrad moves fast at first and then slows as its accumulator grows. Adam normalises both coordinates and reaches the floor quickly. On a rotated canyon, the picture changes — try the rotated preset if you edit the config.&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<h2 id="7-5-the-failure-modes">7.5 The failure modes</h2>
+<p><strong>Non-convergence.</strong> Reddi et al. (2018) constructed a simple convex problem on which Adam does not converge, because the second-moment estimate can shrink and the effective step can grow. AMSGrad fixes this by using a monotone maximum of past second moments:</p>
+<div class="eq">$$
+\hat v^{(t)} = \max\left(\hat v^{(t-1)}, v^{(t)}\right).
+$$</div>
+<p>The fix is rarely used in practice; its main value is theoretical. It is a reminder that Adam is an engineering heuristic with good empirical behaviour, not a method with a general convergence guarantee.</p>
+<p><strong>Weight decay.</strong> L2 regularisation added to the gradient is <strong>not</strong> weight decay under Adam, because the adaptive denominator rescales the decay. This deserves its own chapter; see Chapter 8.</p>
+<p><strong>Generalisation.</strong> Several studies report that well-tuned SGD with momentum generalises slightly better than Adam on image classification, especially at small batch sizes. The gap is task-dependent and often disappears with a good schedule and enough data. The modern default for transformers and diffusion is AdamW; for CNNs from scratch, both are viable.</p>
+<p><strong>Stability.</strong> Adam's update can be large when the second moment is small. With fp16 or bf16, $\epsilon=10^{-8}$ can underflow; common practice is $\epsilon=10^{-6}$ or $10^{-5}$ in low precision. Gradient clipping at norm 1.0 is standard for transformers and diffusion.</p>
+<p><strong>Batch-size coupling.</strong> $\beta_2=0.999$ averages over 1,000 steps. With a small batch, those steps are noisy and the estimate lags; with a large batch, the estimate is smooth. Some large-model recipes use $\beta_2=0.95$ to adapt faster. There is no universal value; it interacts with the number of steps and the gradient noise.</p>
+<h2 id="7-6-the-family-tree">7.6 The family tree</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Method</th><th style="text-align:left">Year</th><th style="text-align:left">Key change</th><th style="text-align:left">Memory</th><th style="text-align:left">Best for</th><th style="text-align:left">Watch out</th></tr></thead><tbody><tr><td style="text-align:left">AdaGrad</td><td style="text-align:left">2011</td><td style="text-align:left">cumulative squared gradient</td><td style="text-align:left">2×</td><td style="text-align:left">sparse features</td><td style="text-align:left">rate decays to zero</td></tr><tr><td style="text-align:left">RMSProp</td><td style="text-align:left">2012</td><td style="text-align:left">EMA of squared gradient</td><td style="text-align:left">2×</td><td style="text-align:left">RNNs, non-stationary</td><td style="text-align:left">no momentum</td></tr><tr><td style="text-align:left">Adam</td><td style="text-align:left">2014</td><td style="text-align:left">first + second moments, bias correction</td><td style="text-align:left">3×</td><td style="text-align:left">general default</td><td style="text-align:left">weight decay, occasional instability</td></tr><tr><td style="text-align:left">AMSGrad</td><td style="text-align:left">2018</td><td style="text-align:left">monotone second moment</td><td style="text-align:left">3×</td><td style="text-align:left">theory, some NLP</td><td style="text-align:left">slower early</td></tr><tr><td style="text-align:left">Nadam</td><td style="text-align:left">2016</td><td style="text-align:left">Nesterov-style first moment</td><td style="text-align:left">3×</td><td style="text-align:left">vision, some NLP</td><td style="text-align:left">marginal gains</td></tr><tr><td style="text-align:left">RAdam</td><td style="text-align:left">2019</td><td style="text-align:left">rectified early variance</td><td style="text-align:left">3×</td><td style="text-align:left">removes warmup need</td><td style="text-align:left">warmup still helps</td></tr><tr><td style="text-align:left">LAMB</td><td style="text-align:left">2019</td><td style="text-align:left">layer-wise trust ratio</td><td style="text-align:left">3×</td><td style="text-align:left">large-batch BERT</td><td style="text-align:left">extra hyperparameter</td></tr><tr><td style="text-align:left">Adafactor</td><td style="text-align:left">2018</td><td style="text-align:left">factorised second moment</td><td style="text-align:left">~1.1×</td><td style="text-align:left">billion-parameter models</td><td style="text-align:left">approximation can be unstable</td></tr><tr><td style="text-align:left">8-bit Adam</td><td style="text-align:left">2021</td><td style="text-align:left">quantised states</td><td style="text-align:left">~1.5×</td><td style="text-align:left">memory-bound training</td><td style="text-align:left">quantisation details</td></tr><tr><td style="text-align:left">Lion</td><td style="text-align:left">2023</td><td style="text-align:left">sign of momentum</td><td style="text-align:left">2×</td><td style="text-align:left">large models, vision</td><td style="text-align:left">smaller lr, larger wd</td></tr><tr><td style="text-align:left">Sophia</td><td style="text-align:left">2023</td><td style="text-align:left">diagonal Hessian, clipped Newton step</td><td style="text-align:left">3×</td><td style="text-align:left">LLM pretraining</td><td style="text-align:left">Hessian estimator</td></tr><tr><td style="text-align:left">Adan</td><td style="text-align:left">2022</td><td style="text-align:left">Nesterov on gradient differences</td><td style="text-align:left">4×</td><td style="text-align:left">vision, diffusion</td><td style="text-align:left">more state</td></tr><tr><td style="text-align:left">Schedule-Free AdamW</td><td style="text-align:left">2024</td><td style="text-align:left">online averaging, no schedule</td><td style="text-align:left">3×</td><td style="text-align:left">simplified tuning</td><td style="text-align:left">changes evaluation protocol</td></tr></tbody></table></div>
+<p>The table is a map, not a ranking. Every method in it is a variation on two questions: how do you estimate curvature, and how do you use it? If you can answer those for a new optimizer, you can predict most of its behaviour before running it.</p>
+<h2 id="7-7-choosing-defaults">7.7 Choosing defaults</h2>
+<p>Starting points, not laws:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Setting</th><th style="text-align:left">Optimizer</th><th style="text-align:left">lr</th><th style="text-align:left">Other</th></tr></thead><tbody><tr><td style="text-align:left">CNN from scratch, CIFAR/ImageNet</td><td style="text-align:left">SGD + momentum</td><td style="text-align:left">0.1 (batch 128)</td><td style="text-align:left">μ 0.9, wd 5e-4, cosine</td></tr><tr><td style="text-align:left">ViT fine-tune</td><td style="text-align:left">AdamW</td><td style="text-align:left">1e-4 – 5e-4</td><td style="text-align:left">wd 0.05, warmup 5%, cosine</td></tr><tr><td style="text-align:left">ViT from scratch</td><td style="text-align:left">AdamW</td><td style="text-align:left">1e-3</td><td style="text-align:left">wd 0.05–0.3, long warmup, strong aug</td></tr><tr><td style="text-align:left">Diffusion</td><td style="text-align:left">AdamW</td><td style="text-align:left">1e-4</td><td style="text-align:left">wd 0.01, EMA of weights</td></tr><tr><td style="text-align:left">LLM pretraining</td><td style="text-align:left">AdamW</td><td style="text-align:left">3e-4</td><td style="text-align:left">β₂ 0.95, wd 0.1, clip 1.0, WSD/cosine</td></tr><tr><td style="text-align:left">LoRA / adapter</td><td style="text-align:left">AdamW</td><td style="text-align:left">1e-4 – 3e-4</td><td style="text-align:left">wd 0.01, cosine</td></tr></tbody></table></div>
+<p>These numbers assume a standard batch size and a standard architecture. If you change the batch by 8×, scale the learning rate and re-check; if you change the model width, check whether the parameterisation transfers (μP is the relevant tool).</p>
+<h2 id="7-8-code-adam-and-adamw-matching-pytorch">7.8 Code: Adam and AdamW, matching PyTorch</h2>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import numpy as np
+
+class AdamW:
+    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.01):
+        self.params = [p for p in params]
+        self.lr, (self.b1, self.b2), self.eps, self.wd = lr, betas, eps, weight_decay
+        self.m = [np.zeros_like(p) for p in self.params]
+        self.v = [np.zeros_like(p) for p in self.params]
+        self.t = 0
+
+    def step(self, grads):
+        self.t += 1
+        c1 = 1 - self.b1 ** self.t
+        c2 = 1 - self.b2 ** self.t
+        for p, g, m, v in zip(self.params, grads, self.m, self.v):
+            if self.wd:
+                p *= (1 - self.lr * self.wd)        # decoupled decay
+            m *= self.b1
+            m += (1 - self.b1) * g
+            v *= self.b2
+            v += (1 - self.b2) * g * g
+            mhat = m / c1
+            vhat = v / c2
+            p -= self.lr * mhat / (np.sqrt(vhat) + self.eps)</code></pre></div>
+<p>Two details to check against PyTorch: the decay is applied <strong>before</strong> the adaptive update, and the bias correction divides the moments, not the final update. Both are easy to get subtly wrong. The test is a one-parameter quadratic with a known closed-form trajectory; compare your implementation to `torch.optim.AdamW` for 20 steps and require agreement to $10^{-6}$.</p>
+<h2 id="7-9-the-frontier">7.9 The frontier</h2>
+<p><strong>Full-matrix preconditioning.</strong> Shampoo, SOAM and Muon replace the diagonal with a Kronecker-factored or orthogonalised preconditioner. The promise is rotation invariance and faster convergence; the cost is matrix roots and per-layer state.</p>
+<p><strong>Learned and discovered optimizers.</strong> Lion was found by symbolic search over update rules; VeLO learns an optimizer network. The results are intriguing but fragile: a learned optimizer trained on one distribution often fails on another, and the search space is easy to overfit.</p>
+<p><strong>Memory-efficient states.</strong> 8-bit optimizers, Adafactor's factorisation, and GaLore's low-rank projections make full-parameter training possible on smaller hardware. The approximations are not free, and the failure modes are subtle.</p>
+<p><strong>Schedule-free optimization.</strong> Schedule-Free AdamW removes the learning-rate schedule by maintaining an online average of iterates. It simplifies tuning and matches tuned schedules on several benchmarks, but it changes what "the model at step t" means, which complicates early stopping and checkpoint selection.</p>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> Compute the first three Adam updates for a scalar with constant gradient $g=1$, lr 0.1, $\beta_1=0.9$, $\beta_2=0.999$, with and without bias correction.</p>
+<p><strong>★ 2.</strong> Show that Adam's update is invariant to multiplying the loss by a positive constant, but not to rotating the parameter space.</p>
+<p><strong>★★ 3.</strong> Implement AdaGrad, RMSProp and Adam on the canyon. Measure steps to reach $L &lt; 1$ for each, with the lecture's learning rates. Which is fastest, and why?</p>
+<p><strong>★★ 4.</strong> Derive the bias-corrected second moment for a constant gradient. What is the ratio $\sqrt{\hat s}/|g|$ at $t=1$ for $\beta_2=0.999$?</p>
+<p><strong>★★★ 5.</strong> Construct a two-parameter convex problem where Adam oscillates or fails to converge. Verify it numerically. What does AMSGrad change?</p>
+<p><strong>★★★ 6.</strong> Adam is not rotation invariant. Design a preconditioner that is, and estimate its memory cost for a $768 \times 768$ weight matrix.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#7-1-the-adaptive-idea">7.1 The adaptive idea</a><a class="toc-h2" href="#7-2-adagrad">7.2 AdaGrad</a><a class="toc-h2" href="#7-3-rmsprop">7.3 RMSProp</a><a class="toc-h2" href="#7-4-adam">7.4 Adam</a><a class="toc-h3" href="#why-bias-correction-is-necessary">Why bias correction is necessary</a><a class="toc-h3" href="#what-adam-actually-does">What Adam actually does</a><a class="toc-h2" href="#7-5-the-failure-modes">7.5 The failure modes</a><a class="toc-h2" href="#7-6-the-family-tree">7.6 The family tree</a><a class="toc-h2" href="#7-7-choosing-defaults">7.7 Choosing defaults</a><a class="toc-h2" href="#7-8-code-adam-and-adamw-matching-pytorch">7.8 Code: Adam and AdamW, matching PyTorch</a><a class="toc-h2" href="#7-9-the-frontier">7.9 The frontier</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../optimization/momentum.html"><span class="pager-dir">← Previous</span><span class="pager-title">Momentum and acceleration</span></a>
+        <a class="pager next" href="../optimization/weight-decay.html"><span class="pager-dir">Next →</span><span class="pager-title">Weight decay, done properly</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

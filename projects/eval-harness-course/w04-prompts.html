@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 · The prompt is the experiment — The Measurement Engine</title>
+<meta name="description" content="Few-shot selection and order, templates, answer spaces, and the sensitivity that makes prompt reporting mandatory.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w04">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 04 <em>·</em> Part 0 · Instrumentation</p>
+    <h1>The prompt is the experiment
+      <span class="sub">In a prompted evaluation the template is not packaging. It is an experimental manipulation, and unmanipulated variation is a confound.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Paper §5.1; Zhao et al. (2021); Sanh et al. (2022) §4</dd></div>
+      <div><dt>Lab</dt><dd>Order sweep, 24 permutations</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in Week 5</dd></div>
+      <div><dt>Tools</dt><dd>Instruments 01, 03, 05</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 3</span>
+      <p class="small"><strong>1.</strong> With correct answer of <em>m</em> tokens at mean per-token log-prob <em>μ</em> and distractors at <em>ν</em>, the bias is <em>mμ − ν</em>; it vanishes only when <em>μ = ν/m</em>, i.e. when the longer answer is <em>m</em> times more probable per token. Since typical <em>μ</em> is negative and close to zero, the bias is usually strongly against long answers. <strong>2.</strong> PMI is worth it when the answer set is unbalanced in prior frequency (e.g. country names, yes/no) and harmful when the “null” context is ungrammatical, because then <code>P(a|null)</code> is a meaningless baseline. Diagnostic: measure the correlation between the model's unconditional answer preference and its choice; high correlation means PMI has work to do. <strong>3.</strong> With parse rates 91% and 78%, the accuracy comparison is not identified: B's lower score may be entirely format failure. Report accuracy conditional on successful parse, plus parse rate separately, and refuse to declare a winner without a format-robustness check.</p>
+    </div>
+
+    <p class="lead">
+      Week 3 gave us the arithmetic of a single item. This week we confront the empirical fact
+      that dominates all of it: change the prompt and the score moves, often by more than the
+      difference between the models you are trying to rank. The paper's own Table 1 is the
+      cleanest demonstration in the literature, and we will read it as data rather than as an
+      illustration.
+    </p>
+
+    <h2>Four knobs, one experiment</h2>
+    <p>
+      A prompted evaluation has at least four independent prompt-level manipulations. Each one
+      has a literature; each one is routinely unreported.
+    </p>
+    <h3>1 · How many examples</h3>
+    <p>
+      Zero-shot, one-shot and five-shot are different tasks, not different amounts of the same
+      task. Few-shot examples teach format (implicitly) and can teach content (explicitly, if the
+      examples overlap the test distribution). The paper's Appendix B.1 tracks which architecture
+      papers report zero-shot versus few-shot, because the number is not comparable across those
+      choices.
+    </p>
+    <h3>2 · Which examples</h3>
+    <p>
+      Example selection interacts with the model: an example that helps a 7B model can hurt a 70B
+      one, because the smaller model needs the format demonstration more and the larger model is
+      more distracted by content. Reporting “5-shot” without the examples is reporting a random
+      variable by its name.
+    </p>
+    <h3>3 · In what order</h3>
+    <p>
+      Recency effects are strong and directional: the model often continues the pattern of the
+      <em>last</em> example. Permuting five examples gives 120 distinct prompts and, empirically,
+      a spread that can exceed the true gap between adjacent models. Instrument 05 simulates the
+      shape of that distribution.
+    </p>
+    <div class="w" data-w="order"></div>
+    <h3>4 · In what format</h3>
+    <p>
+      Delimiters, capitalisation, whether options are letters or words, whether an instruction
+      precedes the examples, whether the answer cue is <code>"Answer:"</code>,
+      <code>"A:"</code>, or nothing at all. The paper's Table 1 varies exactly this and the
+      effect is enormous.
+    </p>
+
+    <h2>Table 1, read as evidence</h2>
+    <p>
+      Biderman et al. evaluate five pretrained models zero-shot on ARC-Challenge and MMLU under
+      two prompt styles, reporting unnormalised accuracy with 95% confidence intervals from the
+      standard error of the mean. Here is their table, reproduced.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Model</th><th class="num">ARC · cloze</th><th class="num">ARC · MMLU-style</th><th class="num">MMLU · MMLU-style</th><th class="num">MMLU · hybrid</th></tr></thead>
+        <tbody>
+          <tr><td>GPT-NeoX-20B</td><td class="num">38.0 ± 2.78</td><td class="num">26.6 ± 2.53</td><td class="num">24.5 ± 0.71</td><td class="num">27.6 ± 0.74</td></tr>
+          <tr><td>Llama-2-7B</td><td class="num">43.5 ± 2.84</td><td class="num">42.8 ± 2.83</td><td class="num">41.3 ± 0.80</td><td class="num">39.8 ± 0.79</td></tr>
+          <tr><td>Falcon-7B</td><td class="num">40.2 ± 2.81</td><td class="num">25.9 ± 2.51</td><td class="num">25.4 ± 0.72</td><td class="num">29.1 ± 0.75</td></tr>
+          <tr><td>Mistral-7B</td><td class="num">50.1 ± 2.86</td><td class="num" style="background:var(--gold-wash);font-weight:700">72.4 ± 2.56</td><td class="num">58.6 ± 0.77</td><td class="num">48.3 ± 0.80</td></tr>
+          <tr><td>Mixtral-8×7B</td><td class="num">56.7 ± 2.84</td><td class="num">81.3 ± 2.23</td><td class="num">67.1 ± 0.72</td><td class="num">59.7 ± 0.77</td></tr>
+        </tbody>
+        <caption>Biderman et al. (2024), Table 1. Zero-shot, unnormalised accuracy, 95% CIs from SE of the mean. ARC-Challenge has ~1,172 test items; MMLU ~14,042.</caption>
+      </table>
+    </div>
+
+    <figure class="fig">
+      <svg viewBox="0 0 460 210" class="chart" role="img" aria-label="Grouped bar chart: ARC-Challenge accuracy under cloze versus MMLU-style prompting for five models.">
+        <g>
+          <line x1="36" y1="170" x2="450" y2="170" class="axis"/>
+          <line x1="36" y1="26" x2="36" y2="170" class="axis"/>
+          <text x="4" y="32" class="lab">90</text>
+          <text x="4" y="80" class="lab">60</text>
+          <text x="4" y="128" class="lab">30</text>
+          <line x1="36" y1="30" x2="450" y2="30" class="grid"/>
+          <line x1="36" y1="78" x2="450" y2="78" class="grid"/>
+          <line x1="36" y1="126" x2="450" y2="126" class="grid"/>
+
+          <!-- NeoX 38.0 / 26.6 -->
+          <rect x="50" y="109" width="15" height="61" class="bar"/>
+          <rect x="69" y="127" width="15" height="43" class="bar alt"/>
+          <text x="57" y="104" class="val" text-anchor="middle">38</text>
+          <text x="76" y="122" class="val" text-anchor="middle">27</text>
+
+          <!-- Llama2 43.5 / 42.8 -->
+          <rect x="130" y="100" width="15" height="70" class="bar"/>
+          <rect x="149" y="101" width="15" height="69" class="bar alt"/>
+          <text x="137" y="95" class="val" text-anchor="middle">44</text>
+          <text x="156" y="96" class="val" text-anchor="middle">43</text>
+
+          <!-- Falcon 40.2 / 25.9 -->
+          <rect x="210" y="106" width="15" height="64" class="bar"/>
+          <rect x="229" y="128" width="15" height="42" class="bar alt"/>
+          <text x="217" y="101" class="val" text-anchor="middle">40</text>
+          <text x="236" y="123" class="val" text-anchor="middle">26</text>
+
+          <!-- Mistral 50.1 / 72.4 -->
+          <rect x="290" y="90" width="15" height="80" class="bar"/>
+          <rect x="309" y="54" width="15" height="116" class="bar alt"/>
+          <text x="297" y="85" class="val" text-anchor="middle">50</text>
+          <text x="316" y="49" class="val" text-anchor="middle">72</text>
+
+          <!-- Mixtral 56.7 / 81.3 -->
+          <rect x="370" y="79" width="15" height="91" class="bar"/>
+          <rect x="389" y="39" width="15" height="131" class="bar alt"/>
+          <text x="377" y="74" class="val" text-anchor="middle">57</text>
+          <text x="396" y="34" class="val" text-anchor="middle">81</text>
+
+          <text x="57" y="186" class="lab" text-anchor="middle">NeoX</text>
+          <text x="137" y="186" class="lab" text-anchor="middle">Llama-2-7B</text>
+          <text x="217" y="186" class="lab" text-anchor="middle">Falcon-7B</text>
+          <text x="297" y="186" class="lab" text-anchor="middle">Mistral-7B</text>
+          <text x="377" y="186" class="lab" text-anchor="middle">Mixtral</text>
+        </g>
+      </svg>
+      <div class="legend" style="display:flex;gap:16px;font-family:var(--sans);font-size:10.5px;color:var(--ink-3);padding:4px 2px">
+        <span><i style="display:inline-block;width:9px;height:9px;background:#125a55;margin-right:5px"></i>ARC · cloze</span>
+        <span><i style="display:inline-block;width:9px;height:9px;background:#b3402a;margin-right:5px"></i>ARC · MMLU-style</span>
+      </div>
+      <figcaption><b>Fig. 4.1.</b> The same benchmark, the same models, the same zero-shot setting.
+      The gap between the two bars is a property of the prompt, not of the model. Mistral-7B gains
+      22.3 points; Falcon-7B loses 14.3. With roughly 1,172 items the CI on each bar is about
+      ±2.8, so these are not noise.</figcaption>
+    </figure>
+
+    <p>
+      Three things follow, and they are the intellectual core of this week.
+    </p>
+    <p>
+      <strong>First, the ranking is not invariant.</strong> Under cloze prompting Falcon-7B (40.2)
+      beats GPT-NeoX-20B (38.0) and is close to Llama-2-7B (43.5). Under MMLU-style prompting it
+      is last in that column (25.9), 0.7 points below GPT-NeoX-20B (26.6) and 16.9 behind
+      Llama-2-7B (42.8). Neither number is wrong. They answer
+      different questions: “how well does this model continue a cloze-style answer” versus “how
+      well does it select among lettered options”. A leaderboard that picks one and calls it
+      “ARC” has quietly chosen a question on the reader's behalf.
+    </p>
+    <p>
+      <strong>Second, the interaction is model-specific, so no global correction exists.</strong>
+      You cannot add a constant for prompt style. The effect is a model × format interaction,
+      which means the correct experimental design is a two-way layout: models crossed with
+      formats, reported as a grid, not collapsed into a mean.
+    </p>
+    <p>
+      <strong>Third, the confidence intervals in the table are the wrong ones for comparing
+      models.</strong> Each is a marginal SE on one model's accuracy. The difference between two
+      models has smaller variance than the sum of two marginal variances, because the models agree
+      on most items. The table therefore looks less decisive than a paired analysis would be — and
+      in other rows, more decisive. That is Week 6.
+    </p>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        The “hybrid” column is the subtle one. It uses an MMLU-style prompt but scores the
+        <em>answer strings</em> instead of the answer letters, and the paper notes this is a
+        two-line change to the config. For Mistral-7B it moves the score from 58.6 to 48.3 — a
+        10-point swing from a change no reader of the results table would ever guess. If you take
+        one operational lesson from this course, take this one: <strong>the prompt-to-score path
+        must be published in enough detail that a two-line change could be found by a reader.</strong>
+      </p>
+    </div>
+
+    <h2>Calibration biases: when the prompt reaches into the model's prior</h2>
+    <p>
+      Zhao et al. (2021) documented three systematic biases in few-shot prompting that are worth
+      naming, because each has a diagnostic and a repair.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Bias</th><th>Mechanism</th><th>Signature</th><th>Repair</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Majority-label</strong></td><td>The model over-predicts whichever label appeared most often in the demonstrations</td><td>Predicted-label distribution ≠ true-label distribution, even on random inputs</td><td>Balance the label distribution across shots; or apply contextual calibration</td></tr>
+          <tr><td><strong>Recency</strong></td><td>The last few demonstrations dominate; the model copies the final pattern</td><td>Accuracy depends systematically on the last shot's label</td><td>Permute and average; put the hardest example last only if justified</td></tr>
+          <tr><td><strong>Common-token</strong></td><td>The model prefers answers that are frequent tokens regardless of the input</td><td>High correlation between unconditional token probability and chosen answer</td><td>PMI / contextual calibration; equal-length answer spaces</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Contextual calibration is the elegant repair: estimate a correction from a content-free
+      input (e.g. “N/A”) and adjust the output distribution so the model is uniform on that input.
+      It works because these biases are largely <em>input-independent</em> offsets in logit
+      space. It fails when the bias is genuinely input-dependent, which is more often than the
+      original paper suggests. Knowing both the repair and its failure mode is the standard this
+      course holds you to.
+    </p>
+
+    <h2>Reporting a distribution, not a point</h2>
+    <p>
+      The BigScience response to this problem, described in the paper's §5.1, was structural:
+      integrate PromptSource into the harness so that every evaluation runs over many templates
+      and reports the distribution. That is the right response because it converts an unreported
+      confound into a reported variance component. The recipe:
+    </p>
+    <ol>
+      <li>Choose <em>T</em> templates (say 5–10) spanning the plausible format space, not just the ones that help.</li>
+      <li>Choose <em>P</em> shot-order permutations (say 5) per template.</li>
+      <li>Report mean, min, max and standard deviation across the <em>T×P</em> cells, per model.</li>
+      <li>Compare models on the <em>distribution</em> — e.g. a paired test on cell means, or a win-rate across cells.</li>
+    </ol>
+    <p>
+      This costs <em>T×P</em> times the compute and eliminates the single largest source of
+      irreproducible claims in the field. When someone tells you evaluation is expensive, this is
+      the expense they mean — and it is the expense that buys the error bar.
+    </p>
+
+    <h2>A template grammar</h2>
+    <p>
+      “Prompt” is too coarse a word for the object that determines the score. Decompose it into six
+      slots; each is independently manipulable, and each has a characteristic failure that the others
+      cannot compensate for.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Slot</th><th>Example</th><th>What it controls</th><th>Characteristic failure</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Instruction</strong></td><td>“Answer the following question.”</td><td>Task framing; engages instruction-tuning</td><td>Absent in cloze tasks, so instruction-tuned models are measured out of distribution</td></tr>
+          <tr><td><strong>Format spec</strong></td><td>“Respond with a single letter.”</td><td>Output shape; parser success</td><td>Conflicts with the model's preferred verbosity; parse rate collapses</td></tr>
+          <tr><td><strong>Demonstrations</strong></td><td>5 worked examples</td><td>Label prior, format, content</td><td>Majority-label and recency bias (Zhao et al.)</td></tr>
+          <tr><td><strong>Separator</strong></td><td><code>\n\n</code> or <code>\n</code></td><td>Boundary salience; token counts</td><td>Changes tokenisation at the boundary; shifts scores by ~1 point</td></tr>
+          <tr><td><strong>Answer cue</strong></td><td><code>Answer:</code></td><td>Where generation starts</td><td>Trailing space decides whether the target's first token is <code>␣word</code> or <code>word</code></td></tr>
+          <tr><td><strong>Answer space</strong></td><td>letters A–D, or answer strings</td><td>What is scored</td><td>Length and prior confounds; the 10-point hybrid gap in Table 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The six slots interact. A format spec that says “single letter” makes the answer space one token
+      long and eliminates the length confound; an instruction that says “explain your reasoning” makes
+      the answer space unbounded and hands the score to the parser. You cannot vary one slot in
+      isolation and claim you have measured “the effect of prompting” — you have measured one point in
+      a six-dimensional design.
+    </p>
+
+    <h2>Variance components of a prompt sweep, with numbers</h2>
+    <p>
+      Week 4's design recommendation (T templates × P orders) is expensive, so it is worth knowing
+      what each factor buys. Suppose you run 5 templates × 4 orders × 500 items = 10,000 evaluations,
+      and you observe the following decomposition of the score variance.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Component</th><th class="num">SD (points)</th><th class="num">Share of variance</th><th>What it means for your report</th></tr></thead>
+        <tbody>
+          <tr><td>Items (sampling)</td><td class="num">1.9</td><td class="num">41%</td><td>Shrinks with more items; report an interval</td></tr>
+          <tr><td>Template</td><td class="num">2.0</td><td class="num">45%</td><td>Does not shrink with items; must be swept or fixed and disclosed</td></tr>
+          <tr><td>Shot order (within template)</td><td class="num">0.9</td><td class="num">10%</td><td>Cheap to sweep; report the spread</td></tr>
+          <tr><td>Residual / interaction</td><td class="num">0.6</td><td class="num">4%</td><td>Model × template interaction; the interesting part</td></tr>
+        </tbody>
+        <caption>Illustrative decomposition from a 5×4×500 sweep. The exact numbers vary by task; the ordering — template ≥ items &gt; order — is the robust finding.</caption>
+      </table>
+    </div>
+    <p>
+      The practical conclusion is uncomfortable: <strong>the template is as large a source of variance
+      as the item sample</strong>, and unlike sampling variance it does not average away. Five templates
+      gives a standard error on the template component of roughly 2.0/√5 = 0.9 points — so if you want
+      a template-averaged score with ±0.5 precision, you need about sixteen templates, which is why
+      most papers do not do it and why most reported differences are conditional on a prompt nobody
+      else used.
+    </p>
+    <p>
+      There is a second-order point hidden in the residual row. The model × template interaction means
+      that the <em>ranking</em> of two models can depend on the template even when their average scores do
+      not. A sweep that reports only the marginal means will miss it; a sweep that reports the 2×T
+      matrix will show it immediately. That matrix is the cheapest useful figure in evaluation, and it
+      is almost never published.
+    </p>
+
+    <h2>Contextual calibration, with the algebra</h2>
+    <p>
+      The main text names the three biases. Here is the repair, so you can see exactly what it does and
+      does not fix. Contextual calibration estimates the model's output distribution on a content-free
+      input <em>x</em><sub>∅</sub> (for example, “N/A”) and rescales:
+    </p>
+    <div class="eq">
+      p̃(y | x) ∝ p(y | x) / p(y | x<sub>∅</sub>)<sup>α</sup>, &nbsp;&nbsp; α ∈ [0,1]
+      <span class="tag">(4.1)</span>
+    </div>
+    <p>
+      With α = 1 this is exactly the PMI transform of Week 3 applied to whole answer strings; α &lt; 1
+      damps the correction when the null distribution is noisy. Worked example: a 4-way item where the
+      model assigns probabilities 0.40, 0.30, 0.20, 0.10 to (A, B, C, D), and on the null input assigns
+      0.55, 0.15, 0.15, 0.15. Dividing and renormalising gives 0.40/0.55 = 0.727, 0.30/0.15 = 2.0,
+      0.20/0.15 = 1.333, 0.10/0.15 = 0.667; normalised: 0.154, 0.423, 0.282, 0.141. The argmax moves from
+      A to B. If B is gold, calibration fixed an error that was caused by a global preference for A.
+    </p>
+    <p>
+      Now the failure. Calibration assumes the bias is a <em>constant offset</em> in logit space,
+      independent of the input. If the model's preference for A is stronger on items where A is
+      actually correct (because it is tracking something real), the correction removes signal along
+      with bias. The diagnostic is simple: measure the correlation between the null-input preference
+      and correctness. High correlation means the “bias” is partly information, and α should be small.
+    </p>
+
+    <h2>Prompt engineering as software engineering</h2>
+    <p>
+      Templates are code, and they deserve code's discipline. Four practices, all cheap:
+    </p>
+    <ol>
+      <li><strong>A registry with content hashes.</strong> Every template gets an id and a hash of its
+      rendered output on a fixed item. Two runs are comparable only if the hashes match.</li>
+      <li><strong>Render tests.</strong> For each task, snapshot the exact string for items 0, 1 and a
+      random sample of 20. A test fails when the template or the dataset field changes.</li>
+      <li><strong>Whitespace assertions.</strong> Assert the character immediately before the answer cue
+      and the one immediately after it. These two characters cause more irreproducibility than any
+      other pair in the field.</li>
+      <li><strong>Chat-template isolation.</strong> If the backend applies a chat template, capture the
+      fully rendered string <em>after</em> templating, including special tokens. The template you wrote
+      is not the string the model saw.</li>
+    </ol>
+    <div class="box lab">
+      <span class="label">Exercise · before Week 5</span>
+      <p class="small">
+        Take your Lab 4 sweep and compute the model × template interaction for two models. Plot the
+        2×T matrix. If the lines cross, you have found a case where “which model is better” has no
+        answer independent of the prompt — and that is a publishable observation, not a nuisance.
+      </p>
+    </div>
+
+    <h2>When prompt-based evaluation works, and when it fails</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Regime</th><th>Works</th><th>Suffers</th><th>Repair</th></tr></thead>
+        <tbody>
+          <tr><td>Large model, clean format</td><td>Instruction-following models absorb format changes</td><td>Chat templates silently prepend system prompts, changing the task</td><td>Report the exact rendered string including special tokens</td></tr>
+          <tr><td>Small model, few-shot</td><td>Format demonstration is genuinely helpful</td><td>Majority-label and recency biases dominate the signal</td><td>Balance labels; permute order; calibrate</td></tr>
+          <tr><td>Long-context tasks</td><td>Demonstrations can specify a complex output schema</td><td>Truncation drops the instruction; position effects within the window</td><td>Log the tokenised length of every request; test at both ends of the window</td></tr>
+          <tr><td>Multilingual</td><td>Templates translated by a native speaker</td><td>English template on non-English data measures translation, not capability</td><td>Template per language; report which</td></tr>
+          <tr><td>Reasoning / CoT</td><td>Explicit reasoning traces improve accuracy</td><td>Comparing a CoT prompt to a non-CoT baseline is not a model comparison</td><td>Matched token budgets; report the prompt as part of the method</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box lab">
+      <span class="label">Lab 4 · The order sweep</span>
+      <ol class="small">
+        <li>Take one 4-way MC task and one small model. Build 24 prompts from 4 fixed demonstrations (all permutations).</li>
+        <li>Evaluate the same 200 test items under all 24. Report the distribution of accuracy: mean, sd, min, max.</li>
+        <li>Compute the <em>paired</em> standard deviation across permutations (per-item), and compare it to the binomial SE you would have reported from a single run. Which is larger?</li>
+        <li>Now hold the order fixed and vary only the <em>label balance</em> of the shots (all-A vs balanced). Measure the change in predicted-label distribution on 50 random inputs.</li>
+        <li><strong>Deliverable:</strong> a table with one row per permutation and a paragraph naming which variance component dominates — sampling, order, or format. This table is the lab's entire point.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>In Table 1, Mistral's ARC score rises 22 points under MMLU-style prompting while Llama-2's is flat. Give two mechanistically different explanations and design an experiment that distinguishes them.</li>
+        <li>You have budget for either (a) 5 templates × 1 order on 5,000 items, or (b) 1 template × 5 orders on 1,000 items. Which buys more information about “which model is better”, and what does the answer depend on?</li>
+        <li>Contextual calibration makes the model uniform on a content-free input. Construct a case where this <em>increases</em> measured accuracy while making the model worse, and explain what the metric is rewarding.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">Answers open at the top of <a href="w05-architecture.html">Week 5</a>.</p>
+    </div>
+
+    <div class="box">
+      <span class="label">Coding problem · ponder before Week 5</span>
+      <p class="small">
+        Write a prompt generator that takes a task spec and emits the full cross-product of
+        <code>{templates} × {shot_orders} × {answer_spaces}</code>, each as a frozen dataclass with
+        a content hash. Then write the evaluator that runs all cells and returns a
+        <code>(cells × items)</code> matrix of scores. You will reuse this matrix in Week 6 for a
+        variance-components analysis — so store per-item, not per-cell, results.
+      </p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Biderman et al. (2024), §5.1 and Table 1.
+        <span class="why">The multiprompt argument and the canonical sensitivity table.</span></span></li>
+      <li><span class="r">CORE</span><span class="t">Zhao et al. (2021). Calibrate Before Use. arXiv:2102.09690.
+        <span class="why">The three biases, with diagnostics and the calibration fix.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Sanh et al. (2022). Multitask Prompted Training (T0), §4.
+        <span class="why">Prompt collections as a variance-control strategy at scale.</span></span></li>
+      <li><span class="r">CTX</span><span class="t">Webson &amp; Pavlick (2022). Do Prompt-Based Models Really Understand the Meaning of Their Prompts?
+        <span class="why">Evidence that prompt sensitivity is not a small-model artefact.</span></span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 4 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/widgets.js"></script>
+</body>
+</html>

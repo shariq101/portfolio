@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The frontier · Pixels & Gradients</title>
+<meta name="description" content="Shampoo, SOAP, Muon, Lion, Sophia, 8-bit states, GaLore, μP, edge-of-stability and the open problems worth your next month.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="frontier" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link active" href="../optimization/frontier.html" aria-current="page"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link" href="../architectures/residuals.html"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Optimization · chapter nine</div><h1>The frontier</h1><p class="standfirst">Shampoo, SOAP, Muon, Lion, Sophia, 8-bit states, GaLore, μP, edge-of-stability and the open problems worth your next month.</p><div class="chips"><span class="chip part">Part II · Optimization</span><span class="chip">12 min read</span><span class="chip accent">3 interactives</span><span class="chip">Advanced</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>The previous five chapters covered the optimizers you will use this week. This one covers the ones you will read about this year: what they change, why anyone believes they work, and which claims are still unsettled.</p>
+<p>A warning before we start. Optimizer research has a reproducibility problem. A new method is often compared against a baseline that was not tuned, on a single seed, at a single scale, with a different compute budget. The result is a literature in which many methods "beat Adam" and few survive an independent replication. Read every result in this chapter with three questions: <strong>what was held constant, what was tuned, and what would falsify the claim?</strong></p>
+<figure class="widget" data-widget="atlas" data-config="{&quot;title&quot;: &quot;The optimizer atlas&quot;, &quot;hint&quot;: &quot;filter by family · search by name&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<h2 id="9-1-four-questions-for-any-optimizer">9.1 Four questions for any optimizer</h2>
+<p>Every update rule can be described by four choices. If you can answer them, you understand the method well enough to predict its behaviour.</p>
+<ol><li><strong>What geometry does it assume?</strong> Isotropic (SGD), axis-aligned diagonal (Adam, AdaGrad), block-diagonal / Kronecker (Shampoo, K-FAC), or full-matrix (Newton)? The geometry determines which problems it accelerates and which it does not.</li><li><strong>What state does it keep?</strong> None (SGD), one vector (momentum, Lion), two vectors (Adam), a matrix per layer (Shampoo), or a low-rank projection (GaLore). The state is the memory cost and often the bottleneck.</li><li><strong>What is the per-step cost?</strong> A few element-wise operations, a matrix root, an extra forward–backward pass, or a communication round. The cost determines whether the method is usable at scale.</li><li><strong>What is the evidence?</strong> A convergence proof under assumptions the problem does not satisfy, a wall-clock win on one model, or a broad benchmark across architectures. These are not equivalent.</li></ol>
+<p>The atlas above is organised around these questions, even when the cards do not say so explicitly. A method that changes the geometry but not the state (e.g., a preconditioner) has a different cost profile from one that changes the state but not the geometry (e.g., Lion).</p>
+<h2 id="9-2-the-second-order-revival">9.2 The second-order revival</h2>
+<p>Newton's method is impractical because the Hessian is $k \times k$. The revival is based on a simple observation: <strong>neural network weight matrices are matrices</strong>, and a block of the Hessian corresponding to one weight matrix has Kronecker structure that can be exploited.</p>
+<p><strong>Shampoo.</strong> For a weight matrix $W \in \mathbb{R}^{m \times n}$ with gradient $G$, Shampoo maintains two smaller matrices:</p>
+<div class="eq">$$
+L \leftarrow L + G G^\top \in \mathbb{R}^{m \times m}, \qquad
+R \leftarrow R + G^\top G \in \mathbb{R}^{n \times n},
+$$</div>
+<p>and preconditions the gradient with their inverse fourth roots:</p>
+<div class="eq">$$
+W \leftarrow W - \eta\, L^{-1/4} G R^{-1/4}.
+$$</div>
+<p>The memory is $O(m^2 + n^2)$ per layer instead of $O(m^2n^2)$ for the full Hessian. The fourth root comes from the Kronecker-factorised AdaGrad derivation; the exponents are chosen so that the preconditioner is the square root of the implied curvature. Computing the roots requires eigendecompositions, which are expensive; practical implementations use iterative methods, amortise the computation, or graft Adam's update on top. <strong>SOAP</strong> (2024) addresses Shampoo's instability by running Adam in the eigenbasis of the preconditioner, which is a neat combination of the two families.</p>
+<p><strong>Muon.</strong> Muon (2024) takes a different route: it computes the momentum buffer and then <strong>orthogonalises</strong> it with a Newton–Schulz iteration before applying the update. For a matrix $M$, the iteration</p>
+<div class="eq">$$
+X \leftarrow \frac{1}{2}X\left(3I - X^\top X\right)
+$$</div>
+<p>pushes the singular values of $X$ toward 1, producing an approximately orthogonal update. The update is</p>
+<div class="eq">$$
+W \leftarrow W - \eta\, \mathrm{Orth}(M).
+$$</div>
+<p>Muon is defined only for 2-D weight matrices; embeddings, heads, and scalar parameters use AdamW. It has been reported to give substantial speedups on language-model training and is used in some large models. The theory is thin, the empirical results are striking, and the interaction with weight decay and learning rate is still being mapped.</p>
+<p><strong>Sophia.</strong> Sophia estimates a diagonal Hessian with Hutchinson's estimator — a few Hessian-vector products with random vectors — and uses a clipped Newton step:</p>
+<div class="eq">$$
+\theta \leftarrow \theta - \eta\, \mathrm{clip}\left(\frac{m}{\max(\gamma h, \epsilon)}, \rho\right),
+$$</div>
+<p>where $h$ is the diagonal curvature estimate, $\gamma$ a scaling factor, and $\rho$ a clip threshold. The clip is essential: an unclipped Newton step can be enormous where the curvature estimate is small. The reported gains are on language-model pretraining; independent replications are mixed.</p>
+<figure class="widget" data-widget="landscape" data-config="{&quot;title&quot;: &quot;The geometry changes the winner&quot;, &quot;hint&quot;: &quot;switch objective · compare SGD and Adam&quot;, &quot;objective&quot;: &quot;canyon&quot;, &quot;objectiveSelect&quot;: true, &quot;condition&quot;: true, &quot;rotation&quot;: true, &quot;optimizers&quot;: [&quot;sgd&quot;, &quot;adam&quot;], &quot;lr&quot;: 0.01, &quot;scale&quot;: {&quot;adam&quot;: 10}, &quot;start&quot;: [2, 9], &quot;steps&quot;: 300, &quot;draggable&quot;: true, &quot;note&quot;: &quot;On the axis-aligned canyon, Adam&#x27;s diagonal preconditioner is close to ideal. Rotate the eigenvectors and the same preconditioner mixes the two directions; try the rotated preset and watch the advantage shrink. This is the motivation for Shampoo&#x27;s full-matrix blocks.&quot;}"><div class="widget-loading">loading instrument…</div></figure>
+<aside class="box box-frontier"><div class="box-label">Research frontier<span class="box-title">Why second-order methods are back</span></div><div class="box-body"><p>Three things changed. First, <strong>memory hierarchies</strong>: a per-layer $m \times m$ matrix is affordable when $m$ is a few thousand, even if the full Hessian is not. Second, <strong>distributed training</strong>: Shampoo's preconditioners can be sharded across devices, which turns a memory problem into a communication problem. Third, <strong>the scaling wall</strong>: at billions of parameters, a 1.5× improvement in sample efficiency is worth almost any constant-factor overhead. The old argument "second-order is too expensive" assumed a single GPU and a small model; neither assumption holds at the frontier.</p></div></aside>
+<h2 id="9-3-sign-based-updates">9.3 Sign-based updates</h2>
+<p>Lion (2023) was discovered by symbolic search over update rules. The winning rule is remarkably simple:</p>
+<div class="eq">$$
+c = \beta_1 m + (1-\beta_1)g, \qquad
+\theta \leftarrow \theta - \eta\, \mathrm{sign}(c), \qquad
+m \leftarrow \beta_2 m + (1-\beta_2)g.
+$$</div>
+<p>It keeps one momentum buffer (2× memory including weights, versus 3× for Adam), takes uniform-magnitude steps, and requires a smaller learning rate and a larger weight decay than AdamW. The sign operation discards magnitude information; the method relies on the direction and on the decay to control the scale.</p>
+<p>Why does a sign update work at all? In high dimensions, the gradient is dominated by a few coordinates with large magnitudes; a sign update gives every coordinate equal weight, which can improve conditioning and noise robustness. SignSGD has a long history and a convergence theory under assumptions (bounded variance, majority-of-signs) that are not satisfied by deep networks. Lion's evidence is empirical: it matches or beats AdamW on several vision and language benchmarks at a lower memory cost.</p>
+<p>The caveats are practical and important: Lion's optimal learning rate is roughly 3–10× smaller than AdamW's, its weight decay is larger, and its behaviour on small batches or noisy gradients is less studied. If you switch, re-tune both.</p>
+<h2 id="9-4-memory-is-the-real-constraint">9.4 Memory is the real constraint</h2>
+<p>For a 7-billion-parameter model in mixed precision, the weights and gradients alone are about 28 GB. Adam's two fp32 moments add 56 GB; a fp32 master copy adds another 28 GB. That is 112 GB before activations, which is why a 7B model does not fit on a single 80 GB accelerator with Adam in the naive way.</p>
+<p>Four families of solutions:</p>
+<p><strong>Sharding.</strong> ZeRO partitions optimizer state, gradients, and parameters across data-parallel workers. The memory per device falls roughly linearly with the number of devices; the cost is communication. FSDP is the PyTorch implementation.</p>
+<p><strong>Quantisation.</strong> 8-bit Adam stores the moments in blocks with dynamic scaling, cutting optimizer memory by ~4× with little loss. The details — block size, outlier handling, paging — matter, but the technique is mature.</p>
+<p><strong>Factorisation.</strong> Adafactor approximates the second moment as an outer product of row and column statistics, reducing the state from $O(mn)$ to $O(m+n)$ per matrix. It is used for very large models where Adam's state is prohibitive.</p>
+<p><strong>Low-rank updates.</strong> GaLore projects gradients onto a low-rank subspace and optimises in that subspace, reducing memory for the optimizer state. LoRA takes the complementary approach: freeze the base weights and train a low-rank adapter, so the optimizer state is proportional to the adapter size, not the model size.</p>
+<figure class="widget" data-widget="budget" data-config="{&quot;title&quot;: &quot;Where the memory goes&quot;, &quot;hint&quot;: &quot;change parameters, precision and optimizer&quot;, &quot;params&quot;: 7, &quot;prec&quot;: &quot;bf16&quot;, &quot;opt&quot;: &quot;adam&quot;, &quot;act&quot;: 8}"><div class="widget-loading">loading instrument…</div></figure>
+<p>The calculator makes the trade-offs concrete. At 7B parameters, bf16 weights and gradients plus fp32 Adam state is about 112 GB; switching to 8-bit Adam saves roughly 42 GB. The activation memory is a separate axis, controlled by batch size, sequence length, and checkpointing. In practice, the first question in a training project is not "which optimizer?" but "what fits?"</p>
+<h2 id="9-5-large-batches-and-distributed-optimisation">9.5 Large batches and distributed optimisation</h2>
+<p>The linear scaling rule (Chapter 5) is the simplest large-batch heuristic. Two refinements matter at scale:</p>
+<p><strong>Layer-wise adaptivity.</strong> LARS scales the learning rate per layer by the ratio of the parameter norm to the update norm; LAMB adds a trust ratio on top of Adam. These methods made it possible to train ResNet-50 and BERT with batches in the tens of thousands. The trust ratio is a heuristic; it can be unstable when a layer's norm is tiny.</p>
+<p><strong>Communication efficiency.</strong> Data-parallel training all-reduces gradients every step. At thousands of workers, communication dominates. Gradient compression (quantisation, sparsification), local SGD (multiple steps before synchronising), and asynchronous updates trade statistical efficiency for bandwidth. The theory of asynchronous SGD is delicate: stale gradients are biased in practice, and the convergence guarantees require assumptions that real systems violate.</p>
+<p><strong>Critical batch size.</strong> Beyond a point, adding workers does not reduce wall-clock time, because the per-step batch is already larger than the gradient noise scale. The practical recipe is to measure the critical batch size on your problem, then choose the largest batch that stays below it.</p>
+<h2 id="9-6-hyperparameter-transfer">9.6 Hyperparameter transfer</h2>
+<p>A learning rate tuned on a small model often fails on a large one. The reason is a parameterisation mismatch: as width grows, the scale of activations and gradients changes, so the same learning rate is effectively different.</p>
+<p><strong>μP</strong> (Tensor Programs V) gives a parameterisation — scaled initialisation, scaled learning rates per layer type, and a specific output multiplier — under which the optimal learning rate is roughly constant across width. In practice, you tune on a small model and transfer the learning rate, warmup, and sometimes the batch size to a large one. The method is not magic: it requires architectural discipline (no untracked scaling), and it does not transfer everything (weight decay is still an open problem).</p>
+<p><strong>Spectral parameterisation</strong> and <strong>completeP</strong> are related attempts to make hyperparameters scale-invariant. The frontier question is whether there is a general theory of hyperparameter transfer, or only a collection of architecture-specific recipes.</p>
+<aside class="box box-warn"><div class="box-label">Failure mode<span class="box-title">Optimizer benchmarks are fragile</span></div><div class="box-body"><p>Schmidt et al. (2021) benchmarked 13 optimizers on 21 problems and found no single winner; the ranking depended on the tuning budget and the problem. Choi et al. (2019) reached a similar conclusion. If a paper reports a new optimizer beating Adam on one model, the result is a hypothesis, not a fact. A credible claim needs multiple architectures, matched tuning budgets, and seeds.</p></div></aside>
+<h2 id="9-7-training-dynamics">9.7 Training dynamics</h2>
+<p>Three phenomena sit at the boundary between optimisation and science.</p>
+<p><strong>Edge of stability.</strong> Full-batch gradient descent on neural networks often runs with $\eta\lambda_{\max}\approx 2$, the classical stability limit. The loss oscillates instead of decreasing monotonically, and the sharpness is pushed down until the system sits at the edge. This changes the picture of training: the optimizer is not descending a smooth hill but regulating its own curvature.</p>
+<p><strong>Grokking.</strong> On some algorithmic tasks, a model fits the training set quickly, then suddenly generalises thousands of steps later. The phenomenon is robust but not fully explained; candidate mechanisms include the slow decay of weight norm, the emergence of a simpler circuit, and the dynamics of the optimizer's implicit bias.</p>
+<p><strong>Loss spikes.</strong> Large-model training occasionally shows sudden loss increases, especially with fp16 and high learning rates. Mitigations include gradient clipping, warmup, QK-normalisation, z-loss, and reducing the learning rate after a spike. The causes are partly understood (attention logits growing, outlier features), partly not.</p>
+<p>These are not curiosities. They are evidence that the classical convergence theory describes a different regime from the one practitioners inhabit. A theory that predicts when training will spike would be worth more than another optimizer variant.</p>
+<h2 id="9-8-learned-optimizers">9.8 Learned optimizers</h2>
+<p>If the update rule is a function, why not learn it? VeLO trains a small network to output parameter updates, meta-learned across a distribution of tasks. Lion was found by symbolic search over a grammar of update rules. The results are scientifically interesting and practically limited: a learned optimizer is only as good as its training distribution, and the meta-training cost is high.</p>
+<p>The deeper question is whether the space of good update rules is small and universal, or large and task-specific. Lion's simplicity suggests the former; the failure of learned optimizers to dominate suggests the latter. Both can be true: a simple rule may capture most of the useful behaviour, while the residual gains are task-specific and not worth the complexity.</p>
+<h2 id="9-9-open-problems-with-concrete-leads">9.9 Open problems, with concrete leads</h2>
+<p>If you want to work in this area, here are ten questions that are both interesting and tractable. Each comes with a first experiment.</p>
+<ol><li><strong>Does the optimal weight decay transfer with width?</strong> Take a small transformer, sweep $\lambda$ at two widths under μP, and see whether the optimum is constant. If not, fit a scaling law.</li><li><strong>When does rotation-invariant preconditioning help?</strong> Compare Adam, Shampoo, and Muon on rotated quadratic problems and on real weight matrices with known eigen-spectra.</li><li><strong>What is the right state size for a given compute budget?</strong> Sweep memory per parameter across optimizers at fixed wall-clock, not fixed epochs. The Pareto frontier is the result.</li><li><strong>Can critical batch size be predicted from gradient statistics?</strong> Measure $B_{\text{simple}}$ during training and correlate with the batch size at which returns diminish.</li><li><strong>Do adaptive methods generalise worse, or do they just need different regularisation?</strong> Match the effective weight decay and augmentation across optimizers before comparing.</li><li><strong>What causes loss spikes?</strong> Instrument attention logits, gradient norms per layer, and optimizer state norms before, during, and after a spike.</li><li><strong>Is Lion's sign update a coarse preconditioner?</strong> Compare the sign of momentum to a full-matrix preconditioner on the same problems.</li><li><strong>Can a learned optimizer transfer across modalities?</strong> Train on vision, test on text, and vice versa. The transfer matrix is the result.</li><li><strong>How do optimizers interact with batch norm?</strong> Batch norm changes the effective geometry; a method that is rotation-invariant in theory may not be in the presence of normalisation.</li><li><strong>What is the minimal state that preserves Adam's robustness?</strong> Ablate the moments, the bias correction, and the epsilon; find the smallest state that matches Adam on a benchmark suite.</li></ol>
+<p>Each of these is a week of engineering and a month of careful experiments. None requires a frontier lab. That is the point: optimizer research is still empirical, and the barrier to a useful contribution is rigour, not compute.</p>
+<h2 id="9-10-reading-list">9.10 Reading list</h2>
+<ul><li>Kingma &amp; Ba, <em>Adam: A Method for Stochastic Optimization</em> (2015).</li><li>Loshchilov &amp; Hutter, <em>Decoupled Weight Decay Regularization</em> (2019).</li><li>Reddi et al., <em>On the Convergence of Adam and Beyond</em> (2018).</li><li>Gupta et al., <em>Shampoo: Preconditioned Stochastic Tensor Optimization</em> (2018).</li><li>Shazeer &amp; Stern, <em>Adafactor: Adaptive Learning Rates with Sublinear Memory Cost</em> (2018).</li><li>You et al., <em>Large Batch Optimization for Deep Learning: Training BERT in 76 Minutes</em> (2020).</li><li>Dettmers et al., <em>8-bit Optimizers via Block-wise Quantization</em> (2022).</li><li>Chen et al., <em>Symbolic Discovery of Optimization Algorithms</em> (2023) — Lion.</li><li>Liu et al., <em>Sophia: A Scalable Stochastic Second-order Optimizer for Language Model Pre-training</em> (2023).</li><li>Zhao et al., <em>GaLore: Memory-Efficient LLM Training by Gradient Low-Rank Projection</em> (2024).</li><li>Jordan, <em>Muon: An optimizer for hidden layers in neural networks</em> (2024).</li><li>Vyas et al., <em>SOAP: Improving and Stabilizing Shampoo using Adam</em> (2024).</li><li>Defazio et al., <em>The Road Less Scheduled</em> (2024).</li><li>Schmidt et al., <em>Descending through a Crowded Valley — Benchmarking Deep Learning Optimizers</em> (2021).</li><li>Cohen et al., <em>Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability</em> (2021).</li><li>Yang et al., <em>Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer</em> (2022).</li></ul>
+<h2 id="exercises">Exercises</h2>
+<p><strong>★ 1.</strong> For a $1024 \times 1024$ weight matrix, how much memory do Shampoo's two preconditioners need in fp32? Compare with Adam's state.</p>
+<p><strong>★ 2.</strong> Lion stores one momentum buffer. How many bytes per parameter does it need in mixed precision, including weights and gradients? Compare with AdamW.</p>
+<p><strong>★★ 3.</strong> Show that orthogonalising a matrix with Newton–Schulz pushes its singular values toward 1. What happens to a rank-deficient matrix?</p>
+<p><strong>★★ 4.</strong> Reproduce the "rotated canyon" experiment: run Adam and SGD with momentum on axis-aligned and rotated quadratics with the same eigenvalues. Quantify the difference in steps to tolerance.</p>
+<p><strong>★★★ 5.</strong> Design a benchmark that compares AdamW, Lion, and Muon at equal wall-clock, equal memory, and equal tuning budget. What would you report, and what would you hold constant?</p>
+<p><strong>★★★ 6.</strong> Pick one of the ten open problems. Write the experimental protocol, the falsification criterion, and the smallest model that would give a signal.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#9-1-four-questions-for-any-optimizer">9.1 Four questions for any optimizer</a><a class="toc-h2" href="#9-2-the-second-order-revival">9.2 The second-order revival</a><a class="toc-h2" href="#9-3-sign-based-updates">9.3 Sign-based updates</a><a class="toc-h2" href="#9-4-memory-is-the-real-constraint">9.4 Memory is the real constraint</a><a class="toc-h2" href="#9-5-large-batches-and-distributed-optimisation">9.5 Large batches and distributed optimisation</a><a class="toc-h2" href="#9-6-hyperparameter-transfer">9.6 Hyperparameter transfer</a><a class="toc-h2" href="#9-7-training-dynamics">9.7 Training dynamics</a><a class="toc-h2" href="#9-8-learned-optimizers">9.8 Learned optimizers</a><a class="toc-h2" href="#9-9-open-problems-with-concrete-leads">9.9 Open problems, with concrete leads</a><a class="toc-h2" href="#9-10-reading-list">9.10 Reading list</a><a class="toc-h2" href="#exercises">Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../optimization/weight-decay.html"><span class="pager-dir">← Previous</span><span class="pager-title">Weight decay, done properly</span></a>
+        <a class="pager next" href="../optimization/convergence.html"><span class="pager-dir">Next →</span><span class="pager-title">Convergence, honestly</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

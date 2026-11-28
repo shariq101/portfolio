@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The experiment — The Mental Imagery Atlas</title>
+<meta name="description" content="A 103k-parameter model organism for latent visual thought, in two conditions.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="experiment">
+<aside class="rail">
+  <a class="wordmark" href="index.html">
+    <span class="mark">Mirage</span><span class="mark-sub">Atlas</span>
+    <span class="mark-note">An instrument for latent visual thought</span>
+  </a>
+
+  <div class="rail-meta">
+    <div><span class="k">CHECKPOINT</span><span class="v" data-bind="checkpoint">—</span></div>
+    <div><span class="k">LATENT TOKENS</span><span class="v">k = <b data-bind="k">—</b></span></div>
+    <div><span class="k">RESIDUAL WIDTH</span><span class="v">d = <b data-bind="hidden">—</b></span></div>
+    <div><span class="k">ORGANISM</span><span class="v" data-bind="organism">—</span></div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Chapters">
+    <span class="k rail-nav-title">READ THE ATLAS</span>
+    <span class="rail-group">Read</span>
+    <a href="index.html"><i>00</i>Overview</a>
+    <span class="rail-group">Theory</span>
+    <a href="paper.html"><i>T0</i>The paper, explained</a>
+    <a href="theory.html"><i>T1</i>What is visual CoT?</a>
+    <a href="latent.html"><i>T2</i>The latent loop</a>
+    <a href="imagery.html"><i>T3</i>What is imagery?</a>
+    <span class="rail-group">The atlas</span>
+    <a href="experiment.html" class="active"><i>01</i>The experiment</a>
+    <a href="specimens.html"><i>02</i>Specimens</a>
+    <a href="geometry.html"><i>03</i>Geometry</a>
+    <a href="intervention.html"><i>04</i>Intervention</a>
+    <a href="calibration.html"><i>05</i>Calibration</a>
+    <a href="power.html"><i>06</i>Power &amp; budget</a>
+    <a href="protocol.html"><i>07</i>Protocol</a>
+    <a href="game.html"><i>08</i>The game</a>
+    <a href="modal.html"><i>09</i>Modal experiment</a>
+    <span class="rail-group">Reference</span>
+    <a href="concepts.html"><i>C1</i>Concepts &amp; instruments</a>
+  </nav>
+
+  <div class="rail-prov">
+    <span class="dot measured"></span> measured
+    <span class="dot synthetic"></span> synthetic
+    <span class="dot pending"></span> pending
+    <p class="rail-fine">No number on this page is hand-typed. Every figure is a function of <code>data/atlas.json</code>.</p>
+  </div>
+</aside>
+<main>
+
+<header class="page-head">
+  <p class="kicker">01 · The experiment</p>
+  <h1>A model organism<br>for latent visual thought</h1>
+  <p class="lede">The 7B checkpoint needs fifteen gigabytes and a GPU. This machine has neither. So the mechanism was rebuilt at 103,300 parameters and trained here — real latents, real ablations, real geometry.</p>
+</header>
+
+<div class="prov-banner measured">
+  <span class="dot measured"></span>
+  <span><b>MEASURED.</b> Everything on this page comes from a model trained in this session on CPU. It is not the Mirage checkpoint, and no number here should be read as a claim about Qwen2.5-VL-7B. What it does establish is that the instrument works end to end on a model whose latents are produced by the same mechanism.</span>
+</div>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">01.1</span><h2>The mechanism, reproduced</h2></div>
+
+  <p class="lede">An image is encoded into patch tokens. Four latent slots follow. Each slot's input embedding is replaced by the model's own hidden state at that position, and the answer is read out after the span.</p>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURE 1.1</span><span class="tag muted">SEQUENCE, BOTH CONDITIONS</span></div>
+    <div id="arch"></div>
+    <p class="caption">The only difference between conditions is one row of the attention mask. In <b>open</b> the answer token may attend to the image and the latents. In <b>bottleneck</b> it may attend only to the latents, so the latents are the sole channel and must carry the answer.</p>
+  </div>
+
+  <p>Training follows the paper: stage one adds a cosine loss pulling each latent toward a compressed helper-path embedding; stage two removes that loss and keeps only cross-entropy on the answer, letting the latents move wherever the answer wants them. The vision patch embedding is small but not frozen — at this scale freezing it prevented learning entirely.</p>
+</section>
+
+<section class="chapter">
+  <div class="ch-head"><span class="ch-num">01.2</span><h2>Two conditions, one prediction</h2></div>
+
+  <p class="lede">The task is a direction judgment on a 6 × 6 grid: which axis has the larger displacement. It is a deterministic function of the image, so a model that can read the image can answer without the latents.</p>
+
+  <div class="cond-grid" id="conditions"></div>
+
+  <p>The prediction is directional and it can fail. In <b>open</b>, gradient descent has no reason to route information through the latents, so they should become decodable and inert: a high Mirage score. In <b>bottleneck</b>, the latents are the only path to the answer, so necessity should rise and the Mirage score should fall to near zero. If both conditions score high, the instrument is reading the probe rather than the model.</p>
+
+  <div class="instrument">
+    <div class="instrument-head"><span class="tag">FIGURE 1.2</span><span class="tag muted">PER-STEP MEASUREMENTS</span></div>
+    <div class="table-wrap"><table id="cond-table"></table></div>
+    <p class="caption">Δ is the change in gold-answer log-probability when the step is ablated, with a 95% bootstrap interval over 1,600 examples. Swap replaces the step with the same step from another example, which changes content and nothing else.</p>
+  </div>
+
+  <p class="finding"><span class="tag">RESULT</span> <span id="contrast-verdict">—</span></p>
+</section>
+
+  <footer class="colophon">
+    <p><b>Provenance policy.</b> Three badges, used strictly. <span class="dot measured"></span> measured — computed from a run, reproducible from the repository. <span class="dot synthetic"></span> synthetic — generated from a world with known ground truth, used to validate the instrument. <span class="dot pending"></span> pending — designed, not yet run. No figure mixes categories.</p>
+    <p><b>Method.</b> Yang, Yu, Chen, Shen, Gan. <i>Machine Mental Imagery: Empower Multimodal Reasoning with Latent Visual Tokens.</i> arXiv:2506.17218. Geometry framing after Fel et al., <i>Uncovering Neural Geometry in Vision Models with Block-Sparse Featurizers</i>.</p>
+    <p class="fine">Built as a research instrument, not a result. If a number here is wrong, the pipeline that produced it is in the repository and can be re-run.</p>
+  </footer>
+
+</main>
+<script src="data/atlas.js?v=5"></script>
+<script src="core.js?v=5"></script>
+</body>
+</html>

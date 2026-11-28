@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universality and the platonic hypothesis · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html" class="on"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch11">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p3.html">Part III · Four hypotheses</a></p>
+    <p class="ch-num" aria-hidden="true">11</p>
+    <h1>Universality and the platonic hypothesis</h1>
+    <p class="lede">If the same feature appears in every model that has seen enough of the world, then a mechanism found once is a mechanism found everywhere. That would make interpretability cumulative. The evidence is suggestive, partial, and often confounded by the data.</p>
+    <p class="ch-meta">
+      <span>1,664 words</span><span>≈6 pages</span><span>6 annotated paragraphs</span>
+      <span><a href="../labs/lab10.html">Lab 10</a></span>
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch11"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Universality, weak and strong</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 330" role="img" aria-label="Universality as a curve of evidence strength" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch11" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridcv11)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">UNIVERSALITY, WEAK AND STRONG</text><text x="856" y="26" class="d-mono" text-anchor="end">FUNCTION</text><line x1="90" y1="258" x2="650" y2="258" class="d-axis"/><line x1="90" y1="258" x2="90" y2="110" class="d-axis"/><text x="650" y="296" class="d-mono" text-anchor="end" font-size="9">evidence across models</text><text x="24" y="104" class="d-mono" text-anchor="start" font-size="9">support</text><line x1="90" y1="258" x2="650" y2="258" class="d-rule-faint"/><text x="80" y="262" class="d-mono" text-anchor="end" font-size="8">0.0</text><line x1="90" y1="184.0" x2="650" y2="184.0" class="d-rule-faint"/><text x="80" y="188.0" class="d-mono" text-anchor="end" font-size="8">0.5</text><line x1="90" y1="110.0" x2="650" y2="110.0" class="d-rule-faint"/><text x="80" y="114.0" class="d-mono" text-anchor="end" font-size="8">1.0</text><line x1="90" y1="258" x2="90" y2="262" class="d-axis"/><text x="90" y="276" class="d-mono" text-anchor="middle" font-size="8">0.0</text><line x1="370" y1="258" x2="370" y2="262" class="d-axis"/><text x="370.0" y="276" class="d-mono" text-anchor="middle" font-size="8">0.5</text><line x1="650" y1="258" x2="650" y2="262" class="d-axis"/><text x="650.0" y="276" class="d-mono" text-anchor="middle" font-size="8">1.0</text><path d="M90 236 L230 206 L370 177 L510 151 L650 131 L650 258 L90 258 Z" class="d-area-acc"/><path d="M90 236 L230 206 L370 177 L510 151 L650 131" class="d-curve-acc"/><circle cx="90" cy="236" r="4" class="d-fill-acc"/><circle cx="230" cy="206" r="4" class="d-fill-acc"/><circle cx="370" cy="177" r="4" class="d-fill-acc"/><circle cx="510" cy="151" r="4" class="d-fill-acc"/><circle cx="650" cy="131" r="4" class="d-fill-acc"/><circle cx="650" cy="131" r="9" class="d-halo"/><text x="650" y="98" class="d-mono" text-anchor="end" font-size="10">Δ +0.71</text><text x="470" y="84" class="d-label-acc d-mark" text-anchor="start" font-size="10">algorithmic</text><text x="470" y="108" class="d-label d-mark" text-anchor="start" font-size="10">the same computation</text><text x="700" y="92" class="d-mono" text-anchor="start">WEAK</text><text x="700" y="112" class="d-caption-2" text-anchor="start">same algorithm, new weights</text><text x="700" y="136" class="d-mono" text-anchor="start">STRONG</text><text x="700" y="156" class="d-caption-2" text-anchor="start">same features, same geometry</text></svg></div><figcaption>Weak universality is plausible and useful. Strong universality is a research bet, not a finding.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">If the same feature appears in every model that has seen enough of the world, a mechanism found once is a mechanism found everywhere. That would make interpretability cumulative.</p>
+
+<p>The fourth hypothesis is about transfer, and therefore about whether this field compounds or restarts with every model. The survey distinguishes weak from strong universality, gives the evidence for each, and reports the uncomfortable finding that the strong version rests on similarity metrics whose results are fragile. This chapter explains what would have to be true for mechanistic insight to be portable, and what the current evidence actually licenses.</p>
+
+<div class="para" id="p11-1">
+  <div class="src">
+    <p class="pn">¶ 11.1 · The hypothesis</p>
+    <p class="quote">Models independently trained on similar tasks tend to develop similar internal representations or algorithms, which often approximate a task-determined canonical form. The degree of convergence depends on factors such as model size, architecture, and training data.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The claim is a statement about a <b>pushforward</b>: different initialisations, data orders and architectures are mapped by training to a region of function space that is determined mostly by the task. If that region is small, mechanisms recur; if it is large, they do not. The hypothesis says the task dominates the optimiser and the architecture.</p>
+      <p>There is a plausible mechanism: any model that solves the task must compute the task's invariants, and the cheapest circuit for an invariant may be unique up to reparameterisation. The hypothesis is the claim that this "may be" is "is".</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The "platonic" framing comes from the observation that vision models trained on different objectives converge to similar representation geometries, and that language models converge on similar feature sets. The metaphor is that the data generates a canonical representation and training discovers it.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That convergence is caused by the task rather than by shared data. Two models trained on the same corpus share the corpus's correlations; that is enough to produce similar features without any task-determined canon. Separating the two requires training on different data for the same task — which is exactly what most studies do not do.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-2">
+  <div class="src">
+    <p class="pn">¶ 11.2 · Weak and strong</p>
+    <p class="quote"><b>Weak universality</b> refers to convergence in the algorithms or recurring computational patterns that models implement, even when these are encoded through different internal representations. <b>Strong universality</b> makes the stronger claim that the internal representations themselves converge towards a shared canonical form.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The distinction is between <b>algorithmic</b> and <b>representational</b> equivalence. Weak: both models implement induction, using different heads, different dimensions, different positions. Strong: both models represent the same feature with the same direction, up to a global rotation.</p>
+      <p>Weak universality is enough for mechanistic insight to transfer at the level of <em>explanations</em> ("look for a previous-token writer and a matching reader"). Strong universality is what would let you transfer a <em>dictionary</em> or a steering vector between models.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Most safety applications need the strong version. A monitor trained on model A's features does not help with model B unless the features align. A steering vector found in one model is a random direction in another unless the representations are shared. This is why the distinction is not academic.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That weak universality is easy to establish. "Both models implement induction" requires identifying the mechanism in each, which is the hard part. The claim is weaker, but the evidence is not cheap.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-3">
+  <div class="src">
+    <p class="pn">¶ 11.3 · The evidence for weak universality</p>
+    <p class="quote">Weak universality is supported by recurring attention patterns, features, and circuits across models, tasks, and scales.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>The evidence is a set of existence proofs with a common shape: the same functional motif is found in different models, identified by behaviour rather than by coordinates. Induction heads, previous-token heads, duplicate-token heads, and the IOI circuit all recur. The motif is defined by what it computes, so the finding is robust to reparameterisation by construction.</p>
+      <p>That is both the strength and the weakness of the evidence: the motif is defined abstractly enough that finding it is partly a matter of looking.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The recurrence of induction across architectures is the best case, because it has a behavioural signature measurable without knowing the mechanism. The recurrence of more complex circuits is weaker evidence, because the identification procedure is more theory-laden.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That the same motif is implemented the same way, or that unobserved motifs recur. The sample of motifs we can identify is biased toward the ones that are easy to recognise.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-4">
+  <div class="src">
+    <p class="pn">¶ 11.4 · The evidence for strong universality is fragile</p>
+    <p class="quote">Strong universality is less supported and is usually demonstrated through representational similarity metrics, where recent studies have found the results to be fragile. Divergent representations can arise from variations in architecture, data, or optimisation trajectories.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Similarity metrics (CKA, Procrustes, SVCCA) compare two representation spaces after an optimal linear alignment. The alignment is a free parameter, and the metrics are sensitive to it: two spaces can be highly similar under a rotation and dissimilar under a permutation, and the choice of metric decides which. "Fragile" means the ranking of model pairs changes with the metric and the layer.</p>
+      <p>There is also a null-model problem. Any two wide random feature maps are similar under CKA at high enough width; the metric needs a random-feature baseline to be interpretable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is the methodological core of the Chapter 22 stability dimension. A universality claim is a stability claim across models, and it inherits every problem of stability within a model — seeds, layers, prompts — multiplied by the number of models compared.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That representations diverge. It establishes that the current metrics cannot reliably distinguish convergence from divergence, which is a claim about the instrument.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-5">
+  <div class="src">
+    <p class="pn">¶ 11.5 · What divergence looks like</p>
+    <p class="quote">Divergent representations can arise from variations in architecture, data, or optimisation trajectories.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three sources, with different implications. <b>Architecture</b>: a model with GQA has different head semantics, so its "induction head" is a different object. <b>Data</b>: a model trained on code represents different features than one trained on prose, and the difference is content, not just coordinates. <b>Optimisation</b>: two runs from different seeds can land in different basins with different circuits for the same behaviour.</p>
+      <p>The third is the most troubling for the hypothesis, because it means divergence can occur even when architecture and data are held fixed.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>Seed variance is measurable and often large for small models: the same task can be solved by different circuits across seeds, and one seed's circuit may not exist in another. This is exactly the phenomenon that makes "we found the circuit" a weaker claim than it sounds.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That divergence is the norm at scale. Larger models may converge more, because the task constraints dominate; or less, because there is more capacity for redundant solutions. The evidence is not decisive either way.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p11-6">
+  <div class="src">
+    <p class="pn">¶ 11.6 · Why it matters for the whole programme</p>
+    <p class="quote">If strong universality holds, fine-grained mechanistic insights and the methods derived from them may transfer more readily across models. If only weak universality holds, such insights may remain contingent on factors such as model family and task, and even a complete mechanistic understanding of one model may fail to generalise to others.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>This is a statement about the <b>amortisation</b> of interpretability work. If mechanisms transfer, the cost of understanding a model is paid once per mechanism and shared across models; the field compounds. If they do not, the cost is paid per model, and the economics are grim: interpretability becomes a tax on every deployment, with no accumulation.</p>
+      <p>That is the strongest argument for the ambitious orientation (Chapter 31) and the strongest argument against relying on it for near-term safety.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey uses this to compare research orientations: an orientation that assumes strong universality is making a bet that may not pay off, and the bet should be priced into the evaluation of the orientation. Chapter 12's trade-off table does exactly that.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That weak universality is insufficient. A monitor built on a motif ("detect the induction-like copying pattern") can transfer even if the dictionary does not. The practical question is which level of abstraction transfers, and that is empirical.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box caveat">
+  <span class="blabel">The version worth betting on</span>
+  <p>Weak universality at the level of motifs, with strong universality holding only within a model family and only for low-level features. That is enough for interpretability to be a science of mechanisms, and not enough for it to be a drop-in safety tool across arbitrary models. Lab 10 tests the cross-model correlation directly, with a data-controlled comparison.</p>
+</div>
+
+</div><figure class="fig" data-fig="limits"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>Six limits, sorted</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 330" role="img" aria-label="Matrix of six limits classified as structural, statistical or engineering" preserveAspectRatio="xMidYMid meet"><defs><marker id="arlimits" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aalimits" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="ablimits" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridlimits" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="330" fill="url(#gridlim)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">SIX LIMITS, SORTED BY WHAT WOULD FIX THEM</text><text x="24" y="80" class="d-label" text-anchor="start">underdetermination</text><rect x="250" y="66" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="66" width="342" height="18" rx="3" class="d-bar-warn"/><text x="644" y="80" class="d-mono" text-anchor="start" font-size="9">structural</text><text x="24" y="122" class="d-label" text-anchor="start">proxy fidelity</text><rect x="250" y="108" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="108" width="209" height="18" rx="3" class="d-bar"/><text x="644" y="122" class="d-mono" text-anchor="start" font-size="9">statistical</text><text x="24" y="164" class="d-label" text-anchor="start">ontology</text><rect x="250" y="150" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="150" width="361" height="18" rx="3" class="d-bar-warn"/><text x="644" y="164" class="d-mono" text-anchor="start" font-size="9">structural</text><text x="24" y="206" class="d-label" text-anchor="start">scale</text><rect x="250" y="192" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="192" width="114" height="18" rx="3" class="d-bar-moss"/><text x="644" y="206" class="d-mono" text-anchor="start" font-size="9">engineering</text><text x="24" y="248" class="d-label" text-anchor="start">adversarial</text><rect x="250" y="234" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="234" width="323" height="18" rx="3" class="d-bar-warn"/><text x="644" y="248" class="d-mono" text-anchor="start" font-size="9">structural</text><text x="24" y="290" class="d-label" text-anchor="start">completeness</text><rect x="250" y="276" width="380" height="18" rx="3" class="d-track"/><rect x="250" y="276" width="380" height="18" rx="3" class="d-bar-dim"/><text x="644" y="290" class="d-mono" text-anchor="start" font-size="9">unknown</text><text x="24" y="320" class="d-caption-2" text-anchor="start">Engineering limits reward people and compute. Structural limits reward honesty, and sometimes a different question.</text></svg></div><figcaption>Structural, statistical, engineering. The type decides what would fix it.</figcaption></figure><div class="ch-body"><h2><span class="s">11.7</span> What would settle it</h2>
+
+<p>Three experiments, none of which the literature has run at scale. <b>Same task, different data</b>: train two models on disjoint corpora that both support the task, and compare mechanisms. <b>Same data, different seeds</b>: measure the variance of the circuit across seeds. <b>Cross-family transfer</b>: take a steering vector or a monitor from one family and test it on another, with a matched random-direction control.</p>
+
+<p>The third is the one that matters for safety, and it is the one that is easiest to run badly: a transfer test without a control direction will almost always show <em>some</em> effect, because any direction in a high-dimensional space perturbs the output.</p>
+
+<h2><span class="s">11.8</span> Exercises</h2>
+<ol>
+  <li><b>Metric dependence.</b> Compute CKA and Procrustes similarity for the same pair of layers. Do they rank the pair the same way?</li>
+  <li><b>Null model.</b> Compute CKA between two random feature maps of width 768. How high is it? What does that imply for published similarity scores?</li>
+  <li><b>Seed variance.</b> Train the same tiny model with five seeds and locate the induction heads in each. Do they appear at the same layer and position?</li>
+  <li><b>Transfer with a control.</b> Steer model B with a direction found in model A, and with a random direction of the same norm. Compare the effect sizes.</li>
+  <li><b>Data confound.</b> Design a universality study that separates task-driven convergence from data-driven convergence. What would you have to hold fixed?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch10.html"><span>Previous</span><b>10 · Privileged access</b></a><a class="next" href="ch12.html"><span>Next</span><b>12 · The sparse coding problem</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

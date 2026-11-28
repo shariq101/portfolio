@@ -1,0 +1,51 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>What does an SAE recover, and at what cost?</p>
+  <p class="small"><b>Hypothesis.</b> Reconstruction can be near-perfect while feature recovery is poor and a large fraction of the dictionary is dead.</p>
+</div>
+
+<h3><span class="s">L11.1</span> Apparatus</h3>
+<p>One layer of a small model, an SAE implementation (50 lines of PyTorch), and a GPU for the real version. The toy version below runs on CPU in a minute and is enough to see the phenomenon.</p>
+
+<h3><span class="s">L11.2</span> Data</h3>
+<p>Two settings. <b>Synthetic</b>: activations from the 5-dimensional superposed toy model, where the true features are known. <b>Real</b>: residual-stream activations from GPT-2 layer 6 on WikiText-103 (Kaggle: search "wikitext-103"). The synthetic setting is the only one where recovery can be scored against ground truth.</p>
+
+<h3><span class="s">L11.3</span> Protocol</h3>
+<ol>
+  <li>Collect 200,000 activations at one layer and position.</li>
+  <li>Train SAEs at width 60 (toy) or 4,096 (real) across five L1 values.</li>
+  <li>For each, record L0, R², dead fraction, duplicate rate.</li>
+  <li>In the toy setting, match each true feature to its best decoder and count recoveries at cosine &gt; 0.9.</li>
+  <li>Plot R² against L0 and mark the dead fraction on the same axes.</li>
+</ol>
+
+<h3><span class="s">L11.4</span> Code</h3>
+<pre><code>enc = nn.Linear(d, m); dec = nn.Linear(m, d, bias=False)
+for step in range(4000):
+    f = F.relu(enc(h))
+    loss = ((dec(f) - h) ** 2).sum(-1).mean() + l1 * f.abs().sum(-1).mean()
+    loss.backward(); opt.step(); opt.zero_grad()
+    with torch.no_grad():
+        dec.weight.div_(dec.weight.norm(dim=0, keepdim=True))</code></pre>
+
+<h3><span class="s">L11.5</span> Result</h3>
+<p>In the toy setting, R² stays at 1.00 across the whole sweep while the number of true features recovered at cosine &gt; 0.9 ranges from 7 to 12 out of 20, and dead features range from 16 to 37 out of 60. Perfect reconstruction coexists with a dictionary that is more than half dead and recovers a minority of the ground-truth features. The reconstruction metric is doing almost no work.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">R² 1.00, 7–12/20 recovered, 16–37 dead</span>
+  <p>This is the single most useful number in the dictionary chapters: the metric that is always reported is saturated, and the metrics that distinguish dictionaries are the ones that are rarely reported.</p>
+</div>
+
+<h3><span class="s">L11.6</span> Falsification</h3>
+<p>If recovery tracks R² and the dead fraction is near zero across the sweep, the standard reporting practice is adequate and the critique in Chapter 15 is overstated. Report that outcome honestly.</p>
+
+<h3><span class="s">L11.7</span> Pitfalls</h3>
+<ul>
+  <li>Computing L0 over live features only; that hides the dead fraction.</li>
+  <li>Matching true features to decoders without normalising; norm differences dominate cosine.</li>
+  <li>Training too few steps, so "dead" means "not yet alive".</li>
+</ul>
+
+<h3><span class="s">L11.8</span> Extensions</h3>
+<p>Repeat with a transcoder and compare recovery at matched width. Then check the causal effect of the recovered features: a feature can be recovered and inert, which is the next lab's question.</p>

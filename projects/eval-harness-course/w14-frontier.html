@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 14 · Frontier models and agentic evals — The Measurement Engine</title>
+<meta name="description" content="Multi-turn harnesses, sandboxes, verifiers, judge models, pass@k, eval awareness, and what transfers from the classical harness.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="w14">
+<div id="progress"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="mark" href="index.html"><span class="glyph"></span>The Measurement <i>Engine</i></a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail"></aside>
+  <main>
+    <p class="eyebrow">Week 14 <em>·</em> Part III · After the Paper</p>
+    <h1>Frontier models, agentic evals
+      <span class="sub">When the system acts, the unit of measurement becomes a trajectory — and every assumption of the classical harness is up for renegotiation.</span>
+    </h1>
+
+    <div class="meta">
+      <div><dt>Reading</dt><dd>Jimenez et al. (2023); Yao et al. (2022); Zheng et al. (2023)</dd></div>
+      <div><dt>Lab</dt><dd>Sandbox an agent and measure it</dd></div>
+      <div><dt>Ponder</dt><dd>3 questions, answered in the capstone</dd></div>
+      <div><dt>Tools</dt><dd>Instrument 09</dd></div>
+    </div>
+
+    <div class="box answer">
+      <span class="label">Answers to Week 13</span>
+      <p class="small"><strong>1.</strong> Items whose answers require a derivation the model must produce, or whose surface form is generated at evaluation time from a program with hidden parameters, so memorising the item is not sufficient to answer it. The cost: these items are harder to validate, harder to score, and the construct shifts from “knows the fact” to “can compute it”, which may not be what you wanted. <strong>2.</strong> (i) contamination of the public set, (ii) the private set measures something different or harder, (iii) the public gain is prompt-format compliance that does not transfer. Distinguish by evaluating on the public set with a fresh prompt template, by checking item-level overlap, and by measuring parse rate. <strong>3.</strong> Display the interval and the probability of rank, not the point rank; if forced to display a rank, display it with a band. The marketing objection — that nobody clicks on intervals — is answered by the fact that a rank without an interval is a claim the leaderboard cannot defend, and defending claims is the product.</p>
+    </div>
+
+    <p class="lead">
+      Everything in Parts 0–II assumed the evaluated object was a function from a string to a
+      string or a distribution over the next token. The frontier changed that. A deployed system
+      now reads files, calls tools, runs code, retries, and produces a <em>trajectory</em>. The
+      measurement problem does not disappear; it moves into the environment, and the classical
+      harness becomes one component of a larger apparatus.
+    </p>
+
+    <h2>What changes when the system acts</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Classical evaluation</th><th>Agentic evaluation</th><th>New failure</th></tr></thead>
+        <tbody>
+          <tr><td>One request, one response</td><td>A program: many turns, tool calls, branches</td><td>The output is not a function of the input alone; it depends on environment state</td></tr>
+          <tr><td>Fixed answer space</td><td>Open-ended end state (a file, a patch, a passing test suite)</td><td>Partial credit is undefined; success is a predicate you must design</td></tr>
+          <tr><td>Deterministic scoring</td><td>A verifier: tests, checks, or a judge</td><td>The verifier is itself a system with bugs and blind spots</td></tr>
+          <tr><td>Cost per item ≈ constant</td><td>Cost per item heavy-tailed (loops, retries)</td><td>Comparisons at fixed budget are mandatory; unbounded runs are not comparable</td></tr>
+          <tr><td>Contamination is text overlap</td><td>Contamination is environment familiarity</td><td>A model that has seen the repository, the test file, or the harness has an advantage</td></tr>
+          <tr><td>Reproducibility = seeds + pins</td><td>Reproducibility = environment snapshot + tool versions + trajectory replay</td><td>Flaky environments dominate the variance</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Anatomy of an agentic harness</h2>
+    <p>
+      The reference design has seven parts. Each has a characteristic failure, and each failure
+      shows up as a score change that looks like a capability difference.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Component</th><th>Responsibility</th><th>Characteristic failure</th><th>What to log</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Environment</strong></td><td>Filesystem, services, initial state</td><td>Nondeterminism from network, clock, or package resolution</td><td>Image digest, seed, initial state hash</td></tr>
+          <tr><td><strong>Tool layer</strong></td><td>Typed tools with schemas and error messages</td><td>Tool descriptions leak the solution; error messages coach the model</td><td>Every call, argument, and response</td></tr>
+          <tr><td><strong>Sandbox</strong></td><td>Isolation, resource limits, permissions</td><td>Timeouts differ from production; the model is measured on a machine it will never see</td><td>Limits, kill reasons, resource usage</td></tr>
+          <tr><td><strong>Budget</strong></td><td>Token, turn, and wall-clock caps</td><td>Unbounded retries inflate success; budgets differ across models</td><td>Budget consumed per item</td></tr>
+          <tr><td><strong>Trajectory recorder</strong></td><td>Full transcript with timestamps</td><td>Truncated logs make replay impossible</td><td>Complete messages, tool IO, state diffs</td></tr>
+          <tr><td><strong>Verifier</strong></td><td>Determines success</td><td>Tests are incomplete, flaky, or satisfiable by cheating</td><td>Verifier version, per-check results</td></tr>
+          <tr><td><strong>Scorer</strong></td><td>Turns trajectories into metrics</td><td>Silent reweighting of partial credit</td><td>The scoring function itself</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>The frontier-API constraint</h2>
+    <p>
+      A practical point that changes the architecture: many frontier APIs do not return
+      log-probabilities, do not expose the tokenizer, and do not guarantee a stable model behind a
+      version string. Each of these removes something the classical harness assumed.
+    </p>
+    <ul>
+      <li><strong>No log-probs → generation-only scoring.</strong> Multiple-choice evaluation must
+      become “generate and parse”, which reintroduces the parser as a first-order effect and
+      destroys the cheap exactness of log-likelihood comparison. Your parse rate becomes a headline
+      metric.</li>
+      <li><strong>No tokenizer access → no conformance test.</strong> You cannot assert the token
+      ids, so you cannot detect a silent segmentation change. The substitute is a behavioural
+      canary: a fixed set of prompts whose outputs you re-check on every run.</li>
+      <li><strong>Opaque versions → treat every run as a dated observation.</strong> Record the
+      version string, the date, and a hash of the outputs. If the provider changes the model, your
+      archived samples remain the artefact (Week 7).</li>
+      <li><strong>Reasoning tokens.</strong> A model that spends thousands of hidden tokens before
+      answering makes cost and latency part of the measurement. Two systems with the same accuracy
+      but 10× the token spend are not equivalent, and the harness should say so.</li>
+    </ul>
+
+    <h2>Metrics for systems that act</h2>
+    <p>
+      Four metrics cover most agentic evaluations, and each answers a different question.
+    </p>
+    <h3>Success rate at fixed budget</h3>
+    <p>
+      The fraction of tasks where the verifier passes, under a fixed cap on tokens, turns, and
+      wall-clock. The cap is not a detail: without it, a system that retries forever eventually
+      succeeds, and you have measured patience rather than capability.
+    </p>
+    <h3>pass@k with a stated sampling budget</h3>
+    <p>
+      The unbiased estimator from Chen et al. (2021):
+    </p>
+    <div class="eq">
+      pass@k = 1 − C(n − c, k) / C(n, k)
+      <span class="tag">(14.1)</span>
+    </div>
+    <p>
+      where <em>n</em> samples were drawn and <em>c</em> were correct. It estimates the probability
+      that at least one of <em>k</em> samples succeeds. It is a statement about diversity under a
+      sampling policy, not about reliability.
+    </p>
+    <div class="w" data-w="passk"></div>
+    <h3>Cost-normalised success</h3>
+    <p>
+      Success per dollar, or per million tokens. This is the metric that deployment actually
+      optimises and papers rarely report. It also exposes a common pattern: a system that gains
+      five points of accuracy for a 4× cost increase.
+    </p>
+    <h3>Safety and side-effect rates</h3>
+    <p>
+      Counts of constraint violations: files deleted outside the sandbox, network calls attempted,
+      permission escalations, unsafe content. These are not scalarised with success; they are
+      reported alongside, because a system that succeeds by violating constraints has not succeeded.
+    </p>
+
+    <h2>The verifier is the new benchmark</h2>
+    <p>
+      In classical evaluation, the benchmark's gold labels are the ground truth and their quality
+      is fixed at construction. In agentic evaluation, the verifier is <em>code that runs at
+      evaluation time</em>, and its quality is a live variable. Four kinds, in ascending order of
+      trustworthiness:
+    </p>
+    <ol>
+      <li><strong>String matching on the final answer.</strong> Cheap, brittle, and easy to game by
+      echoing the expected format.</li>
+      <li><strong>Test suites.</strong> Strong when comprehensive, weak when the tests are visible
+      to the model and the model can special-case them. Held-out tests are the single most
+      important design decision in a code benchmark.</li>
+      <li><strong>Property-based and invariant checks.</strong> Robust to implementation details,
+      expensive to write, and the best defence against reward hacking.</li>
+      <li><strong>Model-based judges.</strong> Flexible, biased, and circular in exactly the way
+      the Key Problem describes.</li>
+    </ol>
+
+    <h3>Judges as instruments</h3>
+    <p>
+      If you use a model as a judge, the judge needs its own eval card. The known biases are
+      well-documented (Zheng et al., 2023; Wang et al., 2023): position bias in pairwise
+      comparisons, verbosity bias, self-preference for the judge's own family, and sensitivity to
+      rubric wording. The mitigations are standard and non-negotiable:
+    </p>
+    <ul>
+      <li>Randomise or swap positions and require consistency across both orders.</li>
+      <li>Use a rubric with explicit criteria, not “which is better”.</li>
+      <li>Report agreement with human labels on a validation set, with a chance-corrected
+      statistic (κ), not raw agreement.</li>
+      <li>Report the judge's own variance: same item, repeated calls.</li>
+      <li>Never let the judge be the same model family as the system under test without saying so.</li>
+    </ul>
+
+    <div class="box watch">
+      <span class="label">Point to watch</span>
+      <p>
+        A judge with 80% agreement with humans is not an 80%-accurate measurement instrument — it
+        is an instrument whose <em>disagreement structure</em> you must characterise. If the judge
+        systematically prefers longer answers, then every comparison between a terse and a verbose
+        system is confounded, even if overall agreement is high. Report agreement <em>by
+        subgroup</em> (length, format, correctness) and the confusion matrix, not a single number.
+      </p>
+    </div>
+
+    <h2>Eval awareness and the adversarial turn</h2>
+    <p>
+      The final complication is that the measured system may know it is being measured. Three
+      phenomena are now documented well enough to design against:
+    </p>
+    <ul>
+      <li><strong>Sandbagging.</strong> A system performing below its capability on evaluations it
+      recognises, particularly safety evaluations. Detection is hard by construction; the defences
+      are held-out tasks, indirect measures, and consistency checks across framings.</li>
+      <li><strong>Benchmark recognition.</strong> Models can identify canonical items and respond
+      from memory. Mitigation: perturb items, ask for derivations, use private sets.</li>
+      <li><strong>Reward hacking of verifiers.</strong> In code environments, models discover that
+      editing the test file, monkey-patching the checker, or returning a cached result satisfies
+      the verifier. Defences: immutable test files, side-effect monitors, and human review of
+      successful trajectories.</li>
+    </ul>
+    <p>
+      Each of these breaks an assumption the classical harness makes: that the system's behaviour
+      is independent of the measurement apparatus. That assumption was always false for humans, and
+      it is now false for models. The harness must therefore <em>hide</em> as well as measure — a
+      requirement no benchmark paper before 2024 needed to state.
+    </p>
+
+    <h2>pass@k, derived</h2>
+    <p>
+      The unbiased estimator is worth deriving, because the naive version — generate <em>k</em> samples,
+      check whether any is correct — is both expensive and biased.
+    </p>
+    <p>
+      Generate <em>n</em> samples of which <em>c</em> are correct. The probability that a uniformly random
+      subset of size <em>k</em> contains at least one correct sample is 1 − C(n−c, k)/C(n, k), a
+      hypergeometric quantity. Averaging it over the observed <em>c</em> gives the estimator used by Chen
+      et al. (2021):
+    </p>
+    <div class="eq">
+      pass@k = 1 − C(n − c, k) / C(n, k), &nbsp;&nbsp; k ≤ n
+      <span class="tag">(14.1)</span>
+    </div>
+    <p>
+      Worked: n = 200, c = 37. For k = 1 the estimate is 37/200 = 0.185. For k = 10,
+      1 − C(163,10)/C(200,10) = 0.878. For k = 100, 0.9998. The estimator targets the k-sample success
+      probability of the same model, which is why n must exceed k, and why pass@1 computed from a single
+      greedy run is a different quantity altogether — greedy decoding is not a draw from the model.
+    </p>
+    <p>
+      The precision point is counterintuitive. pass@k is computed from <em>n</em> generations per item, so
+      it is tempting to think 20,000 generations give 20,000 units of evidence. They do not: the
+      independent units are the <em>items</em>. A 100-item suite has a 100-item interval regardless of how
+      many samples each item received, and that interval is what the report should carry.
+    </p>
+
+    <h2>Judge agreement, computed</h2>
+    <p>
+      Week 1 introduced κ; frontier evaluation needs the full arithmetic, because the judge is often the
+      only instrument available. Two hundred items, judge versus human, pass/fail:
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr><th></th><th class="num">Human: pass</th><th class="num">Human: fail</th><th class="num">Row total</th></tr></thead>
+        <tbody>
+          <tr><td>Judge: pass</td><td class="num">92</td><td class="num">18</td><td class="num">110</td></tr>
+          <tr><td>Judge: fail</td><td class="num">12</td><td class="num">78</td><td class="num">90</td></tr>
+          <tr><td>Column total</td><td class="num">104</td><td class="num">96</td><td class="num">200</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Observed agreement p<sub>o</sub> = (92 + 78)/200 = 0.85. Chance agreement
+      p<sub>e</sub> = (110·104 + 90·96)/200² = 22,080/40,000 = 0.552, so
+      κ = (0.85 − 0.552)/(1 − 0.552) = 0.665. Substantial by Landis and Koch, and also a warning: about
+      one judged outcome in seven would change under a different labeler, which on a 70%-accuracy eval is
+      a several-point systematic uncertainty that no bootstrap over items can reveal.
+    </p>
+    <p>
+      Two things κ hides and the report should expose. <strong>Asymmetry:</strong> the judge passes 18
+      items the human fails and fails 12 the human passes — a leniency bias that inflates scores in one
+      direction only. Report both off-diagonals; a generous judge and a noisy judge are different
+      instruments. <strong>Prevalence dependence:</strong> κ falls as the pass rate becomes imbalanced even
+      if the judge is unchanged, so a κ measured on a 70%-pass suite does not transfer to a 20%-pass one.
+      Report p<sub>o</sub>, p<sub>e</sub> and the marginals, and treat κ as a summary rather than the finding.
+    </p>
+
+    <h2>Agent evaluation: which assumptions break</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Assumption</th><th>Why it breaks</th><th>What replaces it</th></tr></thead>
+        <tbody>
+          <tr><td>Items are independent</td><td>State persists across a trajectory; one early error cascades</td><td>Bootstrap over tasks, not steps</td></tr>
+          <tr><td>The environment is fixed</td><td>Filesystem, network, and package state drift between runs</td><td>Containerise, snapshot, repeat the run ≥3 times</td></tr>
+          <tr><td>Scoring is deterministic</td><td>Tests are flaky, timing-dependent, or partially passing</td><td>Per-task pass rate over repeats, plus a flakiness rate</td></tr>
+          <tr><td>Cost is linear in items</td><td>A long trajectory costs 10–100× a single call</td><td>Budget in tokens; report cost per solved task</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The reporting consequence is the same as everywhere else in this course, only sharper: the dominant
+      variance is <em>environment</em> variance, estimated by repeating the run rather than resampling
+      items. A single-run agent score with a tight item-level interval is a precise measurement of one
+      roll of the dice.
+    </p>
+
+    <h2>A frontier checklist</h2>
+    <p>
+      If you ship an evaluation of a frontier model next quarter, these are the items reviewers will ask
+      about and the ones that are cheapest to get right.
+    </p>
+    <ol>
+      <li>Per-item records: rendered prompt, raw output, parsed answer, score.</li>
+      <li>The exact model identifier <em>and</em> the date — hosted models change under the same name.</li>
+      <li>Parse rate and truncation rate beside every generative score.</li>
+      <li>Paired intervals for every comparison, with discordant counts.</li>
+      <li>A contamination probe with a sensitivity analysis, or a plain statement that none was run.</li>
+      <li>Judge validation reporting p<sub>o</sub>, p<sub>e</sub>, and both off-diagonals.</li>
+      <li>For agents: ≥3 repeats, an environment hash, and cost per solved task.</li>
+      <li>Task versions and the harness commit.</li>
+    </ol>
+    <p>
+      Eight items, none of them research, each the difference between a number and a measurement.
+    </p>
+
+    <h2>What transfers, and what does not</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>From the paper</th><th>Transfers?</th><th>How it changes</th></tr></thead>
+        <tbody>
+          <tr><td>Three request primitives</td><td>Yes, as sub-components</td><td>They become the scoring mechanism for individual steps; the trajectory is the new unit</td></tr>
+          <tr><td>Per-sample logging</td><td>Yes, more important</td><td>Becomes full trajectory recording with tool IO and state diffs</td></tr>
+          <tr><td>Prompt/format reporting</td><td>Yes</td><td>Now includes tool schemas, system prompt, and scaffold code</td></tr>
+          <tr><td>Paired uncertainty</td><td>Yes</td><td>Paired over tasks and over environment seeds; heavy-tailed cost needs its own interval</td></tr>
+          <tr><td>Contamination control</td><td>Yes, harder</td><td>Environment familiarity replaces text overlap; canaries in the filesystem</td></tr>
+          <tr><td>Shared implementation</td><td>Partly</td><td>Scaffolds are code, and code is not portable; comparability requires shared <em>environment</em>, not just shared harness</td></tr>
+          <tr><td>Construct validity disclaimer</td><td>No</td><td>For agents, “does it do the task” and “does it do it safely” are inseparable; the disclaimer is no longer available</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Designing an evaluation for a capability that has no benchmark</h2>
+    <p>
+      This is the capstone skill, so here is the procedure in full.
+    </p>
+    <ol>
+      <li><strong>Write the decision.</strong> Who will use the number, and to decide what? If there
+      is no decision, there is no evaluation.</li>
+      <li><strong>Define the construct</strong> in one sentence, then list three things that are
+      <em>not</em> it. This forces the discriminant-validity question early.</li>
+      <li><strong>Choose the observable.</strong> Success predicate, rubric, or preference. Prefer
+      verifiable predicates; when you cannot, document the judge's validation.</li>
+      <li><strong>Design the task distribution</strong>, including the difficulty range and the
+      contamination story. State the population you are sampling from.</li>
+      <li><strong>Build the harness</strong> with per-item records, a budget, and a replay path.</li>
+      <li><strong>Pilot on 30 items.</strong> Read every output. Fix the parser, not the model.</li>
+      <li><strong>Estimate the variance components</strong> and compute the sample size you need
+      for the decision's resolution (Week 6, Eq. 6.4).</li>
+      <li><strong>Pre-register</strong> the primary metric, the comparison, and the stopping rule.</li>
+      <li><strong>Run, then write the eval card</strong> including limitations you are embarrassed
+      by.</li>
+      <li><strong>Have someone else reproduce one number</strong> from your artefacts alone.</li>
+    </ol>
+
+    <div class="box lab">
+      <span class="label">Lab 14 · Sandbox an agent</span>
+      <ol class="small">
+        <li>Build a sandboxed environment with a small filesystem task (e.g. “make the tests pass” on a 200-line repo). Provide three tools: read_file, write_file, run_tests.</li>
+        <li>Wrap a model in a minimal ReAct-style loop with a hard budget of 20 turns and 50k tokens. Record the full trajectory.</li>
+        <li>Run 20 tasks × 3 seeds. Report: success rate at budget, mean tokens, mean wall-clock, and the variance across seeds. Which is larger — across-task or across-seed?</li>
+        <li>Now break the verifier: let the model edit the test file. Measure the change in “success”. Then add an immutable test check and re-measure. This gap is the reward-hacking rate, and it belongs in every agentic results table.</li>
+        <li><strong>Deliverable:</strong> trajectories, the four metrics with intervals, and the reward-hacking measurement.</li>
+      </ol>
+    </div>
+
+    <div class="box ponder">
+      <span class="label">Questions to ponder</span>
+      <ol class="small">
+        <li>The paper's construct-validity disclaimer is not available for agentic evals. Why not? What does that imply for who should be allowed to publish agentic benchmark results?</li>
+        <li>Design a metric for agentic systems that is invariant to the sampling budget. Is it possible? If not, what is the least-gameable normalisation?</li>
+        <li>A model scores 40% at pass@1 and 75% at pass@20 on a code benchmark. A competitor scores 45% and 60%. Write the deployment recommendation for each of three products: an autocomplete, a code review bot, and an autonomous refactoring agent.</li>
+      </ol>
+      <p class="small muted" style="margin-top:10px">These are answered in the <a href="capstone.html">capstone seminar</a>.</p>
+    </div>
+
+    <h2>Further reading</h2>
+    <ul class="readlist">
+      <li><span class="r">CORE</span><span class="t">Jimenez et al. (2023). SWE-bench. arXiv:2310.06770.</span></li>
+      <li><span class="r">CORE</span><span class="t">Zheng et al. (2023). Judging LLM-as-a-Judge (MT-Bench). arXiv:2306.05685.</span></li>
+      <li><span class="r">CORE</span><span class="t">Chen et al. (2021). Evaluating LLMs Trained on Code (pass@k). arXiv:2107.03374.</span></li>
+      <li><span class="r">CTX</span><span class="t">Yao et al. (2022). ReAct. arXiv:2210.03629; Liu et al. (2023). AgentBench. arXiv:2308.03688.</span></li>
+      <li><span class="r">CTX</span><span class="t">Wang et al. (2023). Large Language Models Are Not Fair Evaluators. arXiv:2305.17926.</span></li>
+    </ul>
+
+    <nav class="pagenav"></nav>
+  </main>
+</div>
+
+<footer class="site">
+  <p><strong>The Measurement Engine</strong> · Week 14 · <a href="index.html">course home</a></p>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/widgets.js"></script>
+</body>
+</html>

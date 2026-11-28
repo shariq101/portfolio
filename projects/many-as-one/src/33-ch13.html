@@ -1,0 +1,195 @@
+<section class="chapter" id="ch13" data-toc="s³, in Full">
+  <div class="chapter-head">
+    <div class="chnum">13</div>
+    <p class="kicker">Part III · The Machine</p>
+    <h1>s³, in Full</h1>
+    <p class="dek">N copies of one policy, no roles, no turn order, one shared reward, and a
+      comparison between whole teams. The method is small enough to write on a page. The hard part is
+      everything it refuses to add.</p>
+    <p class="meta">Team reward · team-relative advantage · asynchronous rollouts · <b>Laboratory 13: The s³ Machine</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who keeper">Keeper</span><span class="say">Read the algorithm aloud. I will stop
+        you at every choice.</span></p>
+      <p><span class="who">Mira</span><span class="say">“Sample N copies of the policy. Give each its
+        own copy of the task.”</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Why copies of the task?</span></p>
+      <p><span class="who">Mira</span><span class="say">So no one can move another's world. They can
+        only tell each other what they see.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Good. Continue. And when they
+        disagree?</span></p>
+      <p><span class="who">Mira</span><span class="say">There is no vote. There is one reward, and the
+        team is compared to other teams.</span></p>
+      <p><span class="who keeper">Keeper</span><span class="say">Then the algorithm is not a
+        committee. It is a selection pressure.</span></p>
+    </div>
+
+    <p class="dropcap">We can now state s³ without metaphor. It is a method for training a swarm of
+      language-model agents with cooperative multi-agent reinforcement learning. The team is
+      <i>N</i> copies of one model. No agent is a leader, no agent has a role, and there is no turn
+      order. All agents work at the same time, each on its own copy of the task, and whenever it
+      chooses an agent can message any teammate or all of them and read the messages others have sent
+      it. Any organisation can arise from this setting, including a single leader that collects
+      results and directs the others. The method does not prescribe one; it trains the shared policy
+      and lets the reward select.</p>
+
+    <h2><span class="sn">13.1</span>The setting</h2>
+
+    <p>A problem <i>x</i> is attempted by a team of <i>N</i> agents. All agents share one policy
+      <i>π</i><sub>θ</sub>, but each agent <i>i</i> has its own history, its own private observations,
+      and its own copy of the task tools. Agent <i>i</i> has a limit of <i>L</i> generated tokens in
+      total, counting reasoning, tool calls, and messages. The whole team receives one reward.</p>
+
+    <p>To communicate, each agent has a tool <code>message(to, text)</code>, which sends text to one
+      teammate or to all, and a tool <code>read_messages()</code>, which returns its unread messages.
+      Agents choose whether to read what teammates wrote. There is no limit on the number of tool
+      calls or messages within the token allowance, and no separate reward or penalty for messaging.
+      A message costs tokens, and tokens cost reward when the team succeeds; that is the whole
+      economics of the channel.</p>
+
+    <p>The agents never see each other's reasoning or tool results. They share information only
+      through messages they choose to send and read. A shared prompt describes the tools and the
+      shared objective. It gives general guidance on collaboration, suggesting useful kinds of
+      messages, while stating that no roles are assigned and that working alone is allowed. The
+      prompt is a prior, not a script.</p>
+
+    <h2><span class="sn">13.2</span>The reward, and every choice in it</h2>
+
+    <p>Let <i>S</i> ∈ {0,1} be binary team success: 1 if at least one agent reaches the correct final
+      answer. The team reward is</p>
+    <span class="eq"><i>R</i> <span class="op">=</span> <i>S</i>
+      ( 1 <span class="op">−</span> <i>λ</i> min( 1,
+      <span class="frac"><span class="num">∑<sub><i>i</i>=1</sub><sup><i>N</i></sup>
+      |<i>τ</i><sub><i>i</i></sub>|</span>
+      <span class="den"><i>N L</i></span></span> ) ),</span>
+    <p>where |<i>τ</i><sub><i>i</i></sub>| is the number of tokens agent <i>i</i> generated and
+      <i>λ</i> = 0.25. The cost is the fraction of the team's total allowance <i>N L</i> that the
+      team spent, so its effect is the same regardless of team size: a team of any size that spends
+      half its allowance pays the same cost. It is charged only when the team succeeds. Charging
+      failures would reward a failing team for quitting early.</p>
+
+    <p>Three choices in that formula deserve to be separated. The reward uses the <b>max</b> outcome
+      of the team, not the sum over agents: a sum would make a larger team worth more simply because
+      it is larger, and the loss would weight teams by size. It uses the team's outcome, not an
+      average over agents: an average would reward each agent for being right itself, encouraging
+      separate solutions and an argument toward consensus. And it charges the token cost only on
+      success: a correct answer always earns more than a failure, and a failure is not made cheaper
+      by giving up.</p>
+
+    <h2><span class="sn">13.3</span>The advantage, and the unit of comparison</h2>
+
+    <p>For each problem, sample <i>G</i> = 8 independent team attempts, each with its own names,
+      histories, and message board. With <i>R</i><sub><i>g</i></sub> the reward of team <i>g</i>,
+      every token generated by every member of team <i>g</i> receives the advantage</p>
+    <span class="eq"><i>A</i><sub><i>g</i></sub> <span class="op">=</span>
+      <span class="frac"><span class="num"><i>R</i><sub><i>g</i></sub> −
+      mean(<i>R</i><sub>1…<i>G</i></sub>)</span>
+      <span class="den">std(<i>R</i><sub>1…<i>G</i></sub>)</span></span>.</span>
+    <p>This is GRPO's group-relative advantage with the team, not the single response, as the unit
+      being compared. The comparison between independent teams on the same problem replaces
+      per-agent credit assignment: behaviour that separates successful teams from failed ones is
+      reinforced, and behaviour common to both cancels out. The loss is applied only to tokens each
+      agent generates. System prompts, tool results, notifications, and received messages provide
+      context but are not training targets.</p>
+
+    <p>Two implementation facts follow from the asynchrony. All <i>G</i> attempts at a problem share
+      a dispatch policy version, and every member of a team receives the same reward; the paper
+      checks both. Groups with infrastructure failures are discarded and recollected rather than
+      scored as zero. Groups in which all teams receive the same reward have zero advantage; they
+      still count toward the collection budget. The gradient is silent in a tie, but the bill for
+      collecting the tie is not.</p>
+
+    <div class="mathbox">
+      <span class="label">Algorithm 1 · s³, in the paper's order</span>
+      <p><b>Require:</b> policy <i>π</i><sub>θ</sub>; problems 𝒟; team size <i>N</i>; attempts per
+        problem <i>G</i>; problems per update <i>M</i>; allowance <i>L</i>; cost <i>λ</i>.</p>
+      <ol>
+        <li>For each update, sample <i>M</i> problems <i>x</i> ∼ 𝒟.</li>
+        <li>For each problem, for <i>g</i> = 1, …, <i>G</i>: sample <i>N</i> distinct names; shuffle
+          each agent's partner list.</li>
+        <li>Run the <i>N</i> agents concurrently, each on its own copy of the task, each with
+          allowance <i>L</i>. Episodes run concurrently subject to the in-flight limit.</li>
+        <li>Each agent generates reasoning, tool calls, and messages; it may send to one or all and
+          may read its unread messages.</li>
+        <li>Compute the team reward <i>R</i><sub><i>g</i></sub> from the team's success and its total
+          generated tokens.</li>
+        <li>Normalise the <i>G</i> team rewards into advantages <i>A</i><sub><i>g</i></sub>; assign
+          each advantage to every generated token of its team.</li>
+        <li>Form the GRPO loss on those tokens only; update θ; load the new weights into inference
+          when they are ready, respecting the maximum policy lag.</li>
+      </ol>
+      <p>That is the whole method. The rest of the paper is controls, tasks, and evidence.</p>
+    </div>
+
+    <h2><span class="sn">13.4</span>What is deliberately missing</h2>
+
+    <p>No leader. No role assignment. No turn order. No per-agent reward. No critic. No difference
+      reward. No communication schedule. No constraint that messages be truthful or even useful. No
+      requirement that agents read. These absences are not omissions; they are the hypothesis. The
+      hypothesis is that a shared policy, a shared reward, and a comparison between teams are enough
+      to produce coordination that beats independent copies at the same budget. The evidence in Part
+      IV is the test.</p>
+
+    <p>It is worth being precise about what the method does <em>not</em> claim. It does not claim that
+      the emergent organisation is optimal, egalitarian, interpretable, or safe. It does not claim
+      that the protocol transfers to a different task without retraining. It does not claim that the
+      swarm is a single mind; it is a policy with many histories. And it does not claim that
+      communication is free. The reward is charged for every token, including the ones spent saying
+      “my number is forty-two.”</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>Team reward Eq. 1 with λ = 0.25; team-relative advantage Eq. 2; <i>G</i> = 8; training team
+        size 4; 200 RL updates. Information aggregation: Qwen3-0.6B, 8,192 work + 1,024 final tokens
+        per agent. Exploration: Qwen3-1.7B after 50 SFT updates, 8,192 tokens per agent, IcePop with
+        score centering. Evaluation at <i>N</i> ∈ {1, 2, 4, 6, 8, 12, 16} without retraining.</p>
+    </div>
+
+    <h2><span class="sn">13.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>A team of four spends 60% of its total allowance and succeeds. Compute the reward with
+        λ = 0.25.<span class="ans">D · 1 − 0.25 × 0.6 = 0.85.</span></li>
+      <li class="c">Implement the team-relative advantage for a group of eight rewards. What happens
+        when all eight are equal? When one is 1 and seven are 0?<span class="ans">C · all equal →
+        all advantages 0; one success → positive for the success, negative for the rest, scaled by
+        the group standard deviation.</span></li>
+      <li class="j">The method has no turn order. Name one task where a turn order would be strictly
+        better, and explain what the shared policy would have to learn to approximate it.<span
+        class="ans">J · no answer; consider tasks with a strict information dependency, where later
+        agents need earlier results.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="machine" id="lab13">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 13</span>
+      <h3>The s³ Machine</h3>
+      <p class="lab-sub">One update, opened at four seams: teams, rewards, advantages, tokens. Step
+        through the algorithm and watch a tie produce silence.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">G = 8 teams · N = 4 agents · one update</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> The advantage is a property of the team, not of an agent: all four
+        rows of a team share one colour. A successful team that spent its whole allowance is
+        rewarded less than a successful team that was terse. When every team succeeds, the group's
+        standard deviation is zero and no token moves. <span class="protocol">Protocol: set success
+        probability to 0.9 and step to the advantage stage. How many teams have positive advantage?
+        Then set it to 1.0: why is the update silent? Finally set it to 0.1 and describe the
+        asymmetry between the few successes and the many failures.</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 13</p>
+      <p>Eight teams each attempt the same puzzle. Six fail with reward 0; one succeeds after spending
+        80% of its allowance (reward 0.8); one succeeds after spending 30% (reward 0.925).</p>
+      <p>Compute the mean, the standard deviation, and the advantage of each team. Which team's tokens
+        are reinforced most? What would happen if all eight had succeeded with the same reward?</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

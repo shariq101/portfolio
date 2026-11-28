@@ -1,0 +1,81 @@
+<div class="ch-body">
+
+<p class="epigraph">A safety argument that rests on an unverified mechanism is worse than no argument, because it feels like one.</p>
+
+<p>The survey's Section 13.7 is unusual for a survey: it argues that interpretability itself can make safety worse. This chapter covers the four risks — epistemic, operational, adversarial and opportunity cost — and what each implies for how the field should report.</p>
+
+<div class="para" id="p36-1">
+  <div class="src">
+    <p class="pn">¶ 36.1 · Epistemic risk</p>
+    <p class="quote">False confidence from partial or incorrect understanding is a primary risk of mechanistic interpretability.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A partial mechanism is more dangerous than no mechanism because it licenses inference. If you know that a model uses circuit C for behaviour B, you may conclude that removing C removes B — but redundancy, compensation and off-distribution effects can all falsify that inference.</p>
+      <p>The epistemics are asymmetric: a correct explanation adds a little confidence, a wrong one adds a lot.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The measured induction example is a case in point: two heads ablated, no effect; four ablated, half the performance gone. A partial account would have said "these heads are the mechanism" and been wrong about necessity.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p36-2">
+  <div class="src">
+    <p class="pn">¶ 36.2 · Operational risk</p>
+    <p class="quote">Methods validated on one model or distribution may fail under deployment conditions.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Three deployment shifts break validation: the model is fine-tuned, the input distribution moves, and the inference stack changes (quantisation, batching, a different kernel). Each can change the activations a monitor depends on, without changing the behaviour the monitor was validated against.</p>
+      <p>A monitor is a model of a model; it inherits every distribution-shift failure of the thing it models.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p36-3">
+  <div class="src">
+    <p class="pn">¶ 36.3 · Adversarial risk</p>
+    <p class="quote">Malicious exploitation of interpretability: an adversary who knows the mechanism can route around it.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Publishing a monitor publishes its blind spots. If a model can represent a concept in several ways, an adversary can train it to use the representation the monitor does not read. This is the interpretability version of adversarial examples, and it is worse, because the adversary can shape the representation during training.</p>
+      <p>The defensive move is not secrecy — security by obscurity fails — but diversity: monitors at several layers and granularities, with independent evidence.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The survey flags this as unsolved. Lab 28's fine-tuning attack is the smallest version: after a few hundred steps, an erased concept returns in a new direction.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para" id="p36-4">
+  <div class="src">
+    <p class="pn">¶ 36.4 · Opportunity cost</p>
+    <p class="quote">Resource allocation risk: effort spent on interpretability is effort not spent on other safety measures.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Safety research is budget-constrained. A GPU-month spent training dictionaries is a GPU-month not spent on red-teaming, evaluations, or alignment training. The comparison should be explicit: what does the marginal interpretability result buy, relative to the marginal behavioural result at the same cost?</p>
+      <p>Chapter 33's value-of-information framing is the right one, and the honest answer is that for many near-term decisions the behavioural instrument wins.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is not an argument against interpretability; it is an argument against treating it as free. The field's funding case is stronger when it is specific about which decisions it changes.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box principle">
+  <span class="blabel">The reporting rule this implies</span>
+  <p>Every safety-relevant interpretability claim should state: the rung, the distribution, the control, and the failure mode it does not rule out. A claim that cannot state these has not been evaluated; it has been illustrated.</p>
+</div>
+
+<h2><span class="s">36.5</span> Exercises</h2>
+<ol>
+  <li><b>Partial mechanism.</b> Find a published circuit and construct the ablation that would falsify its necessity claim.</li>
+  <li><b>Shift.</b> Quantise a model and re-run a monitor. Does its AUROC survive?</li>
+  <li><b>Adversary.</b> Fine-tune a model to use a different representation of a monitored concept. Does the monitor still fire?</li>
+  <li><b>Opportunity cost.</b> Cost a dictionary run and an equivalent red-team campaign. Which changes more decisions?</li>
+</ol>
+
+</div>

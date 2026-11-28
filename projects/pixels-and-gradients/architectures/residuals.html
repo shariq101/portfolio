@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Residuals, bottlenecks and the scaling of depth · Pixels & Gradients</title>
+<meta name="description" content="Identity shortcuts, the degradation problem, exact basic and bottleneck ledgers, ResNet stage design, ResNeXt cardinality, and squeeze-and-excitation.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fcfaf5'/%3E%3Cpath d='M5 23c4-1 6-5 8-9s5-7 9-6' fill='none' stroke='%239a5b3a' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='8' r='2.2' fill='%2328627b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/course.css?v=1795361184">
+<link rel="stylesheet" href="../assets/theme.css?v=1795361184">
+</head>
+<body data-slug="residuals" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open course menu" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="Pixels and Gradients, home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.14)"/>
+          <path d="M7 24.5c4.4-1.1 6.2-5.3 8.6-9.6 2.3-4.2 4.7-6.9 8.2-6.2" stroke="#9a5b3a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="23.8" cy="8.7" r="2.4" fill="#28627b"/>
+          <circle cx="9" cy="25" r="1.6" fill="#9a5b3a"/>
+        </svg>
+      </span>
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimizers</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Labs</a>
+    </nav>
+    <button class="icon-btn search-btn" id="search-open" aria-label="Search the course" title="Search (press /)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">Course map</div>
+    <nav class="side-nav"><a class="nav-link" href="../index.html"><span class="nav-num"></span><span>Home</span></a><div class="nav-group-label">Orientation</div><a class="nav-link" href="../syllabus.html"><span class="nav-num">00</span><span>Syllabus</span></a><a class="nav-link" href="../history.html"><span class="nav-num">00·2</span><span>History</span></a><div class="nav-group-label">Part I · Foundations</div><a class="nav-link" href="../foundations/what-is-vision.html"><span class="nav-num">01</span><span>What a pixel promises</span></a><a class="nav-link" href="../foundations/tasks-data-metrics.html"><span class="nav-num">02</span><span>Tasks &amp; metrics</span></a><a class="nav-link" href="../foundations/learning.html"><span class="nav-num">03</span><span>Learning</span></a><div class="nav-group-label">Part II · Optimization</div><a class="nav-link" href="../optimization/landscape.html"><span class="nav-num">04</span><span>The landscape</span></a><a class="nav-link" href="../optimization/sgd.html"><span class="nav-num">05</span><span>SGD</span></a><a class="nav-link" href="../optimization/momentum.html"><span class="nav-num">06</span><span>Momentum</span></a><a class="nav-link" href="../optimization/adaptive.html"><span class="nav-num">07</span><span>Adaptive methods</span></a><a class="nav-link" href="../optimization/weight-decay.html"><span class="nav-num">08</span><span>Weight decay</span></a><a class="nav-link" href="../optimization/frontier.html"><span class="nav-num">09</span><span>Frontier</span></a><div class="nav-group-label">Part III · Advanced optimization</div><a class="nav-link" href="../optimization/convergence.html"><span class="nav-num">10</span><span>Convergence</span></a><a class="nav-link" href="../optimization/preconditioning.html"><span class="nav-num">11</span><span>Preconditioning</span></a><a class="nav-link" href="../optimization/zoo.html"><span class="nav-num">12</span><span>Optimizer zoo</span></a><a class="nav-link" href="../optimization/scale.html"><span class="nav-num">13</span><span>At scale</span></a><div class="nav-group-label">Part IV · Architectures</div><a class="nav-link" href="../architectures/convolution.html"><span class="nav-num">14</span><span>Convolution</span></a><a class="nav-link" href="../architectures/inception.html"><span class="nav-num">15</span><span>Inception</span></a><a class="nav-link active" href="../architectures/residuals.html" aria-current="page"><span class="nav-num">16</span><span>Residuals</span></a><a class="nav-link" href="../architectures/efficient.html"><span class="nav-num">17</span><span>Efficient nets</span></a><a class="nav-link" href="../architectures/slide-companion.html"><span class="nav-num">18</span><span>Slide companion</span></a><a class="nav-link" href="../architectures/design-recipe.html"><span class="nav-num">19</span><span>Design recipe</span></a><div class="nav-group-label">Part V · Transformers</div><a class="nav-link" href="../transformers/attention.html"><span class="nav-num">20</span><span>Attention</span></a><a class="nav-link" href="../transformers/transformer-block.html"><span class="nav-num">21</span><span>The block</span></a><a class="nav-link" href="../transformers/training.html"><span class="nav-num">22</span><span>Training &amp; generation</span></a><a class="nav-link" href="../transformers/vision-transformer.html"><span class="nav-num">23</span><span>Vision Transformers</span></a><a class="nav-link" href="../transformers/slide-companion.html"><span class="nav-num">24</span><span>Slide companion</span></a><a class="nav-link" href="../transformers/design-recipe.html"><span class="nav-num">25</span><span>Design recipe</span></a><div class="nav-group-label">Part VI · Detection</div><a class="nav-link" href="../detection/object-detection.html"><span class="nav-num">26</span><span>Object detection</span></a><div class="nav-group-label">Part VII · Practice</div><a class="nav-link" href="../playbook.html"><span class="nav-num">27</span><span>Playbook</span></a><a class="nav-link" href="../labs.html"><span class="nav-num">28</span><span>Labs</span></a><div class="nav-group-label">Reference</div><a class="nav-link" href="../glossary.html"><span class="nav-num">29</span><span>Glossary</span></a><a class="nav-link" href="../sources.html"><span class="nav-num">30</span><span>Source map</span></a></nav>
+    <div class="sidebar-foot">
+      <a href="../sources.html">Source map</a>
+      <a href="../glossary.html">Glossary</a>
+      <span class="mono tiny">ML4CV · UniBo</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main">
+    <article class="chapter">
+<header class="chapter-head"><div class="kicker">Architectures · chapter sixteen</div><h1>Residuals, bottlenecks and the scaling of depth</h1><p class="standfirst">Identity shortcuts, the degradation problem, exact basic and bottleneck ledgers, ResNet stage design, ResNeXt cardinality, and squeeze-and-excitation.</p><div class="chips"><span class="chip part">Part IV · Architectures</span><span class="chip">23 min read</span><span class="chip accent">1 interactive</span><span class="chip">Intermediate</span></div></header>
+      <div class="chapter-layout">
+        <div class="prose" id="prose">
+<p>ResNet is the architecture that made depth routine. Its central object is not a new convolution but a wiring choice: add the input to the output of a block. That one change turns a stack of layers into a stack of <strong>residual</strong> functions and gives gradients an identity path to the bottom of the network.</p>
+<p>The lecture presents ResNet as a regular design: a stem, four stages of residual blocks, global average pooling and a classifier. This chapter derives why the shortcut helps, counts the basic and bottleneck blocks to the parameter, reconciles the ResNet-50 ledger with the published 25,557,032, and follows the design through ResNeXt's grouped branches and SENet's channel reweighting. The stage rules are not conventions; each one follows from the arithmetic.</p>
+<h2 id="16-1-the-degradation-problem">16.1 The degradation problem</h2>
+<p>A deeper plain network should be at least as expressive as a shallower one: add identity layers and the function class does not shrink. In practice, very deep plain networks often have <strong>higher training error</strong> than their shallower counterparts. This is not overfitting — the training loss itself is worse — and it is not simply vanishing gradients. The optimisation landscape of a deep stack is harder to traverse.</p>
+<p>The residual block changes the parameterisation. Instead of asking a stack to learn $H(x)$ directly, it learns $F(x)=H(x)-x$ and outputs</p>
+<div class="eq">$$
+y=x+F(x).
+$$</div>
+<p>If the identity is optimal, the block can drive $F$ to zero, which is easier than learning an identity through several nonlinear layers. The shortcut is parameter-free when shapes match, and it gives the gradient a direct additive path.</p>
+<p><strong>Why the degradation is an optimisation problem, not a capacity problem.</strong> A plain 34-layer network contains a 18-layer network as a subnetwork: set the extra 16 layers to identity. The function class of the deeper network is a superset. If gradient descent cannot find the identity solution, the problem is the search, not the representation. The residual parameterisation makes the identity solution easy to reach: zero the branch, and the block is exactly the identity.</p>
+<p><strong>Why this is not just vanishing gradients.</strong> Batch normalisation already mitigates vanishing gradients in plain networks, and the degradation persists in networks trained with BN. The issue is that a stack of nonlinear layers has no reason to prefer the identity; the residual form gives it a privileged starting point. The shortcut is an <strong>inductive bias toward identity</strong>, not a gradient magnitude fix.</p>
+<h2 id="16-2-why-the-identity-path-helps">16.2 Why the identity path helps</h2>
+<p>For a residual block $y=x+F(x)$, the Jacobian is</p>
+<div class="eq">$$
+\frac{\partial y}{\partial x}=I+\frac{\partial F}{\partial x}.
+$$</div>
+<p>Backpropagating through $L$ blocks multiplies these Jacobians:</p>
+<div class="eq">$$
+\frac{\partial y_L}{\partial x_0}
+=\prod_{\ell=1}^{L}\left(I+\frac{\partial F_\ell}{\partial x_{\ell-1}}\right).
+$$</div>
+<p>The identity term keeps a component of the gradient equal to the upstream gradient, even if the $\partial F_\ell/\partial x$ terms are small. In the scalar case, $\partial F/\partial x&gt;-1$ keeps every factor nonzero, though the product can still shrink; the identity prevents a block from annihilating the signal outright. In the vector case, the identity gives every direction a path.</p>
+<p>This is a statement about optimisation, not about representational capacity. A plain network can represent the identity; a residual network makes the identity <strong>easy to represent and easy to optimise</strong>. The distinction matters because training is search, not function-class enumeration.</p>
+<p><strong>The pre-activation variant.</strong> The original ResNet places BN after each convolution and ReLU after the addition. The pre-activation variant places BN and ReLU <strong>before</strong> the convolution, so the shortcut is a clean identity path with no post-addition nonlinearity:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>text</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>original:       y = ReLU(x + BN(conv(ReLU(BN(conv(x))))))
+pre-activation: y = x + conv(ReLU(BN(conv(ReLU(BN(x))))))</code></pre></div>
+<p>Both train; the clean path is easier to analyse and often easier to optimise at extreme depth. The original ResNet-50 uses the post-activation form; the pre-activation form is common in very deep models and in modern implementations. The difference is small at 50 layers and large at 1000.</p>
+<aside class="box box-insight"><div class="box-label">Key idea<span class="box-title">The shortcut is not a gradient highway by itself</span></div><div class="box-body"><p>The additive path helps, but batch normalisation, activation placement and initialisation still matter. The original ResNet places BN after each convolution and ReLU after the addition. The pre-activation variant places BN and ReLU <strong>before</strong> the convolution, so the shortcut is a clean identity path with no post-addition nonlinearity. Both train; the clean path is easier to analyse and often easier to optimise at extreme depth.</p></div></aside>
+<h2 id="16-3-the-basic-block-and-the-stage-rules">16.3 The basic block and the stage rules</h2>
+<p>A ResNet basic block is two 3×3 convolutions with BN and ReLU, plus the shortcut:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>y = ReLU(BN(conv3x3(ReLU(BN(conv3x3(x))))) + shortcut(x))</code></pre></div>
+<p>The shortcut is the identity when the spatial size and channel count match. When they differ, a 1×1 convolution with the same stride projects $x$ to the output shape. The projection has $C_{\text{in}}C_{\text{out}}$ weights and costs $H_{\text{out}}W_{\text{out}}C_{\text{in}}C_{\text{out}}$ MACs, which is small compared with the block's 3×3 convolutions but not zero.</p>
+<p>The stage design is regular:</p>
+<ul><li>The first block of a stage uses stride 2 on the first 3×3 (or on the bottleneck's 3×3) and doubles the channels.</li><li>The remaining blocks preserve shape.</li><li>A stem reduces the input aggressively before the stages; a global average pool and a linear classifier form the head.</li></ul>
+<p>The lecture's ResNet-18 is four stages of two basic blocks, with channels 64, 128, 256, 512. ResNet-34 uses $[3,4,6,3]$ basic blocks. ResNet-50 and deeper switch to <strong>bottleneck</strong> blocks: 1×1 compress, 3×3, 1×1 expand, with the 3×3 operating at one quarter of the output width.</p>
+<h2 id="16-4-the-basic-block-counted-exactly">16.4 The basic block, counted exactly</h2>
+<p>Take a basic block with input and output width $C$, at spatial size $H$, with BN after each convolution and no convolution bias. Each 3×3 convolution has</p>
+<div class="eq">$$
+9C^2 \text{ weights}, \qquad 9C^2H^2 \text{ MACs}.
+$$</div>
+<p>Both convolutions together have $18C^2$ weights and $18C^2H^2$ MACs. BN adds $2C$ parameters per convolution, so the block has</p>
+<div class="eq">$$
+18C^2+4C \text{ parameters}.
+$$</div>
+<p>The identity shortcut adds nothing. At $C=64,H=56$:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Params</th><th style="text-align:left">MACs</th></tr></thead><tbody><tr><td style="text-align:left">3×3 64→64</td><td style="text-align:left">36,864</td><td style="text-align:left">115.61M</td></tr><tr><td style="text-align:left">BN</td><td style="text-align:left">128</td><td style="text-align:left">negligible</td></tr><tr><td style="text-align:left">3×3 64→64</td><td style="text-align:left">36,864</td><td style="text-align:left">115.61M</td></tr><tr><td style="text-align:left">BN</td><td style="text-align:left">128</td><td style="text-align:left">negligible</td></tr><tr><td style="text-align:left">identity shortcut</td><td style="text-align:left">0</td><td style="text-align:left">0</td></tr><tr><td style="text-align:left"><strong>Total</strong></td><td style="text-align:left"><strong>73,984</strong></td><td style="text-align:left"><strong>231.21M</strong></td></tr></tbody></table></div>
+<p>The same block at $C=128,H=28$ has 295,424 parameters and 231.21M MACs. The MACs are identical because the resolution halved and the channels doubled; the parameters quadrupled because they scale as $C^2$. At $C=256,H=14$: 1,180,672 parameters, 231.21M MACs. At $C=512,H=7$: 4,720,640 parameters, 231.21M MACs. This is the resolution–channel trade at the block level, and it explains why the four ResNet stages have almost equal MACs but wildly different parameter counts.</p>
+<p><strong>The projection shortcut.</strong> When the block changes shape, the shortcut needs a 1×1 convolution with stride 2 and BN. For a 64→128 transition at 56→28, the projection has $64\cdot128=8{,}192$ weights, BN 256, and $28^2\cdot64\cdot128=6.42$M MACs. The main path's first 3×3 has $9\cdot64\cdot128\cdot28^2=57.80$M MACs. The projection is about 11% of the block's MACs and 3.5% of its parameters, small but not negligible.</p>
+<h2 id="16-5-the-bottleneck-counted-exactly">16.5 The bottleneck, counted exactly</h2>
+<p>Let the block input and output have $C$ channels, and let the hidden width be $C/4$. The three convolutions are:</p>
+<ol><li>1×1, $C\to C/4$: $C^2/4$ weights.</li><li>3×3, $C/4\to C/4$: $9C^2/16$ weights.</li><li>1×1, $C/4\to C$: $C^2/4$ weights.</li></ol>
+<p>The total is</p>
+<div class="eq">$$
+\frac{C^2}{4}+\frac{9C^2}{16}+\frac{C^2}{4}
+=\frac{17C^2}{16}=1.0625C^2,
+$$</div>
+<p>compared with $18C^2$ for two 3×3 convolutions at full width. Ignoring biases and batch-norm parameters, the bottleneck uses about <strong>5.9%</strong> of the parameters and MACs of the basic block at the same input/output width. That saving is what lets ResNet-50 have 50 layers at roughly the cost of ResNet-34.</p>
+<p>At $C=256$:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Params</th><th style="text-align:left">MACs</th></tr></thead><tbody><tr><td style="text-align:left">1×1 256→64</td><td style="text-align:left">16,384</td><td style="text-align:left">51.38M</td></tr><tr><td style="text-align:left">BN</td><td style="text-align:left">128</td><td style="text-align:left">negligible</td></tr><tr><td style="text-align:left">3×3 64→64</td><td style="text-align:left">36,864</td><td style="text-align:left">115.61M</td></tr><tr><td style="text-align:left">BN</td><td style="text-align:left">128</td><td style="text-align:left">negligible</td></tr><tr><td style="text-align:left">1×1 64→256</td><td style="text-align:left">16,384</td><td style="text-align:left">51.38M</td></tr><tr><td style="text-align:left">BN</td><td style="text-align:left">512</td><td style="text-align:left">negligible</td></tr><tr><td style="text-align:left">identity shortcut</td><td style="text-align:left">0</td><td style="text-align:left">0</td></tr><tr><td style="text-align:left"><strong>Total</strong></td><td style="text-align:left"><strong>70,400</strong></td><td style="text-align:left"><strong>218.37M</strong></td></tr></tbody></table></div>
+<p>The basic block at $C=256$ has 1,180,672 parameters and 231.21M MACs. The bottleneck has 70,400 parameters and 218.37M MACs: 5.9% of the parameters and 94% of the MACs. The MAC saving is small at this width because the 3×3 still runs at 64 channels and the two 1×1 layers add their own cost. The parameter saving is huge because the full-width 3×3 is gone. This is the key asymmetry: <strong>the bottleneck saves parameters far more than it saves FLOPs.</strong></p>
+<figure class="widget" data-widget="blocks" data-config="{&quot;title&quot;: &quot;What a block costs&quot;, &quot;hint&quot;: &quot;same C and H · compare standard, bottleneck, grouped, depthwise and inverted&quot;, &quot;C&quot;: 64, &quot;H&quot;: 56, &quot;G&quot;: 32, &quot;t&quot;: 6, &quot;r&quot;: 16}"><div class="widget-loading">loading instrument…</div></figure>
+<p><strong>The first block of a stage is different.</strong> For a 64→256 transition at 56×56, the hidden width is 64, and the shortcut must project 64→256:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Params</th><th style="text-align:left">MACs</th></tr></thead><tbody><tr><td style="text-align:left">1×1 64→64</td><td style="text-align:left">4,096</td><td style="text-align:left">12.85M</td></tr><tr><td style="text-align:left">3×3 64→64</td><td style="text-align:left">36,864</td><td style="text-align:left">115.61M</td></tr><tr><td style="text-align:left">1×1 64→256</td><td style="text-align:left">16,384</td><td style="text-align:left">51.38M</td></tr><tr><td style="text-align:left">BN (three)</td><td style="text-align:left">768</td><td style="text-align:left">negligible</td></tr><tr><td style="text-align:left">projection 1×1 64→256</td><td style="text-align:left">16,384</td><td style="text-align:left">51.38M</td></tr><tr><td style="text-align:left">projection BN</td><td style="text-align:left">512</td><td style="text-align:left">negligible</td></tr><tr><td style="text-align:left"><strong>Total</strong></td><td style="text-align:left"><strong>75,008</strong></td><td style="text-align:left"><strong>231.21M</strong></td></tr></tbody></table></div>
+<p>The first bottleneck block has almost the same parameter count as a basic block (75,008 vs 73,984) but produces 256 channels instead of 64. That is the expansion ratio doing its job: the block is wide at the output and narrow in the middle.</p>
+<p><strong>Why the expansion is 4.</strong> The factor 4 is not sacred. It is the value that makes the 1×1 expansions cost roughly the same as the 3×3 at width $C/4$: $C^2/4$ versus $9C^2/16$. If the expansion were 2, the hidden width would be $C/2$, the 3×3 would cost $9C^2/4$, and the block would be more expensive. If the expansion were 8, the hidden width would be $C/8$, the 3×3 would cost $9C^2/64$, and the block would be cheaper but narrower. The 4 is a compromise between width and cost; later architectures (ResNeXt, MobileNetV2) change it.</p>
+<h2 id="16-6-the-resnet-family-reconciled">16.6 The ResNet family, reconciled</h2>
+<p>The published parameter counts are the ground truth for the ledger. `torchvision` reports:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Model</th><th style="text-align:left">Blocks per stage</th><th style="text-align:left">Block type</th><th style="text-align:left">Params</th><th style="text-align:left">MACs (224²)</th></tr></thead><tbody><tr><td style="text-align:left">ResNet-18</td><td style="text-align:left">2,2,2,2</td><td style="text-align:left">basic</td><td style="text-align:left">11,689,512</td><td style="text-align:left">1.814G</td></tr><tr><td style="text-align:left">ResNet-34</td><td style="text-align:left">3,4,6,3</td><td style="text-align:left">basic</td><td style="text-align:left">21,797,672</td><td style="text-align:left">3.6G</td></tr><tr><td style="text-align:left">ResNet-50</td><td style="text-align:left">3,4,6,3</td><td style="text-align:left">bottleneck</td><td style="text-align:left">25,557,032</td><td style="text-align:left">4.087G</td></tr><tr><td style="text-align:left">ResNet-101</td><td style="text-align:left">3,4,23,3</td><td style="text-align:left">bottleneck</td><td style="text-align:left">44,549,160</td><td style="text-align:left">7.8G</td></tr><tr><td style="text-align:left">ResNet-152</td><td style="text-align:left">3,8,36,3</td><td style="text-align:left">bottleneck</td><td style="text-align:left">60,192,808</td><td style="text-align:left">11.5G</td></tr></tbody></table></div>
+<p>The ResNet-50 ledger, broken down by stage:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Stage</th><th style="text-align:left">Output</th><th style="text-align:left">Total params</th><th style="text-align:left">MACs</th><th style="text-align:left">Param share</th><th style="text-align:left">MAC share</th></tr></thead><tbody><tr><td style="text-align:left">Stem 7×7/2</td><td style="text-align:left">112²</td><td style="text-align:left">9,536</td><td style="text-align:left">118.0M</td><td style="text-align:left">0.04%</td><td style="text-align:left">2.9%</td></tr><tr><td style="text-align:left">Stage 1 (3 bottlenecks)</td><td style="text-align:left">56²</td><td style="text-align:left">215,808</td><td style="text-align:left">667.9M</td><td style="text-align:left">0.84%</td><td style="text-align:left">16.3%</td></tr><tr><td style="text-align:left">Stage 2 (4 bottlenecks)</td><td style="text-align:left">28²</td><td style="text-align:left">1,219,584</td><td style="text-align:left">1,027.6M</td><td style="text-align:left">4.8%</td><td style="text-align:left">25.1%</td></tr><tr><td style="text-align:left">Stage 3 (6 bottlenecks)</td><td style="text-align:left">14²</td><td style="text-align:left">7,098,368</td><td style="text-align:left">1,464.3M</td><td style="text-align:left">27.8%</td><td style="text-align:left">35.8%</td></tr><tr><td style="text-align:left">Stage 4 (3 bottlenecks)</td><td style="text-align:left">7²</td><td style="text-align:left">14,964,736</td><td style="text-align:left">809.2M</td><td style="text-align:left">58.6%</td><td style="text-align:left">19.8%</td></tr><tr><td style="text-align:left">FC 2048→1000</td><td style="text-align:left">1</td><td style="text-align:left">2,049,000</td><td style="text-align:left">2.0M</td><td style="text-align:left">8.0%</td><td style="text-align:left">0.05%</td></tr><tr><td style="text-align:left"><strong>Total</strong></td><td style="text-align:left"></td><td style="text-align:left"><strong>25,557,032</strong></td><td style="text-align:left"><strong>4,087.1M</strong></td><td style="text-align:left"><strong>100%</strong></td><td style="text-align:left"><strong>100%</strong></td></tr></tbody></table></div>
+<p>The convolutional weights alone are 23,454,912; BN adds 53,120; the classifier adds 2,049,000. The sum is exact. If your ledger gives 23.7M instead of 25.6M, you have probably forgotten the shortcut convolutions or the BN parameters; if it gives 27M, you have probably counted the 1×1 expansion at the wrong input width.</p>
+<p><strong>The ResNet-18 ledger</strong> is in Chapter 14. Its stage MACs are 462.4M, 411.0M, 411.0M, 411.0M, and its parameter shares are 1.3%, 4.5%, 18.0%, 71.8%. The contrast with ResNet-50 is the bottleneck's signature: ResNet-50 has 2.2× the parameters but only 2.25× the MACs, and its parameter distribution is even more skewed toward stage 4.</p>
+<p><strong>Why the deeper variants add blocks to stage 3.</strong> ResNet-101 changes the block counts from $[3,4,6,3]$ to $[3,4,23,3]$. The 17 extra blocks are at 14×14, where each bottleneck costs 218M MACs and 70K parameters. Adding the same 17 blocks at 56×56 would cost 16× the MACs, or 59G, which is more than the entire network. The low-resolution stage is where depth is cheap. ResNet-152 goes further: $[3,8,36,3]$, with 30 extra blocks at 14×14 and 5 extra at 28×28. The pattern is deliberate: depth is spent where the spatial area is small.</p>
+<h2 id="16-7-the-stage-rules-and-why-each-one-exists">16.7 The stage rules, and why each one exists</h2>
+<p>The ResNet design is often taught as a set of conventions. Each convention has an arithmetic reason.</p>
+<p><strong>Why a 7×7 stem with stride 2 and a 3×3 max pool?</strong> The stem reduces 224×224 to 56×56 before the first stage. A 7×7 kernel at stride 2 sees a large low-level region and captures edges and textures; the max pool adds local translation invariance and another 2× reduction. The stem costs 118M MACs, 6.5% of ResNet-18 and 2.9% of ResNet-50. A stack of three 3×3 convolutions (ResNet-D) is more accurate but costs more; the 7×7 is a compromise between receptive field and cost.</p>
+<p><strong>Why stride 2 on the first 3×3 of a stage, not on the 1×1?</strong> The 3×3 is the spatial filter; it should see the higher-resolution input before downsampling. If the 1×1 downsamples first, the 3×3 operates on a coarser grid and the block loses fine detail. The 1×1 projections are channel operations; they should not carry the spatial downsampling.</p>
+<p><strong>Why double the channels at a stage transition?</strong> The resolution–channel trade: halving $H$ quarters the spatial area, and doubling $C$ quadruples the channel product, so the stage MACs stay roughly constant. The parameters quadruple, which is why the deep stages hold most of the weights. The rule keeps the compute budget flat across stages and spends parameters where they are cheap.</p>
+<p><strong>Why a projection shortcut only on the first block of a stage?</strong> The first block changes shape; the later blocks preserve it. An identity shortcut is cheaper and has a cleaner gradient path. Projecting every block would add parameters and nonlinearities without a shape benefit. The projection is a shape adapter, not a regularizer.</p>
+<p><strong>Why global average pooling instead of a large FC?</strong> A 7×7×512 feature map flattened to a 25,088-wide vector and projected to 1000 classes would have 25M parameters, as large as the rest of ResNet-18. Global average pooling reduces each channel to one number, so the classifier is 512×1000 = 513K parameters. It also makes the network input-size flexible and acts as a regularizer by removing spatial arrangement from the head.</p>
+<p><strong>Why the block counts $[3,4,6,3]$?</strong> The counts grow with depth into the network, then shrink at the smallest resolution. Stage 3 at 14×14 gets the most blocks because it has enough spatial resolution to benefit from depth and enough cheapness to afford it. Stage 4 at 7×7 gets fewer because additional blocks add little receptive field and many parameters. The exact counts were found by ablation; the pattern is the design principle.</p>
+<p><strong>Why ReLU after the addition rather than before it?</strong> The post-activation form puts a nonlinearity on the identity path, which slightly weakens the clean gradient path. The pre-activation form removes it by placing BN and ReLU before the convolutions. Both work; the pre-activation is better at extreme depth. The original ResNet's choice was a historical compromise, not a theorem.</p>
+<h2 id="16-8-resnext-cardinality-instead-of-hand-design">16.8 ResNeXt: cardinality instead of hand design</h2>
+<p>ResNeXt keeps the residual bottleneck but replaces the single 3×3 with $G$ parallel branches of width $d$. The paper calls $G$ the <strong>cardinality</strong>. Each branch is:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>text</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>1×1: C_in -&gt; d
+3×3: d -&gt; d
+1×1: d -&gt; C_out</code></pre></div>
+<p>The per-branch MACs are $2C_{\text{in}}d+9d^2$; all $G$ branches cost $G(2C_{\text{in}}d+9d^2)$. Choose $d$ so this matches the cost of a standard bottleneck, and you get a block with the same budget but more parallel paths.</p>
+<p>Using the slide's notation, let the block input and output be $4C$ channels and the standard bottleneck hidden width be $C$. The standard block costs</p>
+<div class="eq">$$
+4C\cdot C+9C^2+C\cdot4C=17C^2
+$$</div>
+<p>MACs. A ResNeXt block with $G$ branches of width $d$ costs</p>
+<div class="eq">$$
+G(8Cd+9d^2).
+$$</div>
+<p>Set them equal:</p>
+<div class="eq">$$
+G(8Cd+9d^2)=17C^2.
+$$</div>
+<p>For $G=32$ and $4C=256$ (so $C=64$):</p>
+<div class="eq">$$
+32(512d+9d^2)=69{,}632
+\;\Longrightarrow\;
+9d^2+512d-2{,}176=0
+\;\Longrightarrow\;
+d\approx3.97.
+$$</div>
+<p>The paper uses $d=4$. The resulting block is $32\times4d$: 32 branches, each 4 channels wide. Its cost is $32(512\cdot4+9\cdot16)=32(2{,}048+144)=70{,}144$ MACs, within 0.7% of the standard 69,632. The parameters are the same, because at $H=W=1$ the MAC count equals the weight count. For $G=32$ and $4C=512$ ($C=128$), the solution is $d\approx8.03$, and the paper uses $d=8$. The pattern is $d\approx C/16$ for $G=32$.</p>
+<p><strong>The grouped-convolution equivalence.</strong> Stack the $G$ branches into one 3×3 convolution with $G$ groups and $Gd$ channels. The weight count is</p>
+<div class="eq">$$
+9(Gd)^2/G=9Gd^2,
+$$</div>
+<p>the same as $G$ separate $d\times d$ branches. The 1×1 layers can be concatenated into one wider 1×1 and then split, which is the reformulation on slides 13–17. The equivalence is exact for the linear parts; the nonlinearities between branches are what make the split-transform-merge view more than a reparameterisation.</p>
+<p><strong>Why cardinality helps.</strong> At fixed FLOPs, more groups mean wider activations: the $Gd$ channels are spread across more independent subspaces. The paper's ablation shows that increasing cardinality from 1 to 32 at fixed complexity improves accuracy more than increasing width or depth. The interpretation is that the grouped 3×3 learns a set of diverse transformations, and the 1×1 layers mix them. It is a structured form of ensemble, with weight sharing inside each group.</p>
+<p><strong>The cost.</strong> Grouped convolutions reduce channel communication inside the 3×3, and the 1×1 layers must restore it. On hardware, grouped and depthwise convolutions have lower arithmetic intensity and can be memory-bound. The FLOP saving is real; the latency saving is smaller. This is the same caveat as depthwise convolution, and it is why ResNeXt's accuracy gain is easier to measure than its speed gain.</p>
+<h2 id="16-9-grouped-convolutions-from-the-slide">16.9 Grouped convolutions, from the slide</h2>
+<p>The lecture's $G=2$ example makes the partition concrete. The input has 6 channels; the output has 2. Group 1 sees the first 3 input channels and produces output channel 1; group 2 sees the last 3 and produces output channel 2. Each group has its own $3\times W_K\times H_K$ kernels. No kernel sees all 6 channels. The standard convolution would have $2\times6$ kernels; the grouped version has $2\times3$, half the parameters and half the MACs.</p>
+<p>In the general case, group $g$ sees $C_{\text{in}}/G$ input channels and produces $C_{\text{out}}/G$ output channels. The weights are</p>
+<div class="eq">$$
+G\cdot K^2\cdot\frac{C_{\text{in}}}{G}\cdot\frac{C_{\text{out}}}{G}
+=K^2\frac{C_{\text{in}}C_{\text{out}}}{G},
+$$</div>
+<p>and the MACs are reduced by the same factor. The input and output shapes are unchanged; only the connectivity changes. A 1×1 convolution after the grouped layer is needed to mix channels across groups, because the grouped convolution never does.</p>
+<p><strong>The $G=1$ and $G=C$ limits.</strong> $G=1$ is a standard convolution. $G=C_{\text{in}}=C_{\text{out}}$ is a depthwise convolution. ResNeXt operates in between: $G=32$ with $d=4$ or $8$. The intermediate regime is the interesting one because it keeps some channel mixing while reducing the cost.</p>
+<p><strong>The divisibility constraint.</strong> $G$ must divide both $C_{\text{in}}$ and $C_{\text{out}}$. If it does not, the framework either raises an error or silently rounds the group count, which changes the model. ResNeXt's channel counts are chosen to be multiples of 32 for this reason. A design that uses 100 channels with $G=32$ is not a design.</p>
+<h2 id="16-10-squeeze-and-excitation">16.10 Squeeze-and-excitation</h2>
+<p>SENet adds a small <strong>channel attention</strong> module after a block. Given the block output $U$ with $C$ channels:</p>
+<ol><li><strong>Squeeze.</strong> Global average pool each channel:</li></ol>
+<div class="eq">$$
+z_c=\frac{1}{HW}\sum_{i=1}^{H}\sum_{j=1}^{W}u_c(i,j).
+$$</div>
+<ol><li><strong>Excitation.</strong> A two-layer bottleneck with reduction ratio $r$:</li></ol>
+<div class="eq">$$
+s=\sigma\left(W_2\,\mathrm{ReLU}(W_1z+b_1)+b_2\right),
+\qquad
+W_1\in\mathbb{R}^{(C/r)\times C},\;
+W_2\in\mathbb{R}^{C\times(C/r)}.
+$$</div>
+<ol><li><strong>Scale.</strong> $\tilde u_c=s_c u_c$.</li></ol>
+<p>The learned parameters are</p>
+<div class="eq">$$
+\underbrace{\frac{C^2}{r}+\frac{C}{r}}_{\text{first FC}}
++\underbrace{\frac{C^2}{r}+C}_{\text{second FC}}
+=\frac{2C^2}{r}+\frac{C}{r}+C.
+$$</div>
+<p>At $C=256,r=16$ that is $8{,}192+16+256=8{,}464$ parameters, negligible next to a block. The MACs are the global average ($HWC$ adds), the two FC layers ($2C^2/r$), and the broadcast multiply ($HWC$). At 56×56, $C=256$: $802{,}816+8{,}192+802{,}816=1.61$M MACs, or 0.044% of the 3.70G standard block. A naive estimate of 25.7M treats the FC weights as if they were reused at every spatial position; the correct count is 1.61M. The module is even cheaper than it looks.</p>
+<p><strong>Why global average pooling?</strong> It aggregates each channel's spatial response into one number, so the gate depends on <strong>what</strong> is present, not <strong>where</strong>. That is the "global context" the paper describes. It is cheap, differentiable, and permutation-invariant over spatial positions.</p>
+<p><strong>Why a bottleneck?</strong> The two FC layers form a small MLP that learns a nonlinear interaction between channels. The reduction ratio $r$ controls capacity: $r=16$ compresses 256 channels to 16, then expands back. A smaller $r$ (more capacity) costs more; a larger $r$ (less capacity) may lose information. The paper's ablation finds $r=16$ a good compromise.</p>
+<p><strong>Why sigmoid, not softmax?</strong> The gate is per-channel and independent: each channel gets a value in $[0,1]$. Softmax would force the gates to sum to one, making channels compete. Channel attention wants independent relevance scores, not a distribution over channels.</p>
+<p><strong>Where to place it.</strong> In SE-ResNet, the module is applied to the residual branch's output before the addition, so the shortcut stays clean. Placing it after the addition also works, but then the gate modulates the identity path as well. The original paper places it before the addition; the exact position is a design choice, not a theorem.</p>
+<p><strong>What it costs in latency.</strong> The global average pool creates a synchronization point: every spatial position must be reduced before the gate can be computed. On a parallel device, this is a barrier that can cost more than the FLOP count suggests. SE is cheap in arithmetic and not always cheap in latency.</p>
+<h2 id="16-11-pre-activation-resnet-d-and-the-modern-residual-block">16.11 Pre-activation, ResNet-D, and the modern residual block</h2>
+<p>Three refinements are worth knowing because they show which parts of ResNet are essential and which are historical.</p>
+<p><strong>Pre-activation ResNet.</strong> Move BN and ReLU before each convolution:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>text</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>y = x + conv(ReLU(BN(conv(ReLU(BN(x))))))</code></pre></div>
+<p>The shortcut is a pure identity, with no nonlinearity after the addition. The paper trains 1001-layer networks with this form. The cost is the same; the optimisation is easier at extreme depth. The original post-activation form is still common at 50–152 layers because it is simpler and works well.</p>
+<p><strong>ResNet-D.</strong> Three changes improve the downsample path:</p>
+<ol><li>The stride-2 1×1 projection is replaced by average pooling followed by a 1×1 convolution. The average pool low-pass filters the shortcut before subsampling, reducing aliasing.</li><li>The 7×7 stem is replaced by three 3×3 convolutions, which is more accurate at a similar cost.</li><li>The stride-2 3×3 in the main path is kept; only the shortcut changes.</li></ol>
+<p>These are small changes with measurable gains. They are a reminder that the residual block is a template, not a fixed object.</p>
+<p><strong>Zero-initialized last BN.</strong> Initialize the last BN's scale $\gamma$ to zero in each residual block. The block starts as an identity, and the network trains more stably. This is now standard in ResNet implementations and in diffusion models. It is the residual idea taken literally: start at the identity, then learn the deviation.</p>
+<h2 id="16-12-design-recipe-for-a-residual-stage">16.12 Design recipe for a residual stage</h2>
+<p>If you are designing a ResNet-style network, follow these steps.</p>
+<p><strong>Step 1: choose the stage resolutions.</strong> Standard: $H/2$ after the stem, then $H/4,H/8,H/16,H/32$. For 224 input: 112, 56, 28, 14, 7. The number of stages is usually 4; more stages help at high resolution but add transitions.</p>
+<p><strong>Step 2: choose the block type.</strong> Basic blocks for shallow networks (18–34 layers) and small channel counts; bottlenecks for deep networks (50+) and large channel counts. The bottleneck saves parameters, not FLOPs; choose it when parameters or depth are the constraint.</p>
+<p><strong>Step 3: choose the widths.</strong> Double the channels at each stage transition: 64, 128, 256, 512 (basic) or 256, 512, 1024, 2048 (bottleneck output). The doubling keeps the stage MACs roughly constant. Keep the widths multiples of 32 or 64 for grouping and hardware alignment.</p>
+<p><strong>Step 4: choose the depths.</strong> Start with $[2,2,2,2]$ for a small model, $[3,4,6,3]$ for a standard one. Add blocks at the lowest resolution first; that is where depth is cheap. The exact counts are a hyperparameter, not a law.</p>
+<p><strong>Step 5: place the stride.</strong> The first block of each stage uses stride 2 on the 3×3 (basic) or on the middle 3×3 (bottleneck). The projection shortcut uses the same stride. Later blocks use stride 1 and identity shortcuts.</p>
+<p><strong>Step 6: count the stage.</strong> Use the formulas: basic block $18C^2+4C$ parameters, $18C^2H^2$ MACs; bottleneck $1.0625C^2+3C$ parameters, $1.0625C^2H^2$ MACs. Check that the stage MACs are roughly equal across stages. If one stage dominates, the width or depth is wrong.</p>
+<p><strong>Step 7: check the shape table.</strong> Every addition must have matching $H,W,C$. Every projection must have the right stride. Every stage transition must halve the grid exactly.</p>
+<p>A worked shape table for ResNet-18:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Stage</th><th style="text-align:left">Input</th><th style="text-align:left">Block 1</th><th style="text-align:left">Block 2</th><th style="text-align:left">Output</th><th style="text-align:left">Params</th><th style="text-align:left">MACs</th></tr></thead><tbody><tr><td style="text-align:left">Stem</td><td style="text-align:left">224×224×3</td><td style="text-align:left">7×7/2, 64</td><td style="text-align:left">max pool 3×3/2</td><td style="text-align:left">56×56×64</td><td style="text-align:left">9,536</td><td style="text-align:left">118.0M</td></tr><tr><td style="text-align:left">1</td><td style="text-align:left">56×56×64</td><td style="text-align:left">3×3, 64</td><td style="text-align:left">3×3, 64</td><td style="text-align:left">56×56×64</td><td style="text-align:left">147,968</td><td style="text-align:left">462.4M</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">56×56×64</td><td style="text-align:left">3×3/2, 128</td><td style="text-align:left">3×3, 128</td><td style="text-align:left">28×28×128</td><td style="text-align:left">525,568</td><td style="text-align:left">411.0M</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">28×28×128</td><td style="text-align:left">3×3/2, 256</td><td style="text-align:left">3×3, 256</td><td style="text-align:left">14×14×256</td><td style="text-align:left">2,099,712</td><td style="text-align:left">411.0M</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left">14×14×256</td><td style="text-align:left">3×3/2, 512</td><td style="text-align:left">3×3, 512</td><td style="text-align:left">7×7×512</td><td style="text-align:left">8,393,728</td><td style="text-align:left">411.0M</td></tr><tr><td style="text-align:left">Head</td><td style="text-align:left">7×7×512</td><td style="text-align:left">GAP</td><td style="text-align:left">FC 1000</td><td style="text-align:left">1000</td><td style="text-align:left">513,000</td><td style="text-align:left">0.5M</td></tr></tbody></table></div>
+<p>The table closes. The MACs are flat after stage 1; the parameters grow 4× per stage; the output grid halves at each transition. If your design table does not have these properties, it is not a ResNet-style budget.</p>
+<h2 id="16-13-code-a-residual-block">16.13 Code: a residual block</h2>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>import torch
+from torch import nn
+
+class BasicBlock(nn.Module):
+    def __init__(self, cin, cout, stride=1):
+        super().__init__()
+        self.conv1 = nn.Conv2d(cin, cout, 3, stride, 1, bias=False)
+        self.bn1 = nn.BatchNorm2d(cout)
+        self.conv2 = nn.Conv2d(cout, cout, 3, 1, 1, bias=False)
+        self.bn2 = nn.BatchNorm2d(cout)
+        self.short = (nn.Identity() if cin == cout and stride == 1 else
+                      nn.Sequential(nn.Conv2d(cin, cout, 1, stride, bias=False),
+                                    nn.BatchNorm2d(cout)))
+        self.relu = nn.ReLU(inplace=True)
+
+    def forward(self, x):
+        y = self.relu(self.bn1(self.conv1(x)))
+        y = self.bn2(self.conv2(y))
+        return self.relu(y + self.short(x))</code></pre></div>
+<p>The projection shortcut is created only when the shape changes. If you always project, you add parameters and a second nonlinear path; if you never project, the addition broadcasts incorrectly. Shape handling is where most residual implementations break.</p>
+<p>A bottleneck block is the same pattern with three convolutions:</p>
+<div class="codeblock"><div class="codeblock-bar"><span>python</span><button class="copy" type="button" aria-label="Copy code">copy</button></div><pre><code>class Bottleneck(nn.Module):
+    def __init__(self, cin, cout, stride=1):
+        super().__init__()
+        mid = cout // 4
+        self.conv1 = nn.Conv2d(cin, mid, 1, bias=False)
+        self.bn1 = nn.BatchNorm2d(mid)
+        self.conv2 = nn.Conv2d(mid, mid, 3, stride, 1, bias=False)
+        self.bn2 = nn.BatchNorm2d(mid)
+        self.conv3 = nn.Conv2d(mid, cout, 1, bias=False)
+        self.bn3 = nn.BatchNorm2d(cout)
+        self.short = (nn.Identity() if cin == cout and stride == 1 else
+                      nn.Sequential(nn.Conv2d(cin, cout, 1, stride, bias=False),
+                                    nn.BatchNorm2d(cout)))
+        self.relu = nn.ReLU(inplace=True)
+
+    def forward(self, x):
+        y = self.relu(self.bn1(self.conv1(x)))
+        y = self.relu(self.bn2(self.conv2(y)))
+        y = self.bn3(self.conv3(y))
+        return self.relu(y + self.short(x))</code></pre></div>
+<p>The first 1×1 compresses, the 3×3 filters, the second 1×1 expands. The stride is on the 3×3, not on the 1×1. The projection is on the shortcut, not on the main path. These three placements are the whole block.</p>
+<h2 id="16-14-exercises">16.14 Exercises</h2>
+<p><strong>★ 1.</strong> Verify the bottleneck parameter count for $C=256$: $1.0625C^2$. Compare it with two 3×3 convolutions at full width. Why is the MAC saving smaller than the parameter saving?</p>
+<p><strong>★ 2.</strong> A residual block has input 64×56×56 and output 128×28×28. What shortcut is needed? Compute its parameters and MACs. What fraction of the block's MACs is the projection?</p>
+<p><strong>★★ 3.</strong> Derive the gradient path through $L$ residual blocks. What happens if every block's $F$ has Jacobian norm less than 1? What if it is greater than 1? Why does the identity term not guarantee that the product stays large?</p>
+<p><strong>★★ 4.</strong> ResNeXt-101 32×8d has $G=32,d=8$. Compute the per-branch and total MACs at $C_{\text{in}}=256$, and compare with a ResNet bottleneck at hidden width 64. Show that the two costs match within 1%.</p>
+<p><strong>★★ 5.</strong> Implement SE and measure its parameter and latency overhead on a ResNet block. Does the accuracy gain survive at mobile resolution? Compute the exact MACs at 56×56, C=256, and compare with the naive "parameters times spatial positions" estimate.</p>
+<p><strong>★★★ 6.</strong> Design a residual block with the same FLOPs as a standard bottleneck but twice the cardinality. What happens to the width, and what breaks first?</p>
+<p><strong>★★★ 7.</strong> Reconcile the ResNet-50 parameter count from its layer list: stem, four stages, BN, FC. Show the arithmetic for each stage and the total 25,557,032. Then compute the MAC share of each stage and explain why stage 3 has the most compute but stage 4 has the most parameters.</p>
+<p><strong>★★★ 8.</strong> Replace the 7×7 stem with three 3×3 convolutions (ResNet-D). Compute the parameter and MAC change at 224 input. Is the extra cost worth the accuracy? Design an ablation that would answer the question.</p>
+        </div>
+        <aside class="rail">
+          <nav class="toc" aria-label="On this page"><div class="toc-label">On this page</div><a class="toc-h2" href="#16-1-the-degradation-problem">16.1 The degradation problem</a><a class="toc-h2" href="#16-2-why-the-identity-path-helps">16.2 Why the identity path helps</a><a class="toc-h2" href="#16-3-the-basic-block-and-the-stage-rules">16.3 The basic block and the stage rules</a><a class="toc-h2" href="#16-4-the-basic-block-counted-exactly">16.4 The basic block, counted exactly</a><a class="toc-h2" href="#16-5-the-bottleneck-counted-exactly">16.5 The bottleneck, counted exactly</a><a class="toc-h2" href="#16-6-the-resnet-family-reconciled">16.6 The ResNet family, reconciled</a><a class="toc-h2" href="#16-7-the-stage-rules-and-why-each-one-exists">16.7 The stage rules, and why each one exists</a><a class="toc-h2" href="#16-8-resnext-cardinality-instead-of-hand-design">16.8 ResNeXt: cardinality instead of hand design</a><a class="toc-h2" href="#16-9-grouped-convolutions-from-the-slide">16.9 Grouped convolutions, from the slide</a><a class="toc-h2" href="#16-10-squeeze-and-excitation">16.10 Squeeze-and-excitation</a><a class="toc-h2" href="#16-11-pre-activation-resnet-d-and-the-modern-residual-block">16.11 Pre-activation, ResNet-D, and the modern residual block</a><a class="toc-h2" href="#16-12-design-recipe-for-a-residual-stage">16.12 Design recipe for a residual stage</a><a class="toc-h2" href="#16-13-code-a-residual-block">16.13 Code: a residual block</a><a class="toc-h2" href="#16-14-exercises">16.14 Exercises</a></nav>
+          <div class="rail-card">
+            <div class="rail-label">Study rule</div>
+            <p>Prediction before explanation. Before you scroll past a figure, guess what it will do.</p>
+          </div>
+        </aside>
+      </div>
+      <nav class="pager-row" aria-label="Chapter navigation">
+        <a class="pager prev" href="../architectures/inception.html"><span class="pager-dir">← Previous</span><span class="pager-title">Inception and the multi-branch block</span></a>
+        <a class="pager next" href="../architectures/efficient.html"><span class="pager-dir">Next →</span><span class="pager-title">Efficient architectures and design spaces</span></a>
+      </nav>
+    </article>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">Pixels <i>&amp;</i> Gradients</span>
+      <p>Machine learning for computer vision: the foundations, the optimizers, the architectures, and the research frontier — with every instrument running in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Learn</h5>
+      <a href="../syllabus.html">Syllabus</a>
+      <a href="../foundations/what-is-vision.html">Foundations</a>
+      <a href="../optimization/landscape.html">Optimization</a>
+      <a href="../architectures/convolution.html">Architectures</a>
+      <a href="../labs.html">Laboratory</a>
+    </div>
+    <div class="footer-col">
+      <h5>Reference</h5>
+      <a href="../glossary.html">Glossary</a>
+      <a href="../sources.html">Source map</a>
+      <a href="../history.html">History</a>
+      <a href="../playbook.html">Playbook</a>
+    </div>
+    <div class="footer-col">
+      <h5>Built from</h5>
+      <p class="tiny">Lecture 0 — Introduction, Lecture 1 — Optimizers and Lecture 2 — CNN architectures, ML4CV, University of Bologna. Expanded, re-derived and rebuilt.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M10.6 10.6L15 15" stroke="currentColor" stroke-width="1.2"/></svg>
+      <input id="search-input" type="search" placeholder="Search concepts, formulas, optimizers…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"><p class="search-hint">Type at least two characters. Try “bias correction”, “condition number”, “IoU”.</p></div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/optim.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets.js?v=1795361184"></script>
+<script defer src="../assets/js/widgets2.js?v=1795361184"></script>
+<script defer src="../assets/js/transformers.js?v=1795361184"></script>
+<script defer src="../assets/js/detection.js?v=1795361184"></script>
+<script defer src="../assets/js/mlp.js?v=1795361184"></script>
+<script defer src="../assets/js/course.js?v=1795361184"></script>
+</body>
+</html>

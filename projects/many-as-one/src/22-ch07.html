@@ -1,0 +1,194 @@
+<section class="chapter" id="ch7" data-toc="Speaking in Costly Signals">
+  <div class="chapter-head">
+    <div class="chnum">7</div>
+    <p class="kicker">Part II · The Many</p>
+    <h1>Speaking in Costly Signals</h1>
+    <p class="dek">A word is a coordination device before it is a meaning. Two agents invent a code
+      by using it, not by agreeing on it — and a noisy channel can dissolve the code after it is
+      built.</p>
+    <p class="meta">Signalling · codes · noise · grounding · <b>Laboratory 7: The Signal Game</b></p>
+  </div>
+
+  <div class="prose">
+    <div class="dialogue">
+      <p><span class="who">Echo 1</span><span class="say">Let us call the left door <i>ka</i>.</span></p>
+      <p><span class="who echo">Echo 2</span><span class="say">Why <i>ka</i>?</span></p>
+      <p><span class="who">Echo 1</span><span class="say">Because I said it first.</span></p>
+      <p><span class="who echo">Echo 2</span><span class="say">That is not a reason. That is a
+        convention waiting to happen.</span></p>
+      <p><span class="who">Echo 1</span><span class="say">Then let us use it until it becomes
+        one.</span></p>
+      <p><span class="who echo">Echo 2</span><span class="say">And if I call the middle door
+        <i>ka</i>?</span></p>
+      <p><span class="who">Echo 1</span><span class="say">Then we will discover, at the door, that we
+        have invented two languages.</span></p>
+    </div>
+
+    <p class="dropcap">Information does not travel by itself. It is carried by a signal, and a signal
+      is an action: it costs something to produce, it is chosen from a set, and it is interpreted by
+      a receiver who has its own beliefs. The study of signals is older than machine learning, and
+      its central insight is simple and slightly unsettling: <b>meaning is not in the signal</b>. It
+      is in the regularity that connects signals to the things they are about, and that regularity
+      is sustained by the coordination of the agents who use it.</p>
+
+    <p>Take the smallest signalling game. A sender observes a meaning <i>m</i> from a finite set ℳ,
+      chooses a signal <i>s</i> from a finite set 𝒮, and transmits it. A receiver observes <i>s</i>,
+      chooses an action <i>a</i> from ℳ, and succeeds if <i>a</i> = <i>m</i>. A <b>code</b> is a pair
+      of maps (σ: ℳ → 𝒮, ρ: 𝒮 → ℳ) such that ρ(σ(<i>m</i>)) = <i>m</i> for every <i>m</i>. If such
+      a pair exists, the team can communicate perfectly. If |ℳ| = |𝒮|, there are |ℳ|! such codes,
+      and every one of them is as good as every other. The problem is not to find <em>a</em> code.
+      It is to find the <em>same</em> one.</p>
+
+    <p>This is the formal version of the opening dialogue. Echo 1's choice of <i>ka</i> is arbitrary.
+      What makes it a word is that Echo 2 uses it the same way. The arbitrariness is not a defect; it
+      is what allows a finite vocabulary to label an infinite world. But it also means that a code
+      cannot be inferred from the world alone. It must be learned from <em>interaction</em>, and the
+      interaction must be repeated enough for both sides to settle on the same arbitrary choice.</p>
+
+    <h2><span class="sn">7.1</span>Noise, and the cost of being understood</h2>
+
+    <p>Real channels are noisy. A signal may arrive as a different signal, be dropped, or be
+      ambiguous between two meanings. Model the channel as a conditional distribution
+      <i>C</i>(<i>s</i>′ | <i>s</i>). The probability that a meaning <i>m</i> is recovered is</p>
+    <span class="eq"><i>P</i><sub>success</sub> <span class="op">=</span>
+      ∑<sub><i>m</i></sub> <i>p</i>(<i>m</i>) ∑<sub><i>s</i></sub>
+      σ(<i>s</i>|<i>m</i>) ∑<sub><i>s</i>′</sub> <i>C</i>(<i>s</i>′|<i>s</i>)
+      ρ(<i>m</i>|<i>s</i>′).</span>
+    <p>If the channel is a symmetric confusion matrix with error rate <i>ε</i>, the success
+      probability falls roughly linearly in <i>ε</i> for a well-separated code, and collapses when
+      the code's signals become confusable. The collapse is not graceful. At high noise, the optimal
+      code is not a refinement of the old one; it is a coarser code that uses fewer signals and
+      repeats them, trading vocabulary for reliability. This is Shannon's lesson in miniature:
+      communication is a rate, and reliability costs rate.</p>
+
+    <p>For a language-model swarm, the channel is natural language plus the model's interpretation of
+      it. It is high-capacity and low-explicit-noise, but it is not noiseless: a message can be
+      misread, a number can be transcribed wrong, a report can be confidently false. The paper's
+      failure analysis is a taxonomy of channel errors, not of malice. Early failures are failures to
+      deliver: an agent never sends, or sends only questions. Later failures are failures to
+      transcribe: an agent had every number and submitted a wrong one. In between are the failures
+      of trust: an agent reads a false “exhausted” report and stops searching a branch that was not
+      exhausted.</p>
+
+    <h2><span class="sn">7.2</span>Why the winning protocol is terse</h2>
+
+    <p>A natural language model could say almost anything. It could explain, qualify, ask, reassure,
+      or narrate. The protocol that emerges in the paper's information-aggregation task is none of
+      these. It is a single sentence per agent: “My private number is forty-two.” By the end of
+      training, about 80% of swarms settle on one broadcast per agent; direct messages nearly
+      disappear; the mean is 4.19 broadcasts and 0.03 direct messages per team. The content analysis
+      finds that 90% of messages state the sender's own number; requests fall to 3%; misstatements to
+      about 1%.</p>
+
+    <p>Why would a rich language collapse to a telegram? Because the task only needs a telegram. Every
+      additional word costs a token, occupies the receiver's context, and adds a chance of
+      misinterpretation. The protocol is under selection pressure from the reward's token cost and
+      from the context limit, and the pressure selects for the smallest message that carries the
+      missing number. This is not a failure of expressiveness. It is the channel finding its
+      capacity. A swarm that chats elegantly and solves slowly is worse than a swarm that grunts and
+      solves.</p>
+
+    <div class="paperbox">
+      <span class="label">In the paper</span>
+      <p>By updates 181–200, information-aggregation teams average 4.19 broadcasts and 0.03 direct
+        messages, close to one broadcast per agent. 90% of messages state the sender's own number;
+        requests fall from 21% to 3%. The strongest within-group correlate of success is the share of
+        teammate numbers that are both sent and read (+12.7 points per SD under s³). Reading before
+        one's first send goes with lower success (−7.6 points per SD).</p>
+    </div>
+
+    <h2><span class="sn">7.3</span>Cheap talk, credible because aligned</h2>
+
+    <p>Classical game theory distinguishes <b>cheap talk</b> — costless, non-binding messages — from
+      <b>costly signals</b>, which are credible because they are expensive to fake. A language-model
+      message is cheap talk in the literal sense: it costs tokens, but not enough to prove anything.
+      Why, then, do the agents believe each other?</p>
+
+    <p>Because the team reward aligns their interests. In a cooperative team, a false report that
+      helps the sender usually hurts the sender too, since the sender shares the team's outcome. The
+      sender may still be <em>wrong</em> — it may have misread a room, misremembered a number, or
+      trusted a stale observation — but it has no incentive to lie. Alignment does not make messages
+      true; it makes them honest. The distinction is the difference between a verification problem
+      and an adversarial one, and it is why cooperative MARL can get away with natural language where
+      an auction or a negotiation could not.</p>
+
+    <p>The paper's exploration task shows the limit. A claim (“I'm checking the branch from R9639
+      through R4496”) is a commitment to a search, and other agents use it to avoid duplication:
+      after reading a claim at the same fork, they choose a different door 58% of the time. A report
+      (“Branch from R4496 through R1509 is exhausted”) is a summary of a search, and it can be wrong.
+      In 32% of failed s³ teams, some agent had read a false report about the exit's branch; teams
+      with such a report succeed 61% of the time against 89% without. The channel is honest and
+      still lossy. Trust is rational and still costly.</p>
+
+    <h2><span class="sn">7.4</span>What a pretrained model brings to the channel</h2>
+
+    <p>There is one more thing to say before we leave the signal, and it is specific to language
+      models. A pretrained model does not begin with an arbitrary code. It begins with a language:
+      thousands of conventions, learned from text, about how numbers, rooms, claims, and questions are
+      expressed. That prior is why the paper's agents can broadcast a number on their first attempt,
+      and why the shared prompt can give an example message without teaching a protocol from scratch.
+      The pretrained model is a <em>prior over codes</em>, and it is the reason the search space is
+      navigable at all.</p>
+
+    <p>But a prior is not a protocol. The model knows how to say “my number is forty-two”; it does not
+      know that it should say it now, to everyone, before reading. That is the part reinforcement
+      learns. The division of labour between pretraining and RL is worth keeping straight: pretraining
+      supplies the vocabulary and the pragmatics; RL supplies the timing, the addressee, and the
+      decision to speak at all. The paper's ablations support this: without SFT demonstrations,
+      exploration teams barely improve, because the base model's messages are often fabricated or
+      unhelpful; with demonstrations, the same RL finds the claim-and-report protocol. The prior has
+      to be good enough for the search to start in the right neighbourhood.</p>
+
+    <p>So the channel is not a wire. It is a language, a prior, a cost, and a set of conventions that
+      the team sustains by using them. The next chapter asks the question that a broadcast makes
+      urgent: when everyone has heard the same message, what does everyone know about what everyone
+      knows?</p>
+
+    <h2><span class="sn">7.5</span>Exercises</h2>
+    <ol class="exlist">
+      <li>Three meanings, three signals, a symmetric channel with error rate <i>ε</i>. Write the
+        success probability of the identity code.<span class="ans">D · (1−ε)<sup>2</sup> + ε(1−ε)
+        for a code that maps each meaning to a distinct signal and a receiver that guesses the most
+        likely; exact expression depends on the receiver's tie-breaking.</span></li>
+      <li class="c">Implement the Roth–Erev signalling game in this chapter's laboratory. Run it at
+        noise 0, 0.15, and 0.35. At what noise does the learned code stop being diagonal?<span
+        class="ans">C · results vary; the diagonal should persist longer if the learner is given more
+        trials or a slower learning rate.</span></li>
+      <li class="j">The paper's messages are cheap talk among agents with a shared reward. Suppose
+        the reward were individual. Would the messages still be credible? What would you expect the
+        protocol to become?<span class="ans">J · no answer; the paper's individual-reward ablation
+        shows silence and reading-before-sending, which is the beginning of an answer.</span></li>
+    </ol>
+  </div>
+
+  <div class="lab" data-lab="signal" id="lab7">
+    <div class="lab-head">
+      <span class="lab-no">Laboratory 7</span>
+      <h3>The Signal Game</h3>
+      <p class="lab-sub">Three meanings, three sounds, one noisy channel. Train a sender and a
+        receiver until a code appears — then make the channel worse.</p>
+    </div>
+    <div class="lab-stage"><canvas></canvas><span class="hint">roth–erev · sender / receiver</span></div>
+    <div class="lab-body">
+      <div class="lab-controls"></div>
+      <div class="lab-readout"></div>
+    </div>
+    <div class="lab-note">
+      <p><b>What to notice.</b> Before training, the matrices are flat and success is at chance. After
+        training at low noise, one cell per row lights up in the sender and the matching cell lights
+        up in the receiver: a code. Raise the noise and the code blurs; the learner may settle on a
+        coarser mapping rather than a perfect one. <span class="protocol">Protocol: train 2,000
+        trials at noise 0. Record the diagonal share of the sender matrix. Reset, train at noise 0.3,
+        and record it again. Which code is more redundant? Which would you trust at a door?</span></p>
+    </div>
+    <div class="lab-print">
+      <p class="lp-head">Paper protocol · Laboratory 7</p>
+      <p>Invent three sounds for three objects. You are the sender: see an object, say a sound. Your
+        partner is the receiver: hear the sound, point to an object. You may not agree on a code in
+        advance. Play 20 rounds, then count how often the pair succeeds.</p>
+      <p>Now play with a rule that flips each sound to another with probability 1/4. Does the pair
+        adapt by inventing a simpler code? Write down the code that survives.</p>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>

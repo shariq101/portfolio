@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter II · Meaning and form — The Formal Systems Course</title>
+<meta name="description" content="An animated lesson on Chapter II of Gödel, Escher, Bach: the pq-system, its decision procedure, isomorphism, active and passive meaning, and why the same marks can be read two ways.">
+<link rel="stylesheet" href="course.css">
+<script>document.documentElement.classList.add("js");</script>
+<noscript><style>
+  body{overflow:auto} .deck{position:static} .slide{position:static;opacity:1;visibility:visible;
+  transform:none;display:block;margin:0 0 48px;padding:24px} .controls{display:none}
+  .slide-inner{grid-template-columns:1fr}
+</style></noscript>
+</head>
+<body data-deck="ch2">
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="glyph">pq</span> <span class="full">Formal Systems Course</span></a>
+  <span class="chapter-tag">Chapter II · Meaning and Form in Mathematics</span>
+  <span class="count"><b data-count>1</b><span> / <span data-total>20</span></span></span>
+</header>
+<div class="progress"><i data-progress></i></div>
+
+<main class="deck">
+  <!-- 1 cover -->
+  <section class="slide slide--cover is-active">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Chapter II · printed pages 54–68 · ten sections</p>
+        <p class="chapter-no anim" style="--d:1">II</p>
+        <h1 class="anim" style="--d:2">Meaning is<br>a costume</h1>
+        <p class="lead anim" style="--d:3">The pq-system is addition wearing three symbols. Then
+        the same three symbols turn out to fit subtraction just as well. This chapter asks what
+        you have added when you say the marks <em>mean</em> something — and whether the system
+        has any say in which meaning you choose.</p>
+        <p class="small anim" style="--d:4">Chapter I's vocabulary is assumed: string, axiom,
+        rule, derivation, theorem.</p>
+        <p class="tiny anim" style="--d:5">Chapter map: The pq-System · The Decision Procedure ·
+        Bottom-up vs. Top-down · Isomorphisms Induce Meaning · Meaningless and Meaningful
+        Interpretations · Active vs. Passive Meanings · Double-Entendre! · Formal Systems and
+        Reality · Mathematics and Symbol Manipulation · The Basic Laws of Arithmetic.</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">The system, before the meaning</p>
+        <p class="str" style="font-size:clamp(1.15rem,2.6vw,1.5rem);letter-spacing:.14em">--p---q-----</p>
+        <p class="small" style="margin:12px 0 0;color:var(--muted)">Three symbols, one axiom schema,
+        one rule. Nothing on this slide says “plus” or “equals”.</p>
+        <div class="arrowline" style="margin-top:16px;font-size:.85rem;color:var(--muted)">
+          <span>the string</span><span class="line"></span><span>?</span>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act one of three</p>
+      <p class="act-no anim" style="--d:0">01</p>
+      <h2 class="anim" style="--d:1">The system that adds</h2>
+      <p class="anim" style="--d:2">Chapter I's rules were arbitrary. These are not: they were
+      chosen so that the strings would line up with addition. Watch how little that choice costs.</p>
+    </div>
+  </section>
+
+  <!-- 3 system -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The alphabet and the axioms</p>
+        <h2 class="anim" style="--d:1">Three symbols, infinitely many starting points</h2>
+        <p class="lead anim" style="--d:2">The symbols are <b>p</b>, <b>q</b> and the <b>hyphen</b>.
+        Instead of one axiom, the system has an <b>axiom schema</b>: a pattern with a hole, and any
+        string that fills the hole is an axiom.</p>
+        <p class="mono anim" style="--d:3;font-size:1.15rem;color:var(--lapis-dk)">x p - q x -</p>
+        <p class="anim" style="--d:4">Here <b>x</b> is any run of hyphens, the same run in both
+        places. Let x be one hyphen and the axiom is <span class="str">-p-q--</span>; let x be two
+        and it is <span class="str">--p-q---</span>. Every one reads “x plus one equals x plus one”.</p>
+        <p class="cement anim" style="--d:5"><b>Cement this</b>A schema is a rule for making axioms,
+        not a list of them. It is the first place in the book where one pattern stands for
+        infinitely many strings.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The schema, unwound</p>
+        <div class="scrollbox">
+          <ol class="deriv" style="max-width:100%">
+            <li><span class="str">-p-q--</span><span class="why">x = -</span></li>
+            <li><span class="str">--p-q---</span><span class="why">x = --</span></li>
+            <li><span class="str">---p-q----</span><span class="why">x = ---</span></li>
+            <li><span class="str">----p-q-----</span><span class="why">x = ----</span></li>
+            <li><span class="str">-----p-q------</span><span class="why">x = -----</span></li>
+          </ol>
+        </div>
+        <p class="stage-note">Every string in the list is an axiom. The dots do not stop at five;
+        that is the difference between a schema and a finite list.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4 rule -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The rule</p>
+        <h2 class="anim" style="--d:1">One move, and it preserves the sum</h2>
+        <p class="lead anim" style="--d:2">From a theorem of the form <span class="str">x p y q z</span>,
+        the rule licenses <span class="str">x p y- q z-</span>: one more hyphen in the middle run,
+        one more at the end.</p>
+        <p class="mono anim" style="--d:3;font-size:1.05rem;color:var(--lapis-dk)">x p y q z &nbsp;→&nbsp; x p y- q z-</p>
+        <ul class="points">
+          <li class="anim" style="--d:4">The run <b>x</b> is untouched; the two new hyphens keep
+          the equation balanced.</li>
+          <li class="anim" style="--d:5">The rule says nothing about numbers. It copies a run and
+          appends one hyphen to each side.</li>
+          <li class="anim" style="--d:6">The chapter calls the link between the added hyphens a
+          <b>causal connection</b>: one addition forces the other.</li>
+        </ul>
+        <p class="cement anim" style="--d:7"><b>Cement this</b>Soundness is visible in the shapes:
+        adding one to both sides of a true sum keeps it true.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The move, on a real theorem</p>
+        <p class="str" style="font-size:1.05rem">--p---q-</p>
+        <div class="arrowline" style="margin:10px 0"><span class="line"></span><span>rule</span><span class="line"></span></div>
+        <p class="str" style="font-size:1.05rem">--p----q--</p>
+        <p class="stage-note">Middle run 3 → 4; final run 5 → 6. The first run stays at 2, so the
+        sum 2 + 4 = 6 is preserved.</p>
+        <div class="panel" style="margin-top:14px">
+          <h4>Why it works</h4>
+          <p>If X + Y = Z, then X + (Y+1) = Z+1. The rule is that sentence, performed on marks.</p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5 derivation -->
+  <section class="slide" data-steps-closed>
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">A derivation</p>
+        <h2 class="anim" style="--d:1">Two plus three equals five, line by line</h2>
+        <p class="lead anim" style="--d:2">Start from the axiom that already has a run of two, and
+        apply the rule twice. Press <b>Next</b> to watch the middle and final runs grow together.</p>
+        <p class="cement anim" style="--d:3"><b>Cement this</b>The arithmetic is not consulted at
+        any step. It is what the finished string will be <em>read as</em>.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">--p-q--- → … → --p---q-----</p>
+        <div class="deriv">
+          <li class="step"><span class="str">--p-q---</span><span class="why">axiom, x = --</span></li>
+          <li class="step"><span class="str">--p--q----</span><span class="why">rule</span></li>
+          <li class="step"><span class="str">--p---q-----</span><span class="why">rule</span></li>
+        </div>
+        <p class="stage-note">The middle run grew 1 → 2 → 3; the end grew 3 → 4 → 5. The first run
+        never moved.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6 decision -->
+  <section class="slide">
+    <div class="slide-inner flip-cols">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The decision procedure</p>
+        <h2 class="anim" style="--d:1">You do not have to generate</h2>
+        <p class="lead anim" style="--d:2">For the pq-system there is a test that always halts.
+        A string is <b>well formed</b> if it is a run of hyphens, one p, a run, one q, a run. If it
+        is, count the three runs: the string is a theorem exactly when the first two add to the
+        third.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">The test finishes on every input. It is a real decision
+          procedure, not the genie from Chapter I.</li>
+          <li class="anim" style="--d:4">It is proved, not guessed: every axiom satisfies the sum,
+          and the rule preserves it.</li>
+          <li class="anim" style="--d:5">The proof has two halves — soundness (every theorem passes)
+          and completeness (every passing string is a theorem).</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>The criterion gives the system a
+        second way to know its own theorems: not derivation, but arithmetic.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="pq">
+        <p class="stage-label">Try the criterion</p>
+        <div class="tester">
+          <div class="slider-row">
+            <label><span>x <b data-pq-xv>2</b></span>
+              <input class="slider" type="range" min="1" max="6" value="2" data-pq-x></label>
+            <label><span>y <b data-pq-yv>3</b></span>
+              <input class="slider" type="range" min="1" max="6" value="3" data-pq-y></label>
+          </div>
+          <p class="slider-note">Drag the runs, or type below. The string follows the sliders; the
+          criterion reads it back.</p>
+          <label for="pqinput">Type a pq-string</label>
+          <input id="pqinput" value="--p---q-----" spellcheck="false" autocomplete="off">
+          <div class="demo-row">
+            <button class="btn btn--ghost" data-example="--p--q----">2 + 2 = 4</button>
+            <button class="btn btn--ghost" data-example="--p--q---">2 + 2 = 3</button>
+            <button class="btn btn--ghost" data-example="--p--p--q------">three p's</button>
+          </div>
+          <div class="verdict yes show"><b>A theorem.</b> It can be derived by the rule.
+            <div class="counts">2 + 3 = 5 &nbsp;·&nbsp; the run after q is 5 — equal.</div></div>
+        </div>
+        <p class="stage-note">The test never runs the rule and never searches. It counts.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7 bottom-up -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Bottom-up vs. top-down</p>
+        <h2 class="anim" style="--d:1">Two directions through the same theorems</h2>
+        <p class="lead anim" style="--d:2">Bottom-up: start from axioms and pour theorems into a
+        bucket until the target appears. Top-down: start from the target and work backwards,
+        asking which theorem could have produced it.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">Bottom-up is exhaustive but blind: the “etc., etc.” hides
+          an unbounded search.</li>
+          <li class="anim" style="--d:4">Top-down is focused but needs a stopping rule: when do you
+          decide a target has no ancestors?</li>
+          <li class="anim" style="--d:5">For pq both directions work, and the criterion is what
+          makes that possible. For richer systems, Chapter I's problem returns.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>“Generate everything” and “work
+        backwards” are not the same algorithm, even when they reach the same set.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Two ways to reach --p---q-----</p>
+        <div class="cols2">
+          <div class="panel">
+            <h4>Bottom-up</h4>
+            <p class="str" style="font-size:.8rem;line-height:1.9">-p-q--<br>--p-q---<br>--p--q----<br>--p---q-----</p>
+            <p class="tiny" style="margin:8px 0 0">pour until the target falls out</p>
+          </div>
+          <div class="panel">
+            <h4>Top-down</h4>
+            <p class="str" style="font-size:.8rem;line-height:1.9">--p---q-----<br>--p--q----<br>--p-q---<br>-p-q--</p>
+            <p class="tiny" style="margin:8px 0 0">peel until an axiom is reached</p>
+          </div>
+        </div>
+        <p class="stage-note">The arrows run in opposite directions, and the stopping conditions
+        are different: one stops on success, the other on an axiom.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8 act -->
+  <section class="slide slide--act">
+    <div class="slide-inner">
+      <p class="eyebrow">Act two of three</p>
+      <p class="act-no anim" style="--d:0">02</p>
+      <h2 class="anim" style="--d:1">Meaning arrives</h2>
+      <p class="anim" style="--d:2">Now attach words to the symbols. The remarkable thing is not
+      that the strings can be read — it is how much the reading does, and how little it changes.</p>
+    </div>
+  </section>
+
+  <!-- 9 isomorphism -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Isomorphism</p>
+        <h2 class="anim" style="--d:1">The map that makes the marks speak</h2>
+        <p class="lead anim" style="--d:2">An <b>isomorphism</b> is a structure-preserving
+        correspondence. Match each symbol to a role, and every theorem becomes a true arithmetic
+        statement — while every rule becomes a true arithmetic move.</p>
+        <dl class="kv" style="margin:14px 0 18px">
+          <dt>p</dt><dd>plus</dd>
+          <dt>q</dt><dd>equals</dd>
+          <dt>hyphens</dt><dd>numbers, one per mark</dd>
+        </dl>
+        <p class="cement anim" style="--d:3"><b>Cement this</b>The system was built to be read.
+        But the reading adds no theorems; it only lets you see what the theorems already say.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Two tiers, one structure</p>
+        <svg class="diagram" viewBox="0 0 420 250" role="img" aria-label="pq symbols linked to arithmetic meanings">
+          <text x="8" y="42" class="mono-lbl" font-size="20">--p---q-----</text>
+          <text x="8" y="94" class="lbl">the string</text>
+          <text x="8" y="162" font-size="22" fill="#a8792a">2 + 3 = 5</text>
+          <text x="8" y="192" class="lbl">the arithmetic</text>
+          <path class="link" d="M40 58 L40 138" />
+          <path class="link" d="M88 58 L88 138" />
+          <path class="link" d="M150 58 L150 138" />
+          <text x="250" y="52" font-size="11" fill="#6d6355">one string,</text>
+          <text x="250" y="68" font-size="11" fill="#6d6355">two tiers</text>
+          <text x="250" y="150" font-size="11" fill="#6d6355">every theorem</text>
+          <text x="250" y="166" font-size="11" fill="#6d6355">lands on a</text>
+          <text x="250" y="182" font-size="11" fill="#6d6355">true sentence</text>
+        </svg>
+        <p class="stage-note">The lower tier is not part of the system. It is a second object,
+        related to the first by the map.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 10 meaningless -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Choosing a reading</p>
+        <h2 class="anim" style="--d:1">A meaning can be useless and still be a meaning</h2>
+        <p class="lead anim" style="--d:2">Nothing forces the symbols to name numbers. Read
+        <b>p</b> as “horse”, <b>q</b> as “happy”, and each hyphen as “apple”. The strings remain
+        well formed; they become sentences no one can evaluate.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">A <b>meaningful</b> interpretation makes every theorem
+          true and gives the rules a point.</li>
+          <li class="anim" style="--d:4">A <b>meaningless</b> one is grammatically fine and
+          arithmetically empty.</li>
+          <li class="anim" style="--d:5">The chapter's point is not that one is “correct”. It is
+          that the system alone does not select among them.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Meaning is a relation between a
+        system and something else, not a property stored inside the symbols.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The same string, three readings</p>
+        <table class="truth-table">
+          <thead><tr><th>Reading</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>p = plus, q = equals</td><td>“2 plus 3 equals 5” — true.</td></tr>
+            <tr><td>p = horse, q = happy</td><td>“apple apple horse apple apple apple happy apple apple apple apple apple” — not even a sentence.</td></tr>
+            <tr><td>p = equals, q = taken from</td><td>“2 equals 3 taken from 5” — also true.</td></tr>
+          </tbody>
+        </table>
+        <p class="stage-note">Only the first and third are isomorphisms: they preserve the
+        structure, so truth is preserved with it.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 11 active/passive -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Active and passive meaning</p>
+        <h2 class="anim" style="--d:1">A sentence you can act on, and a fact you can check</h2>
+        <p class="lead anim" style="--d:2">Read left to right — “two plus three equals five” — and
+        the sentence tells you to add. Read right to left, or as a statement of fact — “five equals
+        two plus three” — and it asks you to verify.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3"><b>Active:</b> the symbols prescribe an operation. This is
+          how the rules see them, if they see anything.</li>
+          <li class="anim" style="--d:4"><b>Passive:</b> the symbols record a relation. This is how
+          a reader sees them after the isomorphism.</li>
+          <li class="anim" style="--d:5">Both are licensed. The mistake is to let the active reading
+          write new strings the rules did not produce.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>In a formal system, meaning may be
+        read off the theorems. It may not be used to add to them.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">One shape, two directions</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Active →</h4>
+          <p class="str" style="font-size:.95rem">2 + 3 = 5</p>
+          <p class="tiny" style="margin:6px 0 0">start with the two runs; perform the addition</p>
+        </div>
+        <div class="panel">
+          <h4>Passive ←</h4>
+          <p class="str" style="font-size:.95rem">5 = 2 + 3</p>
+          <p class="tiny" style="margin:6px 0 0">start with the whole; check that it decomposes</p>
+        </div>
+        <p class="stage-note">The string <span class="str">--p---q-----</span> supports both. The
+        difference is a direction of use, not a difference in the marks.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 12 temptation -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The temptation</p>
+        <h2 class="anim" style="--d:1">True, and still not a theorem</h2>
+        <p class="lead anim" style="--d:2">The pq alphabet allows exactly one <b>p</b>. A string
+        with two of them can still be read as a true sum — and that reading is exactly what the
+        Requirement of Formality forbids you to use.</p>
+        <p class="anim" style="--d:3;font-size:1.25rem"><span class="str">--p--p--q------</span></p>
+        <p class="anim" style="--d:4">Read eagerly: <em>two plus two plus two equals six</em>. Read
+        as a pq-string: not well formed, because a theorem has one p and one q. The system's grammar
+        comes before any truth the eye can supply.</p>
+        <p class="cement anim" style="--d:5"><b>Cement this</b>Grammar precedes truth. A true
+        sentence that the rules cannot form is not a theorem, and wishing does not make it one.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The proof that it cannot be derived</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Well-formed?</h4>
+          <p>Hyphens, <b>one</b> p, hyphens, <b>one</b> q, hyphens.</p>
+          <p class="str" style="font-size:.95rem">--p--p--q------ &nbsp;→&nbsp; two p's</p>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px">
+          <span class="stamp">Not well formed</span>
+          <span class="small" style="max-width:14rem">No derivation can produce it, because no rule
+          or axiom can produce a second p.</span>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 13 double-entendre -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Double-entendre</p>
+        <h2 class="anim" style="--d:1">The same marks, a second true reading</h2>
+        <p class="lead anim" style="--d:2">Now swap the roles: <b>p</b> means “equals” and <b>q</b>
+        means “taken from”. The identical theorem becomes a subtraction statement — and it is true.</p>
+        <p class="anim" style="--d:3">“2 equals 3 taken from 5.” Nothing about the string changed.
+        The second isomorphism is as structure-preserving as the first.</p>
+        <p class="cement anim" style="--d:4"><b>Cement this</b>The chapter is destroying the word
+        <em>the</em> in “the meaning of p”. A system can carry more than one faithful reading, and
+        the reader chooses.</p>
+      </div>
+      <figure class="stage anim" style="--d:2" data-demo="flip">
+        <p class="stage-label">Flip the reading</p>
+        <div class="flip">
+          <div class="flip-inner">
+            <div class="face">
+              <span class="tagline">First reading</span>
+              <p class="reading">Two plus three equals five.</p>
+              <p class="eqn">--p---q-----</p>
+              <p class="tiny">p = plus &nbsp;·&nbsp; q = equals</p>
+            </div>
+            <div class="face back">
+              <span class="tagline">Second reading</span>
+              <p class="reading">Two equals three taken from five.</p>
+              <p class="eqn">--p---q-----</p>
+              <p class="tiny">p = equals &nbsp;·&nbsp; q = taken from</p>
+            </div>
+          </div>
+        </div>
+        <div class="demo-row">
+          <button class="btn btn--primary" data-flip>Read it the other way</button>
+        </div>
+        <p class="stage-note">Both readings make every theorem true. Neither is the “real” one.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 14 two meanings -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">What follows</p>
+        <h2 class="anim" style="--d:1">Meaning is not unique — and that is a feature</h2>
+        <p class="lead anim" style="--d:2">If two isomorphisms both work, then “the meaning” was
+        never a property of the system. This looks like a curiosity in a toy arithmetic. It becomes
+        the book's engine later, when one string is read both as a fact about numbers and as a fact
+        about provability.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">A reading is a <b>function</b> from strings to statements.
+          Two functions can share a domain.</li>
+          <li class="anim" style="--d:4">The system constrains the readings — not every assignment
+          preserves structure — but it does not pick one.</li>
+          <li class="anim" style="--d:5">The engine that generated the theorems has no preference
+          at all: it never reads them.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Double-valuedness is not ambiguity
+        to be eliminated. It is a resource, and Chapter IX will spend it.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Two maps from one set</p>
+        <div class="cols2">
+          <div class="panel">
+            <h4>Reading A</h4>
+            <p class="str" style="font-size:.9rem">p → plus<br>q → equals</p>
+            <p class="tiny" style="margin:8px 0 0">addition</p>
+          </div>
+          <div class="panel">
+            <h4>Reading B</h4>
+            <p class="str" style="font-size:.9rem">p → equals<br>q → taken from</p>
+            <p class="tiny" style="margin:8px 0 0">subtraction</p>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:10px">
+          <h4>The system</h4>
+          <p class="str" style="font-size:.9rem">--p---q-----</p>
+          <p class="tiny" style="margin:8px 0 0">unchanged by either choice</p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 15 reality -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Formal systems and reality</p>
+        <h2 class="anim" style="--d:1">Could the universe be a formal system?</h2>
+        <p class="lead anim" style="--d:2">The chapter's largest thought is put in the conditional.
+        If reality can be imitated by marks and rules, then the marks are not the reality — and the
+        imitation teaches you about formalisation, not about the world.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">The system and the arithmetic are <b>independent</b>: each
+          stands without the other.</li>
+          <li class="anim" style="--d:4">Producing theorems taught us no new sums. It taught us that
+          sums can be mimicked by typography.</li>
+          <li class="anim" style="--d:5">The universe-as-system idea is a hypothesis about what can
+          be imitated, not a result of the chapter.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>A formalisation is a map, and the
+        map is not the territory — even when the map is exact.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">Two independent objects</p>
+        <div class="cols2">
+          <div class="panel">
+            <h4>The marks</h4>
+            <p class="str" style="font-size:.9rem">-p-q--</p>
+            <p class="tiny" style="margin:8px 0 0">a theorem because a rule says so</p>
+          </div>
+          <div class="panel">
+            <h4>The numbers</h4>
+            <p class="str" style="font-size:.9rem">1 + 1 = 2</p>
+            <p class="tiny" style="margin:8px 0 0">true whether or not anyone writes it</p>
+          </div>
+        </div>
+        <p class="stage-note">The isomorphism is a relation between them. It is not an identity,
+        and it does not make either side depend on the other.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 16 symbols -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Mathematics and symbol manipulation</p>
+        <h2 class="anim" style="--d:1">The marks can do arithmetic without knowing it</h2>
+        <p class="lead anim" style="--d:2">A multiplication can be carried out by rearranging
+        marks according to rules — no understanding of multiplication required at any step. The
+        result is correct because the rules were chosen to preserve the structure, not because the
+        machine understands what it is doing.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">This is the chapter's answer to “what is mathematics
+          about?” in miniature: symbol manipulation can be <em>sound</em> without being
+          <em>aware</em>.</li>
+          <li class="anim" style="--d:4">The same fact will let a formal system talk about its own
+          symbols in Chapter IX.</li>
+          <li class="anim" style="--d:5">It also explains why the engine can check the book's
+          arithmetic without being a mathematician.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Soundness is a property of the rules,
+        not of the clerk who applies them.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">A multiplication, as marks</p>
+        <div class="panel">
+          <h4>12 × 12</h4>
+          <p class="str" style="font-size:.95rem;line-height:2">|||||||||||| &nbsp;×&nbsp; ||||||||||||</p>
+          <p class="tiny" style="margin:8px 0 0">rearranged by rules into twelve rows of twelve:
+          one hundred and forty-four marks.</p>
+        </div>
+        <p class="stage-note">No step consults a times table. The table is what the finished
+        arrangement is <em>called</em>.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 17 basic laws -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">The Basic Laws of Arithmetic</p>
+        <h2 class="anim" style="--d:1">Counting rests on something no proof can give</h2>
+        <p class="lead anim" style="--d:2">The chapter's last section begins with sticks on a
+        table. Count them, move them, count again: the answer is the same. That stability is what
+        arithmetic assumes — and the assumption is not proved by arithmetic.</p>
+        <ul class="points">
+          <li class="anim" style="--d:3">The “laws” are assumptions: a foundation, not a theorem at
+          the bottom of the stack.</li>
+          <li class="anim" style="--d:4">Everyday counting is messier than it looks — raindrops
+          merge, and one thing can be three (the chapter's Trinity joke).</li>
+          <li class="anim" style="--d:5">“Ideal numbers” are the abstraction that survives the mess;
+          a formal system can then be built on them.</li>
+        </ul>
+        <p class="cement anim" style="--d:6"><b>Cement this</b>Formalisation does not remove
+        assumptions. It makes them visible, and then builds on them.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The oldest experiment</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>Sticks</h4>
+          <p class="str" style="font-size:1.1rem;letter-spacing:.18em">| | | | | | |</p>
+          <p class="tiny" style="margin:8px 0 0">seven, and seven again after the move</p>
+        </div>
+        <div class="panel">
+          <h4>The assumption</h4>
+          <p>Counting the same things twice gives the same number — if nothing is added, lost, or
+          merged.</p>
+        </div>
+        <p class="stage-note">The raindrop that joins another is the counterexample the joke is
+        built on.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 18 euclid -->
+  <section class="slide" data-steps-closed>
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Euclid</p>
+        <h2 class="anim" style="--d:1">A proof about all primes, without checking all primes</h2>
+        <p class="lead anim" style="--d:2">Euclid's argument is the model of what the chapter wants
+        from a formal system: a finite derivation that settles an infinite case. Press <b>Next</b>.</p>
+        <p class="cement anim" style="--d:3"><b>Cement this</b>The power is in the universal
+        quantifier — “every list” — not in a longer list.</p>
+      </div>
+      <figure class="stage anim" style="--d:2">
+        <p class="stage-label">The proof in four moves</p>
+        <div class="deriv">
+          <li class="step"><span>Assume finitely many primes: p₁ … pₙ.</span><span class="why">supposition</span></li>
+          <li class="step"><span>Form N = p₁·p₂·…·pₙ + 1.</span><span class="why">construction</span></li>
+          <li class="step"><span>N is divisible by some prime, but by none of the pᵢ (each leaves
+          remainder 1).</span><span class="why">factor</span></li>
+          <li class="step"><span>So there is a prime outside the list — contradicting “all”.</span><span class="why">conclusion</span></li>
+        </div>
+        <p class="stage-note">The engine's tq and pq systems are finite toys by comparison. Euclid's
+        proof is the standard the rest of the book will hold them to.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 19 quiz -->
+  <section class="slide">
+    <div class="slide-inner single">
+      <div>
+        <p class="eyebrow anim" style="--d:0">Check yourself</p>
+        <h2 class="anim" style="--d:1">Three questions</h2>
+        <div class="quiz anim" style="--d:2;margin-bottom:12px">
+          <p class="q">Which string is a theorem?</p>
+          <div class="opts">
+            <button data-quiz-ok="1">--p--q----<span class="why">2 + 2 = 4. It is also derivable, but the criterion is enough.</span></button>
+            <button data-quiz-ok="0">--p--q---<span class="why">2 + 2 = 3 is false, so the string is not a theorem.</span></button>
+            <button data-quiz-ok="0">--p---q----<span class="why">2 + 3 = 4 is false. The end run is one hyphen short.</span></button>
+            <button data-quiz-ok="0">--p--p--q------<span class="why">Not well formed: two p's, and the grammar allows exactly one.</span></button>
+          </div>
+        </div>
+        <div class="quiz anim" style="--d:3;margin-bottom:12px">
+          <p class="q">What does the isomorphism add to the system?</p>
+          <div class="opts">
+            <button data-quiz-ok="0">New theorems.<span class="why">No theorem count changes. The reading is applied after generation.</span></button>
+            <button data-quiz-ok="1">A reading that makes every theorem true, without changing the theorems.<span class="why">That is exactly what a structure-preserving map does.</span></button>
+            <button data-quiz-ok="0">A decision procedure.<span class="why">The criterion is separate from the isomorphism, even though it uses the reading.</span></button>
+            <button data-quiz-ok="0">Proof that p really means plus.<span class="why">The second reading is equally faithful, so no such proof is available.</span></button>
+          </div>
+        </div>
+        <div class="quiz anim" style="--d:4">
+          <p class="q">The second reading shows that…</p>
+          <div class="opts">
+            <button data-quiz-ok="0">the first reading was wrong.<span class="why">It does not refute addition; it relativises it.</span></button>
+            <button data-quiz-ok="1">meaning is not unique — the system does not choose.<span class="why">Two isomorphisms, both true, neither dictated by the marks.</span></button>
+            <button data-quiz-ok="0">subtraction is more fundamental than addition.<span class="why">Neither is more fundamental; they are two readings of one structure.</span></button>
+            <button data-quiz-ok="0">the system is inconsistent.<span class="why">Consistency is about what can be derived, and the theorems did not change.</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20 recap -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="copy">
+        <p class="eyebrow anim" style="--d:0">Recap · Chapter II</p>
+        <h2 class="anim" style="--d:1">What to carry into Chapter III</h2>
+        <ul class="points">
+          <li class="anim" style="--d:2"><b>Schemas make axioms.</b> One pattern, infinitely many
+          starting strings.</li>
+          <li class="anim" style="--d:3"><b>A decision procedure can replace generation.</b> For pq,
+          counting is enough — and the count is proved correct.</li>
+          <li class="anim" style="--d:4"><b>Isomorphism is the bridge.</b> It preserves structure,
+          so it preserves truth, and it adds nothing to the theorems.</li>
+          <li class="anim" style="--d:5"><b>Meanings are multiple.</b> Addition and subtraction both
+          fit; the system stays silent about which to prefer.</li>
+          <li class="anim" style="--d:6"><b>Meaning stays passive.</b> It can be read off theorems;
+          it cannot license new ones.</li>
+        </ul>
+        <p class="cement anim" style="--d:7"><b>Next</b>Chapter III adds multiplication and then a
+        rule that writes <span class="str">C</span> for composite. The question is no longer what
+        the marks mean — it is what a rule can and cannot capture.</p>
+      </div>
+      <figure class="stage anim" style="--d:3">
+        <p class="stage-label">The chapter in one picture</p>
+        <div class="panel" style="margin-bottom:10px">
+          <h4>The marks</h4>
+          <p class="str">--p---q-----</p>
+        </div>
+        <div class="panel" style="border-left:3px solid var(--gold);border-radius:0 6px 6px 0">
+          <h4>The readings</h4>
+          <p style="font-size:.95rem">2 + 3 = 5<br>2 = 3 taken from 5</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <a class="btn btn--primary" href="index.html">Course home</a>
+          <a class="btn" href="ch3.html">Chapter III →</a>
+        </div>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<nav class="controls" aria-label="Lesson navigation">
+  <button class="btn" data-prev>← <span>Back</span></button>
+  <div class="ticks" aria-label="Slides"></div>
+  <span class="hint">→ next · space</span>
+  <button class="btn btn--primary" data-next><span data-next-label>Next</span> →</button>
+</nav>
+<script src="course.js"></script>
+</body>
+</html>

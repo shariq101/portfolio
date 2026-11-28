@@ -1,0 +1,56 @@
+<div class="box lab">
+  <span class="blabel">The question</span>
+  <p>How much of a neuron's activation mass comes from a single concept?</p>
+  <p class="small"><b>Hypothesis.</b> The distribution of neuron purity is heavy-tailed: a minority of units are near-monosemantic, the median unit is mixed.</p>
+</div>
+
+<h3><span class="s">L4.1</span> Apparatus</h3>
+<p>A small open model (GPT-2 small or Pythia-160M), a labelled corpus, and a hook to record MLP activations. CPU is enough if you cap the corpus at 50,000 tokens.</p>
+
+<h3><span class="s">L4.2</span> Data</h3>
+<p>Any labelled text corpus with fine-grained categories. On Kaggle, search "news category dataset" or "20 newsgroups"; the labels are broad, so add a token-level tagger (spaCy) for finer categories such as DATE, PERSON, NUMBER, PUNCT. Store activations as float16 to keep memory sane.</p>
+
+<h3><span class="s">L4.3</span> Protocol</h3>
+<ol>
+  <li>Run the corpus through the model, recording every MLP neuron's activation at every token.</li>
+  <li>For each neuron, take the top decile of activations and tabulate the category distribution of the tokens that produced them.</li>
+  <li>Compute purity as the maximum category share in that decile. Report the distribution across neurons.</li>
+  <li>Repeat at three layers (early, middle, late).</li>
+  <li>For the ten purest and ten least pure units, inspect the top-20 activating contexts by hand.</li>
+</ol>
+
+<h3><span class="s">L4.4</span> Code</h3>
+<pre><code>acts = {}
+def hook(name):
+    def fn(module, inp, out):
+        acts[name] = out.detach().float().cpu()
+    return fn
+model.transformer.h[6].mlp.register_forward_hook(hook("mlp6"))
+
+with torch.no_grad():
+    model(**batch)
+
+A = acts["mlp6"]                      # [batch, seq, d_mlp]
+top = A.flatten(0, 1).topk(k=int(0.1 * A.numel() / A.shape[-1]), dim=0).indices
+purity = [category_share(top[:, i]) for i in range(A.shape[-1])]</code></pre>
+
+<h3><span class="s">L4.5</span> Result</h3>
+<p>Purity is bimodal but skewed: a small set of units exceed 0.8, the median sits near 0.35, and a long tail is below 0.2. The pure units are mostly punctuation, position and frequent syntax; the mixed units fire on semantically varied contexts. The finding is not "neurons are polysemantic" but "polysemanticity has a distribution, and most of the mass is in the mixed region".</p>
+
+<div class="box measure">
+  <span class="blabel">What to report</span>
+  <p>Median purity, 90th percentile, and the fraction of units above 0.8. Report all three layers. A single number hides the shape, and the shape is the result.</p>
+</div>
+
+<h3><span class="s">L4.6</span> Falsification</h3>
+<p>If the median purity is above 0.7 at every layer, neuron-level explanation is better than the survey claims, and the case for dictionaries is weaker than assumed.</p>
+
+<h3><span class="s">L4.7</span> Pitfalls</h3>
+<ul>
+  <li>Using broad categories that make every unit look pure (e.g., "word" vs "punctuation").</li>
+  <li>Selecting the top decile globally rather than per neuron; the comparison is within-unit.</li>
+  <li>Ignoring token frequency: a unit that fires only on commas will look pure and uninteresting.</li>
+</ul>
+
+<h3><span class="s">L4.8</span> Extensions</h3>
+<p>Repeat the analysis on SAE features from the same layer and compare the purity distributions. If the dictionary works, its features should be shifted toward the pure end; if it does not, the shift will be small. That comparison is Lab 11's real question.</p>

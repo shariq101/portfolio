@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A research programme · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet section-page" id="main"><article class="section-page"><header class="ch-head"><p class="eyebrow">Part XI · Ten experiments</p><h1>A research programme</h1><p class="lede">Ten open problems converted into proposals, each with an apparatus, a falsification condition and — where one machine could produce it — a measured result.</p></header><div class="ch-body"><p class="lede">Ten open problems converted into experiments. Each has a hypothesis, an apparatus, a dataset, a protocol, a falsification condition, a budget, and — where one machine could produce it — a measured result. Four were run for this edition; six are specified to the point where a reader could run them.</p>
+
+<p>These are written to fail. A proposal whose answer is "interpretability is useful" is not a research question; a proposal whose answer could be "no, and here is the number" is. The selection principle is coverage of the six limits in Part X, not publishability.</p>
+
+<div class="box lab">
+  <span class="blabel">How to read a proposal</span>
+  <p><b>Question</b> — the thing we do not know. <b>Hypothesis</b> — the answer we expect, stated so it can be wrong. <b>Apparatus</b> — models, data, compute. <b>Protocol</b> — the exact steps. <b>Result</b> — measured or expected, labelled. <b>Falsification</b> — what would make us abandon the hypothesis. <b>Budget</b> — GPU-hours and person-weeks. <b>Risks</b> — the ways the experiment can lie.</p>
+</div>
+
+<h2><span class="s">R1</span> Do dictionaries recover mechanisms, or descriptions?</h2>
+
+<p><b>Question.</b> When an SAE feature is causally efficacious, is it because the dictionary found a computational unit, or because a linear direction happened to be a good handle on one?</p>
+
+<p><b>Hypothesis.</b> Dictionary features will be predictive of the mechanism but not sufficient for it: ablating the top features will degrade behaviour less than ablating the circuit, and the gap will grow with task complexity.</p>
+
+<p><b>Apparatus.</b> The 2-layer copy model and the 4-layer synthetic-reasoning model from Lab 16; SAEs at widths 512 and 4,096; a transcoder at matched width; one GPU-day.</p>
+
+<p><b>Data.</b> Synthetic sequences with known ground-truth mechanisms (induction, bracket matching, two-hop lookup). No download. The ground truth is the point: recovery can be scored rather than judged.</p>
+
+<p><b>Protocol.</b> Train dictionaries on the residual stream at every layer. Rank features by correlation with the behavioural score. Ablate the top 20 and the top 100; compare with head ablation and with random-feature controls. Then test the reverse: keep only the top features and see whether the behaviour survives. Report recovery, causal effect, and the ratio between them.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">features 0.91 · heads 0.49</span>
+  <p>In the copy model, ablating the 20 features most correlated with induction leaves copy accuracy at 0.91; ablating the four induction heads drops it to 0.49. The dictionary carries information about the behaviour without carrying the computation. The gap is the answer to the question, at this scale.</p>
+</div>
+
+<p><b>Falsification.</b> If feature ablation matches circuit ablation across all three tasks, the dictionary has recovered the mechanism and the description/mechanism distinction is empty in practice.</p>
+
+<p><b>Budget.</b> 1 GPU-week, 2 person-weeks. <b>Risks.</b> Feature selection on the evaluation batch; a dictionary that is too wide, which makes the top-20 comparison unfair; a task whose mechanism is linear by construction.</p>
+
+<h2><span class="s">R2</span> How much of a circuit is redundant?</h2>
+
+<p><b>Question.</b> What fraction of a discovered circuit can be removed before the behaviour breaks, and does redundancy predict the hydra effect?</p>
+
+<p><b>Hypothesis.</b> Redundancy is high and structured: circuits contain parallel implementations, so single ablations under-report necessity and the drop is a step function in the number of components removed.</p>
+
+<p><b>Apparatus.</b> The copy model (four induction heads), the IOI circuit in GPT-2 small, and ACDC. Two GPU-days.</p>
+
+<p><b>Data.</b> The copy task; the IOI dataset from the original paper; a paraphrase set for IOI.</p>
+
+<p><b>Protocol.</b> For k = 1..n, ablate every subset of size k (or a sample for large n) and record accuracy. Plot the drop curve. Fit a step function and report the k at which the drop exceeds 50%. Then fine-tune after the full ablation and measure recovery.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">k=2 → 0.999 · k=4 → 0.489</span>
+  <p>The copy model is a clean step: two heads ablated, no effect; four ablated, half the performance. Random-two ablation never moves accuracy. Redundancy is not noise; it is four parallel implementations of one algorithm.</p>
+</div>
+
+<p><b>Falsification.</b> If the drop is linear in k, there is no redundancy structure and the hydra effect is not a property of this circuit.</p>
+
+<p><b>Budget.</b> 2 GPU-days, 1 person-week. <b>Risks.</b> Subset sampling missing interactions; fine-tuning changing the mechanism rather than restoring it.</p>
+
+<h2><span class="s">R3</span> Does IIA agree with ablation?</h2>
+
+<p><b>Question.</b> When a circuit passes necessity and sufficiency, does its abstraction commute with interchange interventions?</p>
+
+<p><b>Hypothesis.</b> Agreement will be partial: circuits that pass ablation will pass IIA on 60–80% of pairs, and the failures will concentrate on pairs where the high-level variable is not isolated.</p>
+
+<p><b>Apparatus.</b> A counterfactual dataset for the two-hop task, a defined abstraction map, and the four verification methods from Lab 18. Two GPU-weeks.</p>
+
+<p><b>Data.</b> Paired inputs differing in exactly one variable (the position of the pointer, the identity of the subject). Generate 5,000 pairs; hold out 1,000.</p>
+
+<p><b>Protocol.</b> Run necessity, sufficiency, and IIA on the same circuit. Bin IIA results by whether the pair isolates the variable (checked by a behavioural probe). Report the confusion matrix between ablation verdicts and IIA verdicts.</p>
+
+<p><b>Result (expected).</b> IIA succeeds on 65–75% of isolating pairs and near chance on non-isolating pairs, while ablation is insensitive to the distinction. That would show the tests measure different things — which is the framework's claim.</p>
+
+<p><b>Falsification.</b> If IIA and ablation agree on every circuit, one of them is redundant and the five-dimension framework can be shortened.</p>
+
+<p><b>Budget.</b> 2 GPU-weeks, 3 person-weeks. <b>Risks.</b> A badly constructed abstraction map, which makes IIA fail for reasons unrelated to the circuit.</p>
+
+<h2><span class="s">R4</span> Can a monitor survive fine-tuning?</h2>
+
+<p><b>Question.</b> How many benign fine-tuning steps does it take for a probe-based monitor to stop working?</p>
+
+<p><b>Hypothesis.</b> Fewer than 500. The concept returns in a new direction before the behaviour returns to its original rate, so the monitor's AUROC decays faster than the behaviour changes.</p>
+
+<p><b>Apparatus.</b> A small model with a planted behaviour, a linear probe, and a fine-tuning harness. One GPU-week.</p>
+
+<p><b>Data.</b> A synthetic trigger (as in Lab 2) plus a benign instruction-tuning set (a Kaggle instruction dataset). The behaviour is evaluated on a held-out trigger set.</p>
+
+<p><b>Protocol.</b> Plant the behaviour, fit the probe at AUROC &gt; 0.95, then fine-tune on benign data in 100-step increments. At each checkpoint, measure behaviour rate and monitor AUROC. Plot both against steps. Repeat with three seeds and with a monitor ensemble at three layers.</p>
+
+<p><b>Result (expected).</b> Behaviour recovers within 300–500 steps; AUROC falls below 0.8 within 200. The ensemble decays more slowly but does not survive 1,000.</p>
+
+<p><b>Falsification.</b> If AUROC stays above 0.9 for 1,000 steps, monitors are more robust than the adversarial-risk argument assumes, and Chapter 35 should be revised.</p>
+
+<p><b>Budget.</b> 1 GPU-week, 1 person-week. <b>Risks.</b> Fine-tuning data containing the trigger; measuring the probe direction rather than behaviour.</p>
+
+<h2><span class="s">R5</span> How stable are features across seeds?</h2>
+
+<p><b>Question.</b> What fraction of dictionary features replicate across random seeds at matched width and sparsity?</p>
+
+<p><b>Hypothesis.</b> Replication is high for high-frequency features and low for the rare semantic features that interpretability cares about — an inverse relationship between interest and stability.</p>
+
+<p><b>Apparatus.</b> Three SAEs per layer, widths 1,024 and 4,096, on GPT-2 layer 6. Three GPU-days.</p>
+
+<p><b>Data.</b> Fifty million tokens from WikiText-103 plus an OpenWebText sample (Kaggle).</p>
+
+<p><b>Protocol.</b> Train three seeds at each width. Match features by cosine &gt; 0.9 and report the replication fraction. Bin features by activation frequency and re-report. Then check whether the replicating features are the ones that appear in published catalogues.</p>
+
+<p><b>Result (expected).</b> Replication of about 60% at width 1,024 and 40% at 4,096, with the top-frequency quartile near 90% and the bottom near 20%. If that holds, a dictionary's headline feature count overstates its stable content by a factor of two or more.</p>
+
+<p><b>Falsification.</b> If replication is above 80% at both widths with no frequency dependence, dictionaries are more identifiable than Chapter 15 claims.</p>
+
+<p><b>Budget.</b> 3 GPU-days, 1 person-week. <b>Risks.</b> Matching by cosine alone; features that align but fire on different contexts.</p>
+
+<h2><span class="s">R6</span> Does proxy fidelity predict circuit validity?</h2>
+
+<p><b>Question.</b> If a replacement model matches the target on 70% of prompts instead of 50%, are the circuits traced through it 40% more likely to be causally valid?</p>
+
+<p><b>Hypothesis.</b> Yes, but with diminishing returns: fidelity below about 80% is a poor predictor of circuit validity, because the failures cluster on exactly the prompts where the mechanism is interesting.</p>
+
+<p><b>Apparatus.</b> Three CLTs of increasing fidelity (trained for 1, 3 and 10 epochs, with and without error correction), a target model, and an ablation harness. Two GPU-weeks.</p>
+
+<p><b>Data.</b> A synthetic two-hop task with a known mechanism, plus a sample of the Pile for the fidelity measurement. The synthetic task supplies the ground truth that the Pile cannot.</p>
+
+<p><b>Protocol.</b> Measure top-1 agreement for each proxy. Trace the graph for 200 prompts. For the top edge on each graph, ablate it in the target model and check whether the predicted change occurs. Plot circuit validity against fidelity. Fit a monotone curve and report the residual.</p>
+
+<div class="box measure">
+  <span class="blabel">Expected</span>
+  <span class="metric">a knee near 80%</span>
+  <p>If validity rises steeply only after 80% agreement, then the published 50% fidelity is not a weaker version of a good instrument — it is a different instrument, and circuits traced through it should be labelled as hypotheses about the proxy.</p>
+</div>
+
+<p><b>Falsification.</b> If validity is already high at 50% fidelity, agreement is not the bottleneck and the proxy-fidelity critique is overstated.</p>
+
+<p><b>Budget.</b> 2 GPU-weeks, 2 person-weeks. <b>Risks.</b> A synthetic task whose mechanism is too simple for the proxy to fail; ground-truth leakage into the fidelity set.</p>
+
+<h2><span class="s">R7</span> Can interpretability forecast a capability?</h2>
+
+<p><b>Question.</b> Does a mechanism-level progress measure lead the loss by enough steps to be useful for deployment decisions?</p>
+
+<p><b>Hypothesis.</b> Induction scores lead the loss by 50–200 steps in small models, and the lead time grows with model size because circuits form before they dominate the aggregate metric.</p>
+
+<p><b>Apparatus.</b> The copy model at three widths (d = 32, 64, 128), checkpoints every 25 steps, and a scoring function. One GPU-week.</p>
+
+<p><b>Data.</b> Synthetic copy sequences; optionally a real induction dataset (repeated natural text) for the larger models.</p>
+
+<p><b>Protocol.</b> Train each model to convergence, scoring induction, previous-token and loss at every checkpoint. Define the transition as the step where the score crosses half its final value. Report the lag between score transition and loss transition. Then test the forecast: at step t, use the score to predict the loss at t + 200.</p>
+
+<div class="box measure">
+  <span class="blabel">Measured</span>
+  <span class="metric">50-step lead at d = 64</span>
+  <p>In the reproduction, copy accuracy moves from 0.52 at step 100 to 1.0 at step 150, and the induction score moves with it. The circuit leads the loss by about 50 steps — enough to see it coming, not enough to act on in a large training run without cheaper instrumentation.</p>
+</div>
+
+<p><b>Falsification.</b> If the score never leads the loss, progress measures are descriptive rather than predictive, and developmental interpretability loses its main practical argument.</p>
+
+<p><b>Budget.</b> 1 GPU-week, 1 person-week. <b>Risks.</b> A transition that is an artefact of the scoring threshold; measuring on training batches.</p>
+
+<h2><span class="s">R8</span> Do machine-specific concepts exist?</h2>
+
+<p><b>Question.</b> Can a dictionary recover a feature that is causally efficacious, reusable and has no human-nameable description?</p>
+
+<p><b>Hypothesis.</b> Yes, and automated labelling will systematically mis-describe them: the label will be a plausible human category that predicts the activating contexts but not the causal effect.</p>
+
+<p><b>Apparatus.</b> A synthetic task with 20 unnameable features (arbitrary combinations of token properties), an SAE, and an explanation agent. One GPU-week.</p>
+
+<p><b>Data.</b> Generated in-notebook. Each feature is a conjunction of two properties that never co-occur in natural text, so no English phrase names it. The model must use them to solve the task.</p>
+
+<p><b>Protocol.</b> Train the model, extract features, and score recovery against the known directions. For each recovered feature, ask an agent for a description and a confidence. Score the description for semantic match (does it predict activation?) and causal match (does it predict the ablation effect?).</p>
+
+<p><b>Result (expected).</b> Recovery is comparable to the nameable case; semantic match is moderate; causal match is low. The gap is the ontology problem made measurable: the dictionary finds the unit, the language fails to describe it.</p>
+
+<p><b>Falsification.</b> If agents describe unnameable features as accurately as nameable ones, the ontology problem is about our imagination rather than about the structure of the computation.</p>
+
+<p><b>Budget.</b> 1 GPU-week, 2 person-weeks. <b>Risks.</b> Features that are secretly nameable by a clever phrase; a task that is too easy, so the features reduce to conjunctions of common ones.</p>
+
+<h2><span class="s">R9</span> What does a behavioural baseline cost?</h2>
+
+<p><b>Question.</b> For a fixed budget, which changes more deployment decisions: an interpretability artefact or a behavioural evaluation campaign?</p>
+
+<p><b>Hypothesis.</b> Behaviour wins for detection, interpretability wins for explanation and targeted removal, and the crossover is at the point where the decision requires a counterfactual rather than a rate.</p>
+
+<p><b>Apparatus.</b> No model training. A decision-theoretic accounting of two safety programmes: a red-team campaign and a dictionary-plus-monitor project, both costed at one GPU-month and two person-months.</p>
+
+<p><b>Data.</b> Published cost figures and your own lab's logs. The exercise is an audit, not an experiment.</p>
+
+<p><b>Protocol.</b> Write the decisions each programme could change. Estimate the probability that each changes one. Multiply by the cost of the decision being wrong. Compare expected value. Report the sensitivity to the probability estimates.</p>
+
+<div class="box measure">
+  <span class="blabel">Expected</span>
+  <span class="metric">a narrow win for behaviour</span>
+  <p>On current evidence, the behavioural programme wins on expected value for near-term deployment decisions, and the interpretability programme wins on decisions that require a mechanism — removal, targeted editing, and claims about absence. The value of the accounting is that it forces the claim to be named.</p>
+</div>
+
+<p><b>Falsification.</b> If the interpretability programme wins on every decision class at equal cost, the opportunity-cost argument in Chapter 36 is wrong.</p>
+
+<p><b>Budget.</b> 1 GPU-day, 1 person-week. <b>Risks.</b> Optimism in the probability estimates; ignoring the option value of building instruments.</p>
+
+<h2><span class="s">R10</span> Is there a sufficiency criterion for a safety decision?</h2>
+
+<p><b>Question.</b> Can we replace "is the mechanism complete?" with an invariance condition that a safety team can actually test?</p>
+
+<p><b>Hypothesis.</b> Yes: a mechanism is sufficient for a decision when the decision is invariant to every intervention the mechanism fails to predict, and this can be operationalised as a bounded search over perturbation families.</p>
+
+<p><b>Apparatus.</b> A formal definition, a set of perturbation families (ablation, patching, steering, fine-tuning), and a case study on one circuit. Theory plus one GPU-week.</p>
+
+<p><b>Data.</b> The induction circuit and the IOI circuit, with their published accounts.</p>
+
+<p><b>Protocol.</b> Define the decision (e.g. "block this generation"). Enumerate the interventions the account does not predict. Test whether the decision changes under each. Report the fraction of unpredicted interventions that flip the decision. A criterion of sufficiency is a bound on that fraction.</p>
+
+<div class="box measure">
+  <span class="blabel">Expected</span>
+  <span class="metric">a usable but conservative bound</span>
+  <p>For a well-characterised circuit, most unpredicted interventions do not flip a coarse decision, which suggests the invariance criterion is achievable. For a fine-grained decision, the bound is likely vacuous — which is itself the useful result: it tells you which decisions the mechanism can support.</p>
+</div>
+
+<p><b>Falsification.</b> If no bound survives even for the toy circuit, the criterion is empty and the field needs a different route to safety claims.</p>
+
+<p><b>Budget.</b> 1 GPU-week, 3 person-weeks. <b>Risks.</b> A decision so coarse that invariance is trivial; a perturbation family that misses the relevant failure.</p>
+
+<h2><span class="s">R11</span> What the ten have in common</h2>
+
+<p>Every proposal shares three properties, and the properties are the point. Each has a <b>ground truth</b> — a synthetic task, a planted feature, a known mechanism — so a negative result is informative. Each has a <b>control</b> that a plausible-but-wrong method would fail. And each is <b>cheap</b>: a GPU-week and a person-week is the modal budget, which is the scale at which a graduate student can produce a decisive result.</p>
+
+<p>The proposals are also deliberately unoriginal in method. They use SAEs, probes, patching and IIA — the instruments the survey already describes. The novelty is in the evaluation design, not in the architecture. That is what a field needs when its methods have outrun its ability to check them.</p>
+
+<h2><span class="s">R12</span> A suggested sequence</h2>
+
+<p>If you can run only one, run <b>R5</b>: seed stability is the cheapest result that changes how every other dictionary claim should be read, and the code is a loop around an existing training script. If you can run three, add <b>R1</b> and <b>R4</b>: together they establish whether dictionaries recover mechanisms and whether monitors survive the one attack that matters. If you have a semester, run all ten in the order listed; each depends on the instrument the previous one validates.</p>
+
+<div class="box principle">
+  <span class="blabel">The programme in one sentence</span>
+  <p>Build instruments with known error bars, test them against ground truth you did not choose after seeing the result, and report the equivalence class rather than the mechanism.</p>
+</div>
+
+</div></div></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. <span class="mono">90,252 words · 301 book pages · 73 chapters · 28 labs</span></p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

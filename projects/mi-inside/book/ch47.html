@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation infrastructure · Understanding AI from the Inside</title>
+<meta name="description" content="An annotated edition of the mechanistic interpretability survey: a paragraph-by-paragraph expansion of the 2026 survey of mechanistic interpretability for AI safety, with first-principles annotations and runnable experiments.">
+<link rel="stylesheet" href="../assets/style.css?v=1794429721">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23121316'/><path d='M8 22V10h2v5h12v-5h2v12h-2v-5H10v5z' fill='%23f4f1ea'/></svg>">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="mark" aria-hidden="true"></span>Understanding AI from the Inside</a>
+    <nav class="mainnav" aria-label="Primary">
+      <a href="../book/index.html">Book</a>
+      <a href="../labs/index.html">Labs</a>
+      <a href="../figures/index.html">Figures</a>
+      <a href="../interactive/index.html">Interactive</a>
+      <a href="../atlas/index.html">Atlas</a>
+      <a href="../limits/index.html">Limits</a>
+      <a href="../research/index.html">Research</a>
+    </nav>
+    <div class="tools">
+      <button id="searchbtn" aria-expanded="false" aria-controls="searchbox">Search <kbd>/</kbd></button>
+      <button id="annbtn" title="Toggle the annotations (a)" aria-pressed="true">Annotate</button>
+      <button id="themebtn" title="Toggle light and dark (t)">◐</button>
+      <button id="menubtn" class="only-mobile" aria-expanded="false">Contents</button>
+    </div>
+  </div>
+  <div id="searchbox" role="search" hidden>      <input id="q" type="search" placeholder="Search the chapters, labs and figures…" autocomplete="off" spellcheck="false">
+    <div id="results"><p class="hint">Type to search. <kbd>Esc</kbd> closes.</p></div>
+  </div>
+</header>
+<div class="shell"><aside class="sidebar" id="sidebar"><div class="side-in">
+<p class="side-label">Contents</p>
+<a class="side-home" href="../book/index.html">All parts</a>
+<details class="side-part">
+<summary><span class="rn">I</span>The wager</summary>
+<ul>
+<li><a href="../book/ch01.html"><span>01</span>The safety question</a></li>
+<li><a href="../book/ch02.html"><span>02</span>What behaviour cannot tell you</a></li>
+<li><a href="../book/ch03.html"><span>03</span>The interpretability landscape</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">II</span>Foundations</summary>
+<ul>
+<li><a href="../book/ch04.html"><span>04</span>Behavioural versus mechanistic understanding</a></li>
+<li><a href="../book/ch05.html"><span>05</span>Neurons are not concepts</a></li>
+<li><a href="../book/ch06.html"><span>06</span>The transformer, written out</a></li>
+<li><a href="../book/ch07.html"><span>07</span>Circuits</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">III</span>Four hypotheses</summary>
+<ul>
+<li><a href="../book/ch08.html"><span>08</span>The linear representation hypothesis</a></li>
+<li><a href="../book/ch09.html"><span>09</span>Superposition</a></li>
+<li><a href="../book/ch10.html"><span>10</span>Privileged access</a></li>
+<li><a href="../book/ch11.html"><span>11</span>Universality and the platonic hypothesis</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IV</span>Dictionaries</summary>
+<ul>
+<li><a href="../book/ch12.html"><span>12</span>The sparse coding problem</a></li>
+<li><a href="../book/ch13.html"><span>13</span>Anatomy of a sparse autoencoder</a></li>
+<li><a href="../book/ch14.html"><span>14</span>Variants and the shrinkage wars</a></li>
+<li><a href="../book/ch15.html"><span>15</span>How dictionaries fail</a></li>
+<li><a href="../book/ch16.html"><span>16</span>Transcoders, crosscoders, cross-layers</a></li>
+<li><a href="../book/ch17.html"><span>17</span>Case study: induction heads in a dictionary</a></li>
+<li><a href="../book/ch18.html"><span>18</span>What a dictionary owes you</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">V</span>Circuits</summary>
+<ul>
+<li><a href="../book/ch19.html"><span>19</span>Discovery on the computational graph</a></li>
+<li><a href="../book/ch20.html"><span>20</span>Replacement models and attribution graphs</a></li>
+<li><a href="../book/ch21.html"><span>21</span>Causal verification</a></li>
+<li><a href="../book/ch22.html"><span>22</span>A framework for evaluating mechanistic claims</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VI</span>Reading a representation</summary>
+<ul>
+<li><a href="../book/ch23.html"><span>23</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch24.html"><span>24</span>The Jacobian lens</a></li>
+<li><a href="../book/ch25.html"><span>25</span>Verbalisation: Patchscopes and LatentQA</a></li>
+<li><a href="../book/ch26.html"><span>26</span>Probing and its discontents</a></li>
+<li><a href="../book/ch27.html"><span>27</span>Diffing, localisation, and steering</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VII</span>Time and data</summary>
+<ul>
+<li><a href="../book/ch28.html"><span>28</span>Learning dynamics</a></li>
+<li><a href="../book/ch29.html"><span>29</span>Training data attribution</a></li>
+<li><a href="../book/ch30.html"><span>30</span>Interpretability by design</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">VIII</span>Orientations</summary>
+<ul>
+<li><a href="../book/ch31.html"><span>31</span>Six orientations</a></li>
+<li><a href="../book/ch32.html"><span>32</span>Automated interpretability and agents</a></li>
+<li><a href="../book/ch33.html"><span>33</span>Choosing an orientation</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">IX</span>Safety</summary>
+<ul>
+<li><a href="../book/ch34.html"><span>34</span>Why internals, for safety</a></li>
+<li><a href="../book/ch35.html"><span>35</span>Erasure, editing, steering, monitoring</a></li>
+<li><a href="../book/ch36.html"><span>36</span>The risks of interpretability</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">X</span>The edge of the map</summary>
+<ul>
+<li><a href="../book/ch37.html"><span>37</span>What these techniques cannot prove</a></li>
+<li><a href="../book/ch38.html"><span>38</span>The future of the work</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XI</span>A research programme</summary>
+<ul>
+<li><a href="../book/ch39.html"><span>39</span>Ten experiments</a></li>
+</ul></details>
+<details class="side-part" open>
+<summary><span class="rn">XII</span>Extensions</summary>
+<ul>
+<li><a href="../book/ch40.html"><span>40</span>When the input is an image</a></li>
+<li><a href="../book/ch41.html"><span>41</span>Reasoning traces and their faithfulness</a></li>
+<li><a href="../book/ch42.html"><span>42</span>Agents, tools, and long horizons</a></li>
+<li><a href="../book/ch43.html"><span>43</span>Beyond the transformer</a></li>
+<li><a href="../book/ch44.html"><span>44</span>Embeddings, retrieval and memory</a></li>
+<li><a href="../book/ch45.html"><span>45</span>Fine-tuning and model diffing</a></li>
+<li><a href="../book/ch46.html"><span>46</span>Editing, unlearning and control</a></li>
+<li><a href="../book/ch47.html" class="on"><span>47</span>Evaluation infrastructure</a></li>
+<li><a href="../book/ch48.html"><span>48</span>A field guide</a></li>
+</ul></details>
+<details class="side-part">
+<summary><span class="rn">XIII</span>Case studies</summary>
+<ul>
+<li><a href="../book/ch49.html"><span>49</span>Induction, end to end</a></li>
+<li><a href="../book/ch50.html"><span>50</span>Indirect object identification</a></li>
+<li><a href="../book/ch51.html"><span>51</span>Grokking and progress measures</a></li>
+<li><a href="../book/ch52.html"><span>52</span>Refusal is a direction</a></li>
+<li><a href="../book/ch53.html"><span>53</span>Backdoors, triggers and probes</a></li>
+<li><a href="../book/ch54.html"><span>54</span>Steering, and what it does not show</a></li>
+<li><a href="../book/ch55.html"><span>55</span>Superposition in a toy model</a></li>
+<li><a href="../book/ch56.html"><span>56</span>Dictionaries at scale</a></li>
+<li><a href="../book/ch57.html"><span>57</span>What a fine-tune changes</a></li>
+<li><a href="../book/ch58.html"><span>58</span>Reading a reasoning trace</a></li>
+<li><a href="../book/ch59.html"><span>59</span>The paraphrase gap</a></li>
+<li><a href="../book/ch60.html"><span>60</span>Logit lens and tuned lens</a></li>
+<li><a href="../book/ch61.html"><span>61</span>Feature absorption</a></li>
+<li><a href="../book/ch62.html"><span>62</span>Q and K composition</a></li>
+<li><a href="../book/ch63.html"><span>63</span>Retrieval heads in long context</a></li>
+<li><a href="../book/ch64.html"><span>64</span>The MLP as a key-value memory</a></li>
+<li><a href="../book/ch65.html"><span>65</span>Copy suppression</a></li>
+<li><a href="../book/ch66.html"><span>66</span>Bias, located</a></li>
+<li><a href="../book/ch67.html"><span>67</span>A vision circuit, replicated</a></li>
+<li><a href="../book/ch68.html"><span>68</span>Heads or features: two accounts of one behaviour</a></li>
+<li><a href="../book/ch69.html"><span>69</span>A replication that failed</a></li>
+<li><a href="../book/ch70.html"><span>70</span>A monitor, costed</a></li>
+<li><a href="../book/ch71.html"><span>71</span>Agents that do the interpreting</a></li>
+<li><a href="../book/ch72.html"><span>72</span>A classifier that is not a language model</a></li>
+<li><a href="../book/ch73.html"><span>73</span>The state of the field, read honestly</a></li>
+</ul></details>
+</div></aside><main class="sheet chapter-page" id="main">
+<article class="chapter" id="ch47">
+  <header class="ch-head">
+    <p class="eyebrow"><a href="../book/part-p12.html">Part XII · Extensions</a></p>
+    <p class="ch-num" aria-hidden="true">47</p>
+    <h1>Evaluation infrastructure</h1>
+    <p class="lede">The field&#x27;s bottleneck is not methods but measurement: no shared hidden ground truth, no standard controls, no replication norm. This chapter specifies the infrastructure a serious programme would need.</p>
+    <p class="ch-meta">
+      <span>554 words</span><span>≈2 pages</span><span>4 annotated paragraphs</span>
+      
+    </p>
+  </header>
+  <div class="ch-tools">
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-view="both" class="on">Paper + notes</button>
+      <button data-view="source">Paper only</button>
+      <button data-view="notes">Notes only</button>
+    </div>
+    <p class="small tip">Each block below is one paragraph of the survey (left) and its expansion (right): first principles, context, and what the paragraph does not establish.</p>
+  </div>
+<figure class="fig" data-fig="p:ch47"><div class="fig-head"><span class="fig-num">Fig. 1</span><h4>Evaluation infrastructure</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 340" role="img" aria-label="What a serious evaluation infrastructure needs" preserveAspectRatio="xMidYMid meet"><defs><marker id="arpch47" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aapch47" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abpch47" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridpch47" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridmx47)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">EVALUATION INFRASTRUCTURE</text><text x="856" y="26" class="d-mono" text-anchor="end">COVERAGE</text><text x="24" y="68" class="d-mono" text-anchor="start">ROW</text><text x="285.0" y="68" class="d-mono" text-anchor="middle">exists</text><text x="435.0" y="68" class="d-mono" text-anchor="middle">partial</text><text x="585.0" y="68" class="d-mono" text-anchor="middle">missing</text><text x="24" y="104" class="d-label" text-anchor="start">hidden ground truth</text><rect x="210" y="78" width="140" height="34" rx="3" class="d-cell-none"/><rect x="360" y="78" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="510" y="78" width="140" height="34" rx="3" class="d-cell-full"/><text x="24" y="148" class="d-label" text-anchor="start">matched controls</text><line x1="24" y1="114" x2="852" y2="114" class="d-rule-faint"/><rect x="210" y="122" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="360" y="122" width="140" height="34" rx="3" class="d-cell-full"/><rect x="510" y="122" width="140" height="34" rx="3" class="d-cell-mid"/><text x="24" y="192" class="d-label" text-anchor="start">replication rates</text><line x1="24" y1="158" x2="852" y2="158" class="d-rule-faint"/><rect x="210" y="166" width="140" height="34" rx="3" class="d-cell-none"/><rect x="360" y="166" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="510" y="166" width="140" height="34" rx="3" class="d-cell-full"/><text x="24" y="236" class="d-label" text-anchor="start">cost reporting</text><line x1="24" y1="202" x2="852" y2="202" class="d-rule-faint"/><rect x="210" y="210" width="140" height="34" rx="3" class="d-cell-none"/><rect x="360" y="210" width="140" height="34" rx="3" class="d-cell-mid"/><rect x="510" y="210" width="140" height="34" rx="3" class="d-cell-full"/><rect x="24" y="272" width="16" height="12" rx="2" class="d-cell-none"/><text x="48" y="283" class="d-caption-2" text-anchor="start">absent</text><rect x="192" y="272" width="16" height="12" rx="2" class="d-cell-mid"/><text x="216" y="283" class="d-caption-2" text-anchor="start">partial</text><rect x="360" y="272" width="16" height="12" rx="2" class="d-cell-full"/><text x="384" y="283" class="d-caption-2" text-anchor="start">established</text></svg></div><figcaption>The field&#x27;s bottleneck is measurement, not methods. Four absences explain most of the disagreement.</figcaption></figure><div class="ch-body">
+
+<p class="epigraph">The field's bottleneck is not methods but measurement.</p>
+
+<p>Every critique in Part X reduces, in practice, to a missing piece of infrastructure. Underdetermination is unmeasurable without shared intervention sets; proxy fidelity is unmeasurable without a target to compare against; ontology is unmeasurable without hidden ground truth. This chapter specifies what a serious evaluation infrastructure would contain.</p>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 47.1 · Hidden ground truth</p>
+    <p class="quote">Evaluation requires tasks on which the correct mechanism is known and not published.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A benchmark with a public answer key measures whether a method can find what a human already named. A hidden key measures whether it can find what is there. The difference is the difference between an exam and a trial.</p>
+      <p>Construction is straightforward: generate synthetic tasks where a specific mechanism is planted (a fixed circuit, a known feature set, a specified algorithm), publish the task but not the mechanism, and score submissions by causal match rather than by description.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That synthetic mechanisms resemble real ones. It establishes measurement, not ecology — and measurement is the precondition for the ecological question.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 47.2 · Standard controls</p>
+    <p class="quote">Ablation without a matched control is not evidence.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Every intervention needs a control with the same distributional cost but no information: a random direction of equal norm, a random component of equal size, a shuffled-label probe. The control estimates the damage the intervention does by existing, not by meaning.</p>
+      <p>Journals in other fields require this. Interpretability papers often report the intervention and omit the control, which makes the effect size uninterpretable.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>The fix is cheap: a checklist. Does the paper report (1) the intervention semantics, (2) a matched control, (3) variance across prompts, (4) a held-out split, (5) the code? Five boxes, and most current work fails two.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 47.3 · Replication as a norm</p>
+    <p class="quote">Feature catalogues are published without replication rates, so a dictionary's headline count overstates its stable content.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>A replication rate is a second training run with a different seed matched against the first. It costs one extra run and changes the meaning of every number in the paper.</p>
+      <p>The norm should be: report the fraction of features that replicate at cosine above a threshold, and report the frequency dependence. Without it, "we found 34 million features" is a statement about one run.</p>
+    </div>
+    <div class="ann-block ev"><h5>What it does not establish</h5>
+      <p>That replication implies correctness. A stable artefact is still an artefact — but instability guarantees the feature is not a property of the model.</p>
+    </div>
+  </div>
+</div>
+
+<div class="para">
+  <div class="src">
+    <p class="pn">¶ 47.4 · Tooling</p>
+    <p class="quote">The field needs shared instruments, not shared anecdotes.</p>
+  </div>
+  <div class="ann">
+    <div class="ann-block fp"><h5>First principles</h5>
+      <p>Four tools would change the rate of progress. A <b>patching library</b> with correct semantics and controls built in. A <b>dictionary registry</b> with replication metadata. A <b>counterfactual dataset builder</b> for IIA. A <b>cost calculator</b> that reports GPU-hours per claim.</p>
+      <p>Each exists in fragments. None is standard, and the absence of standards is why results are hard to compare.</p>
+    </div>
+    <div class="ann-block ctx"><h5>Context</h5>
+      <p>This is unglamorous work with high leverage. A well-maintained patching library does more for the field's reliability than another method paper.</p>
+    </div>
+  </div>
+</div>
+
+</div><figure class="fig" data-fig="vision"><div class="fig-head"><span class="fig-num">Fig. 2</span><h4>An image is a sequence of patches</h4><button class="fig-expand" type="button" aria-label="Expand figure" title="Expand">⤢</button></div><div class="fig-body"><svg class="fig-svg" viewBox="0 0 880 320" role="img" aria-label="Image patches feeding selection and colour heads in a vision transformer" preserveAspectRatio="xMidYMid meet"><defs><marker id="arvision" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker><marker id="aavision" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="abvision" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker><pattern id="gridvision" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)" stroke-width="0.5" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="320" fill="url(#gridvis)" opacity="0.5"/><text x="24" y="26" class="d-mono" text-anchor="start">AN IMAGE IS A SEQUENCE OF PATCHES</text><rect x="60" y="70" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.49"/><rect x="60" y="116" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.40"/><rect x="60" y="162" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.50"/><rect x="60" y="208" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.49"/><rect x="106" y="70" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.35"/><rect x="106" y="116" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.33"/><rect x="106" y="162" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.47"/><rect x="106" y="208" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.41"/><rect x="152" y="70" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.34"/><rect x="152" y="116" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.60"/><rect x="152" y="162" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.55"/><rect x="152" y="208" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.31"/><rect x="198" y="70" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.37"/><rect x="198" y="116" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.58"/><rect x="198" y="162" width="44" height="44" rx="2" class="d-fill-gold" style="fill-opacity:0.44"/><rect x="198" y="208" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.54"/><rect x="244" y="70" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.41"/><rect x="244" y="116" width="44" height="44" rx="2" class="d-fill-dim" style="fill-opacity:0.64"/><rect x="244" y="162" width="44" height="44" rx="2" class="d-fill-moss" style="fill-opacity:0.60"/><rect x="244" y="208" width="44" height="44" rx="2" class="d-fill-blue" style="fill-opacity:0.26"/><rect x="60" y="70" width="228" height="182" fill="none" class="d-plot"/><text x="60" y="272" class="d-caption-2" text-anchor="start">16×16 patches → tokens</text><rect x="360" y="80" width="120" height="46" rx="4" class="d-node-acc"/><text x="420.0" y="107.0" class="d-node-label" text-anchor="middle">[CLS]</text><path d="M300 110 L360 110" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aavision)"/><rect x="540" y="60" width="280" height="54" rx="4" class="d-node-blue"/><text x="680.0" y="91.0" class="d-node-label" text-anchor="middle">shape-selection head</text><text x="680.0" y="104.0" class="d-sub" text-anchor="middle" font-size="9">attends to the named shape</text><rect x="540" y="140" width="280" height="54" rx="4" class="d-node-moss"/><text x="680.0" y="171.0" class="d-node-label" text-anchor="middle">colour-readout head</text><text x="680.0" y="184.0" class="d-sub" text-anchor="middle" font-size="9">copies that patch's colour</text><path d="M480 100 L540 88" class="d-edge-dim" stroke-width="1.3" marker-end="url(#arvision)"/><path d="M480 120 L540 166" class="d-edge-dim" stroke-width="1.3" marker-end="url(#arvision)"/><rect x="540" y="224" width="280" height="50" rx="4" class="d-node"/><text x="680.0" y="253.0" class="d-node-label" text-anchor="middle">answer: blue</text><path d="M680 194 L680 224" class="d-edge-acc" stroke-width="1.3" marker-end="url(#aavision)"/><text x="360" y="260" class="d-caption-2" text-anchor="start">No residual stream language applies unchanged.</text><text x="360" y="282" class="d-caption-2" text-anchor="start">The questions do.</text></svg></div><figcaption>Selection, copy, readout — the same three stages as IOI, on a different substrate.</figcaption></figure><div class="ch-body"><h2><span class="s">47.5</span> Exercises</h2>
+<ol>
+  <li><b>Checklist.</b> Score five recent papers against the five boxes. What is the modal failure?</li>
+  <li><b>Replication.</b> Re-run your own dictionary with a new seed. What fraction replicates?</li>
+  <li><b>Hidden key.</b> Design a task whose mechanism you do not publish. Can a colleague recover it?</li>
+</ol>
+
+</div><nav class="pager" aria-label="Chapter navigation"><a class="prev" href="ch46.html"><span>Previous</span><b>46 · Editing, unlearning and control</b></a><a class="next" href="ch48.html"><span>Next</span><b>48 · A field guide</b></a></nav></article></main></div>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="foot-brand">Understanding AI from the Inside</p>
+      <p class="small">An annotated, multi-page edition of <i>Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety</i> (Barez, Wu, et al., arXiv:2611.08438, November 2026). Paragraphs from the paper are quoted or closely paraphrased and set on the left; the annotations are ours.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="side-label">Read</p>
+        <a href="../book/index.html">Contents</a>
+        <a href="../book/ch01.html">Chapter 1</a>
+        <a href="../book/ch37.html">What it cannot prove</a>
+      </div>
+      <div><p class="side-label">Do</p>
+        <a href="../labs/index.html">All labs</a>
+        <a href="../labs/lab01.html">Lab 1</a>
+        <a href="../interactive/index.html">Interactive plates</a>
+        <a href="../assets/metrics.json">Measured stats</a>
+      </div>
+      <div><p class="side-label">Extend</p>
+        <a href="../limits/index.html">Limitations</a>
+        <a href="../research/index.html">Research programme</a>
+        <a href="../appendix/app-notation.html">Notation</a>
+      </div>
+    </div>
+  </div>
+  <p class="colophon small">Set in Iowan Old Style and Inter. Built as static HTML; no tracking, no framework, no build step required to read it. </p>
+</footer>
+<script src="../assets/search-index.js"></script><script src="../assets/book.js?v=1794429721"></script><script src="../assets/labs.js?v=1794429721"></script></body></html>

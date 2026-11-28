@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Units · ResNet-50 Lab Atlas</title>
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><i></i>ResNet-50 Lab Atlas</a>
+<nav class="nav"><a href="index.html" class="">Atlas</a><a href="units.html" class="on">Units</a><a href="spatial.html" class="">Spatial</a><a href="causal.html" class="">Causal</a><a href="families.html" class="">Families</a><a href="head.html" class="">Head</a><a href="experiments.html" class="">Experiments</a><a href="methods.html" class="">Methods</a></nav>
+</div></header>
+
+<section style="padding-bottom:26px"><div class="wrap">
+<div class="kicker">V3 · unit × stimulus matrix</div>
+<h1 style="font-size:clamp(42px,6.6vw,80px)">The <em style="color:var(--acid)">census</em></h1>
+<p class="dek">15,168 block channels and 1,000 fc units. Exact ablation where measured; a
+calibrated first-order surrogate everywhere else. Search, sort, and open a unit for its stimuli,
+spatial profile and causal record.</p>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+<div class="toolbar">
+<input type="text" id="q" placeholder="search unit, label, concept…">
+<select id="block"><option value="">all blocks</option></select>
+<select id="stage"><option value="">all stages</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<select id="sort"><option value="sur">surrogate effect ↓</option><option value="act">active fraction ↓</option><option value="ent">entropy ↓</option><option value="border">border mass ↓</option><option value="bypass">bypass ratio ↑</option><option value="u">unit id ↑</option></select>
+<button id="measured">measured only</button>
+<button id="suspects">bypass suspects</button>
+<span class="count" id="count"></span>
+</div>
+<div class="scroll"><table><thead><tr>
+<th>unit</th><th class="num">stage</th><th class="num">grid</th><th class="num">active</th>
+<th class="num">entropy</th><th class="num">border</th><th class="num">exact</th>
+<th class="num">surrogate</th><th class="num">bypass</th><th>concept</th><th>flags</th>
+</tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pager"><button id="prev">← prev</button><span id="pageinfo"></span><button id="next">next →</button>
+<span class="muted">exact = measured whole-map margin drop; surrogate = first-order estimate</span>
+<a class="mono tiny acid" href="data/units.jsonl" download style="margin-left:auto">download unit table ↓</a></div>
+</div></section>
+<div class="drawer" id="drawer"><div class="sheet" id="sheet"></div></div>
+<script src="assets/site.js"></script><script src="assets/units.js"></script>
+
+<footer><div class="wrap">
+<span>VisionAtlas · rung 5 · ResNet-50 · measured, not illustrated</span>
+<span>Every number is read from an artifact in <code>artifacts/real/</code>.</span>
+</div></footer>
+</body></html>

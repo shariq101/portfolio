@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polysemy — decomposing a neuron's write direction</title>
+<meta name="description" content="Two measures of polysemanticity: how many domains a neuron's activation spreads over, and how many sparse dictionary atoms its output direction needs.">
+<link rel="stylesheet" href="assets/styles.css?v=3">
+<script src="assets/app.js?v=7"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="index.html">Neuron <span>Cartography</span></a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="map.html">The map</a>
+    <a href="topics.html">Topics</a>
+    <a href="graph.html">Communities</a>
+    <a href="causal.html">Causal tests</a>
+    <a href="polysemy.html">Polysemy</a>
+    <a href="scale.html">3B</a>
+    <a href="method.html">Method</a>
+  </nav>
+  <div class="progress" id="prog"></div>
+</header>
+
+<div class="hero" style="padding-bottom:0">
+  <div class="kicker">05 · polysemanticity</div>
+  <h1 style="max-width:min(24ch,100%)">A neuron that answers to <em>several</em> things</h1>
+  <p class="dek">
+    Polysemy can be measured at two levels. In behaviour: how many domains a neuron's activation
+    spreads over. In parameters: how many interpretable directions its single output vector is
+    made of. The second is the interesting one, because a scalar neuron can only be doing
+    several jobs if its write direction is a mixture.
+  </p>
+</div>
+
+<main>
+  <section>
+    <div class="secno">01 · the method</div>
+    <h2>A dictionary on the layer's output, then a decomposition of one column</h2>
+    <p>
+      At layer <span class="mono" id="saeLayer">—</span>, a sparse autoencoder is trained on the
+      MLP's output vectors — <span id="saeN">—</span> token positions, <span data-fill="meta.d_model" data-fmt="int">896</span> dimensions — with an
+      L1 penalty tuned to keep roughly <span id="saeL0">—</span> features active per vector.
+      It reconstructs <span id="saeFve">—</span> of the variance. The decoder rows are the
+      dictionary: <span id="saeF">—</span> directions in the same space the neurons write into.
+    </p>
+    <p>
+      Each MLP neuron's write is one column of <span class="mono">down_proj</span>, a <span data-fill="meta.d_model" data-fmt="int">896</span>-dim
+      vector. That vector is approximated by greedy non-negative matching pursuit over the
+      dictionary, up to three atoms. "Explained" is the fraction of the vector's norm the atoms
+      account for. A neuron that needs one atom is, in this basis, monosemantic; one that needs
+      two is carrying a mixture.
+    </p>
+    <div class="note">
+      <b>What this is not.</b> A transcoder maps a layer's input to its output through sparse
+      features; this is a dictionary on the output alone. It decomposes the write direction, which
+      is the parameter-space claim, and it does not recover the input feature that drives the
+      neuron. The word "transcoder" is therefore deliberately absent from the claim.
+    </div>
+  </section>
+
+  <section class="bleed">
+    <figure>
+      <div class="figcard">
+        <div class="fighead"><span class="figtitle">Fig. 1 · how much of a write direction three atoms explain</span>
+          <span class="figsub" id="decSub">—</span></div>
+        <canvas id="expl" aria-label="Median explained fraction with one, two and three dictionary atoms"></canvas>
+      </div>
+      <figcaption><span class="meas">Fig. 1</span> Medians over all <span id="pN">4,864</span> neurons in the layer,
+        with the chance level for the same pursuit drawn as a line. The dictionary explains
+        <span class="mono" id="pExp">2.0 / 3.7 / 5.2%</span> of a write direction against
+        <span class="mono" id="pChance">1.3 / 2.4 / 3.3%</span> for a random direction. That is <span id="pRatio">1.6</span>× chance and
+        it is not a decomposition: <b>the weight side of this study failed</b>, and it is reported
+        as a failure rather than smoothed over. The polysemy shown on this page is measured
+        behaviourally, below.</figcaption>
+    </figure>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Explained, 1 atom</div><div class="v" id="k1">—</div><div class="u">median fraction of ‖w‖</div></div>
+      <div class="stat"><div class="k">Explained, 3 atoms</div><div class="v" id="k3">—</div><div class="u">median</div></div>
+      <div class="stat"><div class="k">Chance, 3 atoms</div><div class="v" id="k90">—</div><div class="u">same pursuit, random direction</div></div>
+      <div class="stat"><div class="k">Behavioural, &gt;4</div><div class="v" id="k20">—</div><div class="u">share of neurons with &gt;4 effective domains</div></div>
+      <div class="stat"><div class="k">Behavioural polysemy</div><div class="v" id="kEff">—</div><div class="u">median effective domains</div></div>
+      <div class="stat"><div class="k">Correlation</div><div class="v" id="kRho">—</div><div class="u">Spearman, domains vs atoms</div></div>
+    </div>
+  </section>
+
+  <section class="bleed">
+    <div class="secno">02 · the examples</div>
+    <h2>One neuron, two jobs — visible in behaviour, not in the weights</h2>
+    <p style="max-width:var(--col)">
+      These rows are what the failed decomposition produces: the top three atoms by weight, each
+      labelled with the domain where that atom's activation is most enriched. Read them as an
+      illustration of the method, <b>not</b> as evidence. When a write direction is only <span id="pExpl3">5%</span>
+      explained, the weights are dominated by whatever residual the pursuit is chasing, so the
+      mixture below can be noise with interpretable-looking labels on it. The evidence for
+      polysemy on this page is the behavioural statistic in Fig. 1's stats row, not these bars.
+    </p>
+    <div id="showcase"></div>
+  </section>
+
+  <section class="bleed">
+    <div class="secno">03 · the dictionary</div>
+    <h2>Which atoms are busy, and what they answer to</h2>
+    <div class="figcard">
+      <table class="data" id="atomTable">
+        <thead><tr><th class="num">atom</th><th>most enriched domain</th>
+          <th class="num">log₂ ratio</th><th class="num">active on</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="secno">04 · the reading</div>
+    <h2>What survives, and what does not</h2>
+    <p>
+      <b>Survives.</b> Behavioural polysemy: the median neuron's excess activation is concentrated
+      in <span id="effDom">1.9</span> domains, but <span id="gt4">43%</span> of neurons spread theirs over more than four. And the dictionary's own
+      code is dense relative to its width — <span id="l0">62</span> of <span id="nfeat">1,792</span> features are active for a typical token —
+      so the MLP's output at one position is a mixture of dozens of directions, which is why a
+      single scalar gate is not a single meaning.
+    </p>
+    <p>
+      <b>Does not survive.</b> Decomposing the <em>parameters</em>: an activation dictionary
+      explains <span id="expl3">5%</span> of a write direction at three atoms against <span id="chance3">3%</span> for a random direction. The
+      direction a neuron adds is not in the span the dictionary learns from its outputs, at this
+      width and sparsity. A transcoder — trained to predict the write from the input — is the
+      experiment this result calls for and is not run here; the site does not claim one.
+    </p>
+    <p>
+      A neuron's scalar activation is one number; its effect is that number times a fixed
+      direction. If the direction is a mixture of two interpretable atoms, then the neuron
+      behaves differently in different contexts without any contextual gating of its own: the
+      context selects <em>how much</em> it fires, and the fixed mixture does the rest. That is
+      enough to make "this neuron means X" false even when "this neuron is associated with X"
+      is true.
+    </p>
+    <p>
+      This is also why community-level claims are more robust than single-neuron stories: a group
+      can be necessary as a group even when no member is necessary alone, and the group's effect
+      does not depend on any one neuron being monosemantic.
+    </p>
+  </section>
+</main>
+
+<footer><p>Neuron Cartography · polysemy · all values from <span class="mono" data-bundle>data/bundle.json</span>.</p></footer>
+
+<script>
+(async () => {
+  const B = await boot('polysemy.html');
+  const P = B.polysemy;
+  if (!P) { document.querySelector('main').innerHTML = '<p>Decomposition stage missing from bundle.</p>'; return; }
+  const m = B.meta, D = P.decomposition;
+  const triple = (a, b, c) => [a, b, c].map(x => pct(x, 1).replace('%', '')).join(' / ') + '%';
+  $('#pN').textContent = fmt(m.d_mlp, 0);
+  $('#pExp').textContent = triple(D.median_explained_1, D.median_explained_2, D.median_explained_3);
+  $('#pChance').textContent = triple(D.chance_explained_1, D.chance_explained_2, D.chance_explained_3);
+  $('#pRatio').textContent = fmt(D.median_explained_2 / D.chance_explained_2, 1);
+  $('#pExpl3').textContent = pct(D.median_explained_3, 0);
+  $('#effDom').textContent = fmt(P.activation_polysemy.median_eff_domains, 1);
+  $('#gt4').textContent = pct(P.activation_polysemy.frac_eff_gt_4, 0);
+  $('#l0').textContent = fmt(Math.round(P.sae.l0), 0);
+  $('#nfeat').textContent = fmt(P.sae.n_features, 0);
+  $('#expl3').textContent = pct(D.median_explained_3, 0);
+  $('#chance3').textContent = pct(D.chance_explained_3, 0);
+  $('#saeLayer').textContent = 'L' + P.layer;
+  $('#saeN').textContent = fmt(P.sae.n_train, 0);
+  $('#saeL0').textContent = P.sae.l0;
+  $('#saeFve').textContent = pct(P.sae.fve);
+  $('#saeF').textContent = fmt(P.sae.n_features, 0);
+  $('#decSub').textContent = `${P.sae.n_features} atoms · L0 ${P.sae.l0} · FVE ${pct(P.sae.fve)}`;
+  $('#k1').textContent = fmt(P.decomposition.median_explained_1, 3);
+  $('#k3').textContent = fmt(P.decomposition.median_explained_3, 3);
+  $('#k90').textContent = fmt(P.decomposition.chance_explained_3, 3);
+  $('#k20').textContent = pct(P.activation_polysemy.frac_eff_gt_4, 0);
+  $('#kEff').textContent = fmt(P.activation_polysemy.median_eff_domains, 1);
+  $('#kRho').textContent = fmt(P.decomposition.spearman_eff_atoms, 2);
+
+  // ---- explained-fraction bars
+  const ev = $('#expl'), es = setup(ev, 200);
+  const pad = { l: 50, r: 20, t: 12, b: 34 };
+  const vals = [P.decomposition.median_explained_1, P.decomposition.median_explained_2, P.decomposition.median_explained_3];
+  const bw = (es.w - pad.l - pad.r) / 3;
+  axis(es.ctx, pad.l, es.h - pad.b, es.w - pad.r, pad.t);
+  vals.forEach((v, i) => {
+    const x = pad.l + i * bw + 20, h = (es.h - pad.t - pad.b) * v;
+    es.ctx.fillStyle = i === 0 ? GOLD : TEAL; es.ctx.globalAlpha = .9;
+    es.ctx.fillRect(x, es.h - pad.b - h, bw - 40, h); es.ctx.globalAlpha = 1;
+    label(es.ctx, v.toFixed(3), x + (bw - 40) / 2, es.h - pad.b - h - 6, { align: 'center', size: 11, mono: true, color: INK });
+    label(es.ctx, (i + 1) + ' atom' + (i ? 's' : ''), x + (bw - 40) / 2, es.h - pad.b + 16, { align: 'center', size: 10.5 });
+    const ch = [P.decomposition.chance_explained_1, P.decomposition.chance_explained_2, P.decomposition.chance_explained_3][i];
+    if (ch != null) {
+      const y = es.h - pad.b - (es.h - pad.t - pad.b) * ch;
+      es.ctx.save(); es.ctx.setLineDash([4, 3]); es.ctx.strokeStyle = INK; es.ctx.globalAlpha = .6;
+      es.ctx.beginPath(); es.ctx.moveTo(x - 8, y); es.ctx.lineTo(x + bw - 32, y); es.ctx.stroke();
+      es.ctx.restore();
+    }
+  });
+  label(es.ctx, 'dashed = chance', es.w - pad.r - 96, pad.t + 6, { size: 9.5, mono: true });
+  label(es.ctx, 'fraction of ‖w‖ explained', 6, pad.t + 4, { size: 9.5, mono: true });
+
+  // ---- showcase
+  const host = $('#showcase');
+  (P.showcase || []).slice(0, 4).forEach(n => {
+    const d = document.createElement('div');
+    d.className = 'figcard'; d.style.margin = '14px 0';
+    const total = n.atoms.reduce((a, b) => a + b.w, 0) || 1;
+    const bars = n.atoms.map(a => {
+      const col = domColor(a.domain);
+      return `<div style="display:flex;align-items:center;gap:8px;margin:3px 0">
+        <span class="mono" style="width:44px;text-align:right;font-size:11px">${(100 * a.w / total).toFixed(0)}%</span>
+        <span style="height:12px;width:${Math.max(2, 320 * a.w / total)}px;background:${col};border-radius:2px"></span>
+        <span class="small" style="font-size:12px">${domainShort(a.domain)} <span class="mono">${a.ratio}×</span></span>
+      </div>`;
+    }).join('');
+    d.innerHTML = `<div class="fighead">
+        <span class="figtitle">L${n.layer} · neuron ${n.neuron}</span>
+        <span class="figsub">${n.atoms.length} atoms · ${n.effective_domains} effective domains</span></div>
+      <div style="display:flex;gap:26px;flex-wrap:wrap">
+        <div style="min-width:300px">${bars}</div>
+        <div class="small" style="flex:1;min-width:220px">
+          <p style="margin:0 0 6px">Explained by 1, 2, 3 atoms: <span class="mono">${n.explained.slice(1).map(x => x.toFixed(2)).join(' · ')}</span></p>
+          <p style="margin:0 0 6px">Prompt where the first atom is most active:</p>
+          <p class="mono" style="font-size:12px;margin:0">“${escapeHtml(n.top_atom_prompt)}”</p>
+        </div>
+      </div>`;
+    host.appendChild(d);
+  });
+
+  // ---- atom table
+  const tb = $('#atomTable tbody');
+  (P.atom_table || []).forEach(a => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="num mono">${a.k}</td>
+      <td><span class="chip" style="border-color:${domColor(a.domain)};color:${domColor(a.domain)}">${domainShort(a.domain)}</span></td>
+      <td class="num">${a.ratio.toFixed(2)}</td><td class="num">${pct(a.active_frac, 1)}</td>`;
+    tb.appendChild(tr);
+  });
+})();
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+</script>
+</body>
+</html>
