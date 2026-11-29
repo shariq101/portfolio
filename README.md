@@ -40,6 +40,112 @@ The whole site is about 282 MB. The VisionAtlas ladder dominates: rung 1 is
 account for about 18 MB. No single file is over 40 MB, so the repository is well
 inside GitHub's 100 MB per-file limit and its 1 GB Pages limit.
 
+## Preview locally
+
+```bash
+cd portfolio
+python3 -m http.server 4173 --bind 127.0.0.1
+```
+
+Open <http://127.0.0.1:4173>. A server is needed only so that relative paths
+behave exactly as they do on Pages; opening `index.html` directly also works.
+
+## Publish
+
+### 1. Choose the repository name
+
+| Repository | URL | Notes |
+|---|---|---|
+| `<username>.github.io` | `https://<username>.github.io/` | user page; must be the only site on that name |
+| anything else, e.g. `portfolio` | `https://<username>.github.io/portfolio/` | project page |
+
+All internal links and asset paths are relative, so the same files work at both
+URLs with no configuration change.
+
+### 2. Push the repository
+
+```bash
+cd portfolio
+git init -b main
+git add -A
+git commit -m "Add portfolio site"
+git remote add origin https://github.com/<username>/<repository>.git
+git push -u origin main
+```
+
+### 3. Turn on Pages
+
+In the repository: **Settings → Pages → Build and deployment → Source =
+GitHub Actions**. Do not choose "Deploy from a branch"; the workflow in
+`.github/workflows/pages.yml` publishes the site.
+
+The first run appears under **Actions → Deploy to GitHub Pages**. When it
+finishes, the site is at the URL from step 1 (also shown in the workflow's
+`github-pages` environment).
+
+## Editing content
+
+Everything on the home page, the work index, the books shelf, and the archive
+comes from `assets/js/data.js`.
+
+### Set your details
+
+```js
+profile: {
+  name: "Mohd Shariq Ansari",
+  github: "https://github.com/<username>",   // base for every repository link
+  email: "you@example.com",
+  ...
+}
+```
+
+`github` is the base URL for repository links: a work with `repo: "easy-rag"`
+links to `<github>/easy-rag`. Set it to `""` to hide every source link, and
+change any work's `repo` to `null` to hide just that one.
+
+### Add a work
+
+Add one object to the `works` array:
+
+```js
+{
+  id: "my-project",          // anchor used by work links
+  title: "My Project",
+  kind: "Atlas",             // Atlas | Book | Course | Tool | Essay-site
+  track: "Interpretability", // Interpretability | Vision | Books | Courses | Tools
+  year: "2026",
+  featured: true,            // true = also shown on the home page (6 fit the grid best)
+  status: "Measured",        // Measured / Designed / Published / Tested
+  claim: "One sentence on what it does and what was measured.",
+  metrics: [
+    { label: "Units", value: "10,344" },
+    { label: "Model", value: "AlexNet" },
+    { label: "Runs", value: "12" }
+  ],
+  repo: "my-project",        // repository name under profile.github
+  site: "projects/my-project/",   // optional: bundled site, opened in place
+  files: [                   // optional: downloads shown on the card
+    { label: "PDF", href: "projects/downloads/my-project.pdf" }
+  ]
+}
+```
+
+The filter chips on `works.html` are driven by the `track` field, so a new
+track needs one extra `<button class="chip" data-filter="...">` in that page.
+
+### Add an archive entry
+
+`archive.html` is driven by the `archive` array in `data.js`: one object with
+`title`, `kind`, `year`, `excerpt` and `site`. Copy the site into
+`projects/<name>/` and point `site` at it.
+
+## Bundled project sites
+
+`projects/` holds copies of twenty-six project sites, each a static build that
+reads only from its own committed data. They are ordinary subdirectories, so a
+card with `site: "projects/<name>/"` opens the project without leaving the site.
+Eighteen are linked from the curated work index; the last eight are listed on
+`archive.html`:
 
 | Directory | What it is | Size |
 |---|---|---|
