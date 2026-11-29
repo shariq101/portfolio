@@ -1,0 +1,60 @@
+# Publish the prebuilt static site to GitHub Pages.
+#
+# This repository is not a Jekyll site: the repository root is the finished
+# site and is uploaded as-is. Do not add a Jekyll build here.
+#
+# One-time setup in the repository:
+#   Settings -> Pages -> Build and deployment -> Source = GitHub Actions
+#
+# Keep exactly one Pages workflow. A second workflow also deploying to the
+# `pages` concurrency group makes every push produce a cancelled run.
+
+name: Deploy static site to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      # A Pages artifact may not contain symlinks. upload-pages-artifact tars
+      # with --dereference, so a dangling link aborts the tar and the upload
+      # step fails with no useful message. Fail here instead, by name.
+      - name: Check for symlinks
+        run: |
+          links=$(find . -path ./.git -prune -o -type l -print)
+          if [ -n "$links" ]; then
+            echo "::error::Symlinks cannot be published to GitHub Pages. Remove these:"
+            echo "$links"
+            exit 1
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: "."
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
