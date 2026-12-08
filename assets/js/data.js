@@ -13,9 +13,11 @@ window.PORTFOLIO = {
     name: "Mohd Shariq Ansari",
     // Change this if your GitHub handle differs — it is the base of every
     // repository link. Leave it empty to hide source links entirely.
-    github: "https://github.com/shariqansari",
-    email: "shariqansariastronomy@gmail.com",
+    github: "https://github.com/shariq101",
+    email: "mohdshariq.ansari@studio.unibo.it",
     role: "Research engineering · mechanistic interpretability",
+    sidebarRole: "MSc in Artificial Intelligence",
+    sidebarAffiliation: "University of Bologna",
     tagline: "Measure the model. Then draw the map.",
     blurb:
       "I build neuron-level atlases of language and vision models, and first-principles books, courses and companions that make the methods teachable. Every figure on these pages is read from a run, not a sketch — and every site ships inside this repository.",
@@ -31,7 +33,7 @@ window.PORTFOLIO = {
         note: "AlexNet, DeepSeek-V2-Lite and Pythia, claim by claim.",
       },
       {
-        value: "26",
+        value: "28",
         label: "Complete sites bundled",
         note: "Static, self-contained, no build step, no CDN.",
       },
@@ -41,28 +43,24 @@ window.PORTFOLIO = {
   /* Figures pulled from each project's own experiment pages. Cards without an
      entry fall back to the drawn specimen. */
   images: {
+    "prw-video": "projects/prw-video/cover.jpg",
     "neuron-scientist": "projects/neuron-scientist/public/media/kernel-pipeline.gif?v=3",
-    "karpathy-reader": "assets/img/topics/karpathy-reader.png",
-    "doomrl": "assets/img/topics/doomrl.png",
-    "pacman-rl-lab": "assets/img/topics/pacman-rl-lab.jpg",
+    "karpathy-reader": "assets/img/topics/karpathy-reader.png?v=2",
+    "pacman-rl-lab": "assets/img/topics/pacman-rl-lab.webp",
     "visionatlas-rung1": "assets/img/topics/visionatlas-rung1.png",
     "visionatlas-vgg16": "assets/img/topics/visionatlas-vgg16.png",
     "visionatlas-resnet50": "assets/img/topics/visionatlas-resnet50.jpg",
     "visionatlas-dino": "assets/img/topics/visionatlas-dino.jpg",
     "neuron-cartography": "assets/img/topics/nc.jpg",
     "deepseek-cartography": "assets/img/topics/ds.jpg",
-    "pixels-and-gradients": "assets/img/topics/pg.jpg",
     "decipherment-atlas": "assets/img/topics/da.jpg",
     "understanding-machine": "assets/img/topics/understanding-machine.png",
     "a-neuron-is-a-distinction": "projects/a-neuron-is-a-distinction/media/overview.png",
     "geb-companion": "assets/img/topics/geb.jpg",
     "master-and-margarita": "projects/master-and-margarita/cover.jpg",
     "many-as-one": "assets/img/topics/many-as-one.png",
-    "research-engineering": "assets/img/topics/research-engineering.png",
     "unknown-language": "assets/img/topics/unknown-language.png",
     "transformer-from-scratch": "assets/img/topics/transformer-from-scratch.png",
-    "easy-rag": "assets/img/topics/easy-rag.png",
-    "mental-imagery-atlas": "projects/mental-imagery-atlas/assets/trajectory.gif",
   },
 
   bookImages: {
@@ -75,6 +73,104 @@ window.PORTFOLIO = {
   },
 
   works: [
+    {
+      id: "prw-video",
+      title: "PRW Video · Person Search",
+      kind: "Video",
+      track: "Vision",
+      year: "2026",
+      featured: true,
+      status: "Measured",
+      motif: "trace",
+      tone: "blue",
+      claim:
+        "The PRW test segment c6s2, searched frame by frame: a fine-tuned YOLO11m detector finds the people, an OSNet + ArcFace checkpoint embeds each crop, and the page re-ranks the gallery by appearance — every box and score read from the run, not drawn by hand.",
+      metrics: [
+        { label: "Frames", value: "34" },
+        { label: "Detections", value: "219" },
+        { label: "Rate", value: "4 fps" },
+      ],
+      video: "projects/prw-video/clip.mp4",
+      // ?v= bumps the cached copy of the exhibit's HTML; raise it when the
+      // bundled site changes, or browsers keep serving the old index.html.
+      site: "projects/prw-video/?v=26",
+    },
+    {
+      id: "overcooked",
+      title: "Overcooked: Adaptive Systems",
+      kind: "Lab",
+      track: "RL",
+      year: "2026",
+      featured: true,
+      status: "Open source",
+      motif: "trace",
+      tone: "green",
+      claim:
+        "A cooperative multi-agent testbed on the Overcooked-AI benchmark: actor-critic, PPO and MAPPO agents trained against population-based training, with every layout, run and comparison kept in a fork of the original environment.",
+      metrics: [
+        { label: "Algorithms", value: "4" },
+        { label: "Environment", value: "Overcooked-AI" },
+        { label: "Agents", value: "Cooperative" },
+      ],
+      repo: "overcooked_ai",
+    },
+    {
+      id: "moral-alignment",
+      title: "Moral Alignment of LLMs",
+      kind: "Experiment",
+      track: "Alignment",
+      year: "2026",
+      featured: true,
+      status: "Open source",
+      motif: "orbits",
+      tone: "red",
+      claim:
+        "Quantised Gemma and Mistral 7B fine-tuned with PPO and LoRA to play iterated matrix games against fixed strategies, measuring whether the model acts under a stated moral framework or the one that simply maximises payoff.",
+      metrics: [
+        { label: "Models", value: "2" },
+        { label: "Method", value: "PPO + LoRA" },
+        { label: "Games", value: "Iterated" },
+      ],
+      repo: "https://github.com/cico-rial/llm-moral-alignment",
+    },
+    {
+      id: "qwen-visualiser",
+      title: "Depth Atlas · Qwen Visualiser",
+      kind: "Atlas",
+      track: "Interpretability",
+      year: "2026",
+      status: "Measured",
+      motif: "mesh",
+      tone: "blue",
+      claim:
+        "Fifteen interactive, data-backed views of what every layer of Qwen2.5-3B-Instruct computes — logit lens, per-head attention, direct logit attribution, MLP maxima — read from a committed run, with no illustrative values anywhere.",
+      metrics: [
+        { label: "Views", value: "15" },
+        { label: "Blocks", value: "36" },
+        { label: "Model", value: "Qwen2.5-3B" },
+      ],
+      repo: "Qwen-Visualiser",
+      site: "https://shariq101.github.io/Qwen-Visualiser/",
+    },
+    {
+      id: "distill-lab",
+      title: "Distillation Lab",
+      kind: "Lab",
+      track: "Vision",
+      year: "2026",
+      status: "Measured",
+      motif: "bars",
+      tone: "gold",
+      claim:
+        "A 1.18-million-parameter student distilled twice — once from ResNet-50 and once from ViT-L/16 — and shown side by side: per-class accuracy, distribution divergence, generated digits and Grad-CAM, all read from four run files.",
+      metrics: [
+        { label: "Parameters", value: "1.18M" },
+        { label: "Teachers", value: "2" },
+        { label: "Pages", value: "5" },
+      ],
+      repo: "distillLab",
+      site: "https://shariq101.github.io/distillLab/",
+    },
     {
       id: "neuron-scientist",
       title: "Neuron Scientist",
@@ -92,7 +188,6 @@ window.PORTFOLIO = {
         { label: "DeepSeek neurons", value: "929,280" },
         { label: "Coverage", value: "100%" },
       ],
-      repo: "neuron-scientist-atlas",
       site: "projects/neuron-scientist/",
     },
     {
@@ -112,28 +207,7 @@ window.PORTFOLIO = {
         { label: "Repositories", value: "6" },
         { label: "Names counted", value: "32,033" },
       ],
-      repo: "karpathy-course",
       site: "projects/karpathy-reader/",
-    },
-    {
-      id: "doomrl",
-      title: "DOOM//RL",
-      kind: "Lab",
-      track: "RL",
-      year: "2026",
-      featured: true,
-      status: "Tested",
-      motif: "trace",
-      tone: "red",
-      claim:
-        "Four agents learn Freedoom live in the browser: PPO, A2C, REINFORCE and DQN, with real levels, real monsters, and V, Q, advantage and loss plotted while the network updates. Thirty-six stages, no setup.",
-      metrics: [
-        { label: "Algorithms", value: "4" },
-        { label: "Stages", value: "36" },
-        { label: "Install", value: "None" },
-      ],
-      repo: "doomrl",
-      site: "projects/doomrl/",
     },
     {
       id: "pacman-rl-lab",
@@ -152,8 +226,25 @@ window.PORTFOLIO = {
         { label: "Agent", value: "Tabular Q" },
         { label: "Demo run", value: "15,000" },
       ],
-      repo: "pacman-rl-lab",
       site: "projects/pacman-rl-lab/",
+    },
+    {
+      id: "rl-dungeon",
+      title: "Dungeon/RL",
+      kind: "Lab",
+      track: "RL",
+      year: "2026",
+      status: "Tested",
+      motif: "trace",
+      tone: "gold",
+      claim:
+        "Seven learners in one 33×23 dungeon — TD(0), SARSA, Q-learning, actor-critic, PPO, GRPO and population-based training — each with a live explored map, value surface, policy and reward curves, plus an AlphaZero-style PUCT planner that distils its search into a policy. And a playable Freedoom level: the real IWAD rendered in first person, with the agent’s POV and a take-control mode. Nothing is pre-baked.",
+      metrics: [
+        { label: "Algorithms", value: "7" },
+        { label: "Live game", value: "Freedoom" },
+        { label: "Install", value: "None" },
+      ],
+      site: "projects/rl-dungeon/",
     },
     {
       id: "visionatlas-rung1",
@@ -172,7 +263,6 @@ window.PORTFOLIO = {
         { label: "Conv maps", value: "1,152" },
         { label: "Hidden FC", value: "8,192" },
       ],
-      repo: "visionatlas-rung1",
       site: "projects/visionatlas-rung1/",
       pages: [
         { label: "Census", href: "projects/visionatlas-rung1/census.html" },
@@ -199,7 +289,6 @@ window.PORTFOLIO = {
         { label: "Conv maps", value: "4,224" },
         { label: "Layers", value: "13" },
       ],
-      repo: "vision-atlas-vgg16",
       site: "projects/visionatlas-vgg16/",
       pages: [
         { label: "Units", href: "projects/visionatlas-vgg16/units.html" },
@@ -224,7 +313,6 @@ window.PORTFOLIO = {
         { label: "Experiments", value: "14" },
         { label: "Hypotheses", value: "25" },
       ],
-      repo: "resnet50-visionatlas",
       site: "projects/visionatlas-resnet50/",
       pages: [
         { label: "Units", href: "projects/visionatlas-resnet50/units.html" },
@@ -250,7 +338,6 @@ window.PORTFOLIO = {
         { label: "Blocks", value: "24" },
         { label: "Checkpoints", value: "2" },
       ],
-      repo: "visionatlas-dino",
       site: "projects/visionatlas-dino/",
       pages: [
         { label: "Census", href: "projects/visionatlas-dino/census.html" },
@@ -277,7 +364,6 @@ window.PORTFOLIO = {
         { label: "Layers", value: "24" },
         { label: "Unit", value: "SwiGLU" },
       ],
-      repo: "neuron-cartography",
       site: "projects/neuron-cartography/",
     },
     {
@@ -296,7 +382,6 @@ window.PORTFOLIO = {
         { label: "Experts", value: "1,664" },
         { label: "MoE layers", value: "26" },
       ],
-      repo: "deepseek-cartography",
       site: "projects/deepseek-cartography/",
     },
     {
@@ -316,7 +401,6 @@ window.PORTFOLIO = {
         { label: "Labs", value: "24" },
         { label: "Pages", value: "749" },
       ],
-      repo: "understanding-machine",
       site: "projects/understanding-machine/",
     },
     {
@@ -335,7 +419,6 @@ window.PORTFOLIO = {
         { label: "Directions", value: "2" },
         { label: "Pages", value: "7" },
       ],
-      repo: "the-shape-of-a-neuron",
       site: "projects/a-neuron-is-a-distinction/",
     },
     {
@@ -354,7 +437,6 @@ window.PORTFOLIO = {
         { label: "System", value: "MIU" },
         { label: "Source", value: "1979" },
       ],
-      repo: "geb-book",
       site: "projects/geb/",
       files: [{ label: "EPUB", href: "projects/geb/companion.epub" }],
     },
@@ -374,7 +456,6 @@ window.PORTFOLIO = {
         { label: "Worlds", value: "3" },
         { label: "Epilogue", value: "1" },
       ],
-      repo: "master-margarita-book",
       site: "projects/master-and-margarita/",
     },
     {
@@ -393,28 +474,8 @@ window.PORTFOLIO = {
         { label: "Laboratories", value: "18" },
         { label: "Words", value: "42,000" },
       ],
-      repo: "many-as-one",
       site: "projects/many-as-one/",
       files: [{ label: "PDF", href: "projects/downloads/many-as-one.pdf" }],
-    },
-    {
-      id: "research-engineering",
-      title: "Foundations of Research Engineering",
-      kind: "Book",
-      track: "Books",
-      year: "2026",
-      status: "Published",
-      motif: "blocks",
-      tone: "ink",
-      claim:
-        "A 28-chapter first-principles course in the mathematics, systems and practice of machine-learning research, with a 24-month career plan built beside it.",
-      metrics: [
-        { label: "Chapters", value: "28" },
-        { label: "Parts", value: "7" },
-        { label: "Pages", value: "≈295" },
-      ],
-      repo: "book-research-engineering",
-      files: [{ label: "PDF", href: "projects/downloads/research-engineering.pdf" }],
     },
     {
       id: "unknown-language",
@@ -432,29 +493,9 @@ window.PORTFOLIO = {
         { label: "Pages", value: "122" },
         { label: "Audio drift", value: "6 ms" },
       ],
-      repo: "unknown-language-decipherment",
       files: [
         { label: "PDF", href: "projects/downloads/deciphering-an-unknown-language.pdf" },
       ],
-    },
-    {
-      id: "pixels-and-gradients",
-      title: "Pixels & Gradients",
-      kind: "Course",
-      track: "Courses",
-      year: "2026",
-      status: "Published",
-      motif: "bars",
-      tone: "blue",
-      claim:
-        "A complete interactive course in machine learning for computer vision: the foundations, architectures, transformer stack, code and research frontier, with instruments that run in the browser.",
-      metrics: [
-        { label: "Chapters", value: "27" },
-        { label: "Instruments", value: "24" },
-        { label: "Labs", value: "12" },
-      ],
-      repo: "ml4cv-course",
-      site: "projects/pixels-and-gradients/",
     },
     {
       id: "decipherment-atlas",
@@ -472,7 +513,6 @@ window.PORTFOLIO = {
         { label: "Chapters", value: "11" },
         { label: "Labs", value: "10" },
       ],
-      repo: "decipherment-atlas",
       site: "projects/decipherment-atlas/",
     },
     {
@@ -491,52 +531,10 @@ window.PORTFOLIO = {
         { label: "Backward", value: "Derived" },
         { label: "Checks", value: "Grad" },
       ],
-      repo: "transformer-from-scratch",
       files: [
         { label: "PDF · theory", href: "projects/downloads/transformer-from-scratch-theory.pdf" },
         { label: "PDF · code", href: "projects/downloads/transformer-from-scratch-code.pdf" },
       ],
-    },
-    {
-      id: "easy-rag",
-      title: "easy-rag",
-      kind: "Tool",
-      track: "Tools",
-      year: "2026",
-      status: "Tested",
-      motif: "blocks",
-      tone: "gold",
-      claim:
-        "A minimal RAG pipeline built to be read: its own SQLite vector store, nine commented modules, a CLI, an Obsidian exporter and two companion textbooks.",
-      metrics: [
-        { label: "Modules", value: "9" },
-        { label: "Tests", value: "44" },
-        { label: "Books", value: "2" },
-      ],
-      repo: "easy-rag",
-      files: [
-        { label: "PDF · theory", href: "projects/downloads/easy-rag-theory.pdf" },
-        { label: "PDF · code", href: "projects/downloads/easy-rag-code-walkthrough.pdf" },
-      ],
-    },
-    {
-      id: "mental-imagery-atlas",
-      title: "The Mental Imagery Atlas",
-      kind: "Atlas",
-      track: "Interpretability",
-      year: "2026",
-      status: "Designed",
-      motif: "orbits",
-      tone: "red",
-      claim:
-        "A measurement programme for a gap in latent visual reasoning: a t-SNE cloud tells you where a vector sits, not what it says, whether the answer depends on it, or whether the model uses it.",
-      metrics: [
-        { label: "Subject", value: "VLM" },
-        { label: "Claim", value: "Latent" },
-        { label: "Status", value: "Open" },
-      ],
-      repo: "mirage-atlas",
-      site: "projects/mental-imagery-atlas/",
     },
   ],
 

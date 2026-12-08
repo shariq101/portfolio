@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="Dungeon/RL: seven reinforcement-learning algorithms and an AlphaZero-style PUCT planner training live on one 33x23 dungeon, plus a playable Freedoom level rendered in first person from the real WAD — with the agent POV and a take-control mode." />
+  <title>Dungeon/RL · seven algorithms and a real Doom level</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">Dungeon<span class="slash">/</span>RL</a>
+      <div class="spacer"></div>
+      <nav class="topnav" aria-label="Project">
+        <a href="index.html">Index</a>
+        <a class="topnav__all" href="#algorithms">Algorithms</a>
+        <a href="#frontier">Frontier</a>
+        <a href="doom/">Freedoom</a>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="algonav" aria-label="Algorithms">
+    <div class="algonav__inner">
+      <a href="index.html" class="is-current"><b>00</b>INDEX</a>
+      <a href="td.html"><b>01</b>TD(0)</a>
+      <a href="sarsa.html"><b>02</b>SARSA</a>
+      <a href="qlearning.html"><b>03</b>Q-learning</a>
+      <a href="actor-critic.html"><b>04</b>Actor-Critic</a>
+      <a href="ppo.html"><b>05</b>PPO</a>
+      <a href="grpo.html"><b>06</b>GRPO</a>
+      <a href="pbt.html"><b>07</b>PBT</a><a href="doom/"><b>08</b>Freedoom</a><a href="mcts.html"><b>09</b>MCTS</a>
+    </div>
+  </nav>
+
+  <main class="wrap" id="main">
+    <section class="home-hero">
+      <div>
+        <p class="eyebrow">Reinforcement learning · seven learners · a search planner · a real Doom level</p>
+        <h1 class="display">Seven ways to learn a dungeon.<br /><em>Now with a real Doom level.</em></h1>
+        <p class="lede">
+          TD(0), SARSA, Q-learning, actor-critic, PPO, GRPO and population-based training — one page each,
+          all training live on the same 33×23 dungeon. The map shows only the tiles the agent has covered;
+          the charts show what it earned, what it predicted, and where it was wrong. The eighth
+          instrument is different: a playable Freedoom level, seen through the agent’s own eyes. The ninth
+          is a planner — AlphaZero’s search recipe, its policy distilled from the visit counts it produces.
+        </p>
+        <div class="chips">
+          <span class="chip">No build step</span>
+          <span class="chip">No video</span>
+          <span class="chip">No pre-baked run</span>
+          <span class="chip">State = tile</span>
+          <span class="chip">4 actions</span>
+        </div>
+        <div class="home-actions">
+          <a class="btn btn--run" href="doom/">Enter the Freedoom level <span aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href="td.html">Start with TD(0)</a>
+          <a class="btn btn--ghost" href="#contract">Reward contract</a>
+        </div>
+      </div>
+
+      <div class="preview">
+        <canvas id="preview-map" width="1320" height="920" aria-label="Floor plan of the dungeon"></canvas>
+        <div class="preview__foot">
+          <span>floor plan · seed 20261129</span>
+          <span><b><span data-dungeon="floor">—</span> tiles</b> · path <span data-dungeon-path>—</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature" aria-labelledby="feature-heading">
+      <div class="feature__copy">
+        <p class="note-label">Live game · Freedoom Phase 1</p>
+        <h2 id="feature-heading">A real Doom level, <em>from the agent’s eyes.</em></h2>
+        <p>
+          Freedoom’s E1M1, rendered in first person from the actual WAD — sectors, textures,
+          monsters and pickups. Watch PPO learn it live, or take the controls yourself. The model
+          sees a 26-number vector; you see what it sees.
+        </p>
+        <div class="home-actions">
+          <a class="btn btn--run" href="doom/">Play or watch <span aria-hidden="true">→</span></a>
+          <a class="btn" href="#algorithms">Compare the tabular labs</a>
+        </div>
+      </div>
+      <a class="feature__media" href="doom/" aria-label="Open the Freedoom first-person lab">
+        <span class="feature__screen" aria-hidden="true">
+          <span class="screen-tag">Agent POV · <b>Live</b></span>
+          <span class="feature__cross"></span>
+          <span class="screen-title">E1M1</span>
+          <span class="screen-sub">320 × 200 · real WAD</span>
+        </span>
+      </a>
+    </section>
+
+    <section id="algorithms" aria-labelledby="algo-heading">
+      <div class="section-head">
+        <h2 id="algo-heading">01 · The algorithms</h2>
+        <span>Seven learners · one planner</span>
+      </div>
+      <p class="section-note">
+        Every page runs its own learner on its own copy of the same dungeon. Same reward contract,
+        same 189 floor tiles, same seed — so the difference you see is the algorithm, not the level.
+      </p>
+
+      <div class="algo-grid">
+        <a class="algo-card" href="td.html">
+          <div class="algo-card__top"><span class="algo-card__num">01 · VALUE PREDICTION</span></div>
+          <h3>TD(0)</h3>
+          <p>A fixed random walker learns V(s), one bootstrapped step at a time. No policy to improve, no reward model, no lookahead.</p>
+          <div class="algo-card__foot"><span>value + TD error</span><b>Open →</b></div>
+        </a>
+        <a class="algo-card" href="sarsa.html">
+          <div class="algo-card__top"><span class="algo-card__num">02 · ON-POLICY CONTROL</span></div>
+          <h3>SARSA</h3>
+          <p>Learns the value of the ε-greedy policy it actually runs, including the mistakes. Its map is the cautious one.</p>
+          <div class="algo-card__foot"><span>Q map + policy</span><b>Open →</b></div>
+        </a>
+        <a class="algo-card" href="qlearning.html">
+          <div class="algo-card__top"><span class="algo-card__num">03 · OFF-POLICY CONTROL</span></div>
+          <h3>Q-learning</h3>
+          <p>Explores with one policy and evaluates the greedy one. The value surface grows backwards from the stairs.</p>
+          <div class="algo-card__foot"><span>max Q + TD error</span><b>Open →</b></div>
+        </a>
+        <a class="algo-card" href="actor-critic.html">
+          <div class="algo-card__top"><span class="algo-card__num">04 · POLICY GRADIENT</span></div>
+          <h3>Actor-Critic</h3>
+          <p>V scores the tile, δ scores the action, and a softmax policy moves toward the better one — every step.</p>
+          <div class="algo-card__foot"><span>policy + entropy</span><b>Open →</b></div>
+        </a>
+        <a class="algo-card" href="ppo.html">
+          <div class="algo-card__top"><span class="algo-card__num">05 · TRUST REGION</span></div>
+          <h3>PPO</h3>
+          <p>256-step batches, GAE, four epochs, and a clipped ratio you can watch. The policy takes the step, not a leap.</p>
+          <div class="algo-card__foot"><span>clip fraction + KL</span><b>Open →</b></div>
+        </a>
+        <a class="algo-card" href="grpo.html">
+          <div class="algo-card__top"><span class="algo-card__num">06 · CRITIC-FREE</span></div>
+          <h3>GRPO</h3>
+          <p>No value network. A group of eight episodes is its own baseline; the return ordering carries the signal.</p>
+          <div class="algo-card__foot"><span>group bars + spread</span><b>Open →</b></div>
+        </a>
+        <a class="algo-card" href="pbt.html">
+          <div class="algo-card__top"><span class="algo-card__num">07 · META-OPTIMISATION</span></div>
+          <h3>PBT</h3>
+          <p>Six Q-learners, scored every three episodes. The bottom half inherits the leaders’ tables and mutates their hyperparameters.</p>
+          <div class="algo-card__foot"><span>population table</span><b>Open →</b></div>
+        </a>
+        <a class="algo-card" href="mcts.html">
+          <div class="algo-card__top"><span class="algo-card__num">09 · SEARCH + MODEL</span></div>
+          <h3>AlphaZero</h3>
+          <p>Thirty-two PUCT simulations per move over the dungeon’s rules. The move prior and the leaf value are distilled from the search itself — no network.</p>
+          <div class="algo-card__foot"><span>root Q + visit counts</span><b>Open →</b></div>
+        </a>
+        <a class="algo-card algo-card--all" href="#maps">
+          <div class="algo-card__top"><span class="algo-card__num">FIELD GUIDE</span></div>
+          <h3>How to read a map</h3>
+          <p>Coverage, value, policy and visits: what each overlay is showing, and what it is not.</p>
+          <div class="algo-card__foot"><span>Overlays explained</span><b>Read ↓</b></div>
+        </a>
+      </div>
+    </section>
+
+    <section id="contract" aria-labelledby="contract-heading">
+      <div class="section-head">
+        <h2 id="contract-heading">02 · The environment</h2>
+        <span>One contract, seven learners</span>
+      </div>
+      <div class="contract">
+        <div>
+          <p class="section-note">
+            A room-and-corridor dungeon generated from a fixed seed: <b><span data-dungeon="rooms">8</span> rooms</b>,
+            <b><span data-dungeon="floor">189</span> walkable tiles</b>, and a 13-tile shortest path from the entrance
+            to the stairs. The agent observes the tile index, not pixels. Four actions move it north, east, south or west.
+          </p>
+          <ul class="notes" style="background:transparent;border:none;padding:0;margin:0 0 4px;">
+            <li><b>Episodes</b> start at the entrance 40% of the time and at a random floor tile 60% of the time. That randomness is what lets a tabular learner meet the stairs early instead of grinding against the same wall.</li>
+            <li><b>Acid burns once</b> per episode for −1; the tile is then spent. Potions and relics are one-time pickups that respawn next episode.</li>
+            <li><b>Optimism.</b> Q tables start at +0.5, not zero, so an unvisited move looks better than a settled one. Value maps therefore begin slightly gold everywhere.</li>
+            <li><b>No hidden state.</b> The dungeon is fully observable, the transition is deterministic, and only the learner’s own sampling is random.</li>
+          </ul>
+        </div>
+        <div class="panel" style="box-shadow:0 5px 0 rgba(0,0,0,.18);">
+          <div class="panel__head"><span>reward contract</span><span class="mono">raw return</span></div>
+          <div style="padding:12px 14px;">
+            <table class="table-simple">
+              <thead><tr><th>Event</th><th>Rule</th><th>Reward</th></tr></thead>
+              <tbody>
+                <tr><td>step</td><td>every move</td><td><b>−0.02</b></td></tr>
+                <tr><td>wall</td><td>blocked move</td><td><b>−0.06</b></td></tr>
+                <tr><td>potion</td><td>one-time</td><td><b>+1</b></td></tr>
+                <tr><td>relic</td><td>one-time</td><td><b>+3</b></td></tr>
+                <tr><td>acid</td><td>one-time, per episode</td><td><b>−1</b></td></tr>
+                <tr><td>stairs</td><td>ends the episode</td><td><b>+10</b></td></tr>
+                <tr><td>timeout</td><td>after 200 steps</td><td><b>0</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-note" style="color:#8f897c;">The charts plot this raw return. No shaping term, no reward clipping, no normalisation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="maps" aria-labelledby="maps-heading">
+      <div class="section-head">
+        <h2 id="maps-heading">03 · How to read the maps</h2>
+        <span>Four overlays</span>
+      </div>
+      <div class="read-grid">
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#4a3b16 0 34%,#1b1d1f 34% 67%,#0a0b0c 67%);"></div>
+          <h4>Coverage</h4>
+          <p>Gold tiles have been entered. Grey tiles have been seen from an adjacent tile but never entered. Black is unexplored. The percentage counts entered floor tiles only.</p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#ff3b4e,#15161a,#f5c542);"></div>
+          <h4>Value</h4>
+          <p>Red is below zero, black is zero, gold is above. TD and actor-critic show V(s); SARSA, Q-learning and PBT show max Q; GRPO shows max action probability, because it has no critic.</p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#191a1c,#f5c542);"></div>
+          <h4>Policy</h4>
+          <p>One arrow per seen tile, pointing at the most likely action. Brighter and longer means more confident. TD(0) has no policy to show — its walker is uniformly random.</p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#141518,#f5c542);"></div>
+          <h4>Visits</h4>
+          <p>A log-scaled count of how many times each tile has been entered. The tally survives episode resets, so it shows where the learner actually spends its time.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="frontier" aria-labelledby="frontier-heading">
+      <div class="section-head">
+        <h2 id="frontier-heading">04 · Frontier models</h2>
+        <span>Context, not demos</span>
+      </div>
+      <p class="section-note">
+        The seven learners above are deliberately small enough to read line by line, which is why every number in
+        their charts is auditable. The methods that define the current frontier are a different scale of machine:
+        world models, search, distributed actors, sequence models. None of them are trained at their published
+        scale here — the list is a map of what the labs above sit underneath. One recipe is small enough to run:
+        <a href="mcts.html" style="text-decoration:underline;">lab 09</a> is AlphaZero’s search with a table
+        where the network would be.
+      </p>
+
+      <div class="read-grid">
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#2f3b34 0 50%,#b4552d 50%);"></div>
+          <h4>MuZero</h4>
+          <p>Learns a latent model of dynamics, reward and value, then plans with MCTS inside it — no rules given. Superhuman at Atari, Go, chess and shogi from one recipe. <span class="mono">arXiv 1911.08265</span></p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#3c4a52 0 50%,#b99253 50%);"></div>
+          <h4>DreamerV3</h4>
+          <p>A recurrent world model trained on pixels, with the policy improved on imagined rollouts. One fixed hyperparameter set across 150+ tasks; first agent to mine diamonds in Minecraft from scratch. <span class="mono">arXiv 2301.04104</span></p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#4b5156 0 50%,#5e7d6a 50%);"></div>
+          <h4>TD-MPC2</h4>
+          <p>Latent dynamics plus model-predictive control plus TD learning, scaled to a single 317M-parameter agent across 80 tasks in 10 domains — the clearest evidence that one controller can cover many embodiments. <span class="mono">arXiv 2310.16828</span></p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#2b3136 0 50%,#7f8b93 50%);"></div>
+          <h4>IMPALA</h4>
+          <p>Many actors, few learners, and V-trace to correct the lag between them — the actor-learner pattern that made large-scale Atari practical, and the same shape AlphaStar wrapped in a league, with PBT setting the opponents. <span class="mono">arXiv 1802.01561</span></p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#3a3330 0 50%,#b4552d 50%);"></div>
+          <h4>Soft Actor-Critic</h4>
+          <p>Maximum-entropy off-policy control: reward plus the policy’s own entropy. Still the default baseline for continuous control and robot learning, usually with DroQ’s update-to-data ratio. <span class="mono">arXiv 1801.01290</span></p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#33383c 0 50%,#b99253 50%);"></div>
+          <h4>AlphaZero</h4>
+          <p>Self-play, search and a policy-value network, with no human games in the loop. The clean demonstration that a learned evaluator plus lookahead beats either alone. <span class="mono">arXiv 1712.01815</span></p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#2f3335 0 50%,#5e7d6a 50%);"></div>
+          <h4>Decision Transformer</h4>
+          <p>Offline RL as conditional sequence modelling: feed returns-to-go with the trajectory and predict actions. The bridge between this page and the transformer policies now used for manipulation. <span class="mono">arXiv 2106.01345</span></p>
+        </article>
+        <article class="read-card">
+          <div class="swatch" style="background:linear-gradient(90deg,#3c3630 0 50%,#b4552d 50%);"></div>
+          <h4>GRPO at LLM scale</h4>
+          <p>The critic-free group baseline from DeepSeekMath, later the optimiser behind reasoning models: sample a group, score it, push probability toward the better members. Lab 06 is the small version. <span class="mono">arXiv 2402.03300</span></p>
+        </article>
+      </div>
+
+      <p class="section-note" style="margin-top:18px;">
+        What separates them from this page is not the update rule — several are recognisable as the algorithms above —
+        but the observation: pixels or continuous state, batched on accelerators, with a model or a search in the loop.
+        A 26-number vector and eight discrete actions is the right size for testing whether a policy is learning at all.
+      </p>
+    </section>
+
+    <section aria-labelledby="prov-heading">
+      <div class="section-head">
+        <h2 id="prov-heading">05 · Provenance</h2>
+        <span>What this is, and is not</span>
+      </div>
+      <p class="section-note">
+        This is a new instrument in the <a href="../doomrl/" style="text-decoration:underline;">DOOM//RL</a> family.
+        The legacy lab runs four neural agents on the real Freedoom WAD: continuous observations, raycasts,
+        monsters and a first-person viewport. This site deliberately does something else — a tabular dungeon
+        where TD(0), SARSA, Q-learning, actor-critic, PPO, GRPO and PBT can be compared move for move, state for state.
+        It borrows the palette and the terminal language, not the engine: no WAD, no emulator, no dependency, no build step.
+      </p>
+      <p class="section-note">
+        Every figure is computed by <span class="mono">engine.js</span> in your tab. The algorithms are written from
+        their update rules; the dungeon is generated from a seed; the charts read the live history. If you reload,
+        the run restarts — there is no pre-recorded curve to fall back on.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span class="brandline">Dungeon/RL · an RL observatory in the DOOM//RL tradition</span>
+      <span><a href="#algorithms">All algorithms</a> · <a href="../doomrl/">Legacy DOOM//RL lab</a> · <a href="../../">Portfolio</a></span>
+      <span>© 2026 Mohd Shariq Ansari</span>
+    </div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

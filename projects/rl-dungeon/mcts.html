@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="AlphaZero on a dungeon: PUCT tree search over the level's rules, with the move prior and leaf value distilled from the search itself. No neural network." />
+  <title>AlphaZero · Dungeon/RL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-algo="mcts">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">Dungeon<span class="slash">/</span>RL</a>
+      <div class="spacer"></div>
+      <nav class="topnav" aria-label="Project">
+        <a href="index.html">Index</a>
+        <a class="topnav__all" href="index.html#algorithms">Algorithms</a>
+        <a href="doom/">Freedoom</a>
+      </nav>
+    </div>
+  </header>
+  <nav class="algonav" aria-label="Algorithms"><div class="algonav__inner"><a href="index.html"><b>00</b>INDEX</a><a href="td.html"><b>01</b>TD(0)</a><a href="sarsa.html"><b>02</b>SARSA</a><a href="qlearning.html"><b>03</b>Q-learning</a><a href="actor-critic.html"><b>04</b>Actor-Critic</a><a href="ppo.html"><b>05</b>PPO</a><a href="grpo.html"><b>06</b>GRPO</a><a href="pbt.html"><b>07</b>PBT</a><a href="doom/"><b>08</b>Freedoom</a><a href="mcts.html" class="is-current"><b>09</b>MCTS</a></div></nav>
+
+  <main class="wrap" id="main">
+    <section class="hero">
+      <p class="eyebrow">09 · model-based search · LIVE IN THIS TAB</p>
+      <h1 class="display">AlphaZero<br /><em>a policy distilled from its own search.</em></h1>
+      <p class="lede">No neural network. Every move is decided by 32 PUCT simulations over the real dungeon — the planner is handed the transition rules, the one-time pickups and the exit, exactly as AlphaZero is handed the rules of a game. The visit counts at the root become the policy; the value table and the move prior are pulled toward what those simulations found. MuZero is this same recipe with the rules replaced by a learned model.</p>
+      <div class="chips"><span class="chip">32 simulations / move</span><span class="chip">PUCT c 1.7</span><span class="chip">γ 0.99</span><span class="chip">rules known</span><span class="chip">no network</span></div>
+    </section>
+
+    <section class="controls" aria-label="Training controls">
+      <button class="btn btn--run" id="runBtn" type="button">❚❚ PAUSE</button>
+      <button class="btn btn--ghost" id="resetBtn" type="button">Reset</button>
+      <label class="control">Speed
+        <select id="speed">
+          <option value="4">4 / frame</option>
+          <option value="8">8 / frame</option>
+          <option value="16" selected>16 / frame</option>
+          <option value="32">32 / frame</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <span class="run-meta"><span class="live-dot on" id="liveDot"></span><span id="runMeta">RUNNING · 16 STEPS/FRAME</span></span>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Live training figures"></section>
+
+    <section class="lab" aria-label="Training observatory">
+      <div class="panel">
+        <div class="panel__head">
+          <div class="overlay-tabs" id="overlayTabs" role="tablist" aria-label="Map overlay">
+            <button type="button" data-overlay="coverage" class="is-active">Coverage</button>
+            <button type="button" data-overlay="value">Value</button>
+            <button type="button" data-overlay="policy">Policy</button>
+            <button type="button" data-overlay="visits">Visits</button>
+          </div>
+          <span>DEPTH 01 · <b>LIVE</b></span>
+        </div>
+        <div class="map-frame">
+          <canvas id="map" width="1320" height="920" aria-label="Live dungeon map with explored tiles"></canvas>
+        </div>
+        <div class="map-legend" id="mapLegend"></div>
+      </div>
+      <aside class="side" id="side"></aside>
+    </section>
+
+    <section class="rule">
+      <div class="rule__eq">
+        <h3>The update, verbatim</h3>
+        <pre class="equation"><span class="c"># selection · PUCT at every expanded state</span>
+a*  =  argmax  Q(s,a) + c·P(s,a)·√ΣN / (1 + N(s,a))
+
+<span class="c"># backup · every edge on the sampled path</span>
+W(s,a)  +=  r + γ·v        N(s,a)  +=  1
+Q(s,a)   =  W(s,a) / N(s,a)
+
+<span class="c"># distillation · after each real step</span>
+P(s,·)  ←  P(s,·) + αp·( π_search(·|s) − softmax P(s,·) )
+V(s)    ←  V(s)   + αv·( r + γ·V(s′) − V(s) )</pre>
+      </div>
+      <div class="rule__notes">
+        <h3>What the rule is doing</h3>
+        <ul><li><b>The value is a table, not a network.</b> V(s) is learned from real transitions and read only at the leaves of the tree. A 33×23 grid is small enough that removing the network leaves the search itself in plain view.</li><li><b>The prior is the search, compressed.</b> After every step the move prior is pushed toward the root visit distribution that the search produced. The policy is not trained on rewards directly — it is trained on where the search looked.</li><li><b>The model is given.</b> This planner is handed the dungeon’s rules. MuZero’s contribution was learning that model from pixels; lab 09 isolates the other half of the recipe.</li></ul>
+      </div>
+    </section>
+
+    <section class="charts" aria-label="Training charts">
+      <figure class="chart-card">
+        <figcaption><span class="chart-kicker">01 · TELEMETRY</span><h3>Return per episode</h3><p>Raw episode return, with a 50-episode mean. Episodes end at the stairs or after 200 steps.</p></figcaption>
+        <div class="chart-legend" data-legend="return"></div>
+        <canvas data-chart="return"></canvas>
+      </figure>
+      <figure class="chart-card">
+        <figcaption><span class="chart-kicker">02 · COVERAGE</span><h3>Floor explored</h3><p>Floor tiles entered at least once, as a percentage of all walkable tiles. Seen-but-unvisited tiles do not count.</p></figcaption>
+        <div class="chart-legend" data-legend="coverage"></div>
+        <canvas data-chart="coverage"></canvas>
+      </figure>
+      <figure class="chart-card">
+        <figcaption><span class="chart-kicker">03 · SEARCH</span><h3>Policy entropy</h3><p>Entropy of the distilled prior at the acting tile. At log 4 the four moves are still equally likely; lower means the search has settled on a direction.</p></figcaption>
+        <div class="chart-legend" data-legend="metric"></div>
+        <canvas data-chart="metric"></canvas>
+      </figure>
+    </section>
+
+    <section class="notes">
+      <h2>What to watch</h2>
+      <div class="notes__grid"><ul><li>The sidebar bars are search values, not a learned Q-table: each is the mean backup of the simulations that passed through that edge in the current tree.</li><li>With 32 simulations the tree is shallow, so the planner is much better at “do not step into acid” than at “plan the whole 13-tile route”. Tree depth rises as V fills in.</li><li>Coverage falls as the prior sharpens. That is the point of this page: how quickly search becomes a policy, not how much of the map gets seen.</li></ul></div>
+      <p class="fine">Every figure on this page is computed by the planner running in this tab — no pre-baked run, no video. The dungeon, seed and reward contract are identical on all seven tabular pages. <b>State = tile · 4 actions · fully observable · rules known.</b></p>
+    </section>
+
+    <nav class="pager" aria-label="Algorithm pages">
+      <a href="doom/">← 08 · Freedoom</a>
+      <a class="index" href="index.html">Index</a>
+      <a href="index.html">Index →</a>
+    </nav>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span class="brandline">Dungeon/RL · an RL observatory in the DOOM//RL tradition</span>
+      <span><a href="index.html">All algorithms</a> · <a href="../doomrl/">Legacy DOOM//RL lab</a> · <a href="../../">Portfolio</a></span>
+      <span>© 2026 Mohd Shariq Ansari</span>
+    </div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

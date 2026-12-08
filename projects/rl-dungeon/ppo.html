@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="PPO on a tabular dungeon: 256-step rollouts, GAE, four epochs and a clipped surrogate, with clip fraction and KL plotted live." />
+  <title>PPO · Dungeon/RL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-algo="ppo">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">Dungeon<span class="slash">/</span>RL</a>
+      <div class="spacer"></div>
+      <nav class="topnav" aria-label="Project">
+        <a href="index.html">Index</a>
+        <a class="topnav__all" href="index.html#algorithms">Algorithms</a>
+        <a href="doom/">Freedoom</a>
+      </nav>
+    </div>
+  </header>
+  <nav class="algonav" aria-label="Algorithms"><div class="algonav__inner"><a href="index.html"><b>00</b>INDEX</a><a href="td.html"><b>01</b>TD(0)</a><a href="sarsa.html"><b>02</b>SARSA</a><a href="qlearning.html"><b>03</b>Q-learning</a><a href="actor-critic.html"><b>04</b>Actor-Critic</a><a href="ppo.html" class="is-current"><b>05</b>PPO</a><a href="grpo.html"><b>06</b>GRPO</a><a href="pbt.html"><b>07</b>PBT</a><a href="doom/"><b>08</b>Freedoom</a><a href="mcts.html"><b>09</b>MCTS</a></div></nav>
+
+  <main class="wrap" id="main">
+    <section class="hero">
+      <p class="eyebrow">05 · policy gradient · clipped surrogate · LIVE IN THIS TAB</p>
+      <h1 class="display">PPO<br /><em>take the step, but not a bigger one than the data supports.</em></h1>
+      <p class="lede">PPO collects a batch of transitions, computes advantages with GAE, then reuses the batch for several epochs. The ratio π_new/π_old is clipped so a good batch cannot move the policy arbitrarily far. On a tabular softmax every ratio is exact, so the clipping is visible in the clip fraction.</p>
+      <div class="chips"><span class="chip">tabular softmax</span><span class="chip">GAE λ 0.95</span><span class="chip">clip 0.2 · 4 epochs</span><span class="chip">rollout 256</span><span class="chip">entropy 0.01</span></div>
+    </section>
+
+    <section class="controls" aria-label="Training controls">
+      <button class="btn btn--run" id="runBtn" type="button">❚❚ PAUSE</button>
+      <button class="btn btn--ghost" id="resetBtn" type="button">Reset</button>
+      <label class="control">Speed
+        <select id="speed">
+          <option value="4">4 / frame</option>
+          <option value="16">16 / frame</option>
+          <option value="64" selected>64 / frame</option>
+          <option value="256">256 / frame</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <span class="run-meta"><span class="live-dot on" id="liveDot"></span><span id="runMeta">RUNNING · 64 STEPS/FRAME</span></span>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Live training figures"></section>
+
+    <section class="lab" aria-label="Training observatory">
+      <div class="panel">
+        <div class="panel__head">
+          <div class="overlay-tabs" id="overlayTabs" role="tablist" aria-label="Map overlay">
+            <button type="button" data-overlay="coverage" class="is-active">Coverage</button>
+            <button type="button" data-overlay="value">Value</button>
+            <button type="button" data-overlay="policy">Policy</button>
+            <button type="button" data-overlay="visits">Visits</button>
+          </div>
+          <span>DEPTH 01 · <b>LIVE</b></span>
+        </div>
+        <div class="map-frame">
+          <canvas id="map" width="1320" height="920" aria-label="Live dungeon map with explored tiles"></canvas>
+        </div>
+        <div class="map-legend" id="mapLegend"></div>
+      </div>
+      <aside class="side" id="side"></aside>
+    </section>
+
+    <section class="rule">
+      <div class="rule__eq">
+        <h3>The update, verbatim</h3>
+        <pre class="equation">δt   =  rt + γ·V(st+1) − V(st)
+At   =  Σk (γλ)^k · δt+k                  <span class="c"># GAE</span>
+
+rt(θ) =  πθ(at|st) / πold(at|st)
+
+L    =  −E[ min( rt·At, clip(rt, 1−ε, 1+ε)·At ) ]</pre>
+      </div>
+      <div class="rule__notes">
+        <h3>What the rule is doing</h3>
+        <ul><li><b>A batch, reused.</b> 256 transitions are collected, then visited for four epochs. The buffer is thrown away afterwards.</li><li><b>The clip is conditional.</b> Clipping only stops the gradient when the update would push the ratio further in the direction that already helps.</li><li><b>The critic learns GAE returns.</b> V is fitted to advantage plus value, not to the raw episode return; that is what keeps the advantage scale stable.</li></ul>
+      </div>
+    </section>
+
+    <section class="charts" aria-label="Training charts">
+      <figure class="chart-card">
+        <figcaption><span class="chart-kicker">01 · TELEMETRY</span><h3>Return per episode</h3><p>Raw episode return, with a 50-episode mean. Episodes end at the stairs or after 200 steps.</p></figcaption>
+        <div class="chart-legend" data-legend="return"></div>
+        <canvas data-chart="return"></canvas>
+      </figure>
+      <figure class="chart-card">
+        <figcaption><span class="chart-kicker">02 · COVERAGE</span><h3>Floor explored</h3><p>Floor tiles entered at least once, as a percentage of all walkable tiles. Seen-but-unvisited tiles do not count.</p></figcaption>
+        <div class="chart-legend" data-legend="coverage"></div>
+        <canvas data-chart="coverage"></canvas>
+      </figure>
+      <figure class="chart-card">
+        <figcaption><span class="chart-kicker">03 · TRUST REGION</span><h3>Clip fraction</h3><p>Fraction of sampled actions whose probability ratio fell outside the 0.2 clip. Some clipping is normal.</p></figcaption>
+        <div class="chart-legend" data-legend="metric"></div>
+        <canvas data-chart="metric"></canvas>
+      </figure>
+    </section>
+
+    <section class="notes">
+      <h2>What to watch</h2>
+      <div class="notes__grid"><ul><li>A clip fraction above zero means the policy wanted to move further than 20 percent on some transitions.</li><li>KL stays small while the batch is fresh; a rising KL means the same data is being over-reused.</li><li>The return curve is smoother than one-step actor-critic — the batch averages over many steps.</li></ul></div>
+      <p class="fine">Every figure on this page is computed by the learner running in this tab — no pre-baked run, no video. The dungeon, seed and reward contract are identical on all seven pages. <b>State = tile · 4 actions · fully observable.</b></p>
+    </section>
+
+    <nav class="pager" aria-label="Algorithm pages">
+      <a href="actor-critic.html">← 04 · Actor-Critic</a>
+      <a class="index" href="index.html">Index</a>
+      <a href="grpo.html">06 · GRPO →</a>
+    </nav>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span class="brandline">Dungeon/RL · an RL observatory in the DOOM//RL tradition</span>
+      <span><a href="index.html">All algorithms</a> · <a href="../doomrl/">Legacy DOOM//RL lab</a> · <a href="../../">Portfolio</a></span>
+      <span>© 2026 Mohd Shariq Ansari</span>
+    </div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

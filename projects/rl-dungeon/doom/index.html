@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="A real Freedoom level rendered in first person, played either by a reinforcement-learning agent or by you. Live POV, policy, rewards and training curves." />
+  <title>Freedoom POV · Dungeon/RL</title>
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="doom.css" />
+</head>
+<body class="doom-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="../index.html">Dungeon<span class="slash">/</span>RL</a>
+      <div class="spacer"></div>
+      <nav class="topnav" aria-label="Project">
+        <a href="../index.html">Index</a>
+        <a href="../index.html#algorithms">Algorithms</a>
+        <a href="index.html" aria-current="page">Freedoom</a>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="algonav" aria-label="Instruments">
+    <div class="algonav__inner">
+      <a href="../index.html"><b>00</b>Index</a>
+      <a href="../td.html"><b>01</b>TD(0)</a>
+      <a href="../sarsa.html"><b>02</b>SARSA</a>
+      <a href="../qlearning.html"><b>03</b>Q-learning</a>
+      <a href="../actor-critic.html"><b>04</b>Actor-Critic</a>
+      <a href="../ppo.html"><b>05</b>PPO</a>
+      <a href="../grpo.html"><b>06</b>GRPO</a>
+      <a href="../pbt.html"><b>07</b>PBT</a>
+      <a href="index.html" class="is-current"><b>08</b>Freedoom</a><a href="../mcts.html"><b>09</b>MCTS</a>
+    </div>
+  </nav>
+
+  <main class="wrap doom-wrap" id="main">
+    <section class="doom-intro">
+      <div>
+        <p class="eyebrow">Freedoom · Phase 1 · real WAD geometry</p>
+        <h1 class="display">The agent’s eyes.<br /><em>A real Doom level, in first person.</em></h1>
+        <p class="lede">
+          Not a mock-up. This view is rendered column by column from the Freedoom IWAD — real sectors,
+          wall textures, floor heights, monster sprites and pickups. Watch the model play, or take the
+          controls yourself without leaving the page.
+        </p>
+        <div class="chips">
+          <span class="chip">320 × 200 software render</span>
+          <span class="chip">36 maps</span>
+          <span class="chip">PPO · A2C · REINFORCE · DQN</span>
+          <span class="chip">No emulator</span>
+        </div>
+      </div>
+      <div class="doom-intro__note">
+        <p class="note-label">The point of view</p>
+        <p>
+          The canvas is the agent’s camera, not a replay. Every frame is raycast from its current
+          position and angle. In <b>Your POV</b> the same camera becomes yours.
+        </p>
+      </div>
+    </section>
+
+    <section class="game-shell" aria-label="Freedoom player">
+      <div class="theatre">
+        <div class="panel">
+          <div class="panel__head game-head">
+            <div class="pov-switch" role="tablist" aria-label="Point of view">
+              <button type="button" id="modeAgent" class="is-active" role="tab" aria-selected="true">Agent POV</button>
+              <button type="button" id="modePlayer" role="tab" aria-selected="false">Your POV</button>
+            </div>
+            <span id="stageLabel"><span id="stageName">E1M1</span> · <b id="ticLabel">TIC 0</b></span>
+          </div>
+          <div class="viewport" id="viewportWrap">
+            <canvas id="viewport" width="960" height="600" aria-label="First-person view of the Freedoom level"></canvas>
+            <div class="pov-badge" id="povBadge">AGENT POV · LIVE</div>
+            <div class="crosshair" aria-hidden="true"></div>
+            <div class="lock-hint player-only" id="lockHint">Click the view to capture the mouse</div>
+            <div class="death-note" id="deathNote" hidden></div>
+          </div>
+          <div class="hud-bar">
+            <div class="hud-item"><span>Health</span><b id="hudHealth">100</b></div>
+            <div class="hud-item"><span>Armor</span><b id="hudArmor">0</b></div>
+            <div class="hud-item"><span>Bullets</span><b id="hudBullets">50</b></div>
+            <div class="hud-item"><span>Kills</span><b id="hudKills">0</b></div>
+            <div class="hud-item"><span>To exit</span><b id="hudDist">—</b></div>
+            <div class="hud-item"><span>Status</span><b id="hudStatus">Alive</b></div>
+          </div>
+        </div>
+
+        <div class="game-controls">
+          <label class="control">Model
+            <select id="algoSelect">
+              <option value="PPO" selected>PPO</option>
+              <option value="A2C">A2C</option>
+              <option value="REINFORCE">REINFORCE</option>
+              <option value="DQN">DQN</option>
+            </select>
+          </label>
+          <label class="control agent-only">Speed
+            <select id="speedSelect">
+              <option value="1">1×</option>
+              <option value="2" selected>2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+          <button class="btn btn--ghost" id="restartBtn" type="button">Restart episode</button>
+          <div class="spacer"></div>
+          <span class="run-meta"><span class="live-dot on" id="liveDot"></span><span id="runMeta">LOADING WAD</span></span>
+        </div>
+
+        <p class="game-hint agent-only" id="agentHint">
+          The model is driving. Training updates run in this tab — the policy, values and loss below are
+          live. Switch to <b>Your POV</b> at any time; the agent pauses and you inherit its current episode.
+        </p>
+        <p class="game-hint player-only" id="playerHint">
+          <b>W A S D</b> move · <b>mouse</b> or <b>← →</b> look · <b>Space</b> fire ·
+          <b>Esc</b> releases the mouse. The agent is paused while you play.
+        </p>
+      </div>
+
+      <aside class="rail" aria-label="Agent instruments">
+        <div class="panel-block">
+          <div class="panel__head"><span>Agent telemetry</span><span id="epLabel">EP 0</span></div>
+          <div class="ins-grid">
+            <div class="ins"><span>Return</span><b id="mReturn">0.0</b></div>
+            <div class="ins"><span>Mean · 20</span><b id="mAvg">0.0</b></div>
+            <div class="ins"><span>Value</span><b id="mValue">0.000</b></div>
+            <div class="ins"><span>Advantage</span><b id="mAdv">0.000</b></div>
+            <div class="ins"><span>Loss</span><b id="mLoss">—</b></div>
+            <div class="ins"><span>Entropy</span><b id="mEntropy">—</b></div>
+          </div>
+        </div>
+
+        <div class="panel-block agent-only">
+          <div class="panel__head"><span>Policy</span><span id="actionName">—</span></div>
+          <div class="d-actions" id="actionRows"></div>
+          <div class="chosen"><span>Updates <b id="mUpdates">0</b></span><span id="policyMeta">softmax</span></div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel__head"><span>Level</span><span id="mapMeta">E1M1</span></div>
+          <div class="stage-picker">
+            <button type="button" id="prevStage" aria-label="Previous level">←</button>
+            <select id="stageSelect" aria-label="Freedoom level"></select>
+            <button type="button" id="nextStage" aria-label="Next level">→</button>
+          </div>
+          <p class="panel-note">All 36 Freedoom maps are parsed from the WAD. Geometry, monsters, pickups and the exit are real level data.</p>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel__head"><span>Session</span><span id="sessionOutcome">—</span></div>
+          <div class="readout d-session">
+            <div><dt>Episodes</dt><dd id="sEpisodes">0</dd></div>
+            <div><dt>Exits</dt><dd id="sExits">0</dd></div>
+            <div><dt>Deaths</dt><dd id="sDeaths">0</dd></div>
+            <div><dt>Best return</dt><dd id="sBest">—</dd></div>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel__head"><span>Event feed</span><span>Episode end</span></div>
+          <div class="event-feed" id="eventFeed"><p class="empty">Waiting for the first episode.</p></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="doom-lower" aria-label="Live instruments">
+      <div class="panel d-map-panel">
+        <div class="panel__head"><span>Level map</span><span>Position · trail · exit</span></div>
+        <canvas id="minimap" aria-label="Top-down map with the agent position and path"></canvas>
+        <div class="map-legend">
+          <span class="key"><i style="background:#b4552d"></i>Agent</span>
+          <span class="key"><i style="background:#5e7d6a"></i>Exit</span>
+          <span class="key"><i style="background:#4b5156"></i>Walls</span>
+        </div>
+      </div>
+      <figure class="chart-card">
+        <figcaption>
+          <span class="chart-kicker">Return</span>
+          <h3>Episode reward</h3>
+          <p>Raw return per episode, with a 20-episode mean.</p>
+        </figcaption>
+        <div class="chart-legend"><span class="key"><i style="background:#b4552d"></i>Return</span><span class="key"><i style="background:#7f8b93"></i>Mean</span></div>
+        <canvas id="chartReturn"></canvas>
+      </figure>
+      <figure class="chart-card">
+        <figcaption>
+          <span class="chart-kicker">Prediction</span>
+          <h3>Value &amp; advantage</h3>
+          <p>V(s) at episode end and the last advantage estimate.</p>
+        </figcaption>
+        <div class="chart-legend"><span class="key"><i style="background:#b99253"></i>V</span><span class="key"><i style="background:#5e7d6a"></i>A</span></div>
+        <canvas id="chartVA"></canvas>
+      </figure>
+    </section>
+
+    <section class="doom-notes">
+      <article>
+        <p class="note-label">What is rendered</p>
+        <p>A 320×200 framebuffer, raycast one column at a time against the WAD’s linedefs. Textures, flats, sky, sector heights and diminished lighting come from the IWAD; monsters are billboarded sprites. The browser scales the frame, never the source.</p>
+      </article>
+      <article>
+        <p class="note-label">What the agent sees</p>
+        <p>Not the image. A 26-number vector: health, armor, ammo, the exit’s bearing and distance, the three nearest visible monsters, and eight wall raycasts. Eight discrete actions; the model chooses one every four simulation tics.</p>
+      </article>
+      <article>
+        <p class="note-label">Controls &amp; credit</p>
+        <p>Click the view to capture the mouse; <b>Esc</b> releases it. Levels and textures are from <a href="data/FREEDOOM-LICENSE.txt">Freedoom</a> (CC0 / BSD-3), a free Doom-compatible IWAD. This is an independent renderer, not id Software’s engine.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span class="brandline">Dungeon/RL · an RL observatory in the DOOM//RL tradition</span>
+      <span><a href="../index.html">Index</a> · <a href="../index.html#algorithms">Algorithms</a> · <a href="data/FREEDOOM-LICENSE.txt">Freedoom license</a> · <a href="../../../">Portfolio</a></span>
+      <span>© 2026 Mohd Shariq Ansari</span>
+    </div>
+  </footer>
+
+  <div class="doom-loader" id="loader">
+    <div class="doom-loader__box">
+      <p class="note-label">Freedoom IWAD · 13 MB</p>
+      <h2>Loading the level</h2>
+      <div class="loader-bar"><i id="loadFill"></i></div>
+      <p class="loader-pct" id="loadPct">0%</p>
+      <p class="loader-error" id="loadError" hidden></p>
+    </div>
+  </div>
+
+  <script src="js/wad.js"></script>
+  <script src="js/nn.js"></script>
+  <script src="js/env.js"></script>
+  <script src="js/agents.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/fp-render.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="doom.js"></script>
+</body>
+</html>

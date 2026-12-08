@@ -41,7 +41,9 @@
   }
 
   function repoUrl(slug) {
-    if (!slug || !profile.github) return "";
+    if (!slug) return "";
+    if (/^https?:\/\//i.test(slug)) return slug;
+    if (!profile.github) return "";
     return profile.github.replace(/\/+$/, "") + "/" + slug;
   }
 
@@ -245,13 +247,39 @@
     return out.join("");
   }
 
+  /* The plate is the biggest thing on a card, so it opens the work too —
+     not just the title and the small link underneath. */
+  function specimenLink(inner, work) {
+    var href = repoUrl(work.repo) || work.site || "";
+    if (!href) return inner;
+    return (
+      '<a class="spec-link" href="' + esc(href) + '"' +
+      (/^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : '') +
+      ' aria-label="Open ' + esc(work.title) + '">' + inner + "</a>"
+    );
+  }
+
   function specimen(work, index) {
+    // A card can carry a looping clip instead of a still: `video` is the
+    // source, `image` the poster shown before the first frame decodes.
+    if (work.video) {
+      return specimenLink(
+        '<div class="spec spec--image spec--' + esc(work.tone || "red") + '">' +
+        '<video class="spec__video" src="' + esc(work.video) + '"' +
+        (work.image ? ' poster="' + esc(work.image) + '"' : "") +
+        ' autoplay muted loop playsinline preload="metadata"></video>' +
+        '<span class="spec__no">' + pad(index + 1) + "</span>" +
+        '<span class="spec__tag">' + esc(work.kind || "Work") + "</span></div>",
+        work
+      );
+    }
     if (work.image) {
-      return (
+      return specimenLink(
         '<div class="spec spec--image spec--' + esc(work.tone || "red") + '">' +
         '<img src="' + esc(work.image) + '" alt="" loading="lazy" />' +
         '<span class="spec__no">' + pad(index + 1) + "</span>" +
-        '<span class="spec__tag">' + esc(work.kind || "Work") + "</span></div>"
+        '<span class="spec__tag">' + esc(work.kind || "Work") + "</span></div>",
+        work
       );
     }
     var seed = hashSeed(work.id || work.title || "work");
@@ -268,11 +296,12 @@
     else if (motif === "tokens") art = artTokens();
     else art = artAtlas(r);
 
-    return (
+    return specimenLink(
       '<div class="spec spec--' + esc(work.tone || "red") + '">' +
       '<span class="spec__no">' + pad(index + 1) + "</span>" +
       '<span class="spec__tag">' + esc(work.kind || "Work") + "</span>" +
-      svgOpen() + art + "</svg></div>"
+      svgOpen() + art + "</svg></div>",
+      work
     );
   }
 
@@ -281,8 +310,13 @@
   function card(work, index) {
     var href = repoUrl(work.repo);
     var title = esc(work.title);
-    var titleHtml = href
-      ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + title + "</a>"
+    // A card with a bundled site but no repository still opens somewhere:
+    // the title goes to the site when there is no repo to link to.
+    var titleHref = href || work.site || "";
+    var titleHtml = titleHref
+      ? '<a href="' + esc(titleHref) + '"' +
+        (/^https?:/i.test(titleHref) ? ' target="_blank" rel="noopener"' : '') +
+        ">" + title + "</a>"
       : title;
 
     var metrics = (work.metrics || [])
@@ -293,13 +327,20 @@
 
     var actions = [];
     if (work.site) {
+      var externalSite = /^https?:/i.test(work.site);
       actions.push(
-        '<a class="card__link" href="' + esc(work.site) +
-          '">Open site <span class="arrow" aria-hidden="true">&rarr;</span></a>'
+        '<a class="card__link" href="' + esc(work.site) + '"' +
+          (externalSite ? ' target="_blank" rel="noopener"' : '') +
+          '>Open site <span class="arrow" aria-hidden="true">&rarr;</span></a>'
       );
     }
     (work.files || []).forEach(function (file) {
-      actions.push('<a class="card__link" href="' + esc(file.href) + '">' + esc(file.label) + "</a>");
+      var externalFile = /^https?:/i.test(file.href);
+      actions.push(
+        '<a class="card__link" href="' + esc(file.href) + '"' +
+          (externalFile ? ' target="_blank" rel="noopener"' : '') +
+          '>' + esc(file.label) + "</a>"
+      );
     });
     if (href) {
       actions.push(
@@ -427,6 +468,34 @@
     if (node) node.innerHTML = html;
   }
 
+  /* Card clips are muted and looping, but a browser can leave one paused until
+     it is on screen — play it while visible, pause it when it scrolls away. */
+  function activateCardVideos(scope) {
+    if (!scope) return;
+    var vids = scope.querySelectorAll(".spec__video");
+    if (!vids.length) return;
+
+    function play(video) {
+      var promise = video.play();
+      if (promise && promise.catch) promise.catch(function () {});
+    }
+
+    vids.forEach(play);
+    if (!("IntersectionObserver" in window)) return;
+
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) play(entry.target);
+        });
+      },
+      { threshold: 0.2 }
+    );
+    vids.forEach(function (video) {
+      observer.observe(video);
+    });
+  }
+
   /* --- hero plate ---------------------------------------------------------- */
 
   function renderHeroPlate() {
@@ -500,6 +569,7 @@
       return w.featured;
     });
     fill("#home-works", featured.map(card).join(""));
+    activateCardVideos(document.querySelector("#home-works"));
     fill("#home-writing", writing.slice(0, 2).map(row).join(""));
     fill("#home-books", books.slice(0, 3).map(cover).join(""));
   }
@@ -529,6 +599,7 @@
     if (!grid) return;
     var chips = document.querySelectorAll("[data-filter]");
     grid.innerHTML = works.map(card).join("");
+    activateCardVideos(grid);
 
     function apply(track, button) {
       var shown = 0;

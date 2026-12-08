@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="SARSA on a 33x23 dungeon: on-policy tabular control with a live Q map, greedy policy, reward curve and TD error." />
+  <title>SARSA · Dungeon/RL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-algo="sarsa">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">Dungeon<span class="slash">/</span>RL</a>
+      <div class="spacer"></div>
+      <nav class="topnav" aria-label="Project">
+        <a href="index.html">Index</a>
+        <a class="topnav__all" href="index.html#algorithms">Algorithms</a>
+        <a href="doom/">Freedoom</a>
+      </nav>
+    </div>
+  </header>
+  <nav class="algonav" aria-label="Algorithms"><div class="algonav__inner"><a href="index.html"><b>00</b>INDEX</a><a href="td.html"><b>01</b>TD(0)</a><a href="sarsa.html" class="is-current"><b>02</b>SARSA</a><a href="qlearning.html"><b>03</b>Q-learning</a><a href="actor-critic.html"><b>04</b>Actor-Critic</a><a href="ppo.html"><b>05</b>PPO</a><a href="grpo.html"><b>06</b>GRPO</a><a href="pbt.html"><b>07</b>PBT</a><a href="doom/"><b>08</b>Freedoom</a><a href="mcts.html"><b>09</b>MCTS</a></div></nav>
+
+  <main class="wrap" id="main">
+    <section class="hero">
+      <p class="eyebrow">02 · value-based control · on-policy · LIVE IN THIS TAB</p>
+      <h1 class="display">SARSA<br /><em>learns the value of the policy it actually runs.</em></h1>
+      <p class="lede">SARSA updates Q(s,a) with the action it really takes next — including the ε-greedy exploration that might wander into acid. That makes its map more cautious than Q-learning’s: tiles beside a hazard are discounted because the behaviour policy can still step in.</p>
+      <div class="chips"><span class="chip">tabular Q</span><span class="chip">on-policy</span><span class="chip">α 0.25 · γ 0.99</span><span class="chip">ε 0.8 → 0.02</span><span class="chip">optimistic Q₀ = 0.5</span></div>
+    </section>
+
+    <section class="controls" aria-label="Training controls">
+      <button class="btn btn--run" id="runBtn" type="button">❚❚ PAUSE</button>
+      <button class="btn btn--ghost" id="resetBtn" type="button">Reset</button>
+      <label class="control">Speed
+        <select id="speed">
+          <option value="4">4 / frame</option>
+          <option value="16">16 / frame</option>
+          <option value="64" selected>64 / frame</option>
+          <option value="256">256 / frame</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <span class="run-meta"><span class="live-dot on" id="liveDot"></span><span id="runMeta">RUNNING · 64 STEPS/FRAME</span></span>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Live training figures"></section>
+
+    <section class="lab" aria-label="Training observatory">
+      <div class="panel">
+        <div class="panel__head">
+          <div class="overlay-tabs" id="overlayTabs" role="tablist" aria-label="Map overlay">
+            <button type="button" data-overlay="coverage" class="is-active">Coverage</button>
+            <button type="button" data-overlay="value">Value</button>
+            <button type="button" data-overlay="policy">Policy</button>
+            <button type="button" data-overlay="visits">Visits</button>
+          </div>
+          <span>DEPTH 01 · <b>LIVE</b></span>
+        </div>
+        <div class="map-frame">
+          <canvas id="map" width="1320" height="920" aria-label="Live dungeon map with explored tiles"></canvas>
+        </div>
+        <div class="map-legend" id="mapLegend"></div>
+      </div>
+      <aside class="side" id="side"></aside>
+    </section>
+
+    <section class="rule">
+      <div class="rule__eq">
+        <h3>The update, verbatim</h3>
+        <pre class="equation">a′ ~ ε-greedy( Q, s′ )          <span class="c"># the action it will really take</span>
+δ   =  r + γ·Q(s′, a′) − Q(s, a)
+
+Q(s, a)  ←  Q(s, a) + α·δ</pre>
+      </div>
+      <div class="rule__notes">
+        <h3>What the rule is doing</h3>
+        <ul><li><b>The target uses the sampled action.</b> a′ comes from the same ε-greedy policy that chose a. Exploration is inside the value, not outside it.</li><li><b>It learns caution.</b> A tile next to acid is valued under a policy that sometimes steps into acid, so the value is lower than the true greedy value.</li><li><b>Optimism then decay.</b> Q starts at +0.5 so unvisited moves stay attractive; ε falls from 0.8 to 0.02 once the table has seen the dungeon.</li></ul>
+      </div>
+    </section>
+
+    <section class="charts" aria-label="Training charts">
+      <figure class="chart-card">
+        <figcaption><span class="chart-kicker">01 · TELEMETRY</span><h3>Return per episode</h3><p>Raw episode return, with a 50-episode mean. Episodes end at the stairs or after 200 steps.</p></figcaption>
+        <div class="chart-legend" data-legend="return"></div>
+        <canvas data-chart="return"></canvas>
+      </figure>
+      <figure class="chart-card">
+        <figcaption><span class="chart-kicker">02 · COVERAGE</span><h3>Floor explored</h3><p>Floor tiles entered at least once, as a percentage of all walkable tiles. Seen-but-unvisited tiles do not count.</p></figcaption>
+        <div class="chart-legend" data-legend="coverage"></div>
+        <canvas data-chart="coverage"></canvas>
+      </figure>
+      <figure class="chart-card">
+        <figcaption><span class="chart-kicker">03 · CONTROL</span><h3>TD error</h3><p>The absolute TD error, exponentially averaged. It falls as the Q table stops moving.</p></figcaption>
+        <div class="chart-legend" data-legend="metric"></div>
+        <canvas data-chart="metric"></canvas>
+      </figure>
+    </section>
+
+    <section class="notes">
+      <h2>What to watch</h2>
+      <div class="notes__grid"><ul><li>Compare the POLICY overlay with Q-learning: SARSA’s arrows keep more distance from acid early in training.</li><li>The TD error curve is less spiky than the reward curve; most of the noise comes from ε, not from the update.</li><li>Q is optimistic at the start, so every unvisited move looks better than the one you are standing on.</li></ul></div>
+      <p class="fine">Every figure on this page is computed by the learner running in this tab — no pre-baked run, no video. The dungeon, seed and reward contract are identical on all seven pages. <b>State = tile · 4 actions · fully observable.</b></p>
+    </section>
+
+    <nav class="pager" aria-label="Algorithm pages">
+      <a href="td.html">← 01 · TD(0)</a>
+      <a class="index" href="index.html">Index</a>
+      <a href="qlearning.html">03 · Q-learning →</a>
+    </nav>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span class="brandline">Dungeon/RL · an RL observatory in the DOOM//RL tradition</span>
+      <span><a href="index.html">All algorithms</a> · <a href="../doomrl/">Legacy DOOM//RL lab</a> · <a href="../../">Portfolio</a></span>
+      <span>© 2026 Mohd Shariq Ansari</span>
+    </div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
